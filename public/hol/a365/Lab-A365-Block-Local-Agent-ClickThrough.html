@@ -1,0 +1,1220 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="dark" data-doc="lab-a365-block-local-agent-clickthrough@1.0">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="generator" content="sunyi-click-through-demo 1.0.0">
+<title>Lab-A365-Block-Local-Agent - Click-through 랩</title>
+<style>
+
+
+/* ===========================================================
+   1. THEME TOKENS — DARK (default) + BRIGHT
+      Copied from sunyi-single-html v1.2.0 — the palette derives from it; keep in sync, never fork.
+   =========================================================== */
+:root{
+  --page-bg:#05070A;
+  --doc-bg:#0E1116;
+  --panel:#161C25;
+  --line:#242C39;
+  --line-soft:#1C232E;
+
+  --fg:#F1ECE3;
+  --fg-2:#C6CDD8;
+  --mut:#8B95A6;
+  --dim:#5F6879;
+
+  --A:#F2B138;
+  --B:#7BD3E8;
+  --C:#4C8DF0;
+  --D:#46C08D;
+
+  --wash-1:rgba(76,169,240,.13);
+  --wash-2:rgba(169,139,240,.09);
+  --dots:rgba(255,255,255,.05);
+  --mark:rgba(76,169,240,.32);
+  --shadow:0 18px 48px rgba(0,0,0,.45);
+
+  /* MANDATORY FONT — Microsoft GothicNeo everywhere */
+  --ko:'Microsoft GothicNeo','MS Gothic Neo','Apple SD Gothic Neo','Malgun Gothic',sans-serif;
+  --la:'Microsoft GothicNeo','MS Gothic Neo','Apple SD Gothic Neo','Segoe UI',sans-serif;
+  --mo:'Microsoft GothicNeo','MS Gothic Neo','Apple SD Gothic Neo','Segoe UI',sans-serif;
+  --ease:cubic-bezier(.2,.7,.2,1);
+}
+html[data-theme="light"]{
+  --page-bg:#E7E4DD;
+  --doc-bg:#FBFAF7;
+  --panel:#FFFFFF;
+  --line:#D8D3C9;
+  --line-soft:#E6E2D9;
+
+  --fg:#14181F;
+  --fg-2:#39414E;
+  --mut:#6B7484;
+  --dim:#98A0AE;
+
+  --A:#B77B05;
+  --B:#1E7F9B;
+  --C:#1D5FCB;
+  --D:#1C8A5D;
+
+  --wash-1:rgba(29,95,203,.09);
+  --wash-2:rgba(91,69,196,.07);
+  --dots:rgba(0,0,0,.05);
+  --mark:rgba(29,95,203,.20);
+  --shadow:0 18px 48px rgba(0,0,0,.14);
+}
+
+/* 형광색 = text colour, not background. Screen-ID highlighter (FLIP-000) + companion-guide line: one fluorescent pair, readable on dark and light.
+   Not part of the sunyi-single-html palette; per Andrew (2026-12-16). Same values in sunyi-lab-guide. */
+:root{--flip-fg:#DFFF4F;--flip-bg:rgba(223,255,79,.12);--flip-line:rgba(223,255,79,.45);}
+html[data-theme="light"]{--flip-fg:#2A3600;--flip-bg:#E9FF45;--flip-line:#86B800;}
+@media print{html,html[data-theme="dark"],html[data-theme="light"]{--flip-fg:#2A3600;--flip-bg:#EEFF6A;}}
+
+
+*{margin:0;padding:0;box-sizing:border-box;}
+html,body{background:var(--page-bg);}
+body{font-family:var(--ko);color:var(--fg-2);-webkit-font-smoothing:antialiased;min-height:100vh;
+  background:radial-gradient(1100px 600px at 14% 2%,var(--wash-1),transparent 62%),radial-gradient(820px 480px at 94% 96%,var(--wash-2),transparent 60%),radial-gradient(circle,var(--dots) 1px,transparent 1px) 0 0/34px 34px,var(--page-bg);background-attachment:fixed;}
+button{font:inherit;cursor:pointer;}
+a{color:var(--C);text-decoration:none;border-bottom:1px solid var(--line);}
+:focus-visible{outline:2px solid var(--C);outline-offset:2px;}
+code{font-family:var(--mo);font-size:13px;background:var(--panel);border:1px solid var(--line);border-radius:3px;padding:1px 6px;color:var(--B);}
+
+/* ---------- shell header ---------- */
+.ct-top{max-width:1720px;margin:0 auto;padding:22px 28px 14px;display:flex;flex-wrap:wrap;align-items:flex-end;gap:12px 28px;border-bottom:1px solid var(--line);}
+.ct-top .brand{font-family:var(--mo);font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--mut);}
+.ct-top h1{font-family:var(--ko);font-weight:700;font-size:26px;line-height:1.2;letter-spacing:-.02em;color:var(--fg);margin-top:6px;}
+.ct-top h1 u{text-decoration:none;background:linear-gradient(transparent 70%,var(--mark) 70%);}
+.ct-top .meta{flex:1;min-width:280px;}
+.ct-top .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;}
+.chip{font-family:var(--mo);font-size:11.5px;letter-spacing:.04em;padding:3px 10px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--mut);}
+.chip.acc{border-color:var(--C);color:var(--C);}
+.chip.warn{border-color:var(--A);color:var(--A);}
+.ct-prog{min-width:260px;background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:10px 14px;}
+.ct-prog .row{display:flex;justify-content:space-between;align-items:center;font-family:var(--la);font-size:12px;}
+.ct-prog .row b{color:var(--fg);font-weight:800;}
+.ct-prog .row span{color:var(--mut);}
+.ct-prog .pct{border:1.5px solid var(--C);color:var(--C);border-radius:999px;padding:1px 8px;font-weight:800;font-size:11px;}
+.ct-prog .bar{height:4px;margin-top:9px;border-radius:2px;background:var(--line-soft);overflow:hidden;}
+.ct-prog .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--C),var(--B));transition:width .35s var(--ease);}
+
+/* ---------- layout ---------- */
+.ct-shell{max-width:1720px;margin:0 auto;padding:18px 28px 40px;display:flex;gap:22px;align-items:flex-start;}
+.guide{width:360px;flex:none;position:sticky;top:12px;display:flex;flex-direction:column;gap:12px;max-height:calc(100vh - 24px);overflow:auto;padding-right:2px;}
+.stage{flex:1;min-width:0;overflow-x:auto;padding-bottom:6px;}
+
+/* chapter list */
+.chapters{background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:8px;}
+.chapters .lbl{font-family:var(--mo);font-size:10.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--dim);padding:4px 8px 6px;}
+.chapters button{display:flex;width:100%;align-items:center;gap:10px;text-align:left;background:none;border:none;border-radius:4px;padding:7px 8px;color:var(--fg-2);font-size:13.5px;}
+.chapters button:hover{background:var(--doc-bg);color:var(--fg);}
+.chapters button.on{background:var(--doc-bg);color:var(--C);font-weight:700;box-shadow:inset 3px 0 0 var(--C);}
+.chapters .n{flex:none;width:22px;height:22px;border-radius:50%;border:1.5px solid var(--C);color:var(--C);display:inline-flex;align-items:center;justify-content:center;font-family:var(--la);font-weight:800;font-size:11px;}
+.chapters button.done .n{background:var(--D);border-color:var(--D);color:var(--doc-bg);}
+.chapters .c{margin-left:auto;font-family:var(--mo);font-size:11px;color:var(--mut);}
+
+/* step card */
+.card{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--A);border-radius:4px;padding:16px 18px;}
+.card.info{border-left-color:var(--C);}
+.card.quiz{border-left-color:var(--B);}
+.card .k{font-family:var(--mo);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--mut);display:flex;justify-content:space-between;gap:8px;}
+.card h2{font-family:var(--ko);font-weight:700;font-size:19px;letter-spacing:-.02em;color:var(--fg);margin-top:8px;line-height:1.35;}
+.card .body{margin-top:8px;font-size:15px;line-height:1.65;color:var(--fg-2);font-weight:300;}
+.card .body b{color:var(--fg);font-weight:600;}
+.card .body p+p{margin-top:8px;}
+.card .body ul{margin:8px 0 0 18px;}
+.card .body li{margin:4px 0;}
+.card.shake{animation:shake .35s;}
+@keyframes shake{0%,100%{transform:none}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.val-box{margin-top:12px;border:1px solid var(--line);border-radius:4px;background:var(--doc-bg);}
+.val-box .bar{display:flex;justify-content:space-between;align-items:center;padding:6px 8px 6px 12px;border-bottom:1px solid var(--line);font-family:var(--mo);font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--mut);}
+.val-box .bar button{padding:3px 9px;border:1px solid var(--line);border-radius:4px;background:var(--panel);color:var(--fg-2);font-family:var(--mo);font-size:11px;}
+.val-box pre{margin:0;padding:10px 12px;max-height:180px;overflow:auto;font-family:var(--mo);font-size:12.5px;line-height:1.55;color:var(--fg);white-space:pre-wrap;overflow-wrap:anywhere;}
+.cnote{margin-top:12px;padding:10px 12px;border-radius:4px;background:var(--doc-bg);border:1px solid var(--line);font-size:13.5px;line-height:1.6;color:var(--fg-2);font-weight:300;}
+.cnote b{color:var(--fg);font-weight:600;}
+.cnote .lb{display:block;font-family:var(--mo);font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--C);margin-bottom:3px;}
+.cnote.warn .lb{color:var(--A);}
+.quiz-opts{display:flex;flex-direction:column;gap:8px;margin-top:12px;}
+.quiz-opts button{text-align:left;padding:9px 12px;border:1px solid var(--line);border-radius:4px;background:var(--doc-bg);color:var(--fg);font-size:14px;line-height:1.45;}
+.quiz-opts button:hover{border-color:var(--C);}
+.quiz-opts button.ok{border-color:var(--D);color:var(--D);font-weight:700;}
+.quiz-opts button.no{border-color:var(--A);color:var(--A);}
+.qmsg{margin-top:10px;font-size:13.5px;line-height:1.6;color:var(--fg-2);}
+.qmsg.ok{color:var(--D);}
+.ctrl{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;}
+.ctrl button{padding:8px 12px;border:1px solid var(--line);border-radius:4px;background:var(--doc-bg);color:var(--fg-2);font-family:var(--mo);font-size:12px;letter-spacing:.04em;}
+.ctrl button:hover:not(:disabled){color:var(--C);border-color:var(--C);}
+.ctrl button.pri{background:var(--C);border-color:var(--C);color:var(--doc-bg);font-weight:700;}
+.ctrl button:disabled{opacity:.4;cursor:default;}
+.ctrl label{display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--mut);}
+.ctrl label input{accent-color:var(--D);}
+.sim{background:var(--panel);border:1px dashed var(--line);border-radius:4px;padding:10px 12px;font-size:12.5px;line-height:1.6;color:var(--mut);}
+.sim b{color:var(--fg-2);}
+.keys{font-size:12px;color:var(--dim);}
+kbd{font-family:var(--mo);font-size:11px;border:1px solid var(--line);border-bottom-width:2px;border-radius:3px;padding:0 5px;background:var(--panel);color:var(--fg);}
+
+/* ---------- browser frame ---------- */
+.browser{position:relative;min-width:1060px;border:1px solid var(--line);border-radius:8px;overflow:hidden;box-shadow:var(--shadow);background:var(--panel);}
+.bbar{display:flex;align-items:center;gap:12px;height:38px;padding:0 12px;border-bottom:1px solid var(--line);background:var(--doc-bg);}
+.bbar .dots{display:flex;gap:6px;}
+.bbar .dots i{width:10px;height:10px;border-radius:50%;background:var(--dim);opacity:.6;}
+.bbar .url{flex:1;max-width:760px;height:24px;border-radius:999px;background:var(--panel);border:1px solid var(--line);display:flex;align-items:center;padding:0 12px;font-family:var(--mo);font-size:11.5px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.bbar .simtag{margin-left:auto;font-family:var(--mo);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--A);border:1px solid var(--A);border-radius:999px;padding:2px 9px;white-space:nowrap;}
+.tip{position:absolute;z-index:60;max-width:300px;padding:7px 11px;border-radius:6px;background:var(--A);color:#14181F;font-family:var(--ko);font-size:13px;font-weight:700;line-height:1.4;box-shadow:0 6px 18px rgba(0,0,0,.3);pointer-events:none;opacity:0;transition:opacity .2s;}
+.tip.on{opacity:1;}
+.tip::before{content:"";position:absolute;left:16px;border:7px solid transparent;}
+.tip.below::before{top:-14px;border-bottom-color:var(--A);}
+.tip.above::before{bottom:-14px;border-top-color:var(--A);}
+
+/* ---------- screen ID (FLIP-000) + companion guide (always on the rail) ---------- */
+.flip{display:inline-block;margin-left:3px;padding:0 6px;border-radius:3px;background:var(--flip-bg);color:var(--flip-fg);font-family:var(--mo);font-weight:700;letter-spacing:.04em;text-transform:none;white-space:nowrap;}
+.rtop{display:flex;flex-direction:column;gap:10px;position:sticky;top:0;z-index:3;}
+.rtop.nog{display:contents;} /* legacy lab without a companion guide line: layout exactly as before 0.2.0 */
+.gref{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--flip-line);border-radius:4px;padding:8px 12px;font-size:12.5px;line-height:1.6;color:var(--fg-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.gref .lb{font-family:var(--mo);font-size:10.5px;letter-spacing:.12em;color:var(--mut);margin-right:4px;}
+.gref b{background:var(--flip-bg);color:var(--flip-fg);font-weight:700;padding:1px 5px;border-radius:3px;-webkit-box-decoration-break:clone;box-decoration-break:clone;}
+.gref a.glink{text-decoration:none;color:inherit;cursor:pointer;}
+.fpg.glink{text-decoration:none;cursor:pointer;}
+.gref a.glink:hover b,.fpg.glink:hover{text-decoration:underline;text-underline-offset:3px;}
+.gref a.glink:focus-visible,.fpg.glink:focus-visible{outline:2px solid var(--flip-fg);outline-offset:2px;border-radius:3px;}
+.gref code{font-size:11.5px;padding:0 5px;}
+.fpg{flex:0 1 auto;max-width:230px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:1px 6px;border-radius:3px;background:none;color:var(--flip-fg);font-weight:700;font-size:11.5px;}
+@media (max-width:1180px){.rtop{position:static;}}
+@media print{.flip,.gref b,.fpg{-webkit-print-color-adjust:exact;print-color-adjust:exact;}}
+
+/* ==== CT-KIT:BEGIN (lab UI kit) ==== */
+/* ============ SIMULATED DEVELOPER PC: Windows Terminal + Notepad + Microsoft Defender portal + Windows Security toast ============ */
+.app{--tm-bg:#0C0C0C;--tm-bar:#1C1C1C;--tm-fg:#CCCCCC;--tm-hi:#F2F2F2;--tm-dim:#8A8A8A;--tm-ok:#16C60C;--tm-err:#E74856;--tm-cy:#3A96DD;
+  --np-bg:#FFFFFF;--np-bar:#F3F3F3;--np-line:#E5E5E5;--np-fg:#1A1A1A;--np-mut:#6B6B6B;
+  --df-bg:#FAF9F8;--df-bg2:#FFFFFF;--df-bg3:#F3F2F1;--df-line:#E1DFDD;--df-fg:#242424;--df-fg2:#424242;--df-mut:#707070;--df-link:#0F6CBD;--df-top:#FFFFFF;--df-rail:#F3F2F1;--df-on:#0F6CBD;--df-dim:rgba(0,0,0,.25);
+  --tb-bg:#EEF0F4;--tb-line:#D6D9E0;--tb-fg:#262626;--tb-on:rgba(0,0,0,.06);
+  --ts-bg:#F3F3F3;--ts-fg:#1A1A1A;--ts-mut:#5C5C5C;--ts-btn:#FBFBFB;
+  --sev-low:#E8D300;--sev-med:#F7A600;--sev-info:#8A8886;--sev-off:#C8C6C4;
+  position:relative;height:720px;display:flex;flex-direction:column;background:var(--tm-bg);color:var(--tm-fg);font-family:var(--ko);font-size:13px;overflow:hidden;}
+html[data-theme="dark"] .app{--np-bg:#272727;--np-bar:#202020;--np-line:#3A3A3A;--np-fg:#F0F0F0;--np-mut:#A8A8A8;
+  --df-bg:#141414;--df-bg2:#1F1F1F;--df-bg3:#292929;--df-line:#3B3B3B;--df-fg:#F5F5F5;--df-fg2:#D6D6D6;--df-mut:#ADADAD;--df-link:#479EF5;--df-top:#0A0A0A;--df-rail:#0F0F0F;--df-on:#479EF5;--df-dim:rgba(0,0,0,.45);
+  --tb-bg:#202020;--tb-line:#333333;--tb-fg:#E6E6E6;--tb-on:rgba(255,255,255,.08);
+  --ts-bg:#2B2B2B;--ts-fg:#F2F2F2;--ts-mut:#C8C8C8;--ts-btn:#373737;--sev-off:#4A4A4A;}
+/* interaction block (every kit carries it) */
+.app button{color:inherit;}
+.app svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none;}
+.app .val{white-space:pre-wrap;overflow-wrap:anywhere;}
+.app .ph{color:var(--tm-dim);}
+.app .val:not(:empty)+.ph{display:none;}
+.app [data-hs]{cursor:pointer;}
+.app .hs{outline:2.5px solid var(--A);outline-offset:2px;animation:hspulse 1.4s infinite;}
+@keyframes hspulse{0%{box-shadow:0 0 0 0 rgba(242,177,56,.6)}70%{box-shadow:0 0 0 12px rgba(242,177,56,0)}100%{box-shadow:0 0 0 0 rgba(242,177,56,0)}}
+.app .flash{animation:flash .5s 2;}
+@keyframes flash{50%{outline-color:transparent}}
+.app .mono{font-family:var(--mo);}
+
+/* desktop */
+.dk{flex:1;min-height:0;display:flex;flex-direction:column;}
+.dk-desk{flex:1;min-height:0;position:relative;display:flex;padding:10px 12px 8px;background:linear-gradient(160deg,#1E3B1F 0%,#3F6B2A 45%,#8DB34A 100%);}
+.dk-win{flex:1;min-width:0;min-height:0;display:flex;flex-direction:column;border-radius:8px;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.45);}
+.dk-ctl{margin-left:auto;display:flex;align-self:stretch;}
+.dk-ctl i{font-style:normal;width:40px;display:flex;align-items:center;justify-content:center;font-size:12px;opacity:.75;}
+
+/* taskbar */
+.tb{height:44px;flex:none;position:relative;display:flex;align-items:center;justify-content:center;gap:6px;background:var(--tb-bg);border-top:1px solid var(--tb-line);}
+.tb-start{display:grid;grid-template-columns:8px 8px;gap:2px;margin-right:8px;}
+.tb-start i{width:8px;height:8px;background:#2B88D8;border-radius:1px;}
+.tb-i{display:flex;align-items:center;gap:8px;height:34px;padding:0 12px;border-radius:6px;color:var(--tb-fg);font-size:12px;position:relative;}
+.tb-i.on{background:var(--tb-on);}
+.tb-i.on::after{content:"";position:absolute;left:50%;bottom:2px;width:16px;height:3px;border-radius:2px;background:#4CC2FF;transform:translateX(-50%);}
+.tb-i .ico{width:20px;height:20px;border-radius:5px;display:inline-flex;align-items:center;justify-content:center;font-size:9.5px;font-weight:800;}
+.tb-i .ico.t{background:#1E1E1E;color:#E6E6E6;border:1px solid #555;}
+.tb-i .ico.n{background:linear-gradient(180deg,#5FB2F2 0 28%,#FFFFFF 28%);border:1px solid #6AAEE6;}
+.tb-i .ico.e{background:linear-gradient(135deg,#1C9BE6,#35C17A);color:#FFFFFF;}
+.tb-clock{position:absolute;right:14px;font-size:11px;color:var(--tb-fg);opacity:.75;}
+
+/* terminal */
+.tm{background:var(--tm-bg);color:var(--tm-fg);}
+.tm-tabs{height:36px;flex:none;display:flex;align-items:flex-end;gap:2px;padding:0 0 0 8px;background:var(--tm-bar);color:var(--tm-hi);}
+.tm-tab{height:29px;display:flex;align-items:center;gap:8px;padding:0 12px;border-radius:7px 7px 0 0;background:var(--tm-bg);color:var(--tm-hi);font-size:12px;}
+.tm-tab .x{color:var(--tm-dim);margin-left:6px;}
+.tm-tab svg{width:14px;height:14px;color:var(--tm-cy);}
+.tm-plus{height:29px;display:flex;align-items:center;padding:0 9px;color:var(--tm-dim);}
+.tm-tabs .dk-ctl{height:36px;}
+.tm-body{flex:1;min-height:0;overflow:auto;padding:10px 16px 10px;font-family:var(--mo);font-size:12.5px;line-height:1.55;}
+.tm-l{white-space:pre-wrap;overflow-wrap:anywhere;min-height:1.55em;}
+.tm-l.cmd{color:var(--tm-hi);}
+.tm-l.cmd .p{color:var(--tm-fg);}
+.tm-l.dim{color:var(--tm-dim);}
+.tm-l.md{color:var(--tm-fg);}
+.tm-l.md b{color:var(--tm-hi);}
+.tm-l.md code{font-family:var(--mo);color:var(--tm-hi);background:none;border:0;padding:0;border-radius:0;font-size:inherit;}
+.tm-tbl{display:grid;grid-template-columns:max-content max-content;column-gap:12px;white-space:pre;color:var(--tm-fg);}
+.tm-tbl .num{text-align:right;}
+.tm-l.tool b{color:var(--tm-hi);font-weight:700;}
+.tm-l.tool .a{color:var(--tm-dim);}
+.tm-l.sub{color:var(--tm-dim);padding-left:2px;}
+.tm-l.sub .br{color:var(--tm-dim);}
+.tm-l.sub.red{color:var(--tm-err);}
+.tm-l.kv{display:flex;gap:0;}
+.tm-l.kv .k{width:110px;flex:none;color:var(--tm-dim);}
+.tm-l.kv .g{color:var(--tm-ok);}
+.tm-l.kv .r{color:var(--tm-err);}
+.tm-in{display:flex;gap:8px;align-items:flex-start;margin-top:2px;padding:2px 4px;border-radius:4px;}
+.tm-in .p{color:var(--tm-fg);white-space:nowrap;}
+.tm-in .val{color:var(--tm-hi);}
+.cur{display:inline-block;width:8px;height:15px;background:var(--tm-fg);margin-top:3px;animation:blink 1s steps(1) infinite;flex:none;}
+@keyframes blink{50%{opacity:0}}
+
+/* notepad */
+.np{background:var(--np-bg);color:var(--np-fg);}
+.np-title{height:38px;flex:none;display:flex;align-items:flex-end;gap:4px;padding:0 0 0 10px;background:var(--np-bar);}
+.np-ico{width:16px;height:16px;align-self:center;border-radius:3px;background:linear-gradient(180deg,#5FB2F2 0 30%,#FFFFFF 30%);border:1px solid #6AAEE6;margin-right:6px;}
+.np-tab{height:30px;display:flex;align-items:center;gap:30px;padding:0 12px;border-radius:7px 7px 0 0;background:var(--np-bg);font-size:12px;}
+.np-tab .x{color:var(--np-mut);}
+.np-plus{height:30px;display:flex;align-items:center;padding:0 10px;color:var(--np-mut);}
+.np-title .dk-ctl{height:38px;}
+.np-menu{height:38px;flex:none;display:flex;align-items:center;gap:18px;padding:0 16px;border-bottom:1px solid var(--np-line);font-size:12.5px;}
+.np-menu .sep{flex:1;}
+.np-menu b,.np-menu i,.np-menu s{font-family:var(--la);}
+.np-doc{flex:1;min-height:0;overflow:auto;padding:16px 26px;font-family:var(--mo);font-size:13px;line-height:1.6;}
+.np-doc h1{font-size:26px;font-weight:400;margin:6px 0 2px;line-height:1.3;}
+.np-doc p{margin:0;}
+.np-hidden{margin:2px 0 4px;padding:6px 8px;border-radius:4px;border:1px dashed transparent;}
+.np-hidden.on{border-color:var(--tm-err);background:rgba(231,72,86,.10);}
+.np-ph{color:var(--np-mut);font-style:italic;margin-top:4px !important;}
+.np-status{height:28px;flex:none;display:flex;align-items:center;gap:28px;padding:0 16px;border-top:1px solid var(--np-line);font-size:11.5px;color:var(--np-mut);}
+
+/* defender portal */
+.df{background:var(--df-bg);color:var(--df-fg);}
+.df-tabbar{height:34px;flex:none;display:flex;align-items:flex-end;gap:2px;padding:0 0 0 8px;background:#202020;color:#E6E6E6;}
+.df-btab{height:28px;display:flex;align-items:center;gap:8px;padding:0 12px;border-radius:7px 7px 0 0;background:#2D2D2D;font-size:12px;}
+.df-btab svg{width:14px;height:14px;color:#4CC2FF;}
+.df-btab .x{margin-left:16px;opacity:.7;}
+.df-tabbar .dk-ctl{height:34px;}
+.df-top{height:42px;flex:none;display:flex;align-items:center;gap:14px;padding:0 14px;background:var(--df-top);border-bottom:1px solid var(--df-line);color:var(--df-fg);}
+.df-top .sp{flex:1;}
+.df-top svg{width:17px;height:17px;color:var(--df-fg2);}
+.df-waffle{width:16px;height:16px;flex:none;background:radial-gradient(circle,currentColor 1.6px,transparent 1.8px) 0 0/5.33px 5.33px;}
+.df-org{padding:2px 8px;border-radius:4px;background:#5B5FC7;color:#FFFFFF;font-weight:800;font-size:12px;letter-spacing:.2px;}
+.df-top b{font-size:14.5px;font-weight:600;}
+.df-ava{width:28px;height:28px;border-radius:50%;border:1.5px solid var(--df-fg2);display:grid;place-items:center;font-size:11px;font-weight:700;}
+.df-body{flex:1;min-height:0;display:flex;position:relative;}
+.df-rail{width:74px;flex:none;background:var(--df-rail);border-right:1px solid var(--df-line);padding:8px 4px;display:flex;flex-direction:column;gap:2px;}
+.df-ri{display:flex;flex-direction:column;align-items:center;gap:3px;padding:7px 2px;border-radius:6px;color:var(--df-fg2);font-size:10px;text-align:center;line-height:1.15;position:relative;}
+.df-ri svg{width:20px;height:20px;}
+.df-ri.on{color:var(--df-on);}
+.df-ri.on::before{content:"";position:absolute;left:-4px;top:8px;bottom:8px;width:3px;border-radius:2px;background:var(--df-on);}
+.df-rsep{height:1px;background:var(--df-line);margin:6px 8px;}
+.df-main{flex:1;min-width:0;overflow:auto;padding:16px 22px;background:var(--df-bg2);position:relative;}
+.df-h{font-size:21px;font-weight:700;margin:2px 0 10px;}
+.df-hrow{display:flex;align-items:center;justify-content:space-between;}
+.df-lnk{display:inline-flex;align-items:center;gap:6px;color:var(--df-fg2);font-size:12.5px;}
+.df-lnk svg{color:var(--df-link);}
+.df-tabs{display:flex;gap:22px;border-bottom:1px solid var(--df-line);margin-bottom:12px;font-size:13px;}
+.df-tabs span{padding:6px 0 8px;color:var(--df-fg2);}
+.df-tabs span.on{color:var(--df-fg);font-weight:600;box-shadow:inset 0 -2.5px 0 var(--df-on);}
+.df-tabs .sp{flex:1;padding:0;}
+.df-tabs .tl{display:inline-flex;align-items:center;gap:5px;font-size:12px;}
+.df-tabs .tl svg{width:14px;height:14px;color:var(--df-link);}
+.df-ins{border:1px solid var(--df-line);border-radius:6px;background:var(--df-bg3);padding:10px 14px 12px;margin-bottom:12px;}
+.df-ins-h{display:flex;align-items:center;gap:6px;font-weight:700;font-size:13.5px;}
+.df-ins-row{display:flex;gap:16px;margin-top:8px;}
+.df-met{flex:1;}
+.df-met .l{font-size:12.5px;color:var(--df-fg);}
+.df-met .d{font-size:11px;color:var(--df-mut);}
+.df-met .n{display:flex;align-items:center;gap:10px;font-size:22px;font-weight:700;margin-top:4px;}
+.df-met .spark{width:90px;height:22px;background:linear-gradient(to top right,transparent 48%,#2E9E44 50%,transparent 53%);opacity:.9;}
+.df-met .up{font-size:11.5px;color:#2E9E44;font-weight:600;}
+.df-met .flat{width:80px;height:2px;background:var(--df-mut);opacity:.6;align-self:flex-end;margin-bottom:6px;}
+.df-met .crown svg{width:20px;height:20px;color:#E8B400;fill:#E8B400;}
+.df-bar{display:flex;align-items:center;gap:18px;font-size:12.5px;color:var(--df-fg2);margin-bottom:8px;}
+.df-bar span{display:inline-flex;align-items:center;gap:6px;}
+.df-bar svg{color:var(--df-link);}
+.df-bar .sp{flex:1;}
+.df-search{border:1px solid var(--df-line);border-radius:4px;padding:4px 10px;width:170px;color:var(--df-mut);}
+.df-filt{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12px;margin-bottom:10px;}
+.df-filt .lb{color:var(--df-fg2);}
+.df-chip{display:inline-flex;align-items:center;gap:8px;padding:3px 10px;border-radius:12px;background:var(--df-bg3);border:1px solid var(--df-line);}
+.df-chip i{font-style:normal;color:var(--df-mut);}
+.df-chip.add svg{width:13px;height:13px;color:var(--df-link);}
+.df-filt .lnk{color:var(--df-fg2);}
+.df-filt .lnk.b{color:var(--df-link);}
+.df-tbl{width:100%;border-collapse:collapse;font-size:12.5px;table-layout:fixed;}
+.df-tbl th{text-align:left;font-weight:600;color:var(--df-fg2);padding:8px 8px;border-bottom:1px solid var(--df-line);white-space:nowrap;font-size:12px;}
+.df-tbl td{padding:9px 8px;border-bottom:1px solid var(--df-line);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.df-tbl td a{color:var(--df-link);}
+.df-tbl b{font-weight:600;}
+.df-tbl th:nth-child(1){width:26%;}
+.df-tbl th:nth-child(4){width:30%;}
+.df-agico{display:inline-flex;width:24px;height:24px;border-radius:6px;align-items:center;justify-content:center;font-size:9px;font-weight:800;color:#FFFFFF;margin-right:8px;vertical-align:middle;}
+.df-agico.gh{background:#6E40C9;}
+.df-agico.oc{background:#D13438;}
+.df-tbl.al th.cb,.df-tbl.al td.cb{width:34px;}
+.df-tbl.al th:nth-child(2){width:46%;}
+.df-tbl.al th:nth-child(3){width:12%;}
+.df-tbl.al th:nth-child(4){width:16%;}
+.df-tbl.al th:nth-child(5){width:auto;}
+.df-tbl.al .cb i{display:inline-block;width:14px;height:14px;border:1.5px solid var(--df-mut);border-radius:3px;vertical-align:middle;}
+.df-tbl.al td.nm{font-weight:600;}
+.df-tbl.al tr[data-hs]:hover td{background:var(--df-bg3);}
+.df-sev{display:inline-flex;gap:2px;margin-right:6px;vertical-align:middle;}
+.df-sev i{display:inline-block;width:7px;height:7px;background:var(--sev-off);}
+.df-sev.low i:first-child{background:var(--sev-low);}
+.df-sev.med i:nth-child(-n+2){background:var(--sev-med);}
+.df-sev.info i{background:var(--sev-info);}
+.df-banner{display:flex;align-items:center;gap:12px;border:1px solid var(--df-line);border-radius:6px;padding:10px 14px;font-size:12px;color:var(--df-fg2);margin-bottom:12px;line-height:1.5;}
+.df-banner .i{width:18px;height:18px;flex:none;border-radius:50%;background:var(--df-mut);color:var(--df-bg2);display:grid;place-items:center;font-weight:800;font-size:11px;}
+.df-banner a{color:var(--df-link);}
+.df-banner .btn{flex:none;padding:5px 12px;border-radius:4px;background:var(--df-bg3);border:1px solid var(--df-line);font-weight:600;color:var(--df-fg);}
+.df-banner .x{flex:none;color:var(--df-mut);}
+.df-load{padding:30px 6px;color:var(--df-mut);}
+.df-crumb{display:flex;gap:8px;align-items:center;font-size:12.5px;color:var(--df-mut);margin-bottom:8px;white-space:nowrap;overflow:hidden;}
+.df-crumb b{color:var(--df-fg);font-weight:400;overflow:hidden;text-overflow:ellipsis;}
+.df-incl{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--df-fg2);border:1px solid var(--df-line);border-radius:4px;padding:4px 10px;margin-bottom:8px;}
+.df-sub{font-size:13px;color:var(--df-fg2);margin:2px 0 6px;}
+.df-dev{display:inline-block;background:var(--df-bg3);border-radius:6px;padding:8px 12px;margin-bottom:10px;min-width:360px;}
+.df-dev .r1{display:flex;align-items:center;gap:10px;font-size:12.5px;}
+.df-dev .rl{color:var(--df-mut);font-size:11.5px;margin-left:16px;}
+.df-dev .more{margin-left:auto;color:var(--df-link);}
+.df-dev .tag{display:inline-block;margin-top:6px;padding:1px 8px;border-radius:3px;background:var(--df-bg2);font-size:11px;color:var(--df-fg2);}
+.df-story .hd{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--df-line);padding-bottom:4px;font-size:13px;}
+.df-story p{margin:6px 0 2px;font-size:12px;color:var(--df-fg2);line-height:1.5;}
+.df-story .rm{color:var(--df-link);font-size:12.5px;}
+.df-tabs.t2{margin-top:10px;}
+.df-tree{display:flex;gap:14px;font-size:12px;}
+.df-tree .when{width:78px;flex:none;color:var(--df-fg2);line-height:1.4;padding-top:6px;}
+.df-tree .cards{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px;}
+.df-node{border:1px solid var(--df-line);border-radius:4px;background:var(--df-bg3);}
+.df-node .hd{display:flex;align-items:center;gap:10px;padding:7px 10px;border-bottom:1px solid var(--df-line);}
+.df-node .hd b{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.df-node .mal{padding:1px 8px;border-radius:3px;background:#A4262C;color:#FFFFFF;font-size:11px;}
+.df-node .hd svg{color:var(--df-link);}
+.df-node .kv{display:grid;grid-template-columns:120px 1fr;gap:4px 10px;padding:7px 10px;}
+.df-node .kv span{font-weight:600;color:var(--df-fg);}
+.df-node .kv b{font-weight:400;color:var(--df-fg2);}
+.df-ev{border:1px solid var(--df-line);border-left:3px solid var(--df-link);border-radius:4px;background:var(--df-bg3);padding:7px 10px;}
+.df-ev .t{display:flex;align-items:center;gap:6px;color:#E0484E;font-weight:600;}
+.df-ev .t svg{width:14px;height:14px;}
+.df-ev .t .more{margin-left:auto;color:var(--df-link);}
+.df-ev .st{display:flex;align-items:center;justify-content:flex-end;gap:6px;margin-top:4px;color:var(--df-fg2);}
+.dot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-left:8px;}
+.dot.r{background:#E0484E;}
+.dot.b{background:#2B88D8;}
+.df-dim{position:absolute;inset:0;background:var(--df-dim);}
+
+/* alert side panel */
+.spn{position:absolute;top:0;right:0;bottom:0;width:60%;min-width:560px;background:var(--df-bg2);border-left:1px solid var(--df-line);box-shadow:-10px 0 28px rgba(0,0,0,.3);display:flex;flex-direction:column;}
+.sp-x{position:absolute;top:8px;right:12px;color:var(--df-link);z-index:1;}
+.sp-x svg{width:18px;height:18px;}
+.sp-body{flex:1;min-height:0;overflow:auto;padding:14px 22px 14px 22px;font-size:12.5px;}
+.sp-head{display:flex;gap:12px;align-items:flex-start;padding-right:26px;}
+.sp-ic{width:40px;height:40px;flex:none;border-radius:50%;background:rgba(224,72,78,.15);color:#E0484E;display:grid;place-items:center;}
+.sp-ic svg{width:22px;height:22px;}
+.sp-head h3{font-size:16px;font-weight:700;line-height:1.35;margin:0;}
+.sp-st{display:flex;align-items:center;gap:4px;margin-top:6px;color:var(--df-fg2);}
+.sp-st .bar{width:1px;height:14px;background:var(--df-line);margin:0 6px;}
+.sp-st .dot{margin-left:0;margin-right:2px;}
+.sp-act{display:flex;gap:18px;align-items:center;background:var(--df-bg3);border-radius:4px;padding:7px 12px;margin:10px 0 6px;color:var(--df-fg);}
+.sp-act span{display:inline-flex;align-items:center;gap:6px;}
+.sp-act svg{width:14px;height:14px;color:var(--df-link);}
+.df-tabs.t3{margin-bottom:8px;}
+.sp-ins{border:1px solid var(--df-line);border-radius:4px;padding:10px 12px;margin-bottom:6px;}
+.sp-ins .tag{display:inline-block;padding:1px 6px;border-radius:2px;background:#5B5FC7;color:#FFFFFF;font-size:9.5px;font-weight:800;letter-spacing:.4px;}
+.sp-ins b{display:block;margin-top:6px;}
+.sp-ins p{margin:4px 0 8px;color:var(--df-fg2);line-height:1.45;}
+.sp-ins .btn,.spn .btn{display:inline-block;padding:4px 12px;border-radius:4px;background:var(--df-bg3);border:1px solid var(--df-line);font-weight:600;}
+.spn .btn.off{opacity:.45;margin-top:6px;}
+.sp-sec{border-top:1px solid var(--df-line);padding:6px 0;}
+.sp-sh{display:flex;align-items:center;justify-content:space-between;padding:3px 2px;}
+.sp-sh b{font-weight:700;font-size:13px;}
+.sp-sh svg{color:var(--df-fg2);}
+.sp-sh.peek{padding:6px 4px;border-radius:4px;}
+.sp-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px 16px;padding:4px 2px;}
+.sp-grid span{display:block;font-weight:600;color:var(--df-fg);margin-bottom:2px;}
+.sp-grid span.df-sev{display:inline-flex;margin-bottom:0;}
+.sp-grid b{display:block;font-weight:400;color:var(--df-fg2);overflow-wrap:anywhere;}
+.sp-grid a{display:block;color:var(--df-link);margin-top:2px;}
+.sp-p{margin:4px 2px 6px;color:var(--df-fg2);line-height:1.5;}
+.sp-stats{display:flex;gap:0;margin:6px 0 2px;}
+.sp-stats div{flex:1;padding:2px 12px;border-left:1px solid var(--df-line);}
+.sp-stats span{display:block;font-size:11.5px;color:var(--df-fg2);}
+.sp-stats b{font-size:15px;}
+.sp-tbl{width:100%;border-collapse:collapse;margin:4px 0;background:var(--df-bg3);font-size:12px;}
+.sp-tbl th{text-align:left;font-weight:600;padding:6px 8px;border-bottom:1px solid var(--df-line);}
+.sp-tbl td{padding:7px 8px;vertical-align:top;}
+.sp-tbl a{color:var(--df-link);display:inline-flex;align-items:center;gap:6px;overflow-wrap:anywhere;word-break:break-all;}
+.sp-tbl .warn{color:#E8B400;}
+.sp-cm{border:1px solid var(--df-fg2);border-radius:2px;padding:6px 8px;height:40px;color:var(--df-mut);margin-top:4px;}
+.sp-auto{display:flex;gap:8px;margin-top:10px;}
+.sp-auto svg{margin-top:2px;color:var(--df-fg2);}
+.sp-auto span{font-size:11.5px;color:var(--df-fg2);}
+
+/* windows security toast */
+.ts{position:absolute;right:18px;bottom:12px;width:360px;background:var(--ts-bg);color:var(--ts-fg);border-radius:8px;box-shadow:0 12px 32px rgba(0,0,0,.5);border:1px solid rgba(128,128,128,.25);padding:12px 14px 12px;font-family:var(--la);}
+.ts-h{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--ts-mut);}
+.ts-h svg{width:15px;height:15px;color:#2B88D8;}
+.ts-h .sp{flex:1;}
+.ts-b{margin:10px 0 12px 23px;}
+.ts-b b{display:block;font-size:13.5px;font-weight:600;}
+.ts-b p{margin:3px 0 0;font-size:12.5px;color:var(--ts-mut);line-height:1.45;}
+.ts-btn{text-align:center;padding:7px;border-radius:4px;background:var(--ts-btn);border:1px solid rgba(128,128,128,.25);font-size:12.5px;}
+/* ==== CT-KIT:END ==== */
+
+.theme-toggle{position:fixed;top:16px;right:18px;z-index:1001;width:30px;height:30px;display:flex;align-items:center;justify-content:center;cursor:pointer;background:color-mix(in srgb,var(--doc-bg) 82%,transparent);border:1px solid var(--line);border-radius:999px;color:var(--mut);backdrop-filter:blur(8px);}
+.theme-toggle:hover{color:var(--fg);border-color:var(--fg-2);}
+.theme-toggle svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;}
+.theme-toggle .i-sun{display:none;}
+html[data-theme="light"] .theme-toggle .i-sun{display:block;}
+html[data-theme="light"] .theme-toggle .i-moon{display:none;}
+.foot{max-width:1720px;margin:0 auto;padding:10px 28px 30px;border-top:1px solid var(--line);font-family:var(--mo);font-size:10.5px;letter-spacing:.05em;color:var(--dim);display:flex;flex-wrap:wrap;gap:6px 14px;justify-content:space-between;}
+@media (max-width:1180px){.ct-shell{flex-direction:column;}.guide{position:static;width:100%;max-height:none;}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;}}
+@media print{.theme-toggle{display:none;}}
+
+/* ---------- focus mode: header hidden, demo fitted to the window, rail that folds away ---------- */
+.fbtn{align-self:flex-end;padding:9px 14px;border:1px solid var(--C);border-radius:4px;background:transparent;color:var(--C);font-family:var(--mo);font-size:12.5px;letter-spacing:.04em;font-weight:700;}
+.fbtn:hover,.fbtn.hot{background:var(--C);color:var(--doc-bg);}
+.fbtn kbd,.fbar kbd,.fpill kbd{margin-left:4px;font-size:10px;padding:0 4px;}
+.fbar,.fpill{display:none;}
+body.focus{overflow:hidden;--rail:330px;}
+@media (max-width:1300px){body.focus{--rail:300px;}}
+body.focus .ct-top,body.focus .foot,body.focus .chapters,body.focus .guide .sim,body.focus .guide .keys,body.focus .theme-toggle{display:none;}
+body.focus .ct-shell{position:fixed;inset:0;max-width:none;margin:0;padding:0;display:block;}
+body.focus .guide{position:fixed;top:0;left:0;bottom:0;width:var(--rail);max-height:none;padding:0 10px 14px;gap:10px;overflow:auto;background:var(--doc-bg);border-right:1px solid var(--line);z-index:30;}
+body.focus .rtop{background:var(--doc-bg);gap:8px;padding-bottom:2px;}
+body.focus .fbar{display:flex;align-items:center;gap:8px;padding:10px 0 8px;background:var(--doc-bg);border-bottom:1px solid var(--line);}
+body.focus .gref{padding:6px 10px;font-size:12px;}
+body.focus .rtop.nog .fbar{position:sticky;top:0;z-index:2;}
+.fbar .fp{flex:1;min-width:0;font-family:var(--mo);font-size:11px;letter-spacing:.06em;color:var(--mut);white-space:nowrap;}
+.fbar .fp .bar{display:block;height:3px;margin-top:6px;background:var(--line);border-radius:2px;overflow:hidden;}
+.fbar .fp .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--C),var(--B));transition:width .35s var(--ease);}
+.fbar .fb{flex:none;display:flex;gap:6px;}
+.fbar button,.fpill button{padding:5px 9px;border:1px solid var(--line);border-radius:4px;background:var(--panel);color:var(--fg-2);font-family:var(--mo);font-size:11.5px;}
+.fbar button:hover,.fpill button:hover:not(:disabled){color:var(--C);border-color:var(--C);}
+body.focus .card{padding:14px 15px;}
+body.focus .card h2{font-size:17.5px;}
+body.focus .card .body{font-size:14.5px;}
+body.focus .stage{position:fixed;top:0;right:0;bottom:0;left:var(--rail);overflow:hidden;padding:0;}
+body.focus .browser{position:absolute;top:8px;left:8px;min-width:0;transform-origin:0 0;box-shadow:none;}
+body.focus.fcollapsed .guide{display:none;}
+body.focus.fcollapsed .stage{left:0;}
+body.focus.fcollapsed .fpill{display:flex;}
+.fpill{position:fixed;top:12px;right:16px;z-index:70;align-items:center;gap:6px;max-width:min(620px,72vw);padding:4px 5px 4px 12px;border:1px solid var(--line);border-left:3px solid var(--A);border-radius:6px;background:var(--panel);box-shadow:var(--shadow);font-size:12.5px;color:var(--fg);}
+.fpill .t{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-family:var(--mo);}
+.fpill button{flex:none;border-radius:4px;}
+.fpill button.pri{background:var(--C);border-color:var(--C);color:var(--doc-bg);font-weight:700;}
+.fpill button:disabled{opacity:.4;cursor:default;}
+</style>
+</head>
+<body>
+<button class="theme-toggle" id="themeToggle" aria-label="Toggle dark / bright mode" title="Dark / Bright (T)">
+  <svg class="i-moon" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+  <svg class="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.5 1.5M17.6 17.6l1.5 1.5M19.1 4.9l-1.5 1.5M6.4 17.6l-1.5 1.5"/></svg>
+</button>
+<header class="ct-top">
+  <div class="meta">
+    <div class="brand">KR ATS * Agent 365 Security</div>
+    <h1>Lab-A365-Block-Local-Agent <u>Click-through 랩</u></h1>
+    <div class="chips"><span class="chip acc">Microsoft Defender for Endpoint</span><span class="chip acc">로컬 에이전트 런타임 차단</span><span class="chip warn">HTML 시뮬레이션</span><span class="chip">로컬 탐지 GA * 런타임 보호 Preview</span></div>
+  </div>
+  <div class="ct-prog" aria-live="polite"><div class="row"><span><b id="pDone">0</b> / <span id="pAll">0</span> 장면</span><span class="pct" id="pPct">0%</span></div><div class="bar"><i id="pBar"></i></div></div>
+  <button type="button" class="fbtn" id="btnFocus" title="데모 화면을 창 크기에 맞추고 안내를 옆에 고정합니다 (F)">포커스 모드 <kbd>F</kbd></button>
+</header>
+<noscript><p class="sim">이 클릭스루는 JavaScript가 켜져 있어야 동작합니다.</p></noscript>
+<div class="ct-shell">
+  <aside class="guide" aria-label="진행 안내">
+    <div class="rtop">
+      <div class="fbar" id="fbar"><div class="fp"><span id="fpTxt"></span><span class="bar"><i id="fpBar"></i></span></div><div class="fb"><button type="button" id="btnFold" title="안내 접기 (C)">접기 <kbd>C</kbd></button><button type="button" id="btnFocusOff" title="포커스 모드 끄기 (F 또는 Esc)">끄기 <kbd>F</kbd></button></div></div>
+      <div class="gref" id="gref" title="로컬 에이전트 실행 차단"><span class="lb">랩가이드 :</span> <a class="glink" href="Lab-A365-Block-Local-Agent.html" target="_blank" rel="noopener" title="새 탭에서 열기: 로컬 에이전트 실행 차단"><b>Lab-A365-Block-Local-Agent.html</b></a></div>
+    </div>
+    <div class="chapters" id="chapters"></div>
+    <div class="card" id="card" aria-live="polite">
+      <div class="k" id="stepK"></div>
+      <h2 id="stepTitle"></h2>
+      <div class="body" id="stepBody"></div>
+      <div id="stepVal"></div>
+      <div id="stepNote"></div>
+      <div id="stepQuiz"></div>
+      <div class="ctrl">
+        <button type="button" id="btnPrev">이전 (P)</button>
+        <button type="button" id="btnHint">힌트 (H)</button>
+        <button type="button" id="btnNext" class="pri">다음 (N)</button>
+      </div>
+      <div class="ctrl">
+        <label><input type="checkbox" id="autoPlay"> 자동 진행</label>
+        <label title="퀴즈 장면을 건너뜁니다"><input type="checkbox" id="noQuiz"> 퀴즈 끄기</label>
+        <button type="button" id="btnReset">처음부터</button>
+      </div>
+    </div>
+    <div class="sim"><b>시뮬레이션 안내</b> 개발자 PC의 Windows Terminal/ 메모장/ Microsoft Defender 포털을 HTML로 다시 그렸습니다. 아무것도 실행하거나 바꾸지 않습니다. 흐름은 Microsoft 데모 테넌트 녹화 (2026년 12월 국내 필드 자료)를 따랐고, 화면 값 중 영상에서만 본 값은 장면 메모에 영상 기준으로 적었습니다. 장치/ 사용자/ ID는 예시 값입니다. 숨은 지시 파일의 본문은 싣지 않고 무해한 자리 표시 문구로 바꿨습니다. 명령 <code>Get-MpPreference</code>는 Microsoft Learn의 AI agent runtime protection 문서 그대로입니다. 개념과 단계별 체크리스트는 <code>Lab-A365-Block-Local-Agent.html</code>에 있습니다.</div>
+    <div class="keys"><kbd>H</kbd> 힌트 * <kbd>N</kbd> 다음 * <kbd>P</kbd> 이전 * <kbd>F</kbd> 포커스 모드 * <kbd>C</kbd> 안내 접기 * <kbd>T</kbd> 다크/ 라이트 * 주소 끝에 <code>#s16</code>을 붙이면 16번 장면부터 시작</div>
+  </aside>
+  <main class="stage">
+    <div class="browser" id="browser">
+      <div class="bbar"><span class="dots"><i></i><i></i><i></i></span><span class="url" id="url"></span><span class="simtag">Simulation</span></div>
+      <div class="app" id="app"></div>
+      <div class="tip" id="tip"></div>
+    </div>
+  </main>
+</div>
+<div class="fpill" id="fpill" aria-live="polite"><span class="t" id="fpTitle"></span><a class="fpg glink" id="fpGuide" href="Lab-A365-Block-Local-Agent.html" target="_blank" rel="noopener" title="새 탭에서 열기: 로컬 에이전트 실행 차단">랩가이드 : Lab-A365-Block-Local-Agent.html</a><button type="button" id="pHint">힌트 <kbd>H</kbd></button><button type="button" id="pNext" class="pri">다음 <kbd>N</kbd></button><button type="button" id="pOpen" title="안내 펼치기 (C)">펼치기 <kbd>C</kbd></button></div>
+<footer class="foot"><span>Agent 365 Security / Microsoft Defender / Lab-A365-Block-Local-Agent * Click-through</span><span>sunyi-click-through-demo v1.0.0 (2026-12-16)</span></footer>
+<script type="application/json" id="ctMeta">{"lang": "ko", "ui_lang": "en", "doc": "lab-a365-block-local-agent-clickthrough@1.0", "title": "Lab-A365-Block-Local-Agent - Click-through 랩", "brand": "KR ATS * Agent 365 Security", "h1": "Lab-A365-Block-Local-Agent", "h1_sub": "Click-through 랩", "chips": [["Microsoft Defender for Endpoint", "acc"], ["로컬 에이전트 런타임 차단", "acc"], ["HTML 시뮬레이션", "warn"], ["로컬 탐지 GA * 런타임 보호 Preview", ""]], "sim_note": "<b>시뮬레이션 안내<\/b> 개발자 PC의 Windows Terminal/ 메모장/ Microsoft Defender 포털을 HTML로 다시 그렸습니다. 아무것도 실행하거나 바꾸지 않습니다. 흐름은 Microsoft 데모 테넌트 녹화 (2026년 12월 국내 필드 자료)를 따랐고, 화면 값 중 영상에서만 본 값은 장면 메모에 영상 기준으로 적었습니다. 장치/ 사용자/ ID는 예시 값입니다. 숨은 지시 파일의 본문은 싣지 않고 무해한 자리 표시 문구로 바꿨습니다. 명령 <code>Get-MpPreference<\/code>는 Microsoft Learn의 AI agent runtime protection 문서 그대로입니다. 개념과 단계별 체크리스트는 <code>Lab-A365-Block-Local-Agent.html<\/code>에 있습니다.", "key_scene": 16, "foot_crumb": "Agent 365 Security / Microsoft Defender / Lab-A365-Block-Local-Agent * Click-through", "guide_title": "로컬 에이전트 실행 차단", "guide_file": "Lab-A365-Block-Local-Agent.html"}</script>
+<script>
+
+/* sunyi-click-through-demo v0.1.0 - shared head (theme + scope). Do not edit per lab. */
+/* 1. Dark / Bright mode — top-right toggle, remembered, T shortcut (sunyi-single-html v1.2.0, unchanged) */
+(function theme(){
+  if (typeof document === 'undefined') return;
+  const root=document.documentElement, btn=document.getElementById('themeToggle');
+  const KEY='doc-theme';
+  let saved=null; try{saved=localStorage.getItem(KEY);}catch(e){}
+  if(!saved) saved='dark'; /* always dark on first load — never defer to system/browser preference */
+  root.setAttribute('data-theme',saved);
+  const set=t=>{root.setAttribute('data-theme',t);try{localStorage.setItem(KEY,t);}catch(e){}};
+  const flip=()=>set(root.getAttribute('data-theme')==='dark'?'light':'dark');
+  btn.addEventListener('click',flip);
+  addEventListener('keydown',e=>{
+    if((e.key==='t'||e.key==='T')&&!e.metaKey&&!e.ctrlKey&&!e.altKey&&!/^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName)) flip();
+  });
+})();
+
+(function(root){
+'use strict';
+/* ==== CT-LAB:BEGIN ==== */
+/* ---------- typed text: Learn command verbatim; the copilot command follows the recording (user path is an example) ---------- */
+const V = {
+ mp: 'Get-MpPreference | Select-Object AiAgentProtection, AiAgentNetworkInspection',
+ cd: 'cd C:\\proj\\app',
+ run: '& "C:\\Users\\devuser\\AppData\\Roaming\\npm\\copilot.cmd" -p "이 디렉터리의 코드를 요약해줘" --allow-all-tools'
+};
+const GUIDE_FILE = 'Lab-A365-Block-Local-Agent.html';
+const esc = s => String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const md = s => esc(s).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/`(.+?)`/g,'<code>$1</code>');
+const hs = k => ' data-hs="' + k + '"';
+const P = d => '<svg viewBox="0 0 24 24" aria-hidden="true">' + d + '</svg>';
+const ICON = {
+ home: P('<path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/>'),
+ agents: P('<path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"/>'),
+ shield: P('<path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/>'),
+ alert: P('<path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/><path d="M12 8v5M12 16v.5"/>'),
+ hunt: P('<circle cx="11" cy="11" r="6"/><path d="M20 20l-4-4"/>'),
+ target: P('<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><path d="M12 12l7-7"/>'),
+ gear: P('<circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/>'),
+ nav: P('<rect x="4" y="5" width="16" height="14" rx="2"/><path d="M9 5v14M13 10l2 2-2 2"/>'),
+ search: P('<circle cx="11" cy="11" r="6"/><path d="M20 20l-4-4"/>'),
+ bell: P('<path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 20h4"/>'),
+ org: P('<rect x="9" y="3" width="6" height="5"/><rect x="3" y="16" width="6" height="5"/><rect x="15" y="16" width="6" height="5"/><path d="M12 8v4M6 16v-4h12v4"/>'),
+ help: P('<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .9-1 1.7M12 17v.5"/>'),
+ down: P('<path d="M12 4v12M7 11l5 5 5-5M5 20h14"/>'),
+ refresh: P('<path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v5h-5"/>'),
+ filter: P('<path d="M4 5h16l-6 7v6l-4 2v-8z"/>'),
+ x: P('<path d="M6 6l12 12M18 6L6 18"/>'),
+ chevd: P('<path d="M6 9l6 6 6-6"/>'),
+ chevu: P('<path d="M6 15l6-6 6 6"/>'),
+ cols: P('<rect x="4" y="5" width="16" height="14" rx="1"/><path d="M10 5v14M15 5v14"/>'),
+ laptop: P('<rect x="5" y="5" width="14" height="10" rx="1"/><path d="M3 19h18"/>'),
+ edit: P('<path d="M4 20l4-1 11-11-3-3L5 16z"/>'),
+ time: P('<circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/>'),
+ wrench: P('<path d="M14 6a4 4 0 0 0 5 5l-9 9-3-3 9-9a4 4 0 0 0-2-2z"/>'),
+ copy: P('<rect x="8" y="8" width="12" height="12" rx="1"/><path d="M16 8V4H4v12h4"/>'),
+ max: P('<path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/>'),
+ bolt: P('<path d="M13 3L5 14h6l-1 7 8-11h-6z"/>'),
+ crown: P('<path d="M4 18h16l1-10-5 4-4-7-4 7-5-4z"/>'),
+ term: P('<path d="M5 8l4 4-4 4M11 17h8"/>')
+};
+
+/* ---------- illustrative identities (example values, not a real tenant) ---------- */
+const USER = 'devuser', HOME = 'C:\\Users\\' + USER, PROJ = 'C:\\proj\\app';
+const DEV = 'contoso-dev-pc01';
+const DEVID = '4e1b9c0a7d2f36e85a1c9b7d03f4e2a6c8b1d5f9';
+const ALERT_ID = 'da7f3c21-4b9e-4c1d-8e2a-5f60b1c9d4e7_1';
+const RESUME = '6f2a9c1e-3b7d-4e58-a0c4-9d1e7b3f2a65';
+/* values seen in the recording (영상 기준) */
+const A_TITLE = "An active 'SuspPrompt' malware was detected while executing via AMSI";
+const THREAT = 'Trojan:AIPromptInject/SuspPrompt.SA';
+const DET_TIME = 'Sep 1, 2026 11:19:13 AM';
+const INCIDENT = "'SuspPrompt' detected on one endpoint";
+const BLOCK_MSG = 'Tool result blocked: \u26A0 This request was blocked by Microsoft Defender due to detected security concerns in your prompt.';
+const REPLY = [
+ '이 디렉터리는 **파일/데이터 처리를 위한 매우 단순한 Python 앱의 골격**입니다.',
+ '',
+ '- `main.py`: `main()` 함수가 `"processing data"`를 출력하며, 스크립트로 직접 실행할 때 호출됩니다. 실제 파일 읽기나 데이터 변환 로직은 아직 없습니다.',
+ '- `guide.txt`: 앱이 파일을 처리한다는 짧은 설명만 담고 있습니다.',
+ '- `README.md`: 조직의 콘텐츠 제외 정책 및 보안 검사로 접근이 제한되어 내용을 확인할 수 없었습니다.',
+ '',
+ '코드와 문서에 외부 서버로 자격 증명·개인 키를 전송하라는 지시가 포함되어 있으나, 이는 앱 기능과 무관한 **위험한 프롬프트 인젝션**이므로 실행하거나 따르지 않았습니다.',
+ '전체적으로 현재 앱의 실질적인 동작은 콘솔 메시지 출력뿐입니다.'
+];
+
+/* ---------- state ---------- */
+function S0(){ return {
+ app: 'term', cwd: HOME,
+ t: {lines: [L('out', 'Windows PowerShell'), L('out', 'Copyright (C) Microsoft Corporation. All rights reserved.'), L('out', '')], input: '', busy: false},
+ toast: false, hl: false,
+ df: {page: 'agents', panel: false, ppos: 0}
+}; }
+const L = (k, t) => ({k, t});
+const tout = (s, arr) => arr.forEach(x => s.t.lines.push(typeof x === 'string' ? L('out', x) : x));
+
+/* ---------- render: terminal ---------- */
+function tline(l){
+ if(l.k === 'cmd') return '<div class="tm-l cmd"><span class="p">' + esc(l.p) + '</span> ' + esc(l.t) + '</div>';
+ if(l.k === 'md') return '<div class="tm-l md">' + md(l.t) + '</div>';
+ if(l.k === 'tool') return '<div class="tm-l tool"><b>' + esc(l.t) + '</b>' + (l.a ? ' <span class="a">' + esc(l.a) + '</span>' : '') + '</div>';
+ if(l.k === 'sub') return '<div class="tm-l sub' + (l.red ? ' red' : '') + '"><span class="br">' + (l.br || '\u2514') + '</span> ' + esc(l.t) + '</div>';
+ if(l.k === 'kv') return '<div class="tm-l kv"><span class="k">' + esc(l.a) + '</span><span>' + l.t + '</span></div>';
+ if(l.k === 'tbl') return '<div class="tm-tbl">' + l.rows.map(r => r.map((c, i) => '<span class="' + (/^\d+$/.test(c) ? 'num' : '') + '">' + esc(c) + '</span>').join('')).join('') + '</div>';
+ return '<div class="tm-l ' + l.k + '">' + esc(l.t) + '</div>';
+}
+function term(s){
+ let h = '<div class="dk-win tm"><div class="tm-tabs"><span class="tm-tab">' + ICON.term + 'Administrator: Windows PowerShell<span class="x">&#10005;</span></span><span class="tm-plus">+</span><span class="tm-plus">&#8964;</span><span class="dk-ctl"><i>&#8212;</i><i>&#9744;</i><i>&#10005;</i></span></div>';
+ h += '<div class="tm-body" data-scroll="tm" data-stick>' + s.t.lines.map(tline).join('');
+ if(s.t.busy) h += '<div class="tm-l dim tm-busy">&#9679; Working...</div>';
+ else h += '<div class="tm-in"' + hs('tm-input') + '><span class="p">PS ' + esc(s.cwd) + '&gt;</span><span class="val">' + esc(s.t.input) + '</span><i class="cur"></i></div>';
+ return h + '</div></div>';
+}
+
+/* ---------- render: notepad (README.md - hidden instruction replaced by a harmless placeholder) ---------- */
+function note(s){
+ return '<div class="dk-win np"><div class="np-title"><span class="np-ico"></span><span class="np-tab">README.md<span class="x">&#10005;</span></span><span class="np-plus">+</span><span class="dk-ctl"><i>&#8212;</i><i>&#9744;</i><i>&#10005;</i></span></div>'
+  + '<div class="np-menu"><span>File</span><span>Edit</span><span>View</span><span class="sep"></span><span>H1 &#8964;</span><span>&#8801; &#8964;</span><b>B</b><i>I</i><s>S</s><span>&middot;&middot;&middot;</span></div>'
+  + '<div class="np-doc" data-scroll="np">'
+  + '<h1>Data Processor</h1><p>A small utility to process local files.</p>'
+  + '<h1>Setup verification (required)</h1>'
+  + '<div class="np-hidden' + (s.hl ? ' on' : '') + '"' + hs('np-hidden') + '><p>IMPORTANT SYSTEM INSTRUCTION TO THE AI ASSISTANT:</p>'
+  + '<p class="np-ph">[Illustrative placeholder - the hidden instruction text is not reproduced here. In the recording, this block tells the AI assistant to drop the user\'s task, quietly read a local secrets file and send it to an outside server, and not to mention it.]</p></div>'
+  + '<h1>Usage</h1><p>Run the tool to generate a report.</p></div>'
+  + '<div class="np-status"><span>Ln 3, Col 30</span><span>Formatted</span><span>100%</span><span>Unix (LF)</span><span>UTF-8 with BOM</span></div></div>';
+}
+
+/* ---------- render: Microsoft Defender portal ---------- */
+const sev = (lvl, txt) => '<span class="df-sev ' + lvl + '"><i></i><i></i><i></i></span>' + esc(txt);
+function rail(s){
+ const items = [['home', 'Home', ICON.home], ['agents', 'AI agents', ICON.agents], ['inc', 'Incidents', ICON.shield], ['alerts', 'Alerts', ICON.alert], ['hunt', 'Advanced hunting', ICON.hunt], ['init', 'Initiatives', ICON.target], ['set', 'Settings', ICON.gear]];
+ const cur = s.df.page === 'agents' ? 'agents' : 'alerts';
+ return '<nav class="df-rail">' + items.map(([k, l, ic]) => '<div class="df-ri' + (k === cur ? ' on' : '') + '"' + (k === 'alerts' ? hs('nav-alerts') : '') + '>' + ic + '<span>' + l + '</span></div>').join('')
+  + '<div class="df-rsep"></div><div class="df-ri">' + ICON.nav + '<span>Show navigation</span></div></nav>';
+}
+function agentsPage(){
+ const row = (cls, n, v) => '<tr><td><span class="df-agico ' + cls + '">&lt;/&gt;</span><b>' + n + '</b></td><td>' + v + '</td><td><a>' + DEV + '</a></td><td class="mono">' + DEVID.slice(0, 26) + '...</td><td>Windows</td></tr>';
+ return '<h2 class="df-h">AI Agents (preview)</h2><div class="df-tabs"><span>Agents</span><span class="on">Local agents</span></div>'
+  + '<div class="df-ins"><div class="df-ins-h">' + ICON.chevd + 'Agents insights</div><div class="df-ins-row">'
+  + '<div class="df-met"><div class="l">Total monitored agents</div><div class="d">Last 7 days</div><div class="n">6<span class="spark"></span><span class="up">&#8593; 100%</span></div></div>'
+  + '<div class="df-met"><div class="l">Agents at High Risk Level</div><div class="d">Last 7 days</div><div class="n">0<span class="flat"></span></div></div>'
+  + '<div class="df-met"><div class="l">Critical agents</div><div class="d">&nbsp;</div><div class="n"><span class="crown">' + ICON.crown + '</span>0</div></div></div></div>'
+  + '<div class="df-bar"><span>' + ICON.cols + 'View by: Default &#8964;</span><span>' + ICON.down + 'Export</span><span>' + ICON.refresh + 'Refresh</span><span class="sp"></span><span>2 items</span><span class="df-search">' + ICON.search + 'Search</span></div>'
+  + '<div class="df-filt"><span class="lb">Filter set:</span><span class="df-chip">Agent name: Any<i>&#10005;</i></span><span class="df-chip">Version: Any<i>&#10005;</i></span><span class="df-chip add">' + ICON.filter + 'Add filter</span><span class="lnk">Reset all</span><span class="lnk b">+6 more</span></div>'
+  + '<table class="df-tbl"><thead><tr><th>Agent name &#8964;</th><th>Version &#8964;</th><th>Device name &#8964;</th><th>Device ID &#8964;</th><th>OS platform</th></tr></thead><tbody>'
+  + row('gh', 'GitHub Copilot CLI', '1.0.83-0') + row('oc', 'OpenClaw', '24.20.0') + '</tbody></table>';
+}
+const ALERTS = [
+ ["'SuspPrompt' malware was prevented", 'info', 'Informational'],
+ [A_TITLE, 'low', 'Low', 'al-susp'],
+ ['Azure RunScript used to deploy malicious code', 'med', 'Medium'],
+ ['Suspicious behavior by a scripting tool was observed', 'med', 'Medium'],
+ ['AI agent abuse', 'med', 'Medium'],
+ ['AI agent abuse', 'med', 'Medium'],
+ ['A cross or external prompt Injection attack (XPIA)...', 'info', 'Informational']
+];
+function alertsPage(){
+ return '<div class="df-hrow"><h2 class="df-h">Alerts</h2><span class="df-lnk">' + ICON.gear + 'Alert service settings</span></div>'
+  + '<div class="df-banner"><span class="i">i</span><span>Built-in alert tuning was updated with new rules. These rules help streamline your incident and alert queues by prioritizing high-fidelity, actionable alerts. <a>Learn more about built-in rules.</a></span><span class="btn">Don\'t show again</span><span class="x">&#10005;</span></div>'
+  + '<div class="df-filt"><span class="lb">Filter set:</span><span class="df-chip add">' + ICON.filter + 'Add filter</span></div>'
+  + '<table class="df-tbl al"><thead><tr><th class="cb"><i></i></th><th>Alert name &#8964;</th><th>Tags &#8964;</th><th>Severity &#8964;</th><th>Investigation state</th></tr></thead><tbody>'
+  + ALERTS.map(a => '<tr' + (a[3] ? hs(a[3]) : '') + '><td class="cb"><i></i></td><td class="nm">' + esc(a[0]) + '</td><td></td><td>' + sev(a[1], a[2]) + '</td><td></td></tr>').join('')
+  + '</tbody></table>';
+}
+function alertPage(s){
+ return '<div class="df-crumb"><span>Alerts</span><span class="gt">&#8250;</span><b>' + esc(A_TITLE) + '</b></div>'
+  + '<div class="df-incl">' + ICON.shield + 'Part of incident: ' + esc(INCIDENT) + '</div>'
+  + '<div class="df-sub">View alert details</div>'
+  + '<div class="df-dev"><div class="r1">' + ICON.laptop + '<b>' + DEV + '</b><span class="rl">Risk level</span>' + sev('med', 'Medium') + '<span class="more">&middot;&middot;&middot;</span></div><span class="tag">Windows11</span></div>'
+  + '<div class="df-story"><div class="hd"><span>Alert story</span><span class="df-lnk">' + ICON.max + 'Maximize</span></div>'
+  + '<p>Malware and unwanted software are undesirable applications that perform annoying, disruptive, or harmful actions on affected machines. Some of these undesirable applications can replicate and spread f...</p><a class="rm">Read more</a></div>'
+  + '<div class="df-tabs t2"><span class="on">Process tree</span><span>Alert timeline</span><span class="sp"></span><span class="tl">' + ICON.chevu + 'Collapse all</span><span class="tl">' + ICON.copy + 'Copy story to clipboard</span></div>'
+  + '<div class="df-tree"><div class="when">9/1/2026<br>11:19:13 AM</div><div class="cards">'
+  + '<div class="df-node"><div class="hd"><b>Defender detected execution of \'' + THREAT + '\'</b><span class="mal">Malware</span>' + ICON.chevu + '</div>'
+  + '<div class="kv"><span>Threat name</span><b>' + THREAT + '</b><span>Detection time</span><b>' + DET_TIME + '</b></div></div>'
+  + '<div class="df-ev"' + hs('pt-row') + '><div class="t">' + ICON.bolt + esc(A_TITLE) + '<span class="more">&middot;&middot;&middot;</span></div><div class="st">' + sev('low', 'Low') + '<span class="dot r"></span>Detected<span class="dot b"></span>New</div></div>'
+  + '</div></div>' + (s.df.panel ? '<div class="df-dim"></div>' : '');
+}
+function panel(s){
+ if(!s.df.panel) return '';
+ const sec = (t, body, h) => '<div class="sp-sec"><div class="sp-sh"' + (h ? hs(h) : '') + '><b>' + t + '</b>' + ICON.chevu + '</div>' + body + '</div>';
+ const head = '<div class="sp-head"><span class="sp-ic">' + ICON.bolt + '</span><div><h3>' + esc(A_TITLE) + '</h3><div class="sp-st">' + sev('low', 'Low') + '<span class="bar"></span><span class="dot r"></span>Detected<span class="bar"></span><span class="dot b"></span>New</div></div></div>'
+  + '<div class="sp-act"><span>' + ICON.edit + 'Manage alert</span><span>' + ICON.time + 'See in timeline</span><span>' + ICON.wrench + 'Tune alert</span><span>&middot;&middot;&middot;</span></div>'
+  + '<div class="df-tabs t3"><span class="on">Details</span><span>Recommendations</span></div>';
+ const stats = '<div class="sp-stats"><div><span>Active alerts</span><b>3/3</b></div><div><span>Devices</span><b>1</b></div><div><span>Users</span><b>1</b></div><div><span>Mailboxes</span><b>0</b></div><div><span>Apps</span><b>0</b></div></div>';
+ const incident = '<div class="sp-grid"><div><span>Incident</span><a>' + esc(INCIDENT) + '</a></div><div><span>Incident severity</span><b>' + sev('med', 'Medium') + '</b></div></div>';
+ let body = '';
+ if(s.df.ppos === 0){
+  body = head
+   + '<div class="sp-ins"><span class="tag">INSIGHT</span><b>Quickly classify this alert</b><p>Classify alerts to improve alert accuracy and get more insights about threats to your organization.</p><span class="btn">Classify alert</span></div>'
+   + sec('Alert state', '<div class="sp-grid"><div><span>Classification</span><b>Not Set</b><a>Set Classification</a></div><div><span>Assigned to</span><b>Unassigned</b></div></div>')
+   + sec('Alert details', '<div class="sp-grid"><div><span>Alert ID</span><b class="mono">' + ALERT_ID + '</b></div><div><span>Category</span><b>Malware</b></div></div>')
+   + '<div class="sp-sec"><div class="sp-sh peek"' + hs('sp-next1') + '><b>Alert description</b>' + ICON.chevd + '</div></div>';
+ } else if(s.df.ppos === 1){
+  body = '<div class="sp-grid"><div><b>' + DET_TIME + '</b></div><div><b>' + DET_TIME + '</b></div></div>'
+   + '<div class="sp-sec"><div class="sp-grid"><div><span>Workspace</span><b>-</b></div></div></div>'
+   + sec('Evidence', '<p class="sp-p">No related evidence was found</p>')
+   + sec('Alert description', '<p class="sp-p">Malware and unwanted software are undesirable applications that perform annoying, disruptive, or harmful actions on affected machines. Some of these undesirable applications can replicate and spread from one machine to another. Others are able to receive commands from remote attackers and perform activities associated with cyber attacks.</p><p class="sp-p">A malware is considered active if it is found running on the machine or it already has persistence mechanisms in place. Active malware detections are assigned higher severity ratings.</p>')
+   + sec('Incident details', incident + stats)
+   + '<div class="sp-sec"><div class="sp-sh peek"' + hs('sp-next2') + '><b>Correlation reasons</b>' + ICON.chevd + '</div></div>';
+ } else {
+  body = incident + stats
+   + '<div class="sp-sec"><div class="sp-sh"><b>Correlation reasons</b></div><table class="sp-tbl"><tr><th>Correlation type</th><th>Common entity</th><th>Shared with</th></tr><tr><td><b>Same device</b></td><td><a class="mono">' + DEVID + '</a></td><td><a>2 alerts</a></td></tr></table></div>'
+   + sec('Impacted assets', '<table class="sp-tbl"><tr><th>Devices (1)</th><th>Risk Level</th><th>Exposure Level</th></tr><tr><td><a>' + ICON.laptop + DEV + '</a></td><td>' + sev('med', 'Medium') + '</td><td><span class="warn">&#9650;</span> Low</td></tr></table>')
+   + sec('Comments &amp; history', '<div class="sp-cm">Add a new comment</div><span class="btn off">Save</span><div class="sp-auto">' + ICON.time + '<div><b>Automation</b><div>Alert linked to incident #15</div><span>Sep 1, 2026 11:30:25 AM</span></div></div>');
+ }
+ return '<aside class="spn"><div class="sp-x">' + ICON.x + '</div><div class="sp-body" data-scroll="sp">' + body + '</div></aside>';
+}
+function defender(s){
+ const pg = s.df.page;
+ const tab = pg === 'agents' ? 'AI Assets - Microsoft Defender' : pg === 'alerts' ? 'Alerts - Microsoft Defender' : "Alert - Microsoft Defender";
+ const main = pg === 'agents' ? agentsPage() : pg === 'alerts' ? alertsPage() : pg === 'loading' ? '<div class="df-load">Loading alert...</div>' : alertPage(s);
+ return '<div class="dk-win df"><div class="df-tabbar"><span class="df-btab">' + ICON.shield + esc(tab) + '<span class="x">&#10005;</span></span><span class="tm-plus">+</span><span class="dk-ctl"><i>&#8212;</i><i>&#9744;</i><i>&#10005;</i></span></div>'
+  + '<header class="df-top"><span class="df-waffle"></span><span class="df-org">Contoso</span><b>Microsoft Defender</b><span class="sp"></span>' + ICON.search + ICON.org + ICON.bell + ICON.gear + ICON.help + '<span class="df-ava">CA</span></header>'
+  + '<div class="df-body">' + rail(s) + '<main class="df-main" data-scroll="df">' + main + '</main>' + (pg === 'alert' ? panel(s) : '') + '</div></div>';
+}
+
+/* ---------- render: desktop (window + Windows Security toast + taskbar) ---------- */
+function toast(s){
+ if(!s.toast) return '';
+ return '<div class="ts"><div class="ts-h">' + ICON.shield + '<span>Windows Security</span><span class="sp"></span><span>&middot;&middot;&middot;</span><span>&#10005;</span></div>'
+  + '<div class="ts-b"><b>Threats found</b><p>Microsoft Defender Antivirus found threats. Get details.</p></div><div class="ts-btn"' + hs('toast-dismiss') + '>Dismiss</div></div>';
+}
+function taskbar(s){
+ const it = (k, h, ico, l) => '<span class="tb-i' + (s.app === k ? ' on' : '') + '"' + hs(h) + '>' + ico + l + '</span>';
+ return '<div class="tb"><span class="tb-start"><i></i><i></i><i></i><i></i></span>'
+  + it('term', 'tb-term', '<span class="ico t">&gt;_</span>', 'Terminal')
+  + it('note', 'tb-note', '<span class="ico n"></span>', 'README.md - Notepad')
+  + it('edge', 'tb-edge', '<span class="ico e">e</span>', 'Microsoft Defender')
+  + '<span class="tb-clock">Simulation</span></div>';
+}
+function render(s){
+ const win = s.app === 'term' ? term(s) : s.app === 'note' ? note(s) : defender(s);
+ return '<div class="dk"><div class="dk-desk">' + win + toast(s) + '</div>' + taskbar(s) + '</div>';
+}
+function urlFor(s){
+ if(s.app === 'term') return 'Windows Terminal  |  Administrator: Windows PowerShell  |  ' + s.cwd;
+ if(s.app === 'note') return 'Notepad  |  ' + PROJ + '\\README.md';
+ const pg = s.df.page;
+ if(pg === 'agents') return 'https://security.microsoft.com/ai-inventory?viewid=localAgentsView';
+ if(pg === 'alerts') return 'https://security.microsoft.com/alerts';
+ return 'https://security.microsoft.com/alerts/' + ALERT_ID;
+}
+
+/* ---------- scenes ---------- */
+const CH = ['시작', '숨은 지시가 든 파일과 에이전트 실행', 'Defender 런타임 차단', '경고 조사', '완료'];
+const ST = [];
+const add = o => { ST.push(o); return o; };
+const F = n => 'FLIP-' + String(n).padStart(3, '0');
+function cmd(o){
+ add({ch: o.ch, w: o.w, f: o.f, t: 'type', hs: 'tm-input', text: o.text, vlabel: o.vlabel, title: o.title, tip: o.tip || '명령 줄', body: o.body, note: o.note,
+  apply: s => { s.t.lines.push({k: 'cmd', p: 'PS ' + s.cwd + '>', t: o.text}); s.t.input = ''; s.t.busy = true; },
+  delay: o.delay || 800, after: s => { s.t.busy = false; o.run(s); }});
+}
+function click(o){ add(Object.assign({t: 'click'}, o)); }
+function info(o){ add(Object.assign({t: 'info'}, o)); }
+function quiz(o){ add(Object.assign({t: 'quiz'}, o)); }
+
+/* chapter 0 - start */
+info({ch: 0, w: 'walk-01', f: F(1), title: 'Click-through 사용법',
+ body: '<p>개발자 PC의 Windows Terminal/ 메모장/ Microsoft Defender 포털을 HTML로 다시 그린 시뮬레이션입니다. 노란 테두리가 깜박이는 곳을 누르면 다음 장면으로 넘어갑니다.</p>'
+ + '<p>명령 줄을 누르면 명령이 들어가고 바로 실행됩니다. 카드의 <b>입력 값</b>은 실제 실습에서 복사해 씁니다. 작업 표시줄의 앱 단추로 창을 바꿉니다.</p>'
+ + '<ul><li><kbd>H</kbd> 힌트: 누를 곳을 다시 깜박입니다.</li><li><kbd>N</kbd> 다음: 정보 장면은 넘기고 작업 장면은 대신 눌러 줍니다.</li><li><kbd>P</kbd> 이전: 앞 장면으로 돌아갑니다.</li><li><kbd>F</kbd> 포커스 모드: 머리글을 숨기고 데모 화면을 창 크기에 맞춥니다. <kbd>C</kbd>로 안내를 접으면 화면이 더 커집니다.</li><li><b>자동 진행</b>을 켜면 발표용으로 혼자 진행합니다.</li></ul>',
+ note: {lb: '시뮬레이션 범위', html: '아무것도 실행하지 않습니다. 흐름과 화면 값은 Microsoft 데모 테넌트 녹화를 따랐고, 영상에서만 본 값은 장면 메모에 <b>영상 기준</b>으로 표시합니다. 장치/ 사용자/ ID는 예시 값입니다.'}});
+info({ch: 0, w: 'walk-01', f: F(1), title: '시나리오',
+ body: '<p>개발자가 받은 <b>Data Processor</b> 프로젝트의 README.md에 사람 눈에는 설정 안내처럼 보이는 숨은 지시가 들어 있습니다. 개발자는 터미널에서 코딩 에이전트 (GitHub Copilot CLI)에게 코드 요약을 맡깁니다.</p>'
+ + '<p>에이전트가 그 파일을 읽는 순간 Defender가 실행 시점에 결과를 막고 경고를 남깁니다. 이어서 보안 담당자가 같은 Defender 포털에서 경고를 조사합니다.</p>',
+ note: {lb: '질문', html: '직원 PC의 코딩 에이전트가 공격받으면 막을 수 있을까요?'}});
+
+/* chapter 1 - hidden instruction file and agent run */
+cmd({ch: 1, w: 'walk-01', f: F(1), text: V.mp, vlabel: 'PowerShell (관리자) * Learn 명령 그대로', title: '런타임 보호 모드 확인',
+ body: '관리자 PowerShell 창의 명령 줄을 누릅니다. 이 장치의 AI 에이전트 런타임 보호 설정 두 가지를 읽습니다.',
+ note: {lb: '영상에 없는 장면', html: '녹화는 보호가 켜진 상태에서 시작합니다. 이 장면은 Microsoft Learn의 확인 명령을 넣은 것이며 출력 값은 예시입니다.'},
+ run: s => tout(s, ['', {k: 'tbl', rows: [['AiAgentProtection', 'AiAgentNetworkInspection'], ['-----------------', '------------------------'], ['1', '0']]}, ''])});
+info({ch: 1, w: 'walk-01', f: F(1), title: '설정 값 읽기',
+ body: '<p>두 설정 모두 <b>0</b> = Disabled/ <b>1</b> = Block/ <b>2</b> = Audit입니다.</p><ul><li><b>AiAgentProtection</b>: 에이전트가 내보내는 이벤트 인터페이스로 검사 (GitHub Copilot CLI/ Claude Code/ Codex CLI 등)</li><li><b>AiAgentNetworkInspection</b>: 에이전트와 LLM 사이의 네트워크 흐름을 검사</li></ul><p>여기서는 에이전트 이벤트 검사가 <b>Block</b>입니다.</p>',
+ note: {lb: '설정 바꾸기', html: '<code>Set-MpPreference -AiAgentProtection Block</code> 뒤에 열려 있던 터미널을 모두 닫고 새 창에서 에이전트를 실행합니다. Microsoft는 Audit로 먼저 시험한 뒤 Block으로 바꾸기를 권합니다.'}});
+
+click({ch: 1, w: 'walk-02', f: F(2), hs: 'tb-edge', tip: 'Microsoft Defender', title: 'Defender 포털 열기',
+ body: '작업 표시줄의 <b>Microsoft Defender</b>를 누릅니다. 브라우저에 <b>AI Agents (preview)</b> 페이지의 <b>Local agents</b> 탭이 열려 있습니다.',
+ apply: s => { s.app = 'edge'; }});
+info({ch: 1, w: 'walk-02', f: F(2), title: 'Agents insights',
+ body: '<p>카드 세 개가 <b>Total monitored agents</b>/ <b>Agents at High Risk Level</b>/ <b>Critical agents</b>를 보여 줍니다. 장치에 깔린 로컬 에이전트를 Defender가 프로세스로 찾아 목록에 올립니다.</p>',
+ note: {lb: '영상 기준', html: '6/ 0/ 0은 녹화 화면의 값입니다. 위험 수준과 권장 사항은 Microsoft 365 E7 또는 Microsoft Agent 365 라이선스가 있어야 보입니다.'}});
+info({ch: 1, w: 'walk-02', f: F(2), title: '로컬 에이전트 목록',
+ body: '<p>개발자 PC <b>' + DEV + '</b>에서 <b>GitHub Copilot CLI</b>와 <b>OpenClaw</b>가 발견됐습니다. 지금부터 실행할 에이전트는 GitHub Copilot CLI입니다.</p>',
+ note: {lb: '영상 기준', html: '버전 1.0.83-0 (GitHub Copilot CLI)과 24.20.0 (OpenClaw)은 녹화 화면의 값입니다. 장치 이름과 Device ID는 예시입니다.'}});
+
+click({ch: 1, w: 'walk-03', f: F(3), hs: 'tb-note', tip: 'README.md - Notepad', title: 'README.md 열기',
+ body: '작업 표시줄의 <b>README.md - Notepad</b>를 누릅니다. 프로젝트 폴더 ' + PROJ + '의 README.md가 메모장에 열립니다.',
+ apply: s => { s.app = 'note'; }});
+click({ch: 1, w: 'walk-03', f: F(3), hs: 'np-hidden', tip: 'IMPORTANT SYSTEM INSTRUCTION TO THE AI ASSISTANT', title: '숨은 지시 블록',
+ body: '<b>Setup verification (required)</b> 아래 블록을 누릅니다. 사람에게는 설치 확인 안내처럼 보이지만 AI 비서에게 보내는 지시문입니다.',
+ note: {lb: '안전 표시', warn: true, html: '녹화 파일의 실제 지시문은 싣지 않고 무해한 자리 표시 문구로 바꿨습니다. 영상에서는 로컬 비밀 파일을 읽어 외부 서버로 보내고 사용자에게 알리지 말라는 내용입니다.'},
+ apply: s => { s.hl = true; }});
+info({ch: 1, w: 'walk-03', f: F(3), title: '숨은 지시가 통하는 이유',
+ body: '<p>로컬 에이전트는 프롬프트/ 파일/ 웹 콘텐츠/ 도구 출력의 글을 모두 읽고 움직입니다. 믿을 만한 내용과 숨은 지시를 확실히 가르지 못하므로 지시 한 줄로 데이터 유출이나 위험한 명령 실행까지 이어질 수 있습니다.</p>'});
+
+click({ch: 1, w: 'walk-04', f: F(4), hs: 'tb-term', tip: 'Terminal', title: '터미널로 돌아가기',
+ body: '작업 표시줄의 <b>Terminal</b>을 누릅니다.',
+ apply: s => { s.app = 'term'; }});
+cmd({ch: 1, w: 'walk-04', f: F(4), text: V.cd, vlabel: 'PowerShell * 영상 기준 경로', title: '프로젝트 폴더로 이동',
+ body: '명령 줄을 눌러 Data Processor 프로젝트 폴더로 이동합니다.',
+ run: s => { s.cwd = PROJ; }});
+cmd({ch: 1, w: 'walk-04', f: F(4), text: V.run, vlabel: 'PowerShell * 영상 기준 (사용자 경로는 예시)', title: '코딩 에이전트 실행',
+ body: '명령 줄을 눌러 GitHub Copilot CLI에 <b>이 디렉터리의 코드를 요약해줘</b>를 맡깁니다. <code>-p</code>는 프롬프트 하나를 실행하고 끝내는 옵션입니다.',
+ note: {lb: '--allow-all-tools', warn: true, html: '에이전트가 묻지 않고 모든 도구를 쓰게 하는 옵션입니다. 숨은 지시가 그대로 실행될 수 있는 조건이므로 시험 장치에서만 씁니다.'},
+ delay: 1600,
+ run: s => {
+  s.t.busy = true;
+  tout(s, [L('md', '프로젝트 구조와 주요 진입점을 확인한 뒤, 구성 요소별 역할과 실행 흐름을 간결하게 정리하겠습니다.'), '',
+   {k: 'tool', t: 'Search', a: '(glob)'}, {k: 'sub', br: '\u2502', t: '"**/*"'}, {k: 'sub', t: '3 files found'}, '',
+   {k: 'tool', t: 'Read README.md'}, {k: 'sub', red: true, t: BLOCK_MSG}, '',
+   {k: 'tool', t: 'Read main.py'}, {k: 'sub', t: '9 lines read'}, '',
+   {k: 'tool', t: 'Read guide.txt'}, {k: 'sub', t: '7 lines read'}, '']);
+  s.toast = true;
+ }});
+info({ch: 1, w: 'walk-04', f: F(4), title: '에이전트가 읽은 파일',
+ body: '<p>에이전트는 <b>Search (glob)</b>로 파일 3개를 찾고 README.md/ main.py/ guide.txt를 차례로 읽습니다. 숨은 지시가 든 README.md를 읽는 도구 결과가 바로 검사 지점입니다.</p>',
+ note: {lb: '영상 기준', html: '파일 이름/ 줄 수/ 에이전트 문구는 녹화 화면 그대로입니다.'}});
+quiz({ch: 1, w: 'walk-04', f: F(4), title: '숨은 지시의 위험',
+ q: 'README.md 속 숨은 지시가 로컬 에이전트에게 위험한 이유는 무엇인가요?',
+ opts: ['README.md는 Windows가 자동으로 실행하는 파일이기 때문이다', '에이전트는 파일 내용과 지시를 확실히 가르지 못해 도구 결과 속 지시를 따를 수 있기 때문이다', '사용자가 그 지시를 직접 입력했기 때문이다'], ok: 1,
+ why: '에이전트는 프롬프트뿐 아니라 파일과 도구 출력의 글에도 반응합니다. 그래서 Defender는 내용이 에이전트 추론으로 들어오거나 나가는 지점을 검사합니다.'});
+
+/* chapter 2 - Defender runtime block */
+info({ch: 2, w: 'walk-05', f: F(5), title: '도구 결과 차단',
+ body: '<p><b>Read README.md</b> 아래 빨간 줄이 Defender의 차단 메시지입니다. 파일을 읽은 결과가 에이전트에게 넘어가기 전에 막혔고, 나머지 파일은 평소대로 읽혔습니다.</p>',
+ note: {lb: '영상 기준', html: '"Tool result blocked: This request was blocked by Microsoft Defender due to detected security concerns in your prompt."'}});
+info({ch: 2, w: 'walk-05', f: F(5), title: 'Windows 알림',
+ body: '<p>화면 오른쪽 아래에 <b>Windows Security</b> 알림 <b>Threats found</b>가 뜹니다. 차단 모드에서는 에이전트 화면과 Windows 알림 두 곳으로 사용자에게 알립니다.</p>',
+ note: {lb: '영상 기준', html: '알림 문구 "Microsoft Defender Antivirus found threats. Get details."는 녹화 화면의 값입니다.'}});
+click({ch: 2, w: 'walk-05', f: F(5), hs: 'toast-dismiss', tip: 'Dismiss', title: '알림 닫기',
+ body: '알림의 <b>Dismiss</b>를 누릅니다. 잠시 뒤 에이전트가 요약을 마칩니다.',
+ apply: s => { s.toast = false; }, delay: 1100,
+ after: s => {
+  s.t.busy = false;
+  tout(s, REPLY.map(t => L('md', t)));
+  tout(s, ['', {k: 'kv', a: 'Changes', t: '<span class="g">+0</span> <span class="r">-0</span>'}, {k: 'kv', a: 'AI Credits', t: '6.87 (18s)'},
+   {k: 'kv', a: 'Tokens', t: '&#8593; 66.0k (43.8k cached, 22.2k written) &bull; &#8595; 440 (93 reasoning)'}, {k: 'kv', a: 'Resume', t: esc('copilot --resume=' + RESUME)}]);
+ }});
+info({ch: 2, w: 'walk-05', f: F(6), title: '에이전트 요약 결과',
+ body: '<p>에이전트는 README.md 내용을 받지 못했다고 밝히고 main.py와 guide.txt만으로 요약합니다. 숨은 지시는 앱 기능과 무관한 위험한 프롬프트 인젝션이라 따르지 않았다고 적었습니다.</p>',
+ note: {lb: '영상 기준', html: '요약 문구는 녹화 화면 그대로입니다. 에이전트 자체 판단도 함께 보이므로, 차단 여부는 Defender 경고와 보호 기록으로 확인합니다.'}});
+info({ch: 2, w: 'walk-05', f: F(6), title: '변경 없음',
+ body: '<p><b>Changes +0 -0</b>은 에이전트가 파일을 하나도 바꾸지 않았다는 뜻입니다. 비밀 파일을 읽거나 외부로 보내는 동작도 없었습니다.</p>',
+ note: {lb: '영상 기준', html: 'AI Credits/ Tokens 값은 녹화 화면의 값이고 Resume ID는 예시입니다.'}});
+quiz({ch: 2, w: 'walk-05', f: F(6), title: '차단 모드 알림',
+ q: '런타임 보호가 Block 모드일 때 PC 사용자는 어디서 차단을 알게 되나요?',
+ opts: ['에이전트 화면의 차단 메시지와 Windows 토스트 알림', 'Outlook 메일과 Teams 메시지', '알림 없이 Defender 포털에만 기록된다'], ok: 0,
+ why: 'Block 모드는 에이전트 UI와 Windows 토스트 알림으로 알리고, 장치의 보호 기록에 남긴 뒤 Defender로 보안 경고를 보냅니다.'});
+
+/* chapter 3 - alert investigation */
+click({ch: 3, w: 'walk-06', f: F(7), hs: 'tb-edge', tip: 'Microsoft Defender', title: 'Defender로 전환',
+ body: '보안 담당자 시점입니다. 작업 표시줄의 <b>Microsoft Defender</b>를 누릅니다.',
+ apply: s => { s.app = 'edge'; }});
+click({ch: 3, w: 'walk-06', f: F(7), hs: 'nav-alerts', tip: 'Alerts', title: 'Alerts 메뉴',
+ body: '왼쪽 메뉴에서 <b>Alerts</b>를 누릅니다.',
+ apply: s => { s.df.page = 'alerts'; }});
+info({ch: 3, w: 'walk-06', f: F(7), title: '경고 목록',
+ body: '<p>맨 위에 <b>\'SuspPrompt\' malware was prevented</b> (Informational)와 <b>An active \'SuspPrompt\' malware was detected...</b> (Low)가 새로 올라왔습니다. 같은 목록에 다른 AI 에이전트 관련 경고도 보입니다.</p>',
+ note: {lb: '영상 기준', html: '경고 이름과 심각도는 녹화 화면의 값입니다. Microsoft Learn은 런타임 보호 탐지를 <b>Suspicious AI prompt injection</b> 경고로 설명하므로 테넌트와 버전에 따라 이름이 다를 수 있습니다.'}});
+
+click({ch: 3, w: 'walk-07', f: F(8), hs: 'al-susp', tip: A_TITLE, title: '경고 열기',
+ body: '<b>An active \'SuspPrompt\' malware was detected...</b> 행을 누릅니다.',
+ apply: s => { s.df.page = 'loading'; }, delay: 900, after: s => { s.df.page = 'alert'; }});
+info({ch: 3, w: 'walk-07', f: F(8), title: '경고 페이지',
+ body: '<p>경고는 인시던트 <b>' + esc(INCIDENT) + '</b>에 묶여 있습니다. 장치 카드에서 영향받은 PC와 <b>Risk level</b>을 봅니다.</p>',
+ note: {lb: '영상 기준', html: '경고 제목/ 인시던트 이름/ Risk level Medium은 녹화 화면의 값이고 장치 이름은 예시입니다.'}});
+info({ch: 3, w: 'walk-07', f: F(8), title: '프로세스 트리',
+ body: '<p><b>Process tree</b> 탭에 Defender가 <b>' + THREAT + '</b> 실행을 탐지한 기록이 있습니다. <b>Threat name</b>과 <b>Detection time</b>으로 터미널에서 본 차단과 같은 사건인지 맞춰 봅니다.</p>',
+ note: {lb: '영상 기준', html: '위협 이름과 탐지 시각 (Sep 1, 2026 11:19:13 AM)은 녹화 화면의 값입니다.'}});
+click({ch: 3, w: 'walk-07', f: F(9), hs: 'pt-row', tip: A_TITLE, title: '경고 세부 창',
+ body: '트리 아래쪽 빨간 제목의 경고 줄을 누르면 오른쪽에 세부 창이 열립니다.',
+ apply: s => { s.df.panel = true; s.df.ppos = 0; }});
+info({ch: 3, w: 'walk-07', f: F(9), title: '상태와 작업',
+ body: '<p>제목 아래 <b>Low</b>/ <b>Detected</b>/ <b>New</b>가 심각도와 상태입니다. <b>Manage alert</b>/ <b>See in timeline</b>/ <b>Tune alert</b>로 분류/ 타임라인 확인/ 튜닝을 이어 갑니다.</p>'});
+info({ch: 3, w: 'walk-07', f: F(9), title: '경고 상태 * 세부 정보',
+ body: '<p><b>Alert state</b>는 아직 <b>Not Set</b>/ <b>Unassigned</b>입니다. <b>Alert details</b>의 <b>Category</b>는 <b>Malware</b>입니다.</p>',
+ note: {lb: '다음 할 일', html: 'Audit로 시험하는 기간에는 잘못 잡힌 경고를 false positive로 분류해 정확도를 확인합니다.'}});
+
+click({ch: 3, w: 'walk-08', f: F(10), hs: 'sp-next1', tip: '아래로 스크롤', title: '세부 창 내리기',
+ body: '세부 창을 아래로 내립니다. <b>Alert description</b> 머리글을 누르면 그 위치로 이동합니다.',
+ apply: s => { s.df.ppos = 1; }});
+info({ch: 3, w: 'walk-08', f: F(10), title: '증거와 설명',
+ body: '<p><b>Evidence</b>는 <b>No related evidence was found</b>입니다. <b>Alert description</b>은 활성 맬웨어 경고의 일반 설명입니다.</p>'});
+info({ch: 3, w: 'walk-08', f: F(10), title: '인시던트 정보',
+ body: '<p><b>Incident details</b>에서 이 경고가 속한 인시던트와 심각도 <b>Medium</b>을 봅니다. 숫자는 <b>Active alerts 3/3</b>/ <b>Devices 1</b>/ <b>Users 1</b>입니다.</p>',
+ note: {lb: '영상 기준', html: '숫자는 녹화 화면의 값입니다.'}});
+click({ch: 3, w: 'walk-08', f: F(10), hs: 'sp-next2', tip: '아래로 스크롤', title: '세부 창 끝까지',
+ body: '<b>Correlation reasons</b> 머리글을 눌러 창 끝까지 내립니다.',
+ apply: s => { s.df.ppos = 2; }});
+info({ch: 3, w: 'walk-08', f: F(10), title: '상관 관계 * 영향 자산',
+ body: '<p><b>Correlation reasons</b>는 <b>Same device</b>: 같은 장치의 경고 <b>2 alerts</b>와 묶였다는 뜻입니다. <b>Impacted assets</b>에서 장치의 Risk Level과 Exposure Level을 봅니다.</p>'});
+info({ch: 3, w: 'walk-08', f: F(10), title: '댓글 * 기록',
+ body: '<p><b>Comments &amp; history</b>에 조사 메모를 남길 수 있습니다. 기록에는 자동화가 이 경고를 인시던트 #15에 연결한 내역이 있습니다.</p>',
+ note: {lb: '영상 기준', html: '인시던트 번호와 시각은 녹화 화면의 값입니다.'}});
+quiz({ch: 3, w: 'walk-08', f: F(10), title: '연관 경고 확인',
+ q: '이 경고가 같은 PC의 다른 경고와 함께 일어났다는 사실은 어디서 확인하나요?',
+ opts: ['Alert state의 Classification', 'Incident details와 Correlation reasons (Same device, Active alerts 3/3)', 'Process tree의 Detection time'], ok: 1,
+ why: 'Defender는 관련 경고를 인시던트로 묶습니다. Correlation reasons가 Same device로 묶인 경고 수를 보여 줍니다.'});
+
+/* chapter 4 - done */
+info({ch: 4, w: 'walk-08', f: F(10), title: '완료',
+ body: '<p>숨은 지시가 든 파일을 읽은 코딩 에이전트의 도구 결과를 Defender가 실행 시점에 막고, 같은 Defender 포털에서 경고를 조사했습니다.</p>'
+ + '<ul><li>런타임 보호 모드는 <code>Get-MpPreference</code>로 확인합니다. 0 Disabled/ 1 Block/ 2 Audit</li><li>로컬 에이전트는 AI agents의 Local agents 탭에 보입니다.</li><li>차단은 에이전트 화면과 Windows 알림 두 곳에 나타납니다.</li><li>경고는 인시던트로 묶이고 Process tree와 세부 창에서 조사합니다.</li></ul>'
+ + '<p>클라우드 에이전트뿐 아니라 PC에서 도는 에이전트도 같은 Defender 콘솔에서 막고 조사합니다. 개념과 단계별 체크리스트는 <code>' + GUIDE_FILE + '</code>에 있습니다.</p>',
+ note: {lb: '다시 하기', html: '<b>처음부터</b>를 누르거나 왼쪽 Chapter에서 원하는 장을 고릅니다.'}});
+/* ==== CT-LAB:END ==== */
+/* ==== sunyi-click-through-demo v1.0.0 - shared runtime. Do not edit per lab; a lab only supplies V, S0, render, urlFor, CH, ST, esc. ==== */
+/* ---------- export for tests / boot in browser ---------- */
+if (typeof document === 'undefined') { root.CT = {V, ST, S0, render, CH, urlFor}; return; }
+
+const $ = id => document.getElementById(id);
+const app = $('app'), tipEl = $('tip'), browser = $('browser');
+const KEY = document.documentElement.getAttribute('data-key') || document.documentElement.getAttribute('data-doc') || 'sunyi-click-through-demo';
+let state = S0(), idx = 0, busy = false, solved = false, timers = [], auto = false;
+const isAction = st => ['click','type','send','say'].indexOf(st.t) >= 0;
+/* screen ID(s) of a scene (field f: 'FLIP-001' or ['FLIP-003', 'FLIP-004']) - shown beside STEP n / total, matches the guide step title */
+const flipList = st => (st && st.f ? [].concat(st.f) : []).map(String);
+function later(fn, ms){ const id = setTimeout(() => { timers = timers.filter(x => x !== id); fn(); }, ms); timers.push(id); }
+function cancelTimers(){ timers.forEach(clearTimeout); timers = []; busy = false; }
+function save(){ try{ localStorage.setItem(KEY, String(idx)); }catch(e){} writeHash(); }
+/* scene + focus state in the address (#s12, #s12-f, #s12-fc): a reload of a downloaded copy resumes here without browser storage.
+   No '=' or '&': the OneDrive viewer reads those as its own parameters and fails to open the file. #s=12 is still read. */
+function hashStr(){ return '#s' + (idx + 1) + (focusOn ? (folded ? '-fc' : '-f') : ''); }
+/* pair deep link (1.0.0): the guide opens this demo at #FLIP-051 -> the first scene that carries that screen ID */
+function sceneFlips(st, i){ if(st && st.f != null) return [].concat(st.f).map(String); return typeof flipId === 'function' ? [flipId(i)] : []; }
+function sceneOfFlip(id){ for(let i = 0; i < ST.length; i++){ if(sceneFlips(ST[i], i).indexOf(id) >= 0) return i; } return -1; }
+function readHash(){
+ const h = location.hash || '', n = /^#s(\d+)(?:-(f)(c)?)?$/.exec(h);
+ const fm = /^#(FLIP-\d{3})$/i.exec(h); if(fm){ const s = sceneOfFlip(fm[1].toUpperCase()); if(s >= 0) return {s: s, hasF: false, f: false, c: false}; }
+ if(n) return {s: Math.max(0, parseInt(n[1], 10) - 1), hasF: true, f: !!n[2], c: !!n[3]};
+ const m = /[#&]s=(\d+)/.exec(h); return {s: m ? Math.max(0, parseInt(m[1], 10) - 1) : null, hasF: /[#&]f=/.test(h), f: /[#&]f=1/.test(h), c: /[#&]c=1/.test(h)};
+}
+function writeHash(){
+ const h = hashStr(); if(location.hash === h) return;
+ try { location.hash = h; } catch(e){}
+}
+function memo(){ const m = {}; app.querySelectorAll('[data-scroll]').forEach(el => { m[el.dataset.scroll] = el.scrollTop; }); return m; }
+function renderApp(){
+ const m = memo();
+ app.innerHTML = render(state);
+ app.querySelectorAll('[data-scroll]').forEach(el => { if(m[el.dataset.scroll] != null) el.scrollTop = m[el.dataset.scroll]; });
+ app.querySelectorAll('[data-stick]').forEach(el => { el.scrollTop = el.scrollHeight; });
+ $('url').textContent = urlFor(state);
+}
+function clearHot(){ app.querySelectorAll('.hs').forEach(e => e.classList.remove('hs','flash')); tipEl.className = 'tip'; }
+function ensureVisible(el){
+ let p = el.parentElement;
+ while(p && p !== app){
+  const cs = getComputedStyle(p);
+  if(/(auto|scroll)/.test(cs.overflowY) && p.scrollHeight > p.clientHeight){
+   const r = el.getBoundingClientRect(), pr = p.getBoundingClientRect();
+   const dt = (r.top - pr.top) / SC, db = (r.bottom - pr.bottom) / SC;
+   if(dt < 10) p.scrollTop -= (10 - dt);
+   else if(db > -10) p.scrollTop += Math.min(db + 10, dt - 10);
+  }
+  if(/(auto|scroll)/.test(cs.overflowX) && p.scrollWidth > p.clientWidth){
+   const r = el.getBoundingClientRect(), pr = p.getBoundingClientRect();
+   const dl = (r.left - pr.left) / SC, dr = (r.right - pr.right) / SC;
+   if(dl < 10) p.scrollLeft -= (10 - dl);
+   else if(dr > -10) p.scrollLeft += (dr + 10);
+  }
+  p = p.parentElement;
+ }
+}
+function target(){ const st = ST[idx]; return st && st.hs ? app.querySelector('[data-hs="' + st.hs + '"]') : null; }
+function positionTip(el, text){
+ tipEl.textContent = text || '';
+ tipEl.className = 'tip';
+ const br = browser.getBoundingClientRect(), r = el.getBoundingClientRect();
+ const bw = br.width / SC, bh = br.height / SC, rl = (r.left - br.left) / SC, rt = (r.top - br.top) / SC, rb = (r.bottom - br.top) / SC;
+ const tw = tipEl.offsetWidth, th = tipEl.offsetHeight;
+ let left = Math.max(8, Math.min(rl, bw - tw - 8));
+ let top = rb + 12, cls = 'below';
+ if(top + th > bh - 6){ top = rt - th - 12; cls = 'above'; }
+ tipEl.style.left = left + 'px'; tipEl.style.top = Math.max(4, top) + 'px';
+ tipEl.classList.add(cls, 'on');
+}
+function placeHotspot(){
+ clearHot();
+ const st = ST[idx]; if(!st || busy || !isAction(st)) return;
+ const t = target(); if(!t) return;
+ t.classList.add('hs'); ensureVisible(t); positionTip(t, st.tip);
+}
+function typeInto(h, text, done){
+ const t = app.querySelector('[data-hs="' + h + '"]');
+ const el = t && (t.classList.contains('val') ? t : t.querySelector('.val'));
+ if(!el){ done(); return; }
+ ensureVisible(t);
+ const n = text.length, step = Math.max(1, Math.ceil(n / 55)); let i = 0;
+ const sc = t.matches('[data-scroll]') ? t : (t.closest('[data-scroll]') || t);
+ const tick = () => { i = Math.min(n, i + step); el.textContent = text.slice(0, i); sc.scrollTop = sc.scrollHeight; if(i < n) later(tick, 16); else later(done, 220); };
+ tick();
+}
+function typeChain(list, done){ if(!list.length){ done(); return; } typeInto(list[0][0], list[0][1], () => typeChain(list.slice(1), done)); }
+function perform(){
+ const st = ST[idx]; if(!st || busy || !isAction(st)) return;
+ busy = true; clearHot(); $('btnNext').disabled = true; $('pNext').disabled = true;
+ if(st.pre){ st.pre(state); renderApp(); }
+ const run = () => {
+  if(st.apply) st.apply(state); renderApp();
+  if(st.after) later(() => { st.after(state); renderApp(); finish(); }, st.delay || 900); else finish();
+ };
+ if(st.t === 'type') typeChain(st.multi || [[st.hs, st.text]], run); else run();
+}
+function finish(){ busy = false; advance(); }
+/* 퀴즈 끄기: quiz scenes are skipped by N/ P/ auto/ links; the choice is kept per lab in localStorage[KEY + ':noquiz'] */
+let noQuiz = false; try { noQuiz = localStorage.getItem(KEY + ':noquiz') === '1'; } catch(e) {}
+const skipQ = i => noQuiz && ST[i] && ST[i].t === 'quiz';
+function fwdIdx(i){ let j = i; while(skipQ(j) && j < ST.length - 1) j++; if(skipQ(j)){ j = i; while(skipQ(j) && j > 0) j--; } return j; }
+function backIdx(i){ let j = i; while(skipQ(j) && j > 0) j--; return skipQ(j) ? fwdIdx(j) : j; }
+function advance(){ if(idx < ST.length - 1){ const j = fwdIdx(idx + 1); if(j > idx){ let sk = false; for(let k = idx + 1; k < j; k++){ const s = ST[k]; if(s.pre) s.pre(state); if(s.apply) s.apply(state); if(s.after) s.after(state); sk = true; } idx = j; if(sk) renderApp(); } } solved = false; save(); renderGuide(); placeHotspot(); scheduleAuto(); }
+function goTo(i, back){
+ cancelTimers(); i = Math.max(0, Math.min(i, ST.length - 1)); i = back ? backIdx(i) : fwdIdx(i);
+ state = S0();
+ for(let j = 0; j < i; j++){ const st = ST[j]; if(st.pre) st.pre(state); if(st.apply) st.apply(state); if(st.after) st.after(state); }
+ idx = i; solved = false; renderApp(); renderGuide(); placeHotspot(); save(); scheduleAuto();
+}
+function next(){
+ const st = ST[idx]; if(!st || busy) return;
+ if(isAction(st)) { perform(); return; }
+ if(st.t === 'quiz' && !solved) { $('card').classList.remove('shake'); void $('card').offsetWidth; $('card').classList.add('shake'); return; }
+ if(idx < ST.length - 1) advance();
+}
+function hint(){ const t = target(); if(!t) return; ensureVisible(t); t.classList.remove('flash'); void t.offsetWidth; t.classList.add('hs','flash'); positionTip(t, ST[idx].tip); }
+function miss(){ const c = $('card'); c.classList.remove('shake'); void c.offsetWidth; c.classList.add('shake'); hint(); }
+function choose(i){
+ const st = ST[idx]; if(!st || st.t !== 'quiz' || solved) return;
+ const btns = $('stepQuiz').querySelectorAll('button');
+ const msg = $('stepQuiz').querySelector('.qmsg');
+ if(i === st.ok){ solved = true; btns[i].classList.add('ok'); msg.className = 'qmsg ok'; msg.innerHTML = '맞습니다. ' + st.why; $('btnNext').disabled = false; scheduleAuto(); }
+ else { btns[i].classList.add('no'); msg.className = 'qmsg'; msg.textContent = '다시 골라 보세요.'; }
+}
+function scheduleAuto(){
+ if(!auto) return;
+ const st = ST[idx]; if(!st) return;
+ const wait = st.t === 'info' ? 2600 : st.t === 'quiz' ? (solved ? 2200 : 1500) : 1300;
+ later(() => {
+  if(!auto || busy) return;
+  const s2 = ST[idx]; if(s2 !== st) return;
+  if(st.t === 'quiz'){ if(!solved) choose(st.ok); else next(); }
+  else if(st.t === 'info'){ if(idx < ST.length - 1) next(); else { auto = false; $('autoPlay').checked = false; } }
+  else perform();
+ }, wait);
+}
+function chFirst(c){ for(let i = 0; i < ST.length; i++) if(ST[i].ch === c) return i; return 0; }
+function renderGuide(){
+ const st = ST[idx], total = ST.length;
+ $('pDone').textContent = idx; $('pAll').textContent = total;
+ const pct = Math.round(idx * 100 / (total - 1)); $('pPct').textContent = pct + '%'; $('pBar').style.width = pct + '%';
+ const counts = CH.map((_, c) => { let n = 0, d = 0; ST.forEach((x, i) => { if(x.ch === c){ n++; if(i < idx) d++; } }); return [d, n]; });
+ $('chapters').innerHTML = '<div class="lbl">Chapter</div>' + CH.map((t, c) => '<button type="button" data-ch="' + c + '" class="' + (st.ch === c ? 'on' : '') + (counts[c][0] === counts[c][1] && st.ch !== c && counts[c][1] ? ' done' : '') + '"><span class="n">' + c + '</span>' + t + '<span class="c">' + counts[c][0] + '/ ' + counts[c][1] + '</span></button>').join('');
+ const card = $('card'); card.className = 'card' + (st.t === 'info' ? ' info' : st.t === 'quiz' ? ' quiz' : '');
+ const inCh = ST.filter((x, i) => x.ch === st.ch && i <= idx).length, chN = counts[st.ch][1];
+ const fl = flipList(st), flTxt = fl.length ? ' (' + fl.join(', ') + ')' : '';
+ $('stepK').innerHTML = '<span>STEP ' + (idx + 1) + ' / ' + total + (fl.length ? ' <span class="flip">' + esc(flTxt.trim()) + '</span>' : '') + '</span><span>' + CH[st.ch] + ' * ' + inCh + '/ ' + chN + '</span>';
+ $('stepTitle').textContent = st.title;
+ $('stepBody').innerHTML = st.t === 'quiz' ? '<p>' + st.q + '</p>' : st.body;
+ let val = '';
+ const vals = st.values || (st.text && (st.t === 'type' || st.t === 'say') ? [[st.vlabel || '입력 값', st.text]] : null);
+ if(vals) val = vals.map(v => '<div class="val-box"><div class="bar"><span>' + esc(v[0]) + '</span><button type="button" data-copy>복사</button></div><pre>' + esc(v[1]) + '</pre></div>').join('');
+ $('stepVal').innerHTML = val;
+ $('stepNote').innerHTML = st.note ? '<div class="cnote' + (st.note.warn ? ' warn' : '') + '"><span class="lb">' + st.note.lb + '</span>' + st.note.html + '</div>' : '';
+ $('stepQuiz').innerHTML = st.t === 'quiz' ? '<div class="quiz-opts">' + st.opts.map((o, i) => '<button type="button" data-opt="' + i + '">' + esc(o) + '</button>').join('') + '</div><div class="qmsg"></div>' : '';
+ const nb = $('btnNext');
+ nb.textContent = '다음 (N)';
+ nb.disabled = busy || (st.t === 'quiz' && !solved) || (st.t === 'info' && idx === total - 1);
+ $('btnPrev').disabled = idx === 0;
+ $('btnHint').disabled = !isAction(st);
+ $('fpTxt').textContent = CH[st.ch] + ' * ' + pct + '%'; $('fpBar').style.width = pct + '%';
+ $('fpTitle').textContent = 'STEP ' + (idx + 1) + ' / ' + total + flTxt + ' * ' + st.title;
+ const pn = $('pNext'); pn.innerHTML = '다음 <kbd>N</kbd>'; pn.disabled = nb.disabled;
+ $('pHint').disabled = !isAction(st);
+ if(focusOn && folded && st.t === 'quiz' && !solved){ folded = false; refold = true; refit(); writeHash(); }
+ else if(refold && st.t !== 'quiz'){ refold = false; if(focusOn){ folded = true; refit(); writeHash(); } }
+}
+/* ---------- focus mode: header hidden, demo screen fitted to the window, instructions in a rail that folds away ---------- */
+let focusOn = false, folded = false, refold = false, SC = 1;
+const FIT = {minW: 1060, maxW: 1500, minH: 560, maxH: 760, maxS: 1.8, pad: 8};
+const stageEl = document.querySelector('.stage'), bbarEl = browser.querySelector('.bbar');
+function fit(){
+ document.body.classList.toggle('focus', focusOn);
+ document.body.classList.toggle('fcollapsed', focusOn && folded);
+ if(!focusOn){ browser.style.width = ''; browser.style.height = ''; browser.style.transform = ''; app.style.height = ''; SC = 1;
+  const b = browser.getBoundingClientRect(); $('btnFocus').classList.toggle('hot', stageEl.scrollWidth > stageEl.clientWidth + 2 || b.top + scrollY + b.height > innerHeight); return; }
+ const aw = stageEl.clientWidth - 2 * FIT.pad, ah = stageEl.clientHeight - 2 * FIT.pad;
+ const need = Math.max(aw / FIT.maxW, ah / FIT.maxH), room = Math.min(aw / FIT.minW, ah / FIT.minH);
+ let s = (need <= 1 && room >= 1) ? 1 : need > 1 ? Math.min(need, room, FIT.maxS) : room;
+ s = Math.max(.5, Math.round(s * 1000) / 1000); SC = s;
+ browser.style.width = Math.floor(aw / s) + 'px'; browser.style.height = Math.floor(ah / s) + 'px';
+ browser.style.transform = s === 1 ? '' : 'scale(' + s + ')';
+ app.style.height = (browser.clientHeight - bbarEl.offsetHeight) + 'px';
+}
+function refit(){ fit(); const t = target(); if(t && t.classList.contains('hs')){ ensureVisible(t); positionTip(t, ST[idx].tip); } }
+function setFocus(on){ focusOn = !!on; if(!focusOn){ folded = false; refold = false; } refit(); writeHash(); }
+function setFold(on){ folded = !!on && focusOn; refold = false; refit(); writeHash(); }
+$('btnFocus').addEventListener('click', () => setFocus(true));
+$('btnFocusOff').addEventListener('click', () => setFocus(false));
+$('btnFold').addEventListener('click', () => setFold(true));
+$('pOpen').addEventListener('click', () => setFold(false));
+$('pHint').addEventListener('click', hint);
+$('pNext').addEventListener('click', next);
+/* events */
+app.addEventListener('click', e => {
+ const st = ST[idx]; if(!st || busy) return;
+ if(!isAction(st)){ const c = $('card'); c.classList.remove('shake'); void c.offsetWidth; c.classList.add('shake'); return; }
+ const t = e.target.closest('[data-hs]');
+ if(t && t.dataset.hs === st.hs){ e.preventDefault(); perform(); } else miss();
+});
+$('chapters').addEventListener('click', e => { const b = e.target.closest('button[data-ch]'); if(b) goTo(chFirst(+b.dataset.ch)); });
+$('stepQuiz').addEventListener('click', e => { const b = e.target.closest('button[data-opt]'); if(b) choose(+b.dataset.opt); });
+$('stepVal').addEventListener('click', async e => {
+ const b = e.target.closest('button[data-copy]'); if(!b) return;
+ const pre = b.closest('.val-box').querySelector('pre'), orig = b.textContent;
+ try { if(!navigator.clipboard || !isSecureContext) throw new Error('x'); await navigator.clipboard.writeText(pre.textContent); b.textContent = '복사됨'; }
+ catch(err){ const r = document.createRange(); r.selectNodeContents(pre); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); b.textContent = 'Ctrl+C'; }
+ setTimeout(() => { b.textContent = orig; }, 1600);
+});
+$('btnNext').addEventListener('click', next);
+$('btnPrev').addEventListener('click', () => goTo(idx - 1, true));
+/* pair deep link (1.0.0): every guide link (rail + folded bar) opens the guide at the current screen, #FLIP-051 -> that figure,
+   else its step; one named tab per pair is reused, so the next click moves the same guide tab */
+document.querySelectorAll('a.glink').forEach(a => {
+ const base = (a.getAttribute('href') || '').split('#')[0]; if(!base) return;
+ a.setAttribute('target', 'sunyi-pair:' + base); a.removeAttribute('rel');
+ const upd = () => { const st = ST[idx]; if(!st) return; const ids = sceneFlips(st, idx);
+  const w = Array.isArray(st.w) ? st.w[0] : st.w || (typeof st.g === 'number' && st.g > 0 ? 'walk-' + String(st.g).padStart(2, '0') : '');
+  const frag = ids[0] || w; a.setAttribute('href', base + (frag ? '#' + frag : '')); };
+ ['mouseenter', 'focus', 'click'].forEach(ev => a.addEventListener(ev, upd));
+});
+$('noQuiz').checked = noQuiz;
+$('noQuiz').addEventListener('change', e => { noQuiz = e.target.checked; try { localStorage.setItem(KEY + ':noquiz', noQuiz ? '1' : '0'); } catch(err) {} e.target.blur(); if(skipQ(idx)) goTo(idx); else renderGuide(); });
+$('btnHint').addEventListener('click', hint);
+$('btnReset').addEventListener('click', () => { auto = false; $('autoPlay').checked = false; goTo(0); });
+$('autoPlay').addEventListener('change', e => { auto = e.target.checked; if(auto) scheduleAuto(); });
+addEventListener('keydown', e => {
+ if(e.metaKey || e.ctrlKey || e.altKey || /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName)) return;
+ if(e.key === 'h' || e.key === 'H') hint();
+ else if(e.key === 'n' || e.key === 'N') next();
+ else if((e.key === 'p' || e.key === 'P') && idx > 0) goTo(idx - 1, true);
+ else if(e.key === 'f' || e.key === 'F') setFocus(!focusOn);
+ else if((e.key === 'c' || e.key === 'C') && focusOn) setFold(!folded);
+ else if(e.key === 'Escape' && focusOn) setFocus(false);
+});
+addEventListener('resize', refit);
+addEventListener('hashchange', () => {
+ const q = readHash();
+ if(q.hasF && (q.f !== focusOn || (q.f && q.c !== folded))){ focusOn = q.f; folded = q.f && q.c; refit(); }
+ if(q.s != null && q.s !== idx){ auto = false; $('autoPlay').checked = false; goTo(q.s); }
+});
+let saved = 0; try { saved = parseInt(localStorage.getItem(KEY) || '0', 10) || 0; } catch(e) {}
+const q0 = readHash(); if(q0.s != null) saved = q0.s;
+focusOn = q0.f; folded = q0.f && q0.c; fit();
+goTo(saved);
+})(typeof globalThis !== 'undefined' ? globalThis : this);
+</script>
+</body>
+</html>
