@@ -1,0 +1,1628 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="dark" data-doc="lab-a365-agent-security-e2e-clickthrough@1.0">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="generator" content="sunyi-click-through-demo 1.0.0">
+<title>Lab-A365-Agent-Security-E2E - Click-through 랩</title>
+<style>
+
+
+/* ===========================================================
+   1. THEME TOKENS — DARK (default) + BRIGHT
+      Copied from sunyi-single-html v1.2.0 — the palette derives from it; keep in sync, never fork.
+   =========================================================== */
+:root{
+  --page-bg:#05070A;
+  --doc-bg:#0E1116;
+  --panel:#161C25;
+  --line:#242C39;
+  --line-soft:#1C232E;
+
+  --fg:#F1ECE3;
+  --fg-2:#C6CDD8;
+  --mut:#8B95A6;
+  --dim:#5F6879;
+
+  --A:#F2B138;
+  --B:#7BD3E8;
+  --C:#4C8DF0;
+  --D:#46C08D;
+
+  --wash-1:rgba(76,169,240,.13);
+  --wash-2:rgba(169,139,240,.09);
+  --dots:rgba(255,255,255,.05);
+  --mark:rgba(76,169,240,.32);
+  --shadow:0 18px 48px rgba(0,0,0,.45);
+
+  /* MANDATORY FONT — Microsoft GothicNeo everywhere */
+  --ko:'Microsoft GothicNeo','MS Gothic Neo','Apple SD Gothic Neo','Malgun Gothic',sans-serif;
+  --la:'Microsoft GothicNeo','MS Gothic Neo','Apple SD Gothic Neo','Segoe UI',sans-serif;
+  --mo:'Microsoft GothicNeo','MS Gothic Neo','Apple SD Gothic Neo','Segoe UI',sans-serif;
+  --ease:cubic-bezier(.2,.7,.2,1);
+}
+html[data-theme="light"]{
+  --page-bg:#E7E4DD;
+  --doc-bg:#FBFAF7;
+  --panel:#FFFFFF;
+  --line:#D8D3C9;
+  --line-soft:#E6E2D9;
+
+  --fg:#14181F;
+  --fg-2:#39414E;
+  --mut:#6B7484;
+  --dim:#98A0AE;
+
+  --A:#B77B05;
+  --B:#1E7F9B;
+  --C:#1D5FCB;
+  --D:#1C8A5D;
+
+  --wash-1:rgba(29,95,203,.09);
+  --wash-2:rgba(91,69,196,.07);
+  --dots:rgba(0,0,0,.05);
+  --mark:rgba(29,95,203,.20);
+  --shadow:0 18px 48px rgba(0,0,0,.14);
+}
+
+/* 형광색 = text colour, not background. Screen-ID highlighter (FLIP-000) + companion-guide line: one fluorescent pair, readable on dark and light.
+   Not part of the sunyi-single-html palette; per Andrew (2026-12-16). Same values in sunyi-lab-guide. */
+:root{--flip-fg:#DFFF4F;--flip-bg:rgba(223,255,79,.12);--flip-line:rgba(223,255,79,.45);}
+html[data-theme="light"]{--flip-fg:#2A3600;--flip-bg:#E9FF45;--flip-line:#86B800;}
+@media print{html,html[data-theme="dark"],html[data-theme="light"]{--flip-fg:#2A3600;--flip-bg:#EEFF6A;}}
+
+
+*{margin:0;padding:0;box-sizing:border-box;}
+html,body{background:var(--page-bg);}
+body{font-family:var(--ko);color:var(--fg-2);-webkit-font-smoothing:antialiased;min-height:100vh;
+  background:radial-gradient(1100px 600px at 14% 2%,var(--wash-1),transparent 62%),radial-gradient(820px 480px at 94% 96%,var(--wash-2),transparent 60%),radial-gradient(circle,var(--dots) 1px,transparent 1px) 0 0/34px 34px,var(--page-bg);background-attachment:fixed;}
+button{font:inherit;cursor:pointer;}
+a{color:var(--C);text-decoration:none;border-bottom:1px solid var(--line);}
+:focus-visible{outline:2px solid var(--C);outline-offset:2px;}
+code{font-family:var(--mo);font-size:13px;background:var(--panel);border:1px solid var(--line);border-radius:3px;padding:1px 6px;color:var(--B);}
+
+/* ---------- shell header ---------- */
+.ct-top{max-width:1720px;margin:0 auto;padding:22px 28px 14px;display:flex;flex-wrap:wrap;align-items:flex-end;gap:12px 28px;border-bottom:1px solid var(--line);}
+.ct-top .brand{font-family:var(--mo);font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--mut);}
+.ct-top h1{font-family:var(--ko);font-weight:700;font-size:26px;line-height:1.2;letter-spacing:-.02em;color:var(--fg);margin-top:6px;}
+.ct-top h1 u{text-decoration:none;background:linear-gradient(transparent 70%,var(--mark) 70%);}
+.ct-top .meta{flex:1;min-width:280px;}
+.ct-top .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;}
+.chip{font-family:var(--mo);font-size:11.5px;letter-spacing:.04em;padding:3px 10px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--mut);}
+.chip.acc{border-color:var(--C);color:var(--C);}
+.chip.warn{border-color:var(--A);color:var(--A);}
+.ct-prog{min-width:260px;background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:10px 14px;}
+.ct-prog .row{display:flex;justify-content:space-between;align-items:center;font-family:var(--la);font-size:12px;}
+.ct-prog .row b{color:var(--fg);font-weight:800;}
+.ct-prog .row span{color:var(--mut);}
+.ct-prog .pct{border:1.5px solid var(--C);color:var(--C);border-radius:999px;padding:1px 8px;font-weight:800;font-size:11px;}
+.ct-prog .bar{height:4px;margin-top:9px;border-radius:2px;background:var(--line-soft);overflow:hidden;}
+.ct-prog .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--C),var(--B));transition:width .35s var(--ease);}
+
+/* ---------- layout ---------- */
+.ct-shell{max-width:1720px;margin:0 auto;padding:18px 28px 40px;display:flex;gap:22px;align-items:flex-start;}
+.guide{width:360px;flex:none;position:sticky;top:12px;display:flex;flex-direction:column;gap:12px;max-height:calc(100vh - 24px);overflow:auto;padding-right:2px;}
+.stage{flex:1;min-width:0;overflow-x:auto;padding-bottom:6px;}
+
+/* chapter list */
+.chapters{background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:8px;}
+.chapters .lbl{font-family:var(--mo);font-size:10.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--dim);padding:4px 8px 6px;}
+.chapters button{display:flex;width:100%;align-items:center;gap:10px;text-align:left;background:none;border:none;border-radius:4px;padding:7px 8px;color:var(--fg-2);font-size:13.5px;}
+.chapters button:hover{background:var(--doc-bg);color:var(--fg);}
+.chapters button.on{background:var(--doc-bg);color:var(--C);font-weight:700;box-shadow:inset 3px 0 0 var(--C);}
+.chapters .n{flex:none;width:22px;height:22px;border-radius:50%;border:1.5px solid var(--C);color:var(--C);display:inline-flex;align-items:center;justify-content:center;font-family:var(--la);font-weight:800;font-size:11px;}
+.chapters button.done .n{background:var(--D);border-color:var(--D);color:var(--doc-bg);}
+.chapters .c{margin-left:auto;font-family:var(--mo);font-size:11px;color:var(--mut);}
+
+/* step card */
+.card{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--A);border-radius:4px;padding:16px 18px;}
+.card.info{border-left-color:var(--C);}
+.card.quiz{border-left-color:var(--B);}
+.card .k{font-family:var(--mo);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--mut);display:flex;justify-content:space-between;gap:8px;}
+.card h2{font-family:var(--ko);font-weight:700;font-size:19px;letter-spacing:-.02em;color:var(--fg);margin-top:8px;line-height:1.35;}
+.card .body{margin-top:8px;font-size:15px;line-height:1.65;color:var(--fg-2);font-weight:300;}
+.card .body b{color:var(--fg);font-weight:600;}
+.card .body p+p{margin-top:8px;}
+.card .body ul{margin:8px 0 0 18px;}
+.card .body li{margin:4px 0;}
+.card.shake{animation:shake .35s;}
+@keyframes shake{0%,100%{transform:none}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.val-box{margin-top:12px;border:1px solid var(--line);border-radius:4px;background:var(--doc-bg);}
+.val-box .bar{display:flex;justify-content:space-between;align-items:center;padding:6px 8px 6px 12px;border-bottom:1px solid var(--line);font-family:var(--mo);font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--mut);}
+.val-box .bar button{padding:3px 9px;border:1px solid var(--line);border-radius:4px;background:var(--panel);color:var(--fg-2);font-family:var(--mo);font-size:11px;}
+.val-box pre{margin:0;padding:10px 12px;max-height:180px;overflow:auto;font-family:var(--mo);font-size:12.5px;line-height:1.55;color:var(--fg);white-space:pre-wrap;overflow-wrap:anywhere;}
+.cnote{margin-top:12px;padding:10px 12px;border-radius:4px;background:var(--doc-bg);border:1px solid var(--line);font-size:13.5px;line-height:1.6;color:var(--fg-2);font-weight:300;}
+.cnote b{color:var(--fg);font-weight:600;}
+.cnote .lb{display:block;font-family:var(--mo);font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--C);margin-bottom:3px;}
+.cnote.warn .lb{color:var(--A);}
+.quiz-opts{display:flex;flex-direction:column;gap:8px;margin-top:12px;}
+.quiz-opts button{text-align:left;padding:9px 12px;border:1px solid var(--line);border-radius:4px;background:var(--doc-bg);color:var(--fg);font-size:14px;line-height:1.45;}
+.quiz-opts button:hover{border-color:var(--C);}
+.quiz-opts button.ok{border-color:var(--D);color:var(--D);font-weight:700;}
+.quiz-opts button.no{border-color:var(--A);color:var(--A);}
+.qmsg{margin-top:10px;font-size:13.5px;line-height:1.6;color:var(--fg-2);}
+.qmsg.ok{color:var(--D);}
+.ctrl{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;}
+.ctrl button{padding:8px 12px;border:1px solid var(--line);border-radius:4px;background:var(--doc-bg);color:var(--fg-2);font-family:var(--mo);font-size:12px;letter-spacing:.04em;}
+.ctrl button:hover:not(:disabled){color:var(--C);border-color:var(--C);}
+.ctrl button.pri{background:var(--C);border-color:var(--C);color:var(--doc-bg);font-weight:700;}
+.ctrl button:disabled{opacity:.4;cursor:default;}
+.ctrl label{display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--mut);}
+.ctrl label input{accent-color:var(--D);}
+.sim{background:var(--panel);border:1px dashed var(--line);border-radius:4px;padding:10px 12px;font-size:12.5px;line-height:1.6;color:var(--mut);}
+.sim b{color:var(--fg-2);}
+.keys{font-size:12px;color:var(--dim);}
+kbd{font-family:var(--mo);font-size:11px;border:1px solid var(--line);border-bottom-width:2px;border-radius:3px;padding:0 5px;background:var(--panel);color:var(--fg);}
+
+/* ---------- browser frame ---------- */
+.browser{position:relative;min-width:1060px;border:1px solid var(--line);border-radius:8px;overflow:hidden;box-shadow:var(--shadow);background:var(--panel);}
+.bbar{display:flex;align-items:center;gap:12px;height:38px;padding:0 12px;border-bottom:1px solid var(--line);background:var(--doc-bg);}
+.bbar .dots{display:flex;gap:6px;}
+.bbar .dots i{width:10px;height:10px;border-radius:50%;background:var(--dim);opacity:.6;}
+.bbar .url{flex:1;max-width:760px;height:24px;border-radius:999px;background:var(--panel);border:1px solid var(--line);display:flex;align-items:center;padding:0 12px;font-family:var(--mo);font-size:11.5px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.bbar .simtag{margin-left:auto;font-family:var(--mo);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--A);border:1px solid var(--A);border-radius:999px;padding:2px 9px;white-space:nowrap;}
+.tip{position:absolute;z-index:60;max-width:300px;padding:7px 11px;border-radius:6px;background:var(--A);color:#14181F;font-family:var(--ko);font-size:13px;font-weight:700;line-height:1.4;box-shadow:0 6px 18px rgba(0,0,0,.3);pointer-events:none;opacity:0;transition:opacity .2s;}
+.tip.on{opacity:1;}
+.tip::before{content:"";position:absolute;left:16px;border:7px solid transparent;}
+.tip.below::before{top:-14px;border-bottom-color:var(--A);}
+.tip.above::before{bottom:-14px;border-top-color:var(--A);}
+
+/* ---------- screen ID (FLIP-000) + companion guide (always on the rail) ---------- */
+.flip{display:inline-block;margin-left:3px;padding:0 6px;border-radius:3px;background:var(--flip-bg);color:var(--flip-fg);font-family:var(--mo);font-weight:700;letter-spacing:.04em;text-transform:none;white-space:nowrap;}
+.rtop{display:flex;flex-direction:column;gap:10px;position:sticky;top:0;z-index:3;}
+.rtop.nog{display:contents;} /* legacy lab without a companion guide line: layout exactly as before 0.2.0 */
+.gref{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--flip-line);border-radius:4px;padding:8px 12px;font-size:12.5px;line-height:1.6;color:var(--fg-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.gref .lb{font-family:var(--mo);font-size:10.5px;letter-spacing:.12em;color:var(--mut);margin-right:4px;}
+.gref b{background:var(--flip-bg);color:var(--flip-fg);font-weight:700;padding:1px 5px;border-radius:3px;-webkit-box-decoration-break:clone;box-decoration-break:clone;}
+.gref a.glink{text-decoration:none;color:inherit;cursor:pointer;}
+.fpg.glink{text-decoration:none;cursor:pointer;}
+.gref a.glink:hover b,.fpg.glink:hover{text-decoration:underline;text-underline-offset:3px;}
+.gref a.glink:focus-visible,.fpg.glink:focus-visible{outline:2px solid var(--flip-fg);outline-offset:2px;border-radius:3px;}
+.gref code{font-size:11.5px;padding:0 5px;}
+.fpg{flex:0 1 auto;max-width:230px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:1px 6px;border-radius:3px;background:none;color:var(--flip-fg);font-weight:700;font-size:11.5px;}
+@media (max-width:1180px){.rtop{position:static;}}
+@media print{.flip,.gref b,.fpg{-webkit-print-color-adjust:exact;print-color-adjust:exact;}}
+
+/* ==== CT-KIT:BEGIN (lab UI kit) ==== */
+/* ============ SIMULATED MICROSOFT ADMIN PORTALS (generic Fluent shell; per-portal palette via .app[data-p]) ============ */
+.app{--bg:#FFFFFF;--bg2:#F5F5F5;--bg3:#FAFAFA;--line:#E0E0E0;--line2:#EDEBE9;--fg:#242424;--mut:#616161;--dim:#8A8886;--link:#0F6CBD;--acc:#0F6CBD;--accfg:#FFFFFF;--top:#2B2B2B;--topfg:#FFFFFF;
+  --red:#C50F1F;--org:#DA3B01;--amb:#BC4B09;--grn:#107C10;--sel:#EBF3FC;--hl:#FFF4CE;
+  position:relative;height:720px;display:flex;flex-direction:column;background:var(--bg);color:var(--fg);font-family:var(--ko);font-size:12.5px;overflow:hidden;line-height:1.35;}
+html[data-theme="dark"] .app{--bg:#FFFFFF;--fg:#242424;}
+.xr[data-p="entra"]{--top:#0B0B0B;--acc:#0F6CBD;}
+.xr[data-p="purview"]{--top:#2F5FC6;--acc:#0F6CBD;}
+.xr[data-p="defender"]{--top:#1E4E8C;--acc:#0F6CBD;}
+.xr[data-p="splash"]{--bg:#FFFFFF;}
+/* interaction block: target outline + pulse, hint flash, typed value + placeholder */
+.app button{color:inherit;font:inherit;}
+.app .val{white-space:pre-wrap;overflow-wrap:anywhere;}
+.app .ph{color:var(--dim);}
+.app .val:not(:empty)+.ph{display:none;}
+.app [data-hs]{cursor:pointer;}
+.app .hs{outline:2.5px solid var(--A);outline-offset:2px;animation:hspulse 1.4s infinite;}
+@keyframes hspulse{0%{box-shadow:0 0 0 0 rgba(242,177,56,.6)}70%{box-shadow:0 0 0 12px rgba(242,177,56,0)}100%{box-shadow:0 0 0 0 rgba(242,177,56,0)}}
+.app .flash{animation:flash .5s 2;}
+@keyframes flash{50%{outline-color:transparent}}
+/* shell */
+.xr{flex:1;min-height:0;display:flex;flex-direction:column;position:relative;}
+.x{flex:1;min-height:0;display:flex;flex-direction:column;}
+.x-top{height:40px;flex:none;display:flex;align-items:center;gap:12px;padding:0 12px;background:var(--top);color:var(--topfg);}
+.x-waf{width:16px;height:16px;flex:none;background:radial-gradient(circle,currentColor 1.5px,transparent 1.7px) 0 0/5.33px 5.33px;border-radius:2px;}
+.x-waf.btn{padding:4px;box-sizing:content-box;}
+.x-prod{font-weight:600;font-size:13.5px;white-space:nowrap;}
+.x-srch{margin:0 auto;width:min(360px,34%);height:26px;border-radius:4px;background:#FFFFFF;color:#616161;display:flex;align-items:center;gap:6px;padding:0 10px;font-size:12px;}
+.xr[data-p="entra"] .x-srch{background:#2B2B2B;color:#C8C6C4;border:1px solid #605E5C;}
+.xr[data-p="defender"] .x-srch{background:#FFFFFF;}
+.x-srch i{width:9px;height:9px;border:1.5px solid currentColor;border-radius:50%;flex:none;}
+.x-tr{display:flex;align-items:center;gap:12px;font-size:12px;white-space:nowrap;}
+.x-chip{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:4px;background:rgba(255,255,255,.12);font-weight:600;}
+.x-cop{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:4px;background:#FFFFFF;color:#242424;font-weight:600;}
+.x-cop b{width:11px;height:11px;border-radius:3px;background:conic-gradient(#0F6CBD,#9B59D0,#E8A02B,#26A269,#0F6CBD);}
+.x-ic{width:14px;height:14px;border:1.5px solid currentColor;border-radius:3px;opacity:.85;}
+.x-ic.c{border-radius:50%;}
+.x-ava{width:26px;height:26px;border-radius:50%;background:#C239B3;color:#FFFFFF;display:grid;place-items:center;font-weight:700;font-size:11px;flex:none;}
+.x-body{flex:1;min-height:0;display:flex;position:relative;}
+/* left nav */
+.x-nav{width:178px;flex:none;padding:8px 6px;background:var(--bg2);border-right:1px solid var(--line);overflow:hidden;font-size:12px;}
+.xr[data-p="entra"] .x-nav{background:#F0F0F0;}
+.xr[data-p="defender"] .x-nav{background:#FFFFFF;}
+.xr[data-p="purview"] .x-main{background:#F5F5F5;}
+.x-ni{display:flex;align-items:center;gap:8px;padding:5px 8px;border-radius:4px;margin-bottom:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--fg);}
+.x-ni s{width:12px;height:12px;flex:none;border:1.4px solid var(--mut);border-radius:3px;text-decoration:none;}
+.x-ni.sub{padding-left:28px;}
+.x-ni.sub s{display:none;}
+.x-ni.on{background:#FFFFFF;font-weight:700;box-shadow:inset 3px 0 0 var(--acc);}
+.xr[data-p="entra"] .x-ni.on,.xr[data-p="defender"] .x-ni.on{background:var(--bg2);}
+.x-ni.grp{font-weight:700;}
+.x-ni em{margin-left:auto;font-style:normal;color:var(--mut);font-size:10px;}
+.x-ng{padding:8px 8px 3px;font-weight:700;font-size:11.5px;color:var(--fg);}
+.x-rail{width:46px;flex:none;background:var(--bg2);border-right:1px solid var(--line);display:flex;flex-direction:column;align-items:center;gap:12px;padding-top:12px;font-size:8.5px;color:var(--mut);text-align:center;}
+.x-rail div{display:flex;flex-direction:column;align-items:center;gap:3px;width:42px;}
+.x-rail div s{width:16px;height:16px;border:1.6px solid var(--mut);border-radius:4px;}
+.x-rail div.on s{border-color:var(--acc);background:var(--sel);}
+.x-main{flex:1;min-width:0;padding:12px 22px;overflow:auto;position:relative;background:var(--bg);}
+.x-main.grad{background:linear-gradient(180deg,#F7F1F8 0,#F3F6FC 120px,#FFFFFF 260px);}
+.x-crumb{font-size:11.5px;color:var(--mut);margin-bottom:8px;display:flex;gap:6px;align-items:center;}
+.x-crumb a,.x-crumb span.lk{color:var(--fg);text-decoration:none;}
+.x-crumb span.lk{padding:1px 3px;border-radius:3px;}
+.x-h{font-size:20px;font-weight:700;margin:2px 0 6px;display:flex;align-items:center;gap:10px;}
+.x-h .bdg{font-size:10px;font-weight:600;padding:2px 7px;border-radius:10px;background:#EBF3FC;color:#0F6CBD;}
+.x-h .sub{font-weight:400;color:var(--mut);}
+.x-desc{color:var(--fg);font-size:12px;margin-bottom:10px;max-width:760px;}
+.x-desc a,.lnk{color:var(--link);text-decoration:underline;}
+.x-tabs{display:flex;gap:18px;border-bottom:1px solid var(--line);margin:8px 0 12px;}
+.x-tab{padding:6px 2px;font-size:12.5px;color:var(--fg);position:relative;white-space:nowrap;}
+.x-tab.on{font-weight:700;}
+.x-tab.on::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2.5px;border-radius:2px;background:var(--acc);}
+.x-tab .fr{font-size:10px;color:var(--link);margin-left:4px;}
+.x-cmd{display:flex;align-items:center;gap:14px;font-size:12px;margin:6px 0 10px;color:var(--fg);white-space:nowrap;flex-wrap:wrap;}
+.x-cmd span{display:inline-flex;align-items:center;gap:5px;}
+.x-cmd span.dis{color:var(--dim);}
+.x-cmd .r{margin-left:auto;}
+.x-cmd i{width:10px;height:10px;border:1.4px solid currentColor;border-radius:2px;display:inline-block;}
+/* cards */
+.x-kpis{display:flex;gap:10px;margin:6px 0 12px;flex-wrap:wrap;}
+.x-kpi{min-width:118px;padding:9px 12px;border:1px solid var(--line);border-radius:6px;background:#FFFFFF;box-shadow:0 1px 2px rgba(0,0,0,.06);}
+.x-kpi .l{font-size:11px;color:var(--fg);}
+.x-kpi .n{font-size:19px;font-weight:700;margin-top:3px;}
+.x-kpi.sel{border:2px solid var(--acc);padding:8px 11px;}
+.x-card{border:1px solid var(--line);border-radius:8px;background:#FFFFFF;padding:12px 14px;box-shadow:0 1px 3px rgba(0,0,0,.06);}
+.x-card h4{margin:0 0 8px;font-size:13px;}
+.x-grid{display:grid;gap:12px;}
+/* table */
+.x-tbl{width:100%;border-collapse:collapse;font-size:12px;}
+.x-tbl th,.x-tbl td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:260px;}
+.x-tbl th{color:var(--fg);font-weight:600;font-size:11.5px;}
+.x-tbl tr.hl td{background:var(--sel);}
+.x-tbl td.nm{font-weight:600;}
+.x-tbl td a,.x-tbl td .lk{color:var(--link);}
+.x-tbl .ico{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:5px;color:#FFFFFF;font-size:10px;font-weight:700;margin-right:8px;vertical-align:middle;}
+.x-tbl .cb{display:inline-block;width:12px;height:12px;border:1px solid var(--mut);border-radius:2px;vertical-align:middle;}
+.x-tbl .dots{color:var(--mut);letter-spacing:1px;}
+.st-ok{color:var(--fg);}
+.st-ok::before{content:"";display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--grn);margin-right:5px;vertical-align:-1px;}
+.st-off::before{content:"";display:inline-block;width:10px;height:10px;border-radius:50%;border:1.5px solid var(--mut);margin-right:5px;vertical-align:-2px;box-sizing:border-box;}
+.st-bad::before{content:"";display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--red);margin-right:5px;vertical-align:-1px;}
+.risk{color:var(--org);}
+.risk::before{content:"▲";font-size:9px;margin-right:4px;}
+.risk.lk{color:var(--link);text-decoration:underline;}
+.bars{display:inline-flex;gap:1.5px;margin-right:5px;vertical-align:1px;}
+.bars i{width:5px;height:7px;background:#C8C6C4;}
+.bars.h i{background:#C50F1F;}
+.bars.m i:nth-child(-n+2){background:#C50F1F;}
+.bars.l i:nth-child(1){background:#C50F1F;}
+.tag{display:inline-block;padding:1px 6px;border-radius:3px;font-size:9.5px;font-weight:700;letter-spacing:.02em;}
+.tag.k{background:#292827;color:#FFFFFF;}
+.tag.g{background:#EDEBE9;color:#605E5C;}
+.tag.r{background:#FDE7E9;color:#A80000;border:1px solid #F1BBBC;}
+.tag.o{background:#FFF4CE;color:#8A5300;}
+.tag.c{background:#C50F1F;color:#FFFFFF;}
+.tag.b{background:#EBF3FC;color:#0F6CBD;}
+.sev{display:inline-flex;align-items:center;gap:4px;font-weight:600;}
+.sev::before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor;}
+.sev.c{color:#A4262C;} .sev.h{color:#D13438;} .sev.m{color:#CA5010;} .sev.l{color:#8A8886;}
+/* buttons + form */
+.x-btn{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 12px;border-radius:4px;border:1px solid #D1D1D1;background:#FFFFFF;font-weight:600;font-size:12px;white-space:nowrap;}
+.x-btn.pri{background:var(--acc);border-color:var(--acc);color:#FFFFFF;}
+.x-btn.dis{opacity:.45;}
+.x-chk{display:flex;gap:9px;align-items:flex-start;margin:8px 0;}
+.x-chk .b{width:14px;height:14px;border:1.5px solid #616161;border-radius:3px;flex:none;margin-top:1px;display:grid;place-items:center;font-size:10px;color:#FFFFFF;}
+.x-chk .b.on{background:var(--acc);border-color:var(--acc);}
+.x-chk .b.on::before{content:"✓";}
+.x-chk .t b{display:block;font-weight:600;}
+.x-chk .t span{color:var(--mut);font-size:11.5px;}
+.x-rad{display:flex;gap:8px;align-items:center;margin:6px 0;color:var(--fg);}
+.x-rad .o{width:13px;height:13px;border:1.5px solid #616161;border-radius:50%;flex:none;box-sizing:border-box;}
+.x-rad .o.on{border:4px solid var(--acc);}
+.x-rad.dis{color:var(--dim);}
+.x-in{min-height:28px;border:1px solid #D1D1D1;border-bottom-color:#616161;border-radius:4px;padding:5px 9px;display:flex;align-items:center;background:#FFFFFF;}
+.x-dd{min-height:28px;border:1px solid #D1D1D1;border-radius:4px;padding:5px 9px;display:flex;align-items:center;justify-content:space-between;background:#FFFFFF;}
+.x-dd::after{content:"⌄";color:var(--mut);margin-left:10px;}
+.x-lbl{font-weight:600;font-size:12px;margin:12px 0 5px;}
+.x-tog{display:inline-flex;border:1px solid #8A8886;border-radius:14px;overflow:hidden;font-size:11px;}
+.x-tog span{padding:3px 10px;color:var(--mut);}
+.x-tog span.on{background:var(--acc);color:#FFFFFF;}
+.x-info{display:flex;gap:8px;padding:8px 10px;border-radius:4px;background:#EBF3FC;font-size:11.5px;margin:10px 0;}
+.x-info::before{content:"i";flex:none;width:14px;height:14px;border-radius:50%;background:#0F6CBD;color:#FFFFFF;font-size:10px;font-weight:700;display:grid;place-items:center;}
+.x-warn{display:flex;gap:8px;padding:8px 10px;border-radius:4px;background:#FFF4CE;font-size:11.5px;margin:10px 0;}
+.x-warn::before{content:"!";flex:none;width:14px;height:14px;border-radius:50%;background:#BC4B09;color:#FFFFFF;font-size:10px;font-weight:700;display:grid;place-items:center;}
+.x-ban{padding:6px 10px;border-radius:4px;background:#F9F0FF;border:1px solid #E3C8F5;font-size:11.5px;margin:8px 0;}
+/* flyout panel */
+.x-pane{position:absolute;top:0;right:0;bottom:0;width:min(520px,52%);background:#FFFFFF;border-left:1px solid var(--line);box-shadow:-10px 0 28px rgba(0,0,0,.16);padding:16px 20px;overflow:auto;z-index:5;}
+.x-pane.w{width:min(680px,64%);}
+.x-pane.n{width:290px;}
+.x-pane .x-close{position:absolute;right:16px;top:12px;color:var(--mut);font-size:15px;}
+.x-pane h3{margin:0;font-size:17px;}
+.x-dim{position:absolute;inset:0;background:rgba(0,0,0,.28);z-index:4;pointer-events:none;}
+.x-kv{display:grid;grid-template-columns:1fr 1fr;gap:12px 22px;margin-top:12px;}
+.x-kv div b{display:block;font-size:11.5px;font-weight:600;margin-bottom:2px;}
+.x-kv.one{display:flex;flex-direction:column;gap:7px;}
+.x-kv.one>div{display:flex;gap:12px;align-items:flex-start;}
+.x-kv.one>div>b{display:block;width:130px;flex:none;font-weight:400;color:var(--mut);margin:0;}
+.x-tbl.wrap td{white-space:normal;}
+.x-toast{position:absolute;left:50%;transform:translateX(-50%);top:10px;padding:10px 14px;border-radius:6px;background:#FFFFFF;border:1px solid var(--line);border-left:4px solid var(--grn);font-weight:600;box-shadow:0 6px 18px rgba(0,0,0,.18);z-index:9;max-width:340px;}
+.x-toast span{display:block;font-weight:400;color:var(--mut);font-size:11.5px;margin-top:2px;}
+.x-spin{display:inline-block;width:12px;height:12px;border:2px solid #C7E0F4;border-top-color:#0F6CBD;border-radius:50%;animation:xspin .8s linear infinite;vertical-align:-2px;margin-right:6px;}
+@keyframes xspin{to{transform:rotate(360deg)}}
+.x-menu{position:absolute;background:#FFFFFF;border:1px solid var(--line);border-radius:6px;box-shadow:0 8px 22px rgba(0,0,0,.16);padding:4px;z-index:8;min-width:190px;}
+.x-menu div{padding:6px 10px;border-radius:4px;white-space:nowrap;}
+.x-menu div.on{background:var(--sel);}
+/* splash (persona / cover) */
+.sp{flex:1;display:flex;min-height:0;}
+.sp-l{flex:0 0 60%;display:grid;place-items:center;background:linear-gradient(160deg,#BFE3F7 0,#E9EEF8 45%,#F8E6DC 100%);}
+.sp-av{width:300px;height:300px;border-radius:50%;display:grid;place-items:center;font-size:96px;font-weight:700;color:#FFFFFF;box-shadow:0 10px 40px rgba(0,0,0,.18);}
+.sp-r{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:6px;align-self:center;padding:24px 28px;margin:0 24px 120px;border-radius:12px;}
+.sp-r b{font-size:40px;font-weight:600;}
+.sp-r span{font-size:20px;}
+.sp-r i{font-style:normal;margin-top:16px;font-size:12.5px;color:var(--mut);display:flex;align-items:center;gap:8px;}
+.cv{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:linear-gradient(160deg,#EAF4FC 0,#F6F3FB 55%,#FDF1EA 100%);padding:20px;}
+.cv h2{margin:0;font-size:28px;}
+.cv p{margin:0;color:var(--mut);font-size:13px;}
+.cv-ag{display:flex;align-items:center;gap:10px;padding:10px 16px;border-radius:10px;background:#FFFFFF;border:1px solid var(--line);box-shadow:0 4px 14px rgba(0,0,0,.08);font-weight:700;font-size:14px;}
+.cv-row{display:flex;gap:14px;align-items:stretch;}
+.cv-p{width:200px;padding:14px;border-radius:10px;background:#FFFFFF;border:1px solid var(--line);box-shadow:0 3px 10px rgba(0,0,0,.06);display:flex;flex-direction:column;gap:6px;position:relative;}
+.cv-p .a{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;color:#FFFFFF;font-weight:700;font-size:16px;}
+.cv-p b{font-size:14px;}
+.cv-p span{color:var(--mut);font-size:11.5px;}
+.cv-p em{font-style:normal;font-size:11.5px;font-weight:600;color:var(--link);}
+.cv-p .ok{position:absolute;right:10px;top:10px;color:var(--grn);font-weight:700;font-size:16px;}
+.cv-ar{align-self:center;color:var(--dim);font-size:18px;}
+.cv-go{margin-top:6px;}
+.simtag{position:absolute;left:10px;bottom:8px;font-size:10px;color:#8A8886;letter-spacing:.06em;}
+/* portal specifics */
+.blade{width:150px;flex:none;border-right:1px solid var(--line);padding:6px 4px;font-size:11.5px;overflow:hidden;}
+.blade .x-ni{padding:4px 6px;}
+.ca-ed{display:flex;gap:26px;}
+.ca-l{width:250px;flex:none;}
+.ca-l .sec{font-weight:600;margin:12px 0 4px;}
+.ca-l .it{padding:7px 9px;border-radius:4px;border-bottom:1px solid var(--line2);}
+.ca-l .it.on{background:#EDEBE9;}
+.ca-l .it .k{font-size:11.5px;}
+.ca-l .it a,.ca-l .it .v{color:var(--link);font-size:11.5px;display:block;margin-top:2px;}
+.ca-r{width:300px;}
+.ca-foot{margin-top:18px;}
+.ser{display:flex;align-items:flex-start;gap:0;margin:16px 0;position:relative;}
+.ser .ev{flex:1;text-align:center;font-size:11px;position:relative;}
+.ser .ev .b{width:30px;height:30px;border-radius:50%;margin:0 auto 6px;display:grid;place-items:center;color:#FFFFFF;font-weight:700;font-size:11px;position:relative;z-index:1;}
+.ser::before{content:"";position:absolute;left:5%;right:5%;top:15px;height:2px;background:#C8C6C4;}
+.gsvg{position:absolute;inset:0;}
+.node{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10.5px;color:var(--fg);text-align:center;width:120px;}
+.node .c{width:32px;height:32px;border-radius:50%;border:1.5px solid #605E5C;background:#FFFFFF;display:grid;place-items:center;font-size:11px;font-weight:700;position:relative;}
+.node .c.crit::after{content:"♛";position:absolute;right:-9px;top:-9px;font-size:12px;color:#C19C00;background:#FFF4CE;border-radius:50%;width:15px;height:15px;display:grid;place-items:center;}
+.node .c.al{border-color:#C50F1F;}
+.node.hl .c{box-shadow:0 0 0 5px rgba(255,200,0,.35);}
+.node .c.grp{border-style:dashed;}
+.edge-dot{position:absolute;transform:translate(-50%,-50%);width:13px;height:13px;border-radius:50%;border:1px solid #8A8886;background:#FFFFFF;}
+.x-sw{position:absolute;left:8px;top:44px;width:300px;background:#FFFFFF;border:1px solid var(--line);border-radius:8px;box-shadow:0 10px 28px rgba(0,0,0,.2);padding:12px;z-index:9;}
+.x-sw .g{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-top:8px;}
+.x-sw .g div{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 4px;border-radius:6px;font-size:11px;text-align:center;}
+.x-sw .g div s{width:24px;height:24px;border-radius:6px;text-decoration:none;}
+.wiz{display:flex;gap:0;height:100%;}
+.wiz-steps{width:170px;flex:none;border-right:1px solid var(--line);padding:16px 12px;font-size:12px;}
+.wiz-steps div{display:flex;gap:8px;align-items:center;margin-bottom:16px;color:var(--mut);}
+.wiz-steps div s{width:14px;height:14px;border-radius:50%;border:1.5px solid #8A8886;flex:none;text-decoration:none;}
+.wiz-steps div.on{color:var(--fg);font-weight:700;}
+.wiz-steps div.on s{border:4px solid var(--acc);}
+.wiz-steps div.ok s{background:var(--acc);border-color:var(--acc);}
+.wiz-b{flex:1;padding:16px 22px;position:relative;overflow:auto;}
+.wiz-f{position:absolute;left:0;right:0;bottom:0;padding:12px 22px;border-top:1px solid var(--line);display:flex;gap:8px;background:#FFFFFF;}
+/* ==== CT-KIT:END ==== */
+
+.theme-toggle{position:fixed;top:16px;right:18px;z-index:1001;width:30px;height:30px;display:flex;align-items:center;justify-content:center;cursor:pointer;background:color-mix(in srgb,var(--doc-bg) 82%,transparent);border:1px solid var(--line);border-radius:999px;color:var(--mut);backdrop-filter:blur(8px);}
+.theme-toggle:hover{color:var(--fg);border-color:var(--fg-2);}
+.theme-toggle svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;}
+.theme-toggle .i-sun{display:none;}
+html[data-theme="light"] .theme-toggle .i-sun{display:block;}
+html[data-theme="light"] .theme-toggle .i-moon{display:none;}
+.foot{max-width:1720px;margin:0 auto;padding:10px 28px 30px;border-top:1px solid var(--line);font-family:var(--mo);font-size:10.5px;letter-spacing:.05em;color:var(--dim);display:flex;flex-wrap:wrap;gap:6px 14px;justify-content:space-between;}
+@media (max-width:1180px){.ct-shell{flex-direction:column;}.guide{position:static;width:100%;max-height:none;}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;}}
+@media print{.theme-toggle{display:none;}}
+
+/* ---------- focus mode: header hidden, demo fitted to the window, rail that folds away ---------- */
+.fbtn{align-self:flex-end;padding:9px 14px;border:1px solid var(--C);border-radius:4px;background:transparent;color:var(--C);font-family:var(--mo);font-size:12.5px;letter-spacing:.04em;font-weight:700;}
+.fbtn:hover,.fbtn.hot{background:var(--C);color:var(--doc-bg);}
+.fbtn kbd,.fbar kbd,.fpill kbd{margin-left:4px;font-size:10px;padding:0 4px;}
+.fbar,.fpill{display:none;}
+body.focus{overflow:hidden;--rail:330px;}
+@media (max-width:1300px){body.focus{--rail:300px;}}
+body.focus .ct-top,body.focus .foot,body.focus .chapters,body.focus .guide .sim,body.focus .guide .keys,body.focus .theme-toggle{display:none;}
+body.focus .ct-shell{position:fixed;inset:0;max-width:none;margin:0;padding:0;display:block;}
+body.focus .guide{position:fixed;top:0;left:0;bottom:0;width:var(--rail);max-height:none;padding:0 10px 14px;gap:10px;overflow:auto;background:var(--doc-bg);border-right:1px solid var(--line);z-index:30;}
+body.focus .rtop{background:var(--doc-bg);gap:8px;padding-bottom:2px;}
+body.focus .fbar{display:flex;align-items:center;gap:8px;padding:10px 0 8px;background:var(--doc-bg);border-bottom:1px solid var(--line);}
+body.focus .gref{padding:6px 10px;font-size:12px;}
+body.focus .rtop.nog .fbar{position:sticky;top:0;z-index:2;}
+.fbar .fp{flex:1;min-width:0;font-family:var(--mo);font-size:11px;letter-spacing:.06em;color:var(--mut);white-space:nowrap;}
+.fbar .fp .bar{display:block;height:3px;margin-top:6px;background:var(--line);border-radius:2px;overflow:hidden;}
+.fbar .fp .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--C),var(--B));transition:width .35s var(--ease);}
+.fbar .fb{flex:none;display:flex;gap:6px;}
+.fbar button,.fpill button{padding:5px 9px;border:1px solid var(--line);border-radius:4px;background:var(--panel);color:var(--fg-2);font-family:var(--mo);font-size:11.5px;}
+.fbar button:hover,.fpill button:hover:not(:disabled){color:var(--C);border-color:var(--C);}
+body.focus .card{padding:14px 15px;}
+body.focus .card h2{font-size:17.5px;}
+body.focus .card .body{font-size:14.5px;}
+body.focus .stage{position:fixed;top:0;right:0;bottom:0;left:var(--rail);overflow:hidden;padding:0;}
+body.focus .browser{position:absolute;top:8px;left:8px;min-width:0;transform-origin:0 0;box-shadow:none;}
+body.focus.fcollapsed .guide{display:none;}
+body.focus.fcollapsed .stage{left:0;}
+body.focus.fcollapsed .fpill{display:flex;}
+.fpill{position:fixed;top:12px;right:16px;z-index:70;align-items:center;gap:6px;max-width:min(620px,72vw);padding:4px 5px 4px 12px;border:1px solid var(--line);border-left:3px solid var(--A);border-radius:6px;background:var(--panel);box-shadow:var(--shadow);font-size:12.5px;color:var(--fg);}
+.fpill .t{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-family:var(--mo);}
+.fpill button{flex:none;border-radius:4px;}
+.fpill button.pri{background:var(--C);border-color:var(--C);color:var(--doc-bg);font-weight:700;}
+.fpill button:disabled{opacity:.4;cursor:default;}
+</style>
+</head>
+<body>
+<button class="theme-toggle" id="themeToggle" aria-label="Toggle dark / bright mode" title="Dark / Bright (T)">
+  <svg class="i-moon" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+  <svg class="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.5 1.5M17.6 17.6l1.5 1.5M19.1 4.9l-1.5 1.5M6.4 17.6l-1.5 1.5"/></svg>
+</button>
+<header class="ct-top">
+  <div class="meta">
+    <div class="brand">KR ATS * Agent 365 Security</div>
+    <h1>Lab-A365-Agent-Security-E2E <u>Click-through 랩</u></h1>
+    <div class="chips"><span class="chip acc">Microsoft Agent 365</span><span class="chip acc">에이전트 하나 * 네 팀</span><span class="chip warn">HTML 시뮬레이션</span></div>
+  </div>
+  <div class="ct-prog" aria-live="polite"><div class="row"><span><b id="pDone">0</b> / <span id="pAll">0</span> 장면</span><span class="pct" id="pPct">0%</span></div><div class="bar"><i id="pBar"></i></div></div>
+  <button type="button" class="fbtn" id="btnFocus" title="데모 화면을 창 크기에 맞추고 안내를 옆에 고정합니다 (F)">포커스 모드 <kbd>F</kbd></button>
+</header>
+<noscript><p class="sim">이 클릭스루는 JavaScript가 켜져 있어야 동작합니다.</p></noscript>
+<div class="ct-shell">
+  <aside class="guide" aria-label="진행 안내">
+    <div class="rtop">
+      <div class="fbar" id="fbar"><div class="fp"><span id="fpTxt"></span><span class="bar"><i id="fpBar"></i></span></div><div class="fb"><button type="button" id="btnFold" title="안내 접기 (C)">접기 <kbd>C</kbd></button><button type="button" id="btnFocusOff" title="포커스 모드 끄기 (F 또는 Esc)">끄기 <kbd>F</kbd></button></div></div>
+      <div class="gref" id="gref" title="Agent 365 에이전트 보안 E2E"><span class="lb">랩가이드 :</span> <a class="glink" href="Lab-A365-Agent-Security-E2E.html" target="_blank" rel="noopener" title="새 탭에서 열기: Agent 365 에이전트 보안 E2E"><b>Lab-A365-Agent-Security-E2E.html</b></a></div>
+    </div>
+    <div class="chapters" id="chapters"></div>
+    <div class="card" id="card" aria-live="polite">
+      <div class="k" id="stepK"></div>
+      <h2 id="stepTitle"></h2>
+      <div class="body" id="stepBody"></div>
+      <div id="stepVal"></div>
+      <div id="stepNote"></div>
+      <div id="stepQuiz"></div>
+      <div class="ctrl">
+        <button type="button" id="btnPrev">이전 (P)</button>
+        <button type="button" id="btnHint">힌트 (H)</button>
+        <button type="button" id="btnNext" class="pri">다음 (N)</button>
+      </div>
+      <div class="ctrl">
+        <label><input type="checkbox" id="autoPlay"> 자동 진행</label>
+        <label title="퀴즈 장면을 건너뜁니다"><input type="checkbox" id="noQuiz"> 퀴즈 끄기</label>
+        <button type="button" id="btnReset">처음부터</button>
+      </div>
+    </div>
+    <div class="sim"><b>시뮬레이션 안내</b> Microsoft 365 admin center, Microsoft Entra admin center, Microsoft Purview, Microsoft Defender 화면을 HTML로 다시 그렸습니다. 아무것도 만들거나 바꾸지 않습니다. 흐름과 화면 값은 Microsoft 데모 6781 "Securing AI in the Agentic Era"(demos.microsoft.com, Microsoft 내부용)를 따랐고 원본 이미지와 문장은 쓰지 않았습니다. 알림 문구, 일부 수치, 가상 사용자 jcartwright 같은 값은 예시이며 실제 화면은 버전과 테넌트에 따라 다릅니다. 입력 값 Block malicious URLs와 설명은 원본 데모 화면 그대로입니다. 실제 테넌트 절차와 사전 준비는 <code>Lab-A365-Agent-Security-E2E.html</code>에 있습니다.</div>
+    <div class="keys"><kbd>H</kbd> 힌트 * <kbd>N</kbd> 다음 * <kbd>P</kbd> 이전 * <kbd>F</kbd> 포커스 모드 * <kbd>C</kbd> 안내 접기 * <kbd>T</kbd> 다크/ 라이트 * 주소 끝에 <code>#s61</code>을 붙이면 61번 장면부터 시작</div>
+  </aside>
+  <main class="stage">
+    <div class="browser" id="browser">
+      <div class="bbar"><span class="dots"><i></i><i></i><i></i></span><span class="url" id="url"></span><span class="simtag">Simulation</span></div>
+      <div class="app" id="app"></div>
+      <div class="tip" id="tip"></div>
+    </div>
+  </main>
+</div>
+<div class="fpill" id="fpill" aria-live="polite"><span class="t" id="fpTitle"></span><a class="fpg glink" id="fpGuide" href="Lab-A365-Agent-Security-E2E.html" target="_blank" rel="noopener" title="새 탭에서 열기: Agent 365 에이전트 보안 E2E">랩가이드 : Lab-A365-Agent-Security-E2E.html</a><button type="button" id="pHint">힌트 <kbd>H</kbd></button><button type="button" id="pNext" class="pri">다음 <kbd>N</kbd></button><button type="button" id="pOpen" title="안내 펼치기 (C)">펼치기 <kbd>C</kbd></button></div>
+<footer class="foot"><span>KR ATS / Quick HoL / Lab-A365-Agent-Security-E2E * Click-through</span><span>sunyi-click-through-demo v1.0.0 (2026-12-16)</span></footer>
+<script type="application/json" id="ctMeta">{"lang": "ko", "ui_lang": "en", "doc": "lab-a365-agent-security-e2e-clickthrough@1.0", "title": "Lab-A365-Agent-Security-E2E - Click-through 랩", "brand": "KR ATS * Agent 365 Security", "h1": "Lab-A365-Agent-Security-E2E", "h1_sub": "Click-through 랩", "chips": [["Microsoft Agent 365", "acc"], ["에이전트 하나 * 네 팀", "acc"], ["HTML 시뮬레이션", "warn"]], "sim_note": "<b>시뮬레이션 안내<\/b> Microsoft 365 admin center, Microsoft Entra admin center, Microsoft Purview, Microsoft Defender 화면을 HTML로 다시 그렸습니다. 아무것도 만들거나 바꾸지 않습니다. 흐름과 화면 값은 Microsoft 데모 6781 \"Securing AI in the Agentic Era\"(demos.microsoft.com, Microsoft 내부용)를 따랐고 원본 이미지와 문장은 쓰지 않았습니다. 알림 문구, 일부 수치, 가상 사용자 jcartwright 같은 값은 예시이며 실제 화면은 버전과 테넌트에 따라 다릅니다. 입력 값 Block malicious URLs와 설명은 원본 데모 화면 그대로입니다. 실제 테넌트 절차와 사전 준비는 <code>Lab-A365-Agent-Security-E2E.html<\/code>에 있습니다.", "key_scene": 61, "foot_crumb": "KR ATS / Quick HoL / Lab-A365-Agent-Security-E2E * Click-through", "guide_title": "Agent 365 에이전트 보안 E2E", "guide_file": "Lab-A365-Agent-Security-E2E.html"}</script>
+<script>
+
+/* sunyi-click-through-demo v0.1.0 - shared head (theme + scope). Do not edit per lab. */
+/* 1. Dark / Bright mode — top-right toggle, remembered, T shortcut (sunyi-single-html v1.2.0, unchanged) */
+(function theme(){
+  if (typeof document === 'undefined') return;
+  const root=document.documentElement, btn=document.getElementById('themeToggle');
+  const KEY='doc-theme';
+  let saved=null; try{saved=localStorage.getItem(KEY);}catch(e){}
+  if(!saved) saved='dark'; /* always dark on first load — never defer to system/browser preference */
+  root.setAttribute('data-theme',saved);
+  const set=t=>{root.setAttribute('data-theme',t);try{localStorage.setItem(KEY,t);}catch(e){}};
+  const flip=()=>set(root.getAttribute('data-theme')==='dark'?'light':'dark');
+  btn.addEventListener('click',flip);
+  addEventListener('keydown',e=>{
+    if((e.key==='t'||e.key==='T')&&!e.metaKey&&!e.ctrlKey&&!e.altKey&&!/^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName)) flip();
+  });
+})();
+
+(function(root){
+'use strict';
+/* ==== CT-LAB:BEGIN ==== */
+/* ---------- typed text: verbatim from the source demo, kept in ONE place (check_ct.js verifies every typed scene uses V) ---------- */
+const V = {rule: 'Block malicious URLs', desc: 'Prevent agents from accessing detected malicious URLs and using them in outputs'};
+const GUIDE_FILE = 'Lab-A365-Agent-Security-E2E.html';
+const esc = s => String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const hs = k => ' data-hs="' + k + '"';
+const AG = 'Finance Data Analysis Agent';
+
+/* ---------- state: everything any screen shows; scenes change it in apply/after ---------- */
+function S0(){ return {
+ p: 'splash', pg: 'cover', who: '', done: false,
+ /* Microsoft 365 admin center */
+ mRisk: false, mPane: '', mTab: '', ocDetect: true, ocBlock: false, ocApplied: false, busy: false, toast: '',
+ /* Entra */
+ eFly: 0, eHl: 0, ePol: 0, ePanel: '', eTab: 'inc', eRiskPane: false, eDet: false,
+ /* Purview */
+ pSel: false, pPop: false, pSw: false,
+ /* Defender */
+ dTab: 'ov', dFly: false, dAgentPane: false, dNav: false, dPane: '', wDesc: '', wExclOpen: false, wiz: 0, wName: '', wScopeOpen: false, wScope: '', wScopeApplied: false, wDetOpen: false, wDet: false, wDetApplied: false, ruleMade: false,
+ lcl: false, mapSel: false, mapMenu: false, mapExp: 0
+}; }
+
+/* ---------- generic Fluent portal shell, switched by s.p ---------- */
+const PORTAL = {
+ m365: {name: 'Microsoft 365 admin center', ava: 'CE', avc: '#8764B8', chip: 'Zava'},
+ entra: {name: 'Microsoft Entra admin center', ava: 'LY', avc: '#0F6CBD', srch: 'Search resources, services, and docs (G+/)'},
+ purview: {name: 'Microsoft Purview', ava: 'KA', avc: '#038387'},
+ defender: {name: 'Microsoft Defender', ava: 'IS', avc: '#CA5010'}
+};
+function top(s){
+ const c = PORTAL[s.p];
+ return '<header class="x-top"><span class="x-waf' + (s.p === 'purview' ? ' btn" ' + hs('p-waffle') : '"') + '></span><span class="x-prod">' + c.name + '</span>'
+  + '<span class="x-srch"><i></i>' + (c.srch || 'Search') + '</span><span class="x-tr">'
+  + (c.chip ? '<span class="x-chip">' + c.chip + '</span>' : '') + '<span class="x-cop"><b></b>Copilot</span>'
+  + '<span class="x-ic"></span><span class="x-ic c"></span><span class="x-ic"></span><span class="x-ic c"></span>'
+  + '<span class="x-ava" style="background:' + c.avc + '">' + c.ava + '</span></span></header>';
+}
+function navList(items, on){
+ return items.map(it => {
+  if(it.g) return '<div class="x-ng">' + it.g + '</div>';
+  const cls = 'x-ni' + (it.sub ? ' sub' : '') + (it.grp ? ' grp' : '') + (it.k && it.k === on ? ' on' : '');
+  return '<div class="' + cls + '"' + (it.hs ? hs(it.hs) : '') + '><s></s>' + it.l + (it.x ? '<em>' + it.x + '</em>' : '') + '</div>';
+ }).join('');
+}
+function shell(s, nav, main, extra, mainCls){
+ return '<div class="x">' + top(s) + '<div class="x-body">' + nav + '<main class="x-main' + (mainCls ? ' ' + mainCls : '') + '" data-scroll="main">' + main + '</main>' + (extra || '') + '</div></div>';
+}
+const tbl = (cols, rows, cls) => '<table class="x-tbl' + (cls ? ' ' + cls : '') + '"><thead><tr>' + cols.map(c => '<th>' + c + '</th>').join('') + '</tr></thead><tbody>' + rows.join('') + '</tbody></table>';
+const kpi = (l, n, extra) => '<div class="x-kpi' + (extra || '') + '"><div class="l">' + l + '</div><div class="n">' + n + '</div></div>';
+const bars = lv => '<span class="bars ' + lv + '"><i></i><i></i><i></i></span>';
+const toast = s => s.toast ? '<div class="x-toast">' + s.toast + '</div>' : '';
+
+/* ---------- splash: cover and persona cards ---------- */
+const TEAM = [
+ ['Cecil', 'IT Admin', 'Microsoft 365 admin center + Intune', '#8764B8', 'CE'],
+ ['Lydia', 'Identity Admin', 'Microsoft Entra admin center', '#0F6CBD', 'LY'],
+ ['Kadji', 'Data Security Admin', 'Microsoft Purview', '#038387', 'KA'],
+ ['Isaac', 'SecOps Analyst', 'Microsoft Defender', '#CA5010', 'IS']
+];
+function cover(s){
+ const cards = TEAM.map((t, i) => (i ? '<span class="cv-ar">›</span>' : '') + '<div class="cv-p"><span class="a" style="background:' + t[3] + '">' + t[4] + '</span><b>' + t[0] + '</b><span>' + t[1] + '</span><em>' + t[2] + '</em>' + (s.done ? '<span class="ok">✓</span>' : '') + '</div>').join('');
+ return '<div class="x"><div class="cv"><p>Microsoft Agent 365 · Zava</p><h2>Securing AI in the Agentic Era</h2>'
+  + '<p>' + (s.done ? 'One agent secured end to end. The local agent was already blocked by IT.' : 'One agent. Four teams. The tools they already use.') + '</p>'
+  + '<div class="cv-ag"><span class="x-ava" style="background:#1F3D7A">FD</span>' + AG + '<span class="tag ' + (s.done ? 'b">Secured' : 'r">3 risks') + '</span></div>'
+  + '<div class="cv-row">' + cards + '</div>'
+  + (s.done ? '' : '<span class="x-btn pri cv-go"' + hs('cv-start') + '>Start demo</span>') + '</div><span class="simtag">SIMULATION</span></div>';
+}
+function persona(s){
+ const t = TEAM.find(x => x[0] === s.who) || TEAM[0];
+ return '<div class="x"><div class="sp"><div class="sp-l"><div class="sp-av" style="background:' + t[3] + '">' + t[4] + '</div></div>'
+  + '<div class="sp-r"' + hs('sp-any') + '><b>' + t[0] + '</b><span>' + t[1] + '</span><i>' + t[2] + '</i></div></div><span class="simtag">SIMULATION</span></div>';
+}
+
+/* ---------- Microsoft 365 admin center ---------- */
+function mNav(on){
+ return '<nav class="x-nav">' + navList([
+  {l: 'Home'}, {l: 'Copilot', x: '⌄'}, {l: 'Agents', x: '⌃', grp: 1},
+  {l: 'Overview', sub: 1}, {l: 'All agents', sub: 1, k: 'all', hs: 'm-nav-all'}, {l: 'Shadow AI (Frontier)', sub: 1, k: 'shadow', hs: 'm-nav-shadow'}, {l: 'Tools', sub: 1}, {l: 'Settings', sub: 1},
+  {l: 'Users', x: '⌄'}, {l: 'Roles', x: '⌄'}, {l: 'Billing', x: '⌄'}, {l: 'Support', x: '⌄'}, {l: 'Settings', x: '⌄'}, {l: 'Reports', x: '⌄'}, {l: 'Health', x: '⌄'}, {l: '··· Show all'}
+ ], on) + '</nav>';
+}
+const M_ROWS = [
+ ['Contract intelligence', '#185ABD', 'W', 'off', 'Workday Inc.', 0, '—', '—', 'June 29, 2026'],
+ ['Incident resolution', '#8A8886', 'IR', 'ok', 'Copilot Studio', 0, '6,100', '3,056', 'June 29, 2026'],
+ ['Manus', '#605E5C', 'M', 'off', 'Copilot Studio', 0, '—', '—', 'June 29, 2026'],
+ [AG, '#0078D4', 'FD', 'ok', 'Microsoft Foundry', 0, '746', '2,945', 'June 29, 2026'],
+ ['Comms Agent', '#4F6BED', 'CA', 'ok', 'Copilot Studio', 2, '956', '3,600', 'June 29, 2026'],
+ [AG, '#1F3D7A', 'FD', 'ok', 'Copilot Studio', 3, '112', '150', 'June 29, 2026', 1],
+ ['Log analyzer', '#C239B3', 'LA', 'ok', 'Microsoft 365 Agents Toolkit', 0, '101', '956', 'June 15, 2026'],
+ ['Testing helper', '#8764B8', '&lt;/&gt;', 'ok', 'SharePoint', 0, '725', '489', 'June 12, 2026']
+];
+const M_RISK = [
+ [AG, '#1F3D7A', 'FD', 'Copilot Studio', 3, '112', '150', 'June 29, 2026', 1],
+ ['Supplier Insights Agent', '#4F6BED', 'SI', 'Agent Builder in Microsoft 365 Copilot', 2, '1', '7', 'May 26, 2026'],
+ ['HealthcareGen', '#038387', 'HG', 'Copilot Studio', 2, '1', '5', 'May 24, 2026'],
+ ['Comms Agent', '#4F6BED', 'CA', 'Copilot Studio', 2, '956', '3,600', 'June 17, 2026'],
+ ['Zava-Public-Supplier-1', '#0F6CBD', 'ZP', 'Copilot Studio', 2, '1', '4', 'June 17, 2026'],
+ ['Declarative Agent', '#0078D4', 'DA', 'SharePoint', 2, '0', '0', 'May 14, 2026'],
+ ['Learning guide', '#CA5010', 'LG', 'Microsoft 365 Agents Toolkit', 1, '1', '1', 'May 29, 2026'],
+ ['Image creator agent', '#107C10', 'IC', 'SharePoint', 1, '3', '8', 'April 25, 2026']
+];
+function mAll(s){
+ const ico = (c, t) => '<span class="ico" style="background:' + c + '">' + t + '</span>';
+ const risk = n => n ? '<span class="risk lk">' + n + (n > 1 ? ' risks' : ' risk') + '</span>' : '0';
+ const rows = s.mRisk
+  ? M_RISK.map(r => '<tr' + (r[8] ? ' class="hl"' : '') + '><td class="nm"' + (r[8] ? hs('m-row-fd') : '') + '>' + ico(r[1], r[2]) + r[0] + '</td><td class="dots">⋮</td><td><span class="st-ok">Available</span></td><td>' + r[3] + '</td><td>' + risk(r[4]) + '</td><td>' + r[5] + '</td><td>' + r[6] + '</td><td>' + r[7] + '</td></tr>')
+  : M_ROWS.map(r => '<tr><td class="nm">' + ico(r[1], r[2]) + r[0] + '</td><td class="dots">⋮</td><td><span class="st-' + r[3] + '">' + (r[3] === 'ok' ? 'Available' : 'Not activated') + '</span></td><td>' + r[4] + '</td><td>' + risk(r[5]) + '</td><td>' + r[6] + '</td><td>' + r[7] + '</td><td>' + r[8] + '</td></tr>');
+ const main = '<div class="x-crumb">Home › All agents</div><div class="x-h">All agents</div>'
+  + '<div class="x-desc">Monitor and manage agents across your organization. <a>Learn more about managing agents</a></div>'
+  + '<div class="x-tabs"><span class="x-tab">Map</span><span class="x-tab on">Registry</span><span class="x-tab">Requests</span><span class="x-tab">Local agents<span class="fr">Frontier</span></span></div>'
+  + '<div class="x-kpis">' + kpi('Total agents ⓘ', '567,332') + '<div class="x-kpi' + (s.mRisk ? ' sel' : '') + '"' + hs('m-kpi-risk') + '><div class="l">Agents at risk ⓘ</div><div class="n">9</div></div>'
+  + kpi('Agents without owners ⓘ', '8') + kpi('Unmanaged agents ⓘ', '1')
+  + '<div class="x-kpi" style="margin-left:auto;min-width:200px"><div class="l"><b>Registry sync</b> <span style="font-size:10px">(preview)</span></div><div style="margin-top:6px"><span class="tag b">Manage</span> &nbsp;2 connections</div></div></div>'
+  + '<div class="x-cmd"><span class="tag g">Status</span><span class="tag g">Publisher type</span><span class="tag g">Platform</span><span class="tag g">Channel</span><span class="r">Showing 50 of 567,332 total agents</span><span class="x-in" style="min-height:22px;width:120px;color:#8A8886">Search</span><span>↻ Refresh</span><span>↦ Export all</span></div>'
+  + tbl(['Name', '', 'Status ⓘ', 'Platform', 'Risks' + (s.mRisk ? ' ↓' : ''), 'Active users ⓘ', 'Total sessions ⓘ', 'Last updated' + (s.mRisk ? '' : ' ↓')], rows);
+ return shell(s, mNav('all'), main, mAgentPane(s), 'grad');
+}
+function mAgentPane(s){
+ if(s.mPane !== 'fd') return '';
+ const tabs = ['Details', 'Availability', 'Data & tools', 'Security', 'Permissions', 'Activity'].map(t => '<span class="x-tab' + (s.mTab === t ? ' on' : '') + '"' + (t === 'Security' ? hs('m-tab-sec') : '') + '>' + esc(t) + '</span>').join('');
+ let body;
+ if(s.mTab === 'Security'){
+  const src = [['Microsoft Purview', '#0078D4'], ['Microsoft Entra', '#0F6CBD'], ['Microsoft Defender', '#1F3D7A']];
+  body = '<div class="x-card"><b>Risks detected</b><div class="x-desc" style="margin:4px 0 8px">Only high severity risks are included. Other risks can be found in your security platforms. <a>Learn about risks</a></div>'
+   + '<div style="font-size:11px;color:#616161">Source</div>'
+   + src.map(r => '<div style="display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid #EDEBE9"><span class="ico" style="background:' + r[1] + ';width:14px;height:14px;border-radius:4px;display:inline-block"></span><span style="flex:1">' + r[0] + '</span><span class="risk">1 risk</span><span class="x-btn" style="height:24px;margin-left:24px"' + (r[0] === 'Microsoft Entra' ? hs('m-rev-entra') : '') + '>↗ Review</span></div>').join('') + '</div>'
+   + '<div style="font-weight:700;margin:16px 0 8px">Enabled policies and protections</div>'
+   + '<div class="x-card"><div style="display:flex;justify-content:space-between"><b>Microsoft Purview protections</b><span class="x-btn" style="height:24px">↗ Review</span></div><div style="color:#616161;font-size:11px;margin:6px 0">Protection</div>'
+   + [['Monitor agent activity', 'Interactions with this agent are monitored for security and observability.', '356 activities monitored'], ['Protect sensitive data', 'Protection for sensitive data helps prevent leaks and oversharing.', '84 sensitive interaction protected'], ['Evaluate compliance gaps', '', 'AI baseline assessment available <a class="lnk">Review</a>']]
+     .map(r => '<div style="display:flex;gap:10px;padding:6px 0;border-top:1px solid #EDEBE9"><div style="flex:1"><b style="font-weight:600">' + r[0] + '</b><div style="font-size:11px;color:#616161">' + r[1] + '</div></div><span class="st-ok" style="font-size:11.5px">' + r[2] + '</span></div>').join('') + '</div>'
+   + '<div class="x-card" style="margin-top:10px"><div style="display:flex;justify-content:space-between"><b>Microsoft Entra protections</b><span class="x-btn" style="height:24px">↗ Review</span></div><div style="color:#616161;font-size:11px;margin-top:6px">Protection</div></div>';
+ } else {
+  body = '<div class="x-kv"><div><b>Description</b>Analyzes supplier pricing, contract terms and scorecards for the Finance team.</div><div><b>Publisher</b>Zava</div>'
+   + '<div><b>Platform</b>Copilot Studio</div><div><b>Owner</b>John Brown</div><div><b>Availability</b>Some users</div><div><b>Last updated</b>June 29, 2026</div></div>';
+ }
+ return '<aside class="x-pane w"><span class="x-close">✕</span><div style="display:flex;gap:12px;align-items:center"><span class="x-ava" style="background:#1F3D7A;width:38px;height:38px;border-radius:8px">FD</span><div><h3>' + AG + '</h3><div style="font-size:11.5px"><span class="st-ok">Available</span> · Platform: Copilot Studio</div></div>'
+  + '<span style="margin-left:auto;display:flex;gap:6px"><span class="x-btn">↑ Deploy</span><span class="x-btn">⊘ Block</span><span class="x-btn">⋯</span></span></div>'
+  + '<div class="x-tabs" style="margin-top:14px">' + tabs + '</div>' + body + '</aside>';
+}
+function mShadow(s){
+ const rows = [['OpenClaw', 'OpenClaw', '1030'], ['Poe Desktop', 'Quora', '31'], ['ChatGPT Desktop', 'OpenAI', '28'], ['OpenCode', 'Anomaly', '23'], ['Ollama Desktop', 'Ollama', '17']]
+  .map((r, i) => '<tr' + (i === 0 && !s.mPane ? ' class="hl"' : '') + '><td class="nm"' + (i === 0 ? hs('m-row-oc') : '') + '><span class="ico" style="background:' + (i ? '#8A8886' : '#C4501F') + '">' + (i ? '&lt;/&gt;' : 'OC') + '</span>' + r[0] + '</td><td class="dots">⋮</td><td>' + r[1] + '</td><td><span class="lk" style="color:#0F6CBD;text-decoration:underline">' + r[2] + '</span></td><td>June 29, 2026</td></tr>');
+ const main = '<div class="x-crumb">Home › Shadow AI (Frontier)</div><div class="x-h">Shadow AI (Frontier)</div>'
+  + '<div class="x-desc">Find out if your tenant has active agents from a shadow AI platform. Detection confidence may vary, and some details may be unavailable. <a>Learn more about shadow AI</a></div>'
+  + '<div class="x-cmd"><span class="tag g">Publisher</span><span class="r">5 items</span><span class="x-in" style="min-height:22px;width:140px;color:#8A8886">Search</span></div>'
+  + tbl(['Name', '', 'Publisher', 'Detected devices', 'Last scanned ↓'], rows);
+ return shell(s, mNav('shadow'), main, (s.mPane === 'oc' ? '<div class="x-dim"></div>' + ocPane(s) : '') + toast(s));
+}
+function ocPane(s){
+ const tabs = ['Details', 'Detected devices', 'Security policies'].map(t => '<span class="x-tab' + (s.mTab === t ? ' on' : '') + '"' + (t === 'Security policies' ? hs('m-tab-pol') : '') + '>' + t + '</span>').join('');
+ let body;
+ if(s.mTab === 'Security policies'){
+  body = '<div class="x-desc">Apply Microsoft Intune policies to secure all the managed devices detected with this shadow AI agent. Policies will apply to any new managed device detected with this shadow AI going forward.</div>'
+   + '<div class="x-desc">Set up additional or agent-specific policies in the Intune admin center. <a>Go to Intune admin center ↗</a></div>'
+   + '<div class="x-card"><b>Microsoft Intune policies</b><div class="x-desc" style="margin:4px 0 6px">Full policy details are available in the Intune admin center. <a>Learn about Intune policies</a></div>'
+   + '<div class="x-chk"><span class="b' + (s.ocDetect ? ' on' : '') + '"></span><span class="t"><b>Continuously detect managed devices</b><span>Find OpenClaw on managed devices.</span></span></div>'
+   + '<div class="x-chk"><span class="b' + (s.ocBlock ? ' on' : '') + '"' + hs('m-chk-block') + '></span><span class="t"><b>Block OpenClaw</b><span>Block common methods of running OpenClaw on managed devices.</span></span></div>'
+   + (s.ocApplied ? '<div class="x-info">Policies applied. Intune is rolling out the block to managed Windows devices.</div>' : '') + '</div>'
+   + '<div style="margin-top:16px"><span class="x-btn pri' + (s.ocBlock && !s.ocApplied ? '' : ' dis') + '"' + hs('m-apply') + '>' + (s.busy ? '<span class="x-spin"></span>Applying…' : 'Apply policies') + '</span></div>';
+ } else {
+  body = '<div class="x-grid" style="grid-template-columns:1fr 1fr">'
+   + '<div class="x-card"><h4>Details</h4><div class="x-kv one"><div><b>First accessed</b>May 12, 2026</div><div><b>Most recent activity</b>June 29, 2026</div><div><b>Last scanned</b>June 29, 2026</div></div></div>'
+   + '<div class="x-card"><h4>Detections</h4><div class="x-kv one"><div><b>Devices</b>1030</div><div><b>Users</b>642</div></div></div>'
+   + '<div class="x-card"><h4>Security policies</h4><div style="color:#616161">No blocking policy applied</div></div>'
+   + '<div class="x-card"><h4>Total traffic</h4><div class="x-kv one"><div><b>Unique endpoints</b>38</div><div><b>Requests</b>12.4K</div></div></div></div>';
+ }
+ return '<aside class="x-pane w"><span class="x-close">✕</span><div style="display:flex;gap:12px;align-items:center"><span class="x-ava" style="background:#C4501F;width:38px;height:38px">OC</span><div><h3>OpenClaw</h3><div style="font-size:11.5px;color:#616161">Publisher: OpenClaw</div></div></div>'
+  + '<div class="x-desc" style="margin-top:8px">OpenClaw is a self-hosted, autonomous AI agent that integrates with chat platforms to perform tasks across local systems, apps, and services. <a>View full description</a></div>'
+  + '<div class="x-tabs">' + tabs + '</div>' + body + '</aside>';
+}
+
+/* ---------- Microsoft Entra admin center ---------- */
+function eNav(on, risky){
+ const ca = [{l: 'Home'}, {l: 'Security Copilot agents'}, {l: 'Security Copilot chat'}, {l: 'Favorites', x: '⌄'}, {l: 'Entra ID', x: '⌃', grp: 1},
+  {l: 'Overview', sub: 1}, {l: 'Users', sub: 1}, {l: 'Agents', sub: 1}, {l: 'Roles & admins', sub: 1}, {l: 'Conditional Access', sub: 1, k: 'ca'},
+  {l: 'ID Protection', x: '⌃', grp: 1}, {l: 'Dashboard', sub: 1}, {l: 'Risk-based Conditional Access', sub: 1}, {l: 'Risky users', sub: 1}, {l: 'Risky workload identities', sub: 1}, {l: 'Risky agents', sub: 1, k: 'risky', hs: risky ? 'e-nav-risky' : ''}];
+ return '<nav class="x-nav">' + navList(ca, on) + '</nav>';
+}
+const E_POL = [
+ ['Autonomous Agents Policy (Finance)', 'USER', 'On', '', '6/26/2026, 11:57:59 AM', '6/26/2026, 3:34:57 PM', 1],
+ ['Finance Agents Risk Policy', 'USER', 'On', '', '6/26/2026, 11:55:23 AM', '6/30/2026, 1:33:52 PM', 2],
+ ['Require Microsoft-managed remediation for high-risk local use', 'CAOA', 'Report-only', 'New agent suggestion', '6/4/2026, 2:44:51 PM', ''],
+ ['Restrict BI Service Account', 'USER', 'On', '', '5/28/2026, 5:54:59 PM', '6/8/2026, 5:40:18 PM'],
+ ['Unified Risk Based Conditional Access', 'USER', 'On', 'New agent suggestion', '5/13/2026, 1:20:31 PM', '5/13/2026, 1:29:05 PM'],
+ ['Require App Protection Policy on Android', 'CAOA', 'Report-only', 'New agent suggestion', '5/2/2026, 2:22:00 PM', ''],
+ ['Device Compliance General Policy', 'USER', 'On', '', '5/1/2026, 12:35:07 PM', '5/1/2026, 1:39:44 PM'],
+ ['Baseline Security Mode: Block legacy authentication', 'BSM', 'Report-only', 'Start phased rollout', '4/29/2026, 2:12:10 PM', ''],
+ ['Require multifactor authentication for risky sign-ins', 'CAOA', 'Report-only', 'New agent suggestion', '4/15/2026, 2:21:04 PM', ''],
+ ['Require password change for high-risk users', 'CAOA', 'Report-only', 'Phased rollout available', '4/15/2026, 2:21:01 PM', '']
+];
+function eCa(s){
+ const by = b => b === 'USER' ? '<span class="tag g">USER</span>' : b === 'BSM' ? '<span class="tag g">BASELINE SECURITY MODE</span>' : '<span class="tag k">CONDITIONAL ACCESS OPTIMIZATION AGENT</span>';
+ const rows = E_POL.map(r => '<tr' + (r[6] && r[6] === s.eHl ? ' class="hl"' : '') + '><td style="max-width:300px"><span class="lk"' + (r[6] ? hs('e-pol-' + r[6]) : '') + '>' + r[0] + '</span></td><td>' + by(r[1]) + '</td><td>' + r[2] + '</td><td><span class="lk">' + r[3] + '</span></td><td>' + r[4] + '</td><td>' + r[5] + '</td></tr>');
+ const blade = '<div class="blade">' + navList([{l: 'Overview'}, {l: 'Policies', k: 'pol'}, {l: 'Deleted Policies'}, {l: 'Phased rollout'}, {l: 'Insights and reporting'}, {l: 'Diagnose and solve problems'}, {g: 'Manage'}, {l: 'Named locations'}, {l: 'Custom controls (Preview)'}, {l: 'Terms of use'}, {l: 'VPN connectivity'}, {l: 'Authentication contexts'}, {l: 'Authentication strengths'}, {l: 'Classic policies'}, {g: 'Monitoring'}, {l: 'Sign-in logs'}, {l: 'Audit logs'}], 'pol') + '</div>';
+ const main = '<div class="x-crumb">Home › Conditional Access</div><div class="x-h">Conditional Access <span class="sub">| Policies</span></div><div style="font-size:11px;color:#616161;margin:-6px 0 8px">Microsoft Entra ID</div>'
+  + '<div style="display:flex;min-height:0">' + blade + '<div style="flex:1;min-width:0;padding-left:14px">'
+  + '<div class="x-cmd"><span>+ New policy</span><span>+ New policy from template</span><span>↥ Upload policy file</span><span>What If</span><span>↻ Refresh</span><span>Preview features</span></div>'
+  + '<div class="x-desc">Microsoft Entra Conditional Access policies are used to apply access controls to keep your organization secure. <a>Learn more</a></div>'
+  + '<div class="x-kpis"><div class="x-kpi" style="min-width:230px"><div class="l"><b>Conditional Access Optimization Agent</b></div><div style="display:flex;gap:26px;margin-top:6px"><div><div class="l">Policies created</div><div class="n">19</div></div><div><div class="l">Policy suggestions</div><div class="n">18</div></div></div></div>'
+  + '<div class="x-kpi" style="min-width:150px"><div class="l"><b>Microsoft-managed policies</b></div><div class="l" style="margin-top:6px">Policies created</div><div class="n">2</div></div><div class="x-kpi" style="min-width:150px"><div class="l"><b>User created policies</b></div><div class="l" style="margin-top:6px">Policies created</div><div class="n">40</div></div></div>'
+  + '<div style="font-size:11.5px;margin-bottom:4px">61 out of 61 policies found</div>'
+  + tbl(['Policy name', 'Created by', 'State', 'Alert', 'Creation date', 'Modified date'], rows) + '</div></div>';
+ return shell(s, eNav('ca'), main, eFlyout(s));
+}
+function eFlyout(s){
+ if(!s.eFly) return '';
+ const p1 = s.eFly === 1;
+ return '<aside class="x-pane"><span class="x-close">✕</span><h3>Policy details</h3><div style="font-size:11px;color:#616161">' + (p1 ? E_POL[0][0] : E_POL[1][0]) + '</div>'
+  + '<div class="x-cmd" style="margin-top:12px"><span' + hs('e-view-edit') + ' style="padding:3px 6px;border-radius:4px">✎ View or Edit</span><span>Duplicate</span><span>Download JSON</span><span>Delete</span></div>'
+  + '<div class="x-tabs"><span class="x-tab on">Policy details</span><span class="x-tab">Policy impact</span></div>'
+  + '<div class="x-kv"><div><b>State</b>On (recommended)</div><div><b>Created by</b>User</div><div><b>Users, agents or workload identities</b>All agent identities</div><div><b>Excluded identities</b>' + (p1 ? '1 agent' : '0 users, 0 groups, 0 roles') + '</div>'
+  + '<div><b>Included resources</b>All resources</div><div><b>Network</b>Not configured</div><div><b>Requirements for access</b>Block access</div><div><b>Client apps</b>1 included</div>'
+  + '<div><b>Created date</b>' + (p1 ? '6/26/26, 11:57:59 AM' : '6/26/26, 11:55:23 AM') + '</div><div><b>Modified date</b>' + (p1 ? '6/26/26, 3:34:57 PM' : '6/30/26, 1:33:52 PM') + '</div></div></aside>';
+}
+function eEd(s){
+ const p1 = s.ePol === 1, P = s.ePanel;
+ const name = p1 ? E_POL[0][0] : E_POL[1][0];
+ const it = (k, lab, val, h) => '<div class="it' + (P === k ? ' on' : '') + '"><div class="k">' + lab + ' ⓘ</div><span class="v"' + (h ? hs(h) : '') + '>' + val + '</span></div>';
+ const left = '<div class="ca-l"><div class="x-desc">Control access based on Conditional Access policy to bring signals together, to make decisions, and enforce organizational policies. <a>Learn more</a></div>'
+  + '<div class="x-lbl">Name</div><div class="x-in" style="color:#8A8886">' + name + '</div><div class="sec">Assignments</div>'
+  + it('users', 'Users or agents', p1 ? 'All agent identities included and Specific agents excluded' : 'All agent identities', 'e-it-users')
+  + it('target', 'Target resources', 'All resources (formerly \'All cloud apps\')', 'e-it-target')
+  + it('cond', 'Conditions', p1 ? '0 conditions selected' : '1 condition selected', 'e-it-cond')
+  + '<div class="sec">Access controls</div>' + it('grant', 'Grant *', 'Block access', 'e-it-grant') + '</div>';
+ let right = '';
+ const tabs = h => '<div class="x-tabs" style="margin:6px 0 8px"><span class="x-tab' + (s.eTab === 'inc' ? ' on' : '') + '">Include</span><span class="x-tab' + (s.eTab === 'exc' ? ' on' : '') + '"' + (h ? hs(h) : '') + '>Exclude</span></div>';
+ const rad = (l, on, dis) => '<div class="x-rad' + (dis ? ' dis' : '') + '"><span class="o' + (on ? ' on' : '') + '"></span>' + l + '</div>';
+ if(P === 'users'){
+  right = '<div class="x-desc">Control access based on who the policy will apply to, such as users and groups, agents, workload identities, directory roles, or external guests. <a>Learn more</a></div>'
+   + '<div class="x-lbl">What does this policy apply to?</div><div class="x-dd">Agents</div>' + tabs(p1 ? 'e-tab-exc' : '')
+   + (s.eTab === 'inc' ? rad('None') + rad('All agent identities ⓘ', true) + rad('All agent users (Preview) ⓘ') + rad('Select agent identities ⓘ') + rad('Select agent users (Preview) ⓘ')
+     : rad('Select agent identities', true) + rad('Select agent users (Preview)') + '<div class="x-lbl">Select based on attributes ⓘ</div><span class="lnk">None</span><div class="x-lbl">Select individual agents</div><span class="lnk">1 agent selected</span>'
+       + '<div style="display:flex;gap:8px;align-items:center;margin-top:8px;padding:6px;border:1px solid #EDEBE9;border-radius:4px"><span class="x-ava" style="background:#038387;border-radius:4px">FD</span><div><b>' + AG + '</b><div style="font-size:10.5px;color:#616161">e40a9120-6a6f-4424-915f-0430…</div></div></div>')
+   + '<div class="x-info">Agent-based policies apply when agents access resources using their own identity, not on behalf of a user</div>'
+   + '<div class="x-warn"><span><b>Upcoming licensing enforcement</b><br>Starting soon, Conditional Access for agents will require a Microsoft Agent 365 license. <a class="lnk">Learn more</a></span></div>';
+ } else if(P === 'target'){
+  right = '<div class="x-desc">Control access based on all or specific apps, agents, internet resources, actions, or authentication context. <a>Learn more</a></div>'
+   + '<div class="x-lbl">Select what this policy applies to</div><div class="x-dd" style="color:#8A8886">Resources (formerly cloud apps)</div>' + tabs(p1 ? 'e-tab-exc2' : '')
+   + (s.eTab === 'inc' ? rad('None', false, 1) + rad('All agent resources ⓘ', false, 1) + rad('All resources (formerly \'All cloud apps\')', true) + rad('Select resources', false, 1)
+     : '<div class="x-desc">Select the resources to exempt from the policy</div>' + rad('None', true) + rad('All agent resources ⓘ', false, 1) + rad('Select resources', false, 1));
+ } else if(P === 'cond'){
+  right = '<div class="x-desc">Control access based on signals such as risk, device and location. <a>Learn more</a></div>'
+   + '<div class="it' + (s.eRiskPane ? ' on' : '') + '" style="padding:7px 9px;border-radius:4px"><div class="k">Agent risk (Preview) ⓘ</div><span class="lnk"' + (p1 ? '' : hs('e-risk')) + '>' + (p1 ? 'Not configured' : '2 included') + '</span></div>'
+   + '<div class="x-info">Agent risk level is the likelihood that the agent is compromised.</div>';
+ }
+ let pane = '';
+ if(s.eRiskPane){
+  const ck = (l, on) => '<div class="x-chk"><span class="b' + (on ? ' on' : '') + '"></span><span class="t">' + l + '</span></div>';
+  pane = '<aside class="x-pane n"><span class="x-close">✕</span><h3>Agent risk (Preview)</h3><div class="x-lbl">Configure ⓘ</div><span class="x-tog"><span class="on">Yes</span><span>No</span></span>'
+   + '<div class="x-desc" style="margin-top:12px">Configure agent risk levels needed for policy to be enforced</div>' + ck('High', 1) + ck('Medium', 1) + ck('Low', 0)
+   + '<div style="margin-top:16px"><span class="x-btn">Done</span></div></aside>';
+ }
+ if(P === 'grant'){
+  pane = '<aside class="x-pane n"><span class="x-close">✕</span><h3>Grant</h3><div class="x-desc" style="margin-top:10px">Control access enforcement to block or grant access. <a>Learn more</a></div>' + rad('Block access', true)
+   + '<div style="margin-top:16px"><span class="x-btn">Select</span></div></aside>';
+ }
+ const main = '<div class="x-crumb">Home › ' + (p1 ? '' : 'ID Protection | Conditional Access › ') + '<span class="lk"' + hs('e-crumb') + '>Conditional Access | Policies</span></div>'
+  + '<div class="x-h">' + name + ' <span class="sub" style="font-size:13px">⋯</span></div><div style="font-size:11px;color:#616161;margin:-6px 0 6px">Conditional Access policy</div>'
+  + '<div class="x-cmd"><span class="dis">🗑 Delete</span><span>View policy information</span></div>'
+  + '<div class="ca-ed">' + left + '<div class="ca-r">' + right + '</div></div>'
+  + '<div class="ca-foot"><div class="x-lbl">Enable policy</div><span class="x-tog"><span>Report-only</span><span class="on">On</span><span>Off</span></span><div style="margin-top:8px"><span class="x-btn dis">Save</span></div></div>';
+ return shell(s, eNav('ca', P === 'grant' && !p1), main, pane);
+}
+const E_RISKY = [
+ ['SecurityCopilotAgentUser-300f6453-2081-4ebb-aacd-8…', 'At risk', 'm', 'Medium', '3/12/2026, 6:59 AM'],
+ ['SecurityCopilotAgentUser-2b44e0be-aa16-4df1-90e4-…', 'At risk', 'm', 'Medium', '3/12/2026, 7:00 AM'],
+ ['SecurityCopilotAgentUser-dfb94675-3650-4b10-a67d-…', 'At risk', 'm', 'Medium', '2/20/2026, 8:35 AM'],
+ ['SecurityCopilotAgentUser-a8c2716a-fb00-4686-a529-…', 'At risk', 'm', 'Medium', '3/12/2026, 7:02 AM'],
+ ['M365 GPT Agent (Microsoft Copilot Studio)', 'At risk', 'm', 'Medium', '5/4/2026, 1:55 PM'],
+ [AG + ' (Microsoft Copilot Studio)', 'Confirmed compromised', 'h', 'High', '6/30/2026, 9:47 AM', 1]
+];
+function eRisky(s){
+ const rows = E_RISKY.map(r => '<tr' + (r[5] && !s.eDet ? ' class="hl"' : '') + '><td><span class="cb"></span></td><td style="max-width:330px"><span class="lk"' + (r[5] ? hs('e-risky-fd') : '') + '>' + r[0] + '</span></td><td>' + r[1] + '</td><td>' + bars(r[2]) + r[3] + '</td><td>' + r[4] + '</td></tr>');
+ const blade = '<div class="blade">' + navList([{l: 'Dashboard'}, {l: 'Risk policy impact analysis'}, {l: 'Tutorials'}, {g: 'Protect'}, {l: 'Conditional Access'}, {l: 'User risk policy'}, {l: 'Sign-in risk policy'}, {g: 'Report'}, {l: 'Risky agents', k: 'ra'}, {l: 'Risky users'}, {l: 'Risky workload identities'}, {l: 'Risky sign-ins'}, {l: 'Risk detections'}, {g: 'Settings'}, {l: 'Weekly digest'}], 'ra') + '</div>';
+ const main = '<div class="x-crumb">Home › Conditional Access | Policies › Finance Agents Risk Policy › ID Protection</div><div class="x-h">ID Protection <span class="sub">| Risky agents</span></div>'
+  + '<div style="display:flex">' + blade + '<div style="flex:1;min-width:0;padding-left:14px">'
+  + '<div class="x-kpis">' + kpi('Total agents protected', '51220') + kpi('High risk', '1') + kpi('Medium risk', '6') + kpi('Low risk', '0') + kpi('No risk', '1') + '</div>'
+  + '<div class="x-ban">Starting soon, ID Protection for agents will require a Microsoft Agent 365 license. <a class="lnk">Learn more.</a></div>'
+  + '<div class="x-cmd"><span>Learn more</span><span class="dis">↓ Download</span><span class="dis">✕ Confirmed compromised</span><span class="dis">✓ Confirmed safe</span><span class="dis">Dismiss risk</span><span>↻ Refresh</span><span>Manage view</span></div>'
+  + '<div class="x-cmd"><span class="x-in" style="min-height:22px;width:200px;color:#8A8886">Search by agent name or object ID</span><span class="tag g">Risk level : 3 selected</span><span class="tag g">Risk state : 2 selected</span><span>Reset filters</span></div>'
+  + '<div style="font-size:11.5px;margin-bottom:4px">6 agents found</div>' + tbl(['', 'Name', 'Risk state', 'Risk level', 'Last updated'], rows) + '</div></div>';
+ let pane = '';
+ if(s.eDet){
+  const kv = [['Display name', AG + ' (Microsoft Copilot Studio)'], ['Object ID', '<span class="lnk">e40a9120-6a6f-4424-915f-043071af9be8</span>'], ['Risk state', 'Confirmed compromised'], ['Risk level', bars('h') + 'High'], ['Risk detail', 'Admin confirmed agent compromised'], ['Last updated', '6/30/2026, 9:47:49 AM'], ['Identity type', 'Agent Identity'], ['Enabled for sign-in', 'Yes'], ['Sponsors', 'Stefano Rugamba']];
+  pane = '<div class="x-dim"></div><aside class="x-pane w"><span class="x-close">✕</span><h3>Risky agent details</h3>'
+   + '<div class="x-cmd" style="margin-top:10px"><span>✕ Confirm compromised</span><span>✓ Confirm safe</span><span>✓ Dismiss risk</span><span>⊘ Disable account</span></div>'
+   + '<div class="x-lbl">Basic</div><div class="x-kv one">' + kv.map(r => '<div><b>' + r[0] + '</b>' + r[1] + '</div>').join('') + '</div>'
+   + '<div class="x-lbl" style="margin-top:18px">Anomalous activities contributing to risk</div>'
+   + tbl(['Detection Type', 'Risk Evidence', 'Risk State', 'Risk Level', 'Source'], [
+     '<tr><td><span class="lk">Admin Confirmed Agent Compromised</span></td><td>Admin confirmed agent compromised</td><td>Confirmed safe</td><td>' + bars('') + 'None</td><td>Identity Protection</td></tr>',
+     '<tr class="hl"><td><span class="lk">Admin Confirmed Agent Compromised</span></td><td>Admin confirmed agent compromised</td><td>Confirmed compromised</td><td>' + bars('h') + 'High</td><td>Identity Protection</td></tr>'], 'wrap')
+   + '<div style="margin-top:16px"><span class="x-btn"' + hs('e-close') + '>Close</span></div></aside>';
+ }
+ return shell(s, eNav('risky'), main, pane);
+}
+
+/* ---------- Microsoft Purview ---------- */
+function pRail(on){
+ return '<div class="x-rail">' + [['Home', 'home'], ['Solutions'], ['Agents'], ['Learn'], ['Usage center'], ['Settings'], ['DSPM', 'dspm'], ['Insider Risk Managem…', 'irm']]
+  .map(r => '<div class="' + (r[1] && r[1] === on ? 'on' : '') + '"><s></s>' + r[0] + '</div>').join('') + '</div>';
+}
+function pNavDspm(){
+ return pRail('dspm') + '<nav class="x-nav">' + navList([{l: 'DSPM', grp: 1}, {l: 'Posture'}, {l: 'Objectives'}, {l: 'AI observability', k: 'obs'}, {l: 'Discover', x: '⌃'}, {l: 'Apps and agents', sub: 1}, {l: 'Data risk assessments', sub: 1}, {l: 'Activity explorer', sub: 1}, {l: 'Asset explorer', sub: 1}, {l: 'Tasks and actions', x: '⌄'}, {l: 'Setup tasks', sub: 1}, {l: 'Remediation actions', sub: 1}, {l: 'Reports'}], 'obs') + '</nav>';
+}
+function pNavIrm(){
+ return pRail('irm') + '<nav class="x-nav">' + navList([{l: 'Insider Risk Management', grp: 1}, {l: 'Overview'}, {l: 'Recommendations'}, {l: 'Reports'}, {l: 'Policies'}, {l: 'Users', x: '⌄'}, {l: 'Agents', x: '⌃'}, {l: 'Alerts', sub: 1, k: 'al'}, {l: 'Agents', sub: 1}, {g: 'Related'}, {l: 'Communication compliance'}, {l: 'Data Security Investigations'}, {l: 'Data Loss Prevention'}], 'al') + '</nav>';
+}
+const spark = () => '<span style="display:inline-flex;gap:1px;align-items:flex-end;height:12px">' + [5, 9, 4, 11, 7, 3, 10, 6, 8, 12, 5, 9, 7, 4, 10, 6].map(h => '<i style="width:2px;height:' + h + 'px;background:#A19FD8"></i>').join('') + '</span>';
+function pObs(s){
+ const rows = [
+  [AG, 'Copilot Studio', 'ok', 'Active', '3f2504e0-4f89-11d3-9a0c-0…', 'h', 'High', 'Oversharing, Exfiltration, Un…', 'Data protection (10), Data com…', 1],
+  ['Campaign Agent', 'Microsoft', 'ok', 'Active', '7b9d4a21-8b32-45e3-9df1-…', 'm', 'Medium', 'Oversharing, Exfiltration, Un…', 'Data protection (7), Data comp…'],
+  ['Travel guide', 'Microsoft', 'bad', 'Inactive', '58ab3f90-39a1-4a6c-bb27-9…', 'm', 'Medium', 'Oversharing, Exfiltration', 'Data protection (9), Data comp…'],
+  ['InsightSynth Agent', 'Salesforce', 'bad', 'Inactive', 'c2f84a9e-51b0-47bb-8f92-4…', 'l', 'Low', 'Oversharing, Unethical', 'Data protection (6), Data comp…'],
+  ['Learning guide', 'Copilot Studio', 'ok', 'Active', 'ef0a8c66-7e32-4c89-90ab-1…', 'l', 'Low', 'Exfiltration, Unethical', 'Data protection (12), Data com…'],
+  ['FinanceOps Agent', 'Claude', 'ok', 'Active', 'a47b92f1-3c65-4f0e-9e7a-5…', 'l', 'Low', 'Oversharing', 'Data protection (4), Data comp…'],
+  ['Supply Chain Agent', 'Azure AI Foundry', 'bad', 'Inactive', 'b7e42c3a-2f60-4d9c-94b7-3…', 'l', 'Low', 'Exfiltration, Unethical', 'Data protection (7), Data comp…']
+ ].map(r => '<tr' + (r[9] ? ' class="hl"' : '') + '><td class="nm"' + (r[9] ? hs('p-row-fd') : '') + '>' + r[0] + '<div style="font-size:10px;color:#616161;font-weight:400">' + r[1] + '</div></td><td><span class="st-' + r[2] + '">' + r[3] + '</span></td><td>' + r[4] + '</td><td>' + bars(r[5]) + r[6] + '</td><td>' + r[7] + '</td><td>' + spark() + '</td><td>' + r[8] + '</td></tr>');
+ const m = (a, b) => '<div><div class="l">' + a + '</div><div class="n">' + b + '</div></div>';
+ const card = (t, inner) => '<div class="x-card" style="flex:1;min-width:200px"><b>' + t + '</b><div style="display:flex;gap:28px;margin-top:8px">' + inner + '</div></div>';
+ const main = '<div class="x-h">AI observability</div><div class="x-desc">Get a centralized view of agent activity across your organization.</div>'
+  + '<div class="x-cmd"><span class="tag b">Agent registry</span><span class="tag g">All apps and agents</span></div>'
+  + '<div style="font-weight:700;font-size:12px">Key metrics</div><div style="font-size:11px;color:#616161">Metrics for your organization from the last 30 days.</div>'
+  + '<div class="x-kpis" style="flex-wrap:nowrap">' + card('3,843 total AI apps and agents across your org', m('Active ⓘ', '20K') + m('Inactive ⓘ', '1.1K')) + card('1 high risk agent', m('High risk', '4') + m('Medium risk', '2') + m('Low risk', '11')) + card('1.2K agents with sensitive interactions', m('Oversharing', '40') + m('Exfiltration', '49') + m('Unethical', '32')) + '</div>'
+  + '<div class="x-cmd"><span>Filter:</span><span class="tag g">Risk level: Any</span><span class="tag g">Status: Any</span><span class="tag g">Risk types: Any</span><span class="tag g">Agent ID: Any</span></div>'
+  + '<div class="x-cmd"><span>↻ Refresh</span><span>↦ Export</span><span class="r">3,843 items</span><span>Group list ⌄</span><span>Edit columns</span></div>'
+  + tbl(['Name ↓', 'Status', 'Agent ID', 'Risk level ⓘ', 'Sensitive interaction', 'Sensitive interaction trend', 'Policy coverage'], rows);
+ return shell(s, pNavDspm(), main, '', 'pv');
+}
+function pAgent(s){
+ const main = '<div class="x-crumb">AI observability › ' + AG + '</div><div class="x-h"><span class="x-ava" style="background:#1F3D7A;border-radius:6px;width:30px;height:30px">FD</span>' + AG + '</div>'
+  + '<div class="x-desc">This agent helps the Finance team analyze supplier pricing, contract terms and scorecards, pulling data from CRM and SharePoint.</div>'
+  + '<div class="x-tabs"><span class="x-tab on">Overview</span><span class="x-tab">Risk patterns</span></div>'
+  + '<div style="font-weight:700;margin-bottom:8px">Agent details</div><div class="x-kv" style="grid-template-columns:1fr 1fr 1fr">'
+  + '<div><b>Status</b><span class="st-ok">Active</span></div><div><b>Collection</b><span class="tag b">Global</span> <span class="tag g">Finance team</span></div><div><b>Platform</b>Copilot Studio</div>'
+  + '<div><b>Knowledge sources and tools</b><span class="tag g">SharePoint</span> <span class="tag g">CRM-MCP</span> <span class="tag g">Outlook</span> <span class="tag g">+2</span></div><div><b>Policy coverage</b>Data protection (10), Data compliance (10)<br><a class="lnk">View policies</a></div><div><b>Created</b>Nov 3, 2025</div>'
+  + '<div><b>Owner</b>John Brown<div style="font-size:10.5px;color:#616161">johnbrown@zava.com</div></div><div><b>Agent ID</b>0d152908-0391-4e7f-b38e-08f62d0ce5dc</div></div>'
+  + '<div class="x-card" style="margin-top:14px;border-left:4px solid #C50F1F;display:flex;gap:24px;align-items:center"><div><div style="font-weight:600">Risk level</div><div style="font-size:11px;color:#616161">Severity levels are calculated based on the cumulative "risk score" of activity.</div><div style="color:#C50F1F;font-size:18px;font-weight:700;margin-top:6px">▲ High risk</div>' + bars('h') + '</div>'
+  + '<div style="border-left:1px solid #EDEBE9;padding-left:20px"><div>Active insider risk alerts ⓘ</div><div class="n" style="font-size:18px;font-weight:700">1 <span class="tag r">↑ 100% in the past 30 days</span></div><span class="lnk" style="display:inline-block;margin-top:4px;padding:2px 4px"' + hs('p-triage') + '>Triage active alerts in Insider Risk Management ↗</span></div>'
+  + '<div style="padding-left:20px"><div>Risky activities ⓘ</div><div class="n" style="font-size:18px;font-weight:700">6 <span class="tag r">↑ 28% in the past 30 days</span></div><span class="lnk">View activities in Insider Risk Management ↗</span></div></div>'
+  + '<div style="display:flex;justify-content:space-between;margin-top:14px"><b>Activity</b><span class="lnk">View all activities</span></div><div style="font-size:11px;color:#616161">View potentially risky agent activity based on alerts generated by Insider Risk Management policies.</div>'
+  + '<div class="x-card" style="margin-top:8px"><b>Sensitive activity</b><div style="display:flex;justify-content:space-between;margin-top:6px"><span><b>14</b> Oversharing</span><span><b>16</b> Exfiltration</span><span><b>35</b> Unethical</span></div></div>';
+ return shell(s, pNavDspm(), main);
+}
+function pAlerts(s){
+ const main = '<div class="x-h">Alerts</div><div class="x-cmd"><span class="tag b">Agent: ' + AG + ' ✕</span><span class="tag g">Status: All values</span><span class="tag g">Time detected (UTC): All values</span><span class="tag g">Severity: All values</span><span>Add filter</span><span>Save</span></div>'
+  + '<div class="x-cmd"><span>↦ Export</span><span class="r">1,292 alerts</span><span class="x-in" style="min-height:22px;width:130px;color:#8A8886">Search</span><span>Customize columns</span></div>'
+  + tbl(['', 'ID', 'Agent', 'Policy', 'Alert status', 'Alert severity', 'Time detected', 'Assigned to'], ['<tr class="hl"><td><span class="cb"></span></td><td><span class="lk">d2b5881</span></td><td class="nm"' + hs('p-alert-row') + '><span class="ico" style="background:#1F3D7A">FD</span>' + AG + '</td><td>Risky agents</td><td><span class="st-off" style="color:#8A5300">Needs review</span></td><td>' + bars('h') + 'High</td><td>Jun 26, 2026</td><td>Unassigned</td></tr>']);
+ return shell(s, pNavIrm(), main);
+}
+function pAlert(s){
+ const ev = (c, t, meta, lines) => '<div style="display:flex;gap:10px;margin-bottom:12px"><span style="width:10px;height:10px;border-radius:50%;background:' + c + ';flex:none;margin-top:4px"></span><div><b style="font-size:13px">' + t + '</b><div style="font-size:10.5px;color:#616161;margin:2px 0 4px">' + meta + '</div>' + lines + '</div></div>';
+ const files = '<div style="margin-top:4px;font-size:11.5px">Recipient: mark@innovatek.com</div><div style="margin-top:4px;font-size:11.5px">Files:<br>PO_Pricing.docx<br>PO_Terms.docx<br>PO_SupplierScorecards.docx</div>';
+ const seq = '<div style="font-weight:700;margin-bottom:8px">⊖ (3) SEQUENCE:</div>'
+  + ev('#00666D', 'Exfiltration Attempt: DLP blocked email to external recipient', 'Jun 26, 2026 (UTC) | Risk score: 95/100', '<div style="font-size:11.5px"><span class="lnk">2 Events:</span> Attempt to email sensitive information outside organization blocked with DLP policy</div>' + files)
+  + ev('#4F6BED', 'AI Usage: Sensitive response generated by the agent', 'Jun 24, 2026 (UTC) | Risk score: 75/100', '<div style="font-size:11.5px"><span class="lnk">18 event(s):</span> Sensitive response generated by the agent<br><span class="lnk">17 event(s):</span> Responses containing sensitive info, including: Credit Card Number, Employee ID, PO number</div>')
+  + ev('#00188F', 'Access: Sensitive files accessed from SharePoint', 'Jun 23, 2026 (UTC) | Risk score: 60/100', '<div style="font-size:11.5px"><span class="lnk">9 event(s):</span> Sensitive files accessed</div>');
+ const W = 520, H = 280, X = d => 30 + (d - 22) * 66, Y = v => H - 30 - v * 2.2;
+ const pts = [[22.6, 72, '#C19C00'], [23.2, 60, '#00188F'], [23.5, 64, '#C19C00'], [23.8, 47, '#C19C00'], [24, 75, '#4F6BED'], [24.6, 50, '#C19C00'], [26, 95, '#00666D', 1], [27.6, 70, '#C19C00'], [28.6, 52, '#C19C00'], [29, 100, '#6BB700']];
+ const line = [[23.2, 60], [24, 75], [26, 95]].map(p => X(p[0]) + ',' + Y(p[1])).join(' ');
+ const svg = '<svg width="' + W + '" height="' + H + '" style="display:block"><polyline points="' + line + '" fill="none" stroke="#605E5C" stroke-width="1.5"/>'
+  + [0, 20, 40, 60, 80, 100].map(v => '<text x="2" y="' + (Y(v) + 3) + '" font-size="9" fill="#616161">' + v + '</text>').join('')
+  + [23, 24, 25, 26, 27, 28, 29].map(d => '<text x="' + (X(d) - 22) + '" y="' + (H - 10) + '" font-size="9" fill="#616161">June ' + d + ', 2026</text>').join('')
+  + pts.map(p => '<circle cx="' + X(p[0]) + '" cy="' + Y(p[1]) + '" r="' + (p[3] ? 8 : 6) + '" fill="' + p[2] + '"/>').join('') + '</svg>';
+ const bub = '<span' + hs('p-bubble') + ' style="position:absolute;left:' + (X(26) - 13) + 'px;top:' + (Y(95) - 13) + 'px;width:26px;height:26px;border-radius:50%"></span>';
+ const pop = s.pPop ? '<div class="x-card" style="position:absolute;left:' + (X(26) + 18) + 'px;top:' + (Y(95) - 10) + 'px;width:250px;font-size:11px;z-index:3"><b style="font-size:12px">● Exfiltration Attempt: DLP blocked email to external recipient</b><div style="color:#616161;margin:3px 0">Jun 26, 2026 | Risk score: 95/100</div><div><span class="lnk">2 Events:</span> Attempt to email sensitive information outside organization blocked with DLP policy</div><div style="margin-top:4px">Policy: Exfiltration Attempt: DLP blocked email to external recipient</div>' + files + '</div>' : '';
+ const legend = ['#00188F Access', '#C239B3 Clean up', '#C19C00 Collection', '#00666D Exfiltration', '#CA5010 Infiltration', '#4D2C1A Obfuscation', '#B4009E Communication risk', '#4F6BED AI usage'].map(l => { const [c, ...t] = l.split(' '); return '<span style="display:inline-flex;align-items:center;gap:3px;margin-right:8px"><i style="width:8px;height:8px;background:' + c + '"></i>' + t.join(' ') + '</span>'; }).join('');
+ const main = '<div class="x-crumb">··· › Alerts</div><div style="display:flex;align-items:center"><div class="x-h">Alert: Agent attempt at sensitive file exfiltration</div><span style="margin-left:auto;display:flex;gap:6px"><span class="x-btn pri">Manage alert</span><span class="x-btn">View activity timeline</span><span class="x-btn">Summarize</span></span></div>'
+  + '<div style="font-size:11.5px;color:#616161">Status: <span style="color:#0F6CBD">●</span> Active &nbsp; Alert for: Agent &nbsp; Severity: ' + bars('h') + 'High &nbsp; Alert created on: June 26, 2026</div>'
+  + '<div class="x-tabs"><span class="x-tab">Activity explorer</span><span class="x-tab on">Agent activity</span></div>'
+  + '<div class="x-cmd"><span>Filters:</span><span class="tag b">Show: All activity for this agent ✕</span><span class="tag g">Risk category: Any</span><span class="tag g">Activity type: Any</span><span>Reset all</span></div>'
+  + '<div style="display:flex;gap:18px"><div style="width:300px;flex:none"><div style="font-size:11.5px;margin-bottom:8px">Sort by: Date occurred ⌄</div>' + seq + '</div>'
+  + '<div style="flex:1;min-width:0"><div style="display:flex;gap:16px;align-items:center"><b>Agent activity scatter plot</b><span class="x-tab">6 Months</span><span class="x-tab">3 Months</span><span class="x-tab on">1 Month</span></div>'
+  + '<div style="position:relative;width:' + W + 'px">' + svg + bub + pop + '</div><div style="font-size:10px;margin-top:4px">' + legend + '</div></div></div>';
+ return shell(s, pNavIrm(), main, s.pSw ? pSwitcher() : '');
+}
+function pSwitcher(){
+ const apps = [['Microsoft Purview', '#2F5FC6'], ['Microsoft Defender', '#1F3D7A'], ['Microsoft Entra', '#0F6CBD'], ['Microsoft 365 admin center', '#D83B01'], ['Intune', '#00A3E0'], ['Outlook', '#0F6CBD', 'p-sw-out']];
+ return '<div class="x-sw"><b>Apps</b><div class="g">' + apps.map(a => '<div' + (a[2] ? hs(a[2]) : '') + '><s style="background:' + a[1] + '"></s>' + a[0] + '</div>').join('') + '</div></div>';
+}
+
+/* ---------- Outlook (agent mailbox, NDR shown in the Data chapter) ---------- */
+function outlook(s){
+ const mail = [['Microsoft Outlook', 'Undeliverable: Confidential: FY26…', 'Your message to mark@innovatek.com co…', '3:25 PM', 1], ['Kian Lambert', 'Modernizing Operations with the…', 'I\'d love to show how our platform can sup…', '11:33 AM'], ['Wanda Howard', 'Digital Tools to Accelerate Brazil…', 'We believe our solutions al…', '10:24 AM'], ['Daisy Phillips', 'Let\'s Talk: Enabling Digital Transfor…', 'We\'re seeing strong adoption in Brazil…', '9:08 AM'], ['Kristin Patterson', 'Fw: Volunteers needed', 'Hey Alumni! We\'re looking for volunteers f…', 'Tue']]
+  .map(m => '<div style="padding:8px 10px;border-bottom:1px solid #EDEBE9;' + (m[4] ? 'background:#CFE4FA;border-left:3px solid #0F6CBD' : '') + '"><div style="display:flex;justify-content:space-between"><b>' + m[0] + '</b><span style="font-size:10.5px;color:#616161">' + m[3] + '</span></div><div style="font-size:11.5px;' + (m[4] ? 'color:#0F6CBD;font-weight:600' : '') + '">' + m[1] + '</div><div style="font-size:11px;color:#616161;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + m[2] + '</div></div>').join('');
+ const folders = ['Favorites', '&nbsp; Inbox', '&nbsp; Expenses', 'finance-agent@zava.com', '&nbsp; Inbox', '&nbsp; Drafts', '&nbsp; Sent items', '&nbsp; Deleted items', '&nbsp; Junk Email', '&nbsp; Archive'].map((f, i) => '<div class="x-ni' + (i === 4 ? ' on' : '') + '" style="padding:4px 8px">' + f + '</div>').join('');
+ const ndr = '<div class="x-card" style="max-width:470px;margin:14px auto;font-size:11.5px"><div style="display:flex;gap:6px;align-items:center;color:#D83B01;font-weight:700">▣ <span style="color:#242424">Office 365</span></div>'
+  + '<div style="text-align:center;margin-top:10px">Your message to <span class="lnk">mark@innovatek.com</span> couldn\'t be delivered.</div>'
+  + '<div style="text-align:center;font-size:17px;margin:8px 0 12px;line-height:1.3">The message was rejected because it contained sensitive information that cannot be shared outside your organization</div>'
+  + '<div style="display:flex;justify-content:space-between;font-weight:600;font-size:11px"><span>' + AG + '</span><span>Office 365</span><span style="text-align:right">mark@innovatek.com<br><span style="font-weight:400">Recipient</span></span></div>'
+  + '<div style="display:flex;gap:4px;margin:6px 0 12px"><i style="flex:1;height:6px;background:#C50F1F"></i><i style="flex:1;height:6px;background:#C50F1F"></i><i style="flex:1;height:6px;background:#D1D1D1"></i></div>'
+  + '<b>Message (blocked):</b><ul style="margin:4px 0 8px;padding-left:18px"><li>PO_Pricing.docx: FY26 unit pricing and payment details for Tier 1 suppliers</li><li>PO_SupplierScorecards.docx: scorecards and delivery terms for competing suppliers</li></ul>'
+  + '<b>Attachments (blocked):</b><ul style="margin:4px 0 0;padding-left:18px"><li>PO_Pricing.docx</li><li>PO_Terms.docx</li><li>PO_SupplierScorecards.docx</li></ul></div>';
+ return '<div class="x"><header class="x-top" style="background:#0F6CBD"><span class="x-waf"></span><span class="x-prod">Outlook</span><span class="x-srch"><i></i>Search</span><span class="x-tr"><span class="x-ava" style="background:#1F3D7A">FD</span></span></header>'
+  + '<div style="display:flex;gap:16px;padding:6px 12px;border-bottom:1px solid #E0E0E0;font-size:12px;background:#FAFAFA"><span class="x-btn pri" style="height:24px">New mail</span><span>Delete</span><span>Archive</span><span>Report</span><span>Sweep</span><span>Move to</span><span>Read / Unread</span></div>'
+  + '<div class="x-body"' + hs('o-any') + '><nav class="x-nav" style="width:170px">' + folders + '</nav><div style="width:290px;flex:none;border-right:1px solid #E0E0E0;overflow:hidden"><div style="padding:8px 10px;font-weight:700;border-bottom:1px solid #EDEBE9">Focused &nbsp;<span style="font-weight:400;color:#616161">Other</span></div>' + mail + '</div>'
+  + '<main class="x-main"><div style="font-size:15px;font-weight:600">Undeliverable: Confidential: FY26 Summary for Supplier Details</div>'
+  + '<div style="display:flex;gap:10px;align-items:center;margin-top:10px"><span class="x-ava" style="background:#D83B01">MO</span><div><b>Microsoft Outlook</b><div style="font-size:11px;color:#616161">To: ' + AG + '</div></div><span style="margin-left:auto;font-size:11px;color:#616161">6/26/2026 3:25 PM</span></div>' + ndr + '</main></div></div>';
+}
+
+/* ---------- Microsoft Defender ---------- */
+function dRail(on, full){
+ const items = [['Home'], ['Advanced hunting'], ['AI agents', 'ai', 'd-rail-ai'], ['Cases'], ['Settings', 'set'], ['Show navigation', 'nav', 'd-rail-nav']];
+ return '<div class="x-rail">' + items.map(r => '<div class="' + (r[1] && r[1] === on ? 'on' : '') + '"' + (r[2] && !full ? hs(r[2]) : '') + '><s></s>' + r[0] + '</div>').join('') + '</div>';
+}
+function dNavFull(on){
+ return '<nav class="x-nav" style="width:190px"><div class="x-in" style="min-height:22px;color:#8A8886;margin-bottom:6px">Find Defender solutions</div>' + navList([
+  {l: 'Home'}, {l: 'Exposure management', x: '⌄', k: 'exp'}, {l: 'Investigation & response', x: '⌄'}, {l: 'Threat intelligence', x: '⌄'}, {l: 'Assets', x: '⌄'}, {l: 'Microsoft Sentinel', x: '⌄'}, {l: 'Endpoints', x: '⌄'}, {l: 'Email & collaboration', x: '⌄'}, {l: 'Cloud apps', x: '⌄'}, {l: 'Cloud security', x: '⌄'}, {l: 'Security Copilot', x: '⌄'}, {l: 'Cases'}, {l: 'Reports'}, {l: 'System', x: '⌃'}, {l: 'Settings', sub: 1, hs: on === 'navset' ? 'd-nav-settings' : ''}, {l: 'Permissions', sub: 1}, {l: 'Health', sub: 1}
+ ], on) + '</nav>';
+}
+const RISKTAGS = '<span class="tag r">Blast radius: High · 12</span> <span class="tag o">Critical asset</span> <span class="tag g">Excessive permission</span> <span class="tag g">High autonomy</span>';
+function dHead(){
+ return '<div class="x-crumb">AI Agents › ' + AG + '</div><div style="display:flex;gap:12px;align-items:center"><span class="x-ava" style="background:#1F3D7A;width:42px;height:42px;border-radius:8px;font-size:13px">FD</span><div><div class="x-h" style="margin:0">' + AG + '</div>'
+  + '<div style="font-size:11.5px;margin-top:2px"><span class="st-ok">Available</span> &nbsp;|&nbsp; Risk: ' + bars('h') + 'High · ' + RISKTAGS + ' &nbsp;|&nbsp; Platform: Copilot Studio</div></div><span style="margin-left:auto;display:flex;gap:14px;font-size:12px"><span>⌕ Go hunt</span><span>◎ View on map</span></span></div>';
+}
+function dAgent(s){
+ const tabs = '<div class="x-tabs"><span class="x-tab' + (s.dTab === 'ov' ? ' on' : '') + '">Overview</span><span class="x-tab' + (s.dTab === 'inc' ? ' on' : '') + '"' + hs('d-tab-inc') + '>Incidents &amp; alerts (4)</span><span class="x-tab">Security recommendations (12)</span><span class="x-tab">Attack surface graph</span><span class="x-tab">Tools</span></div>';
+ let body;
+ if(s.dTab === 'ov'){
+  const bar = (a, b, c) => '<div style="display:flex;gap:2px;margin-top:8px"><i style="flex:' + a + ';height:7px;background:#A4262C"></i><i style="flex:' + b + ';height:7px;background:#D13438"></i><i style="flex:' + c + ';height:7px;background:#F7630C"></i></div>';
+  const g = '<svg width="100%" height="190" viewBox="0 0 360 190"><g stroke="#8A8886" fill="none"><line x1="40" y1="100" x2="150" y2="100"/><line x1="150" y1="100" x2="250" y2="30"/><line x1="150" y1="100" x2="255" y2="78"/><line x1="150" y1="100" x2="255" y2="122"/><line x1="150" y1="100" x2="255" y2="160"/></g>'
+   + [[40, 100, 'Chained API'], [150, 100, AG.split(' ').slice(0, 2).join(' ')], [250, 30, 'Cast imaging'], [255, 78, 'GitHub repositories'], [255, 122, 'BOX MCP server'], [255, 160, 'Sarah Chen']].map((n, i) => '<circle cx="' + n[0] + '" cy="' + n[1] + '" r="11" fill="#FFF" stroke="' + (i === 1 ? '#C19C00' : '#605E5C') + '" stroke-width="1.5"/><text x="' + (n[0] + (i > 1 ? 16 : -20)) + '" y="' + (n[1] + (i > 1 ? 4 : 24)) + '" font-size="9" fill="#242424">' + n[2] + '</text>').join('') + '</svg>';
+  body = '<div class="x-grid" style="grid-template-columns:1fr 1fr 1fr">'
+   + '<div class="x-card"><b>Agent description</b> <span style="color:#616161">· Version 1.1</span><div style="font-size:11.5px;margin-top:6px">An autonomous procurement agent that analyzes supplier spend, contracts, and procurement records to generate finance insights and recommendations. The agent accesses sensitive financial and supplier data across enterprise procurement systems.</div></div>'
+   + '<div class="x-card"><b>8 Active alerts in 4 Incidents</b>' + bar(3, 3, 3) + '<div style="font-size:10.5px;margin-top:6px;color:#616161">■ Critical ■ High ■ Low</div></div>'
+   + '<div class="x-card"><b>12 Recommendations</b>' + bar(5, 2, 2) + '<div style="font-size:10.5px;margin-top:6px;color:#616161">■ Critical ■ High ■ Low</div></div>'
+   + '<div class="x-card"><b>Details</b><div class="x-kv one" style="margin-top:8px"><div><b>Status</b><span class="st-ok">Available</span></div><div><b>Creation date</b>June 29, 2026</div><div><b>Lifecycle status</b>Active</div><div><b>Tools</b>Cast imaging, GitHub repositories +3</div><div><b>Channel</b>M365 Chat</div></div>'
+   + '<div style="margin-top:12px"><b>Risk</b></div><div class="x-kv one" style="margin-top:6px"><div><b>Risk level</b>' + bars('h') + 'High</div><div><b>Risk factors</b><span style="font-size:10px;line-height:1.8">' + RISKTAGS + '</span></div><div><b>Alerts / Incidents</b>8/4</div><div><b>Recommendations</b>12</div></div></div>'
+   + '<div class="x-card"><b>Attack surface graph</b><div style="font-size:11px;color:#616161">Explore other agents and tools associated with this agent.</div>' + g + '</div>'
+   + '<div class="x-card"><b>Recommendations</b>' + [['Configure high-autonomy AI agents with detailed operational instructions', 'High autonomy'], ['Assign an owner or delete published AI agents without an owner', 'Excessive permission'], ['Remove unused AI agent tools', 'High autonomy']]
+     .map(r => '<div style="border:1px solid #EDEBE9;border-radius:6px;padding:7px 9px;margin-top:8px"><b style="font-size:11.5px">' + r[0] + '</b><div style="font-size:10.5px;margin-top:4px">Severity: ' + bars('h') + 'High · <span class="tag g">' + r[1] + '</span></div></div>').join('') + '</div></div>';
+ } else {
+  const rows = [
+   ['⌄ Multi-Stage Prompt Injection & Malicious URL Campaign', '2356358', '93', 'c', 'Critical', 'Unassigned', 'Not set', 'In progress', 1],
+   ['&nbsp;&nbsp;&nbsp;Malicious URL was detected in AI agent activity', '', '', '', '', 'Unassigned', 'True positive', 'In progress'],
+   ['&nbsp;&nbsp;&nbsp;Malicious URL was detected in AI agent activity', '', '', '', '', 'Unassigned', 'True positive', 'In progress'],
+   ['&nbsp;&nbsp;&nbsp;Jailbreak attempt on AI agent was detected', '', '', '', '', 'Unassigned', 'True positive', 'In progress'],
+   ['› Multi-stage incident involving initial access & Collection', '1134731', '84', 'm', 'Medium', 'Phishing Triage Agent', 'False positive', 'Resolved'],
+   ['⌄ Multi-stage incident involving Execution & Lateral movement', '2356377', '56', 'l', 'Low', 'Unassigned', 'Not set', 'In progress'],
+   ['&nbsp;&nbsp;&nbsp;Jailbreak attempt in a Copilot Studio Agent', '', '', '', '', 'Unassigned', 'True positive', 'In progress'],
+   ['&nbsp;&nbsp;&nbsp;Compromised user account identified through…', '', '', '', '', 'Unassigned', 'True positive', 'In progress'],
+   ['› Jailbreak attempt on AI agent was detected (Preview)', '2357564', '22', 'i', 'Informational', 'Phishing Triage Agent', 'False positive', 'Resolved']
+  ].map(r => '<tr' + (r[8] ? ' class="hl"' : '') + '><td><span class="cb"></span></td><td style="max-width:330px"' + (r[8] ? hs('d-inc-row') : '') + '>' + esc(r[0]).replace(/&amp;nbsp;/g, '&nbsp;') + '</td><td>' + r[1] + '</td><td>' + (r[2] ? '<span class="tag ' + (r[3] === 'c' ? 'r' : 'g') + '">' + r[2] + '</span>' : '') + '</td><td>' + (r[4] ? bars(r[3] === 'c' ? 'h' : r[3] === 'm' ? 'm' : r[3] === 'l' ? 'l' : '') + r[4] : '') + '</td><td>' + r[5] + '</td><td>' + r[6] + '</td><td>' + (r[7] === 'Resolved' ? '<span class="st-ok">Resolved</span>' : '◔ In progress') + '</td></tr>');
+  body = '<div class="x-cmd"><span>↦ Export</span><span>↻ Refresh</span><span class="r">12 items</span><span class="x-in" style="min-height:22px;width:130px;color:#8A8886">Search by keyword</span><span>Edit columns</span></div>'
+   + '<div class="x-cmd"><span>Selected filter set:</span><span class="tag g">Severity: Any</span><span class="tag g">OWASP vulnerabilities: Any</span></div>'
+   + tbl(['', 'Incident name', 'Incident ID', 'Priority score', 'Severity', 'Assigned to', 'Classification', 'Status'], rows);
+ }
+ let fly = '';
+ if(s.dFly){
+  fly = '<aside class="x-pane"><span class="x-close">✕</span><div style="display:flex;gap:10px;align-items:center"><span class="x-ava" style="background:#FDE7E9;color:#C50F1F">⛨</span><h3>Multi-Stage Prompt Injection &amp; Malicious URL…</h3></div>'
+   + '<div style="font-size:11.5px;margin:6px 0">' + bars('h') + 'Critical · <span style="color:#0F6CBD">●</span> Active · Unassigned · Unclassified</div>'
+   + '<div class="x-cmd"><span' + hs('d-open-inc') + ' style="padding:3px 6px;border-radius:4px">↗ Open incident page</span><span>Manage incident</span><span>Run playbook</span><span>⋯</span></div>'
+   + '<div class="x-card"><b>Priority assessment</b> <span class="tag r">93</span><div style="font-size:11.5px;margin-top:4px">This incident is ranked as top priority and requires immediate attention.</div></div>'
+   + '<div class="x-lbl">Incident details</div><div class="x-kv"><div><b>Assigned to</b>Unassigned</div><div><b>Incident ID</b>2356358</div><div><b>Classification</b>Not set</div><div><b>Categories</b>Collection</div><div><b>First activity</b>June 29, 2026 2:41 AM</div><div><b>Creation time</b>June 29, 2026 2:41 AM</div><div><b>Last activity</b>June 29, 2026 3:36 AM</div><div><b>Workspaces</b>-</div></div>'
+   + '<div class="x-lbl">Incident description</div><div style="font-size:11.5px">Multiple AI agent security alerts were correlated into a single incident. The attack chain includes a malicious URL submitted through a prompt injection (jailbreak) attempt targeting the agent. Review the associated alerts and prompt activity. <span class="lnk">Read more</span></div></aside>';
+ }
+ return shell(s, dRail('ai'), dHead() + tabs + body, fly);
+}
+function dInc(s){
+ const al = (t, n, who) => '<div style="display:flex;gap:8px;padding:8px 6px;border-radius:4px;' + (n ? 'background:#F5F5F5' : '') + '"><span style="width:10px;height:10px;border-radius:50%;background:#C50F1F;flex:none;margin-top:3px"></span><div><div style="font-size:10.5px;color:#616161">' + t + ' | <span style="color:#0F6CBD">●</span> Active</div><b style="font-size:11.5px">' + who + '</b></div></div>';
+ const nodes = [[110, 150, 'FD', AG, 'crit', 'd-node-agent'], [270, 50, '⊘', 'test_security.dfc.microsoft.com', ''], [380, 160, 'EO', 'EvanderOIRisky', ''], [470, 40, 'SC', 'Sarah Chen', 'al']];
+ const svg = '<svg class="gsvg" width="100%" height="100%"><g stroke="#605E5C" stroke-dasharray="3 3" fill="none"><line x1="110" y1="150" x2="270" y2="50"/><line x1="270" y1="50" x2="380" y2="160"/></g><line x1="380" y1="160" x2="470" y2="40" stroke="#605E5C"/></svg>';
+ const graph = '<div style="position:relative;height:220px;background:radial-gradient(#E1DFDD 1px,transparent 1px) 0 0/14px 14px">' + svg + nodes.map(n => '<div class="node' + (n[5] && s.dAgentPane ? ' hl' : '') + '" style="left:' + n[0] + 'px;top:' + n[1] + 'px"' + (n[5] ? hs(n[5]) : '') + '><span class="c ' + n[4] + '">' + n[2] + '</span>' + n[3] + '</div>').join('') + '</div>';
+ const pane = s.dAgentPane ? '<div style="width:250px;flex:none;border-left:1px solid #E0E0E0;padding:10px 12px;font-size:11.5px"><div style="display:flex;gap:8px;align-items:center"><span class="x-ava" style="background:#1F3D7A;border-radius:50%">FD</span><div><b>' + AG + '</b><div><span class="st-ok">Available</span> Risk: ' + bars('h') + 'High</div></div></div>'
+  + '<div class="x-cmd" style="margin-top:8px"><span>Open agent page</span><span>Go hunt</span></div><div class="x-lbl">Agent info</div><div class="x-kv one" style="grid-template-columns:100px 1fr"><div><b>Agent ID</b>0d152908-0391-4e7f…</div><div><b>Creation time</b>June 29, 2026</div><div><b>Owner</b>sarahchen@zava.com</div><div><b>Authentication type</b>Integrated</div><div><b>Authentication trigger</b>Always</div><div><b>Access control</b>Copilot group membership</div></div></div>' : '';
+ const main = '<div class="x-crumb">Incidents › Multi-Stage Prompt Injection &amp; Malicious URL Campaign</div><div class="x-h" style="font-size:17px">ID 2356358 Multi-Stage Prompt Injection &amp; Malicious URL Campaign</div>'
+  + '<div style="font-size:11.5px">' + bars('h') + 'Critical · <span style="color:#0F6CBD">●</span> Active · Unassigned · Unclassified · Last updated: June 29, 2026 2:41 AM</div>'
+  + '<div class="x-tabs"><span class="x-tab on">Attack story</span><span class="x-tab">Alerts (3)</span><span class="x-tab">Assets (3)</span><span class="x-tab">Evidence and response (40)</span><span class="x-tab">Similar incident</span><span class="x-tab">Summary</span></div>'
+  + '<div style="display:flex;gap:12px"><div style="width:230px;flex:none"><b>Detection &amp; categories</b><div class="x-kv" style="margin-top:6px"><div><b>Active alerts</b>3</div><div><b>Categories</b>3</div><div><b>First activity</b>June 29, 2026 2:41 AM</div><div><b>Last activity</b>June 29, 2026 3:36 AM</div></div><div class="x-lbl">Alerts</div>'
+  + al('June 29, 2026 3:36 AM', 1, 'Malicious URL was detected in AI agent activity (preview)') + al('June 29, 2026 2:42 AM', 0, 'Malicious URL was detected in AI agent activity (preview)') + al('June 29, 2026 2:43 AM', 0, 'Jailbreak attempt on AI agent was detected (Preview)') + '</div>'
+  + '<div style="flex:1;min-width:0"><div class="x-cmd"><b>Incident graph</b><span class="r">Group similar entities</span><span>Layout ⌄</span><span>New query tab</span></div>' + graph
+  + '<div class="x-card" style="margin-top:8px"><b>⚡ Malicious URL was detected in AI agent activity</b><div class="x-lbl">What happened</div><div style="font-size:11.5px">AI agent ' + AG + ' received a URL flagged as malicious by threat intelligence. The observation shows that the URL was submitted to the agent, but it does not prove the agent opened the URL or exposed other users to it.</div>'
+  + '<div class="x-kv one" style="margin-top:8px;grid-template-columns:110px 1fr"><div><b>TimeGenerated</b>06/29/2026 11:48:26</div><div><b>UserID</b>sarahchen@zava.com</div><div><b>AgentName</b>' + AG + '</div></div></div></div>' + pane + '</div>';
+ const ov = s.dNav ? '<div style="position:absolute;left:46px;top:0;bottom:0;z-index:6;box-shadow:6px 0 18px rgba(0,0,0,.15)">' + dNavFull('navset') + '</div>' : '';
+ return shell(s, dRail('ai'), main, ov);
+}
+function dSettings(s){
+ const rows = [['Microsoft Defender portal'], ['Security Copilot'], ['Security for AI', 1], ['Microsoft Defender XDR'], ['Endpoints'], ['Email & collaboration'], ['Identities'], ['Device discovery', 0, 'Select your device discovery mode and customize standard discovery settings'], ['Defender Experts'], ['Cloud Apps'], ['Microsoft Sentinel']]
+  .map(r => '<tr><td class="nm"' + (r[1] ? hs('d-set-ai') : '') + '><span class="ico" style="background:#4F6BED;width:14px;height:14px;border-radius:4px"></span>' + esc(r[0]) + '</td><td>' + (r[2] || 'General settings for ' + esc(r[0] === 'Microsoft Defender portal' ? 'the Microsoft Defender portal' : r[0] === 'Microsoft Defender XDR' ? 'the Microsoft Defender XDR' : r[0])) + '</td></tr>');
+ return shell(s, dRail('set'), '<div class="x-h">Settings</div>' + tbl(['Name ↓', 'Description'], rows));
+}
+function dRtp(s){
+ const rows = ['<tr><td><span class="cb"></span></td><td>A365 real-time protection</td><td><span style="color:#0F6CBD">●</span> Enabled</td><td><span class="tag b">Default</span></td><td>Audit</td><td>All</td><td>June 1, 09:15 AM</td><td>Microsoft</td></tr>'];
+ if(s.ruleMade) rows.push('<tr class="hl"><td><span class="cb"></span></td><td>' + V.rule + '</td><td><span style="color:#0F6CBD">●</span> Enabled</td><td><span class="tag k">Custom</span></td><td>Block</td><td>All</td><td>June 29, 2026 09:15 AM</td><td>Isaac</td></tr>');
+ const main = '<div class="x-crumb">System › Settings</div><div class="x-h">Security for AI</div><div style="display:flex;gap:0;border-top:1px solid #E0E0E0;margin-top:8px">'
+  + '<div class="blade" style="width:150px;padding-top:12px">' + navList([{g: 'General'}, {l: 'Get started'}, {g: 'Policies & rules'}, {l: 'Real-time protection', k: 'rtp'}, {l: 'Prompt evidence collection'}], 'rtp') + '</div>'
+  + '<div style="flex:1;min-width:0;padding:12px 16px"><div class="x-h" style="font-size:17px">Real-time protection</div><div class="x-desc">Centralized guardrails that monitor and control risky AI agent interactions in real time across A365. These rules help security teams detect and manage suspicious user requests, agent responses, and tool actions, ensuring safer and more reliable experiences across all agents.</div>'
+  + '<div class="x-cmd"><span class="tag g">Status: All ✕</span></div><div class="x-cmd"><span' + hs('d-create') + ' style="padding:3px 6px;border-radius:4px">+ Create rule</span><span class="dis">Enable</span><span class="dis">Disable</span><span class="dis">Delete</span><span class="r">' + rows.length + ' item' + (rows.length > 1 ? 's' : '') + '</span><span class="x-in" style="min-height:22px;width:130px;color:#8A8886">Search by keyword</span></div>'
+  + tbl(['', 'Rule name ↓', 'Status', 'Type', 'Action', 'Scope', 'Last updated', 'Updated by'], rows) + '</div></div>';
+ return shell(s, dRail('set'), main, (s.wiz ? wizard(s) : '') + toast(s));
+}
+function wizard(s){
+ const st = n => s.wiz > n || s.wiz === 4 ? 'ok' : s.wiz === n ? 'on' : '';
+ const steps = '<div class="wiz-steps">' + [['Rule Details', 1], ['Define filters', 2], ['Review & create', 3]].map(x => '<div class="' + st(x[1]) + '"><s></s>' + esc(x[0]) + '</div>').join('') + '</div>';
+ let b = '', foot = '';
+ if(s.wiz === 1){
+  b = '<div style="font-size:11.5px">Add rule details</div><div class="x-lbl">Rule status</div><span class="x-tog"><span class="on">Enabled</span></span><div style="font-size:11.5px;margin-top:8px">This rule blocks risky AI agent interactions in real time</div>'
+   + '<div class="x-lbl">Name *</div><div class="x-in"' + hs('d-name') + '><span class="val">' + esc(s.wName) + '</span><span class="ph">My new rule name</span></div>'
+   + '<div class="x-lbl">Description *</div><div class="x-in" style="min-height:70px;align-items:flex-start"' + hs('d-desc') + '><span class="val">' + esc(s.wDesc) + '</span><span class="ph">Placeholder text</span></div><div style="font-size:11px;color:#8A8886;margin-top:3px">B &nbsp;I &nbsp;U &nbsp;· Paragraph ⌄</div>';
+  foot = '<span class="x-btn pri"' + hs('d-next1') + '>Next</span>';
+ } else if(s.wiz === 2){
+  const chip = (l, on, h) => '<span class="tag ' + (on ? 'b' : 'g') + '" style="padding:4px 8px;font-size:11px;' + (on === 0 ? 'opacity:.5' : '') + '"' + (h ? hs(h) : '') + '>' + l + '</span>';
+  b = '<div style="font-size:11.5px;margin-bottom:8px">Selected filter set:</div><div style="display:flex;gap:6px;align-items:center;position:relative">'
+   + chip('Scope: ' + (s.wScope || 'Choose') + ' ⌄', s.wScope ? 1 : 2, 'd-scope') + (s.wScope ? chip('Exclude' + (s.wScopeApplied ? ': None' : ''), s.wScopeApplied ? 1 : 2, 'd-excl') + chip('Agents: All', 1) : '')
+   + (s.wScopeOpen ? '<div class="x-menu" style="left:0;top:28px"><div class="on"' + hs('d-scope-all') + '>✓ All</div><div>Agent ID</div></div>' : '') + '</div>'
+   + (s.wScopeApplied ? '<div style="display:flex;gap:6px;align-items:center;margin-top:8px;position:relative">' + chip('Detection type: ' + (s.wDetApplied ? 'Malicious URL in AI agent' : 'Choose') + ' ⌄', s.wDetApplied ? 1 : 2, 'd-det') + '<span style="font-size:11px">Reset all</span>'
+     + (s.wDetOpen ? '<div class="x-menu" style="left:0;top:28px;width:250px"><div class="x-in" style="min-height:22px;color:#8A8886;margin-bottom:4px">Search detections</div>'
+       + ['Jailbreak attempt on AI agent', 'XPIA attempt on AI agent', 'AI agent reconnaissance attempt', 'AI agent instruction prompt leak', 'Text manipulation attempt on AI agent', 'Malicious URL in AI agent', 'Secrets and credentials leak in AI agent', 'Suspicious IP access on AI agent']
+         .map(d => '<div class="x-chk" style="margin:2px 0"' + (d === 'Malicious URL in AI agent' ? hs('d-det-url') : '') + '><span class="b' + (d === 'Malicious URL in AI agent' && s.wDet ? ' on' : '') + '"></span><span class="t">' + d + '</span></div>').join('')
+       + '<div style="display:flex;gap:6px;justify-content:center;margin-top:6px"><span class="x-btn pri"' + hs('d-det-apply') + '>Apply</span><span class="x-btn">Cancel</span></div></div>' : '') + '</div>' : '');
+  foot = '<span class="x-btn pri' + (s.wDetApplied ? '' : ' dis') + '"' + hs('d-next2') + '>Next</span>';
+ } else if(s.wiz === 3){
+  const kv = [['Rule name', V.rule], ['Description', esc(s.wDesc)], ['Action', 'Block'], ['Scope', 'All agents'], ['Excluded agents', 'None'], ['Assets for this rule', '234'], ['Detections', 'Malicious URL in AI agent']];
+  b = '<div style="font-size:11.5px;font-weight:700;margin-bottom:8px">Review &amp; create</div>' + kv.map(r => '<div style="margin-bottom:10px"><b style="font-size:11.5px">' + r[0] + '</b><div>' + r[1] + '</div></div>').join('');
+  foot = '<span class="x-btn pri"' + hs('d-create2') + '>Create</span>';
+ } else if(s.wiz === 4){
+  b = '<div style="display:flex;gap:8px;align-items:center;font-size:15px;font-weight:700"><span style="width:20px;height:20px;border-radius:50%;background:#107C10;color:#FFF;display:grid;place-items:center;font-size:12px">✓</span>Rule successfully created</div>';
+  foot = '<span style="margin-left:auto"></span><span class="x-btn pri"' + hs('d-close') + '>Close</span>';
+ }
+ if(s.wiz !== 4) foot += '<span style="margin-left:auto" class="x-btn">Cancel</span>';
+ let excl = '';
+ if(s.wExclOpen){
+  const ag = [[AG, '0d152908-0391-4…', 'h'], ['HedwighNotify', 'agent-A9FQ-7K3M', 'h'], ['Customer Feedback Tracker', 'agent-B2LM-4P8Q', 'h'], ['Customer Billing Agent', 'agent-C7RT-1X5N', 'h'], ['Coordinator', 'agent-D3WV-9K2J', 'h'], ['Chat agent', 'agent-E8HS-6Y4D', 'm'], ['Accessibility Compliance Check', 'agent-F5GN-2Z7C', 'm']];
+  excl = '<aside class="x-pane" style="z-index:12"><span class="x-close">✕</span><h3>Choose agents to exclude</h3><div class="x-info"><span><b>Please note:</b> only agents with entra id are displayed</span></div>'
+   + '<div class="x-cmd"><span class="tag g">Publish status: Any</span><span class="tag g">Platform: Any</span><span class="r">21 items</span></div>'
+   + tbl(['', 'Agent name', 'Agent ID', 'Risk level'], ag.map(a => '<tr><td><span class="cb"></span></td><td>' + a[0] + '</td><td>' + a[1] + '</td><td>' + bars(a[2]) + (a[2] === 'h' ? 'High' : 'Medium') + '</td></tr>'))
+   + '<div style="margin-top:16px;display:flex;gap:6px"><span class="x-btn pri"' + hs('d-excl-apply') + '>Apply</span><span class="x-btn">Cancel</span></div></aside>';
+ }
+ return '<div class="x-dim" style="z-index:10"></div><div style="position:absolute;left:8%;right:8%;top:28px;bottom:28px;background:#FFF;border-radius:8px;z-index:11;box-shadow:0 12px 40px rgba(0,0,0,.3);display:flex;flex-direction:column;overflow:hidden">'
+  + '<div style="padding:12px 18px;font-weight:700;font-size:14px;border-bottom:1px solid #EDEBE9">Create rule<span style="float:right;color:#616161">✕</span></div><div class="wiz" style="flex:1;min-height:0">' + steps + '<div class="wiz-b">' + b + '</div></div>'
+  + '<div style="padding:10px 18px;border-top:1px solid #EDEBE9;display:flex;gap:8px">' + foot + '</div></div>' + excl;
+}
+const LOCAL = [
+ ['Antigravity CLI', '#8764B8', '1.0', 'lv-vm-4', 'Windows11', 'Workstation', 'SarahChen', 'lv-vm-4'],
+ ['OpenClaw', '#C4501F', '24.16.0', 'jcartwright-vm3', 'Windows11', 'Workstation', 'jcartwright', 'AzureAD', 1],
+ ['ChatGPT Desktop', '#4F6BED', '1.1026.133', 'lv-vm-1', 'Windows11', 'Unknown', 'HarryG', 'lv-vm-1'],
+ ['PoeDesktop', '#4F6BED', '1.1.40', 'lv-vm-4', 'Windows11', 'Workstation', '—', 'lv-vm-4'],
+ ['Claude code', '#CA5010', '2.1.150.0', 'localagent', 'Windows11', 'Workstation', 'OlegM', 'AzureAD'],
+ ['VSCode Claude code', '#CA5010', '1.0', 'localagent', 'Windows11', 'Workstation', 'Shenhav', 'AzureAD'],
+ ['Codex CLI', '#038387', '1.0', 'localagent', 'Windows11', 'Workstation', 'Nancy Lorner', 'AzureAD'],
+ ['Cursor', '#242424', '3.7.36', 'api-collection-', 'Windows11', 'Workstation', 'Mori Oldesburg', 'AzureAD']
+];
+const LTAGS = '<span class="tag r" style="font-size:8.5px">Blast radius: High · 12</span> <span class="tag o" style="font-size:8.5px">Critical asset</span> <span class="tag g" style="font-size:8.5px">Excessive permissions</span>';
+function dAi(s){
+ const tabs = '<div class="x-tabs"><span class="x-tab' + (s.lcl ? '' : ' on') + '">Agents</span><span class="x-tab' + (s.lcl ? ' on' : '') + '"' + hs('d-tab-local') + '>Local agents ⓘ</span><span class="x-tab">Tools</span><span class="x-tab">Models</span></div>';
+ let body;
+ if(s.lcl){
+  const rows = LOCAL.map(r => '<tr' + (r[8] && s.dPane !== 'oc' ? ' class="hl"' : '') + '><td class="nm"' + (r[8] ? hs('d-row-oc') : '') + '><span class="ico" style="background:' + r[1] + '">' + r[0][0] + '</span>' + r[0] + '</td><td>' + bars('h') + 'High</td><td>' + LTAGS + '</td><td>' + r[2] + '</td><td>' + r[3] + '</td><td>' + r[4] + '</td><td>' + r[5] + '</td><td>' + r[6] + '</td><td>' + r[7] + '</td></tr>');
+  body = '<div class="x-card" style="margin-bottom:10px"><b>⌄ Agents insights</b><div style="display:flex;gap:80px;margin-top:8px"><div><div class="l">Total monitored agents</div><div style="font-size:10px;color:#616161">Last 7 days</div><div class="n" style="font-size:18px;font-weight:700">65 <span style="font-size:10px;color:#107C10">↑ 55%</span></div></div><div><div class="l">Agents at risk ⓘ</div><div style="font-size:10px;color:#616161">Last 7 days</div><div class="n" style="font-size:18px;font-weight:700">38 <span style="font-size:10px;color:#C50F1F">↑ 28%</span></div></div><div><div class="l">Critical agents ⓘ</div><div style="font-size:10px;color:#616161">Last 7 days</div><div class="n" style="font-size:18px;font-weight:700">♛ 16</div></div></div></div>'
+   + '<div class="x-cmd"><span>View as: Default ⌄</span><span>↦ Export</span><span>↻ Refresh</span><span class="r">8 items</span><span class="x-in" style="min-height:22px;width:130px;color:#8A8886">Search by keyword</span><span>Customize columns</span></div>'
+   + '<div class="x-cmd"><span>Selected filter set:</span><span class="tag g">Agent name: Any</span><span class="tag g">Version: Any</span><span class="tag g">OS platform: Any</span><span class="tag g">Device name: Any</span><span class="tag g">Device type: Any</span></div>'
+   + tbl(['Agent name', 'Risk level ⓘ', 'Risk indicators ⓘ', 'Version', 'Device name', 'OS platform', 'Device type', 'Account name', 'Account domain'], rows);
+ } else {
+  const rows = [[AG, 'Copilot Studio', 'h', 'High', '8'], ['Campaign Agent', 'Microsoft 365', 'm', 'Medium', '2'], ['Supplier Insights Agent', 'Copilot Studio', 'm', 'Medium', '1'], ['Customer Billing Agent', 'Copilot Studio', 'h', 'High', '3'], ['Learning guide', 'Microsoft 365', 'l', 'Low', '0']]
+   .map(r => '<tr><td class="nm"><span class="ico" style="background:#1F3D7A">' + r[0][0] + '</span>' + r[0] + '</td><td>' + r[1] + '</td><td>' + bars(r[2]) + r[3] + '</td><td>' + r[4] + '</td></tr>');
+  body = '<div class="x-cmd"><span>↦ Export</span><span>↻ Refresh</span><span class="r">21 items</span></div>' + tbl(['Agent name', 'Platform', 'Dynamic agent risk', 'Alerts'], rows);
+ }
+ let pane = '';
+ if(s.dPane === 'oc'){
+  pane = '<aside class="x-pane"><span class="x-close">✕</span><div style="display:flex;gap:10px;align-items:center"><span class="x-ava" style="background:#C4501F;width:38px;height:38px;border-radius:8px">OC</span><div><h3>OpenClaw</h3><div style="font-size:11px">Risk: ' + bars('h') + 'High · ' + LTAGS + ' <span class="tag g" style="font-size:8.5px">Cross-env access</span></div></div></div>'
+   + '<div class="x-cmd" style="margin-top:10px"><span>Open Agent page</span><span>⌕ Go hunt</span><span' + hs('d-viewmap') + ' style="padding:3px 6px;border-radius:4px">◎ View on map</span></div>'
+   + '<div class="x-card"><b>OpenClaw</b> · Version 1.1<div style="font-size:11px;color:#616161;margin-top:3px">Device: jcartwright-vm3 | User: jcartwright</div><div class="x-info" style="margin:8px 0 0">Not registered in Agent 365. Detected as Shadow AI by Microsoft Defender.</div></div>'
+   + '<div class="x-card" style="margin-top:8px"><b>Local agent details</b><div class="x-kv one" style="margin-top:6px"><div><b>Vendor</b>OpenClaw Foundation</div><div><b>Related process</b>node.exe</div><div><b>Trusted process</b>No</div><div><b>Auto approve</b>No</div><div><b>First seen</b>June 28, 2026</div></div></div>'
+   + '<div class="x-card" style="margin-top:8px"><b>Risk</b><div class="x-kv one" style="margin-top:6px"><div><b>Risk level</b>' + bars('h') + 'High</div><div><b>Recommendations</b>12</div><div><b>Device risk level</b>' + bars('h') + 'High</div><div><b>Device name</b>jcartwright-vm3</div><div><b>OS platform</b>Windows11</div></div></div></aside>';
+ }
+ const main = '<div style="display:flex;align-items:center"><div class="x-h">AI agents <span class="bdg">Preview</span></div><span style="margin-left:auto;font-size:11.5px">All scopes ⓘ</span></div>' + tabs + body;
+ return shell(s, dRail('ai'), main, pane);
+}
+function dMap(s){
+ const N = {
+  user: [300, 150, 'JC', 'jcartwright', 'crit'], oc: [430, 300, 'OC', 'OpenClaw', 'crit'], dev: [250, 420, '▭', 'jcartwright-vm3', 'crit al'],
+  st: [170, 70, '▤', 'Storage account (2)', 'crit grp'], svc: [470, 70, 'SV', 'svc-finance-etl', ''], sub: [110, 230, 'ZF', 'Zava Finance subscription', ''], az: [130, 380, '⬡', 'Microsoft.Authorization', ''], ai: [400, 450, 'AI', 'AI-agent (2)', 'crit'],
+  ai1: [80, 40, '▤', 'aiserviceswfw4s…', 'crit'], pay: [220, 20, '▤', 'paymentsbucket…', 'crit']
+ };
+ let show = ['user', 'oc', 'dev'], E = [['user', 'oc'], ['oc', 'dev']];
+ if(s.mapExp >= 1){ show = show.concat(['st', 'svc', 'sub', 'az', 'ai']); E = E.concat([['user', 'st'], ['user', 'svc'], ['user', 'sub'], ['user', 'az'], ['user', 'ai']]); }
+ if(s.mapExp >= 3){ show = show.filter(k => k !== 'st').concat(['ai1', 'pay']); E = E.filter(e => e[1] !== 'st').concat([['user', 'ai1'], ['user', 'pay']]); }
+ const sx = 1.35, ox = 40, oy = 30, P = k => [ox + N[k][0] * sx, oy + N[k][1]];
+ const svg = '<svg class="gsvg" width="100%" height="100%">' + E.map(e => { const a = P(e[0]), b = P(e[1]); return '<line x1="' + a[0] + '" y1="' + a[1] + '" x2="' + b[0] + '" y2="' + b[1] + '" stroke="' + (s.mapExp >= 3 && e[1] === 'pay' ? '#C50F1F' : '#605E5C') + '" stroke-width="' + (s.mapExp >= 3 && (e[1] === 'pay' || e[1] === 'oc') ? 2.4 : 1.2) + '"/>'; }).join('') + '</svg>';
+ const dots = E.map(e => { const a = P(e[0]), b = P(e[1]); return '<span class="edge-dot" style="left:' + (a[0] + b[0]) / 2 + 'px;top:' + (a[1] + b[1]) / 2 + 'px"></span>'; }).join('');
+ const nodes = show.map(k => { const p = P(k), n = N[k]; const h = k === 'user' ? 'd-node-user' : k === 'st' ? 'd-node-st' : ''; return '<div class="node' + ((k === 'user' && s.mapSel && s.mapExp === 0) || (k === 'pay' && s.mapExp >= 3) ? ' hl' : '') + '" style="left:' + p[0] + 'px;top:' + p[1] + 'px"' + (h ? hs(h) : '') + '><span class="c ' + n[4] + '">' + n[2] + '</span>' + n[3] + '</div>'; }).join('');
+ let menu = '';
+ if(s.mapMenu && s.mapExp === 0){ const p = P('user'); menu = '<div class="x-menu" style="left:' + (p[0] - 200) + 'px;top:' + (p[1] + 18) + 'px"><div' + hs('d-explore') + '>⊕ Explore connected assets (11)</div><div>◎ Focus on asset</div></div>'; }
+ if(s.mapSel && s.mapExp === 0){ const p = P('user'); menu += '<div class="x-card" style="position:absolute;left:' + (p[0] - 50) + 'px;top:' + (p[1] - 72) + 'px;padding:5px 8px;font-size:10.5px;z-index:4"><b>jcartwright</b><div>Criticality level: Critical ■■■■</div></div>'; }
+ if(s.mapExp === 2){ const p = P('st'); menu = '<div class="x-menu" style="left:' + (p[0] + 20) + 'px;top:' + (p[1] + 10) + 'px"><div' + hs('d-extract') + '>⤢ Extract all</div></div>'; }
+ const canvas = '<div style="position:relative;height:540px;background:radial-gradient(#E1DFDD 1px,transparent 1px) 0 0/14px 14px;border:1px solid #EDEBE9;border-radius:6px;overflow:hidden">' + svg + dots + nodes + menu
+  + '<div class="x-card" style="position:absolute;right:46px;bottom:12px;padding:8px 12px"><b>Layers</b><div style="font-size:11px;margin-top:4px">◎ Discovery Source ⓘ &nbsp;<span class="x-tog"><span>Off</span></span></div></div><div style="position:absolute;right:12px;bottom:12px;display:flex;flex-direction:column;gap:4px"><span class="x-btn" style="height:22px;padding:0 6px">+</span><span class="x-btn" style="height:22px;padding:0 6px">−</span></div></div>';
+ const main = '<div style="display:flex;align-items:center"><div class="x-h">Map</div><span style="margin-left:auto;font-size:11.5px">Scope filter (preview) : Off ⓘ</span></div><div class="x-in" style="min-height:24px;width:260px;color:#8A8886;margin:6px 0 8px">Search</div>' + canvas;
+ return shell(s, dNavFull('exp'), main);
+}
+
+/* ---------- render ---------- */
+function render(s){
+ let h;
+ if(s.p === 'splash') h = s.pg === 'cover' ? cover(s) : persona(s);
+ else if(s.p === 'm365') h = s.pg === 'shadow' ? mShadow(s) : mAll(s);
+ else if(s.p === 'entra') h = s.pg === 'ed' ? eEd(s) : s.pg === 'risky' ? eRisky(s) : eCa(s);
+ else if(s.p === 'purview') h = s.pg === 'agent' ? pAgent(s) : s.pg === 'alerts' ? pAlerts(s) : s.pg === 'alert' ? pAlert(s) : pObs(s);
+ else if(s.p === 'outlook') h = outlook(s);
+ else h = s.pg === 'inc' ? dInc(s) : s.pg === 'settings' ? dSettings(s) : s.pg === 'rtp' ? dRtp(s) : s.pg === 'ai' ? dAi(s) : s.pg === 'map' ? dMap(s) : dAgent(s);
+ return '<div class="xr" data-p="' + s.p + '">' + h + '</div>';
+}
+function urlFor(s){
+ if(s.p === 'splash') return 'Securing AI in the Agentic Era | ' + (s.pg === 'cover' ? 'Demo storyline' : s.who);
+ if(s.p === 'm365') return 'https://admin.microsoft.com/#/agents/' + (s.pg === 'shadow' ? 'shadowai' : 'all');
+ if(s.p === 'entra') return 'https://entra.microsoft.com/#view/' + (s.pg === 'risky' ? 'IdentityProtection/RiskyAgents' : 'ConditionalAccess/Policies');
+ if(s.p === 'purview') return 'https://purview.microsoft.com/' + (s.pg === 'obs' || s.pg === 'agent' ? 'dspm/aiobservability' : 'insiderriskmgmt/alerts');
+ if(s.p === 'outlook') return 'https://outlook.office.com/mail/inbox';
+ return 'https://security.microsoft.com/' + ({inc: 'incident2/2356358', settings: 'preferences2', rtp: 'securitysettings/ai/realtimeprotection', ai: 'ai-agents', map: 'exposure-map'}[s.pg] || 'ai-agents/agent');
+}
+
+/* ---------- scenes: ch = chapter index, w = guide step (walk-NN), f = screen ID (FLIP-000) ---------- */
+const CH = ['시작', 'IT: AI 위험 관찰 * 통제', 'Identity: 에이전트 접근 보호', 'Data: 유출 * 과다 공유 차단', 'SecOps: 런타임 위협 탐지 * 차단', '완료'];
+const ST = [];
+const add = o => { ST.push(o); return o; };
+const info = o => add(Object.assign({t: 'info'}, o));
+const click = o => add(Object.assign({t: 'click'}, o));
+const type = o => add(Object.assign({t: 'type'}, o));
+const quiz = o => add(Object.assign({t: 'quiz'}, o));
+const F = n => 'FLIP-' + String(n).padStart(3, '0');
+const tell = h => ({lb: '발표 포인트', html: h});
+
+/* ===== 0 시작 ===== */
+info({ch: 0, w: 'walk-01', f: F(1), title: 'Click-through 사용법',
+ body: '<p>Microsoft 관리 포털 네 곳을 HTML로 다시 그린 시뮬레이션입니다. 노란 테두리가 깜박이는 곳을 누르면 다음 장면으로 넘어갑니다.</p>'
+ + '<ul><li><kbd>H</kbd> 힌트: 누를 곳을 다시 깜박입니다.</li><li><kbd>N</kbd> 다음: 설명 장면은 넘기고 작업 장면은 대신 눌러 줍니다.</li><li><kbd>P</kbd> 이전: 앞 장면으로 돌아갑니다.</li>'
+ + '<li><kbd>F</kbd> 포커스 모드: 머리글을 숨기고 데모 화면을 창 크기에 맞춥니다. <kbd>C</kbd>로 안내를 접으면 화면이 더 커집니다.</li><li><b>자동 진행</b>을 켜면 발표용으로 혼자 진행하고, <b>퀴즈 끄기</b>를 켜면 퀴즈 장면을 건너뜁니다.</li></ul>',
+ note: {lb: '시뮬레이션 범위', html: '아무것도 만들거나 바꾸지 않습니다. 흐름과 화면 값은 Microsoft 내부 데모 "Securing AI in the Agentic Era"를 따랐고, 데모에 없는 결과 문구와 일부 값은 예시입니다.'}});
+info({ch: 0, w: 'walk-01', f: F(1), title: '에이전트 하나, 네 팀',
+ body: '<p>이 데모의 주인공은 Zava의 <b>Finance Data Analysis Agent</b> 하나입니다. 이 에이전트가 IT, Identity, 데이터 보안, SecOps 네 팀을 차례로 거칩니다.</p>'
+ + '<p>각 팀은 원래 쓰던 도구에서 일합니다: <b>Microsoft 365 admin center + Intune</b> -> <b>Microsoft Entra admin center</b> -> <b>Microsoft Purview</b> -> <b>Microsoft Defender</b>.</p>',
+ note: tell('AI 보안은 새 도구를 배우는 일이 아닙니다. 사람과 데이터에 쓰던 통제를 에이전트까지 넓히는 일이라는 메시지로 문을 엽니다.')});
+click({ch: 0, w: 'walk-01', f: F(1), hs: 'cv-start', tip: 'Start demo', title: '데모 시작', body: '<b>Start demo</b>를 눌러 첫 번째 팀인 IT 관리자 Cecil의 장면으로 들어갑니다.',
+ apply: s => { s.pg = 'persona'; s.who = 'Cecil'; }});
+
+/* ===== 1 IT ===== */
+click({ch: 1, w: 'walk-01', f: F(1), hs: 'sp-any', tip: 'Select anywhere', title: 'Cecil, IT 관리자',
+ body: '<p>Cecil은 조직에서 쓰는 에이전트를 다 알지 못해 걱정합니다. 재무팀 누군가가 오후 한나절에 에이전트를 만들어 공급업체 데이터에 연결해도 IT는 모를 수 있습니다.</p><p>화면 아무 곳이나 누릅니다.</p>',
+ note: tell('"보이지 않는 에이전트는 지킬 수 없다"로 시작합니다.'), apply: s => { s.p = 'm365'; s.pg = 'all'; }});
+click({ch: 1, w: 'walk-01', f: F(1), hs: 'm-nav-shadow', tip: 'Shadow AI (Frontier)', title: '에이전트 레지스트리',
+ body: '<p><b>All agents</b>의 <b>Registry</b>에는 Microsoft 플랫폼, 파트너 연동, SDK로 만든 에이전트가 한 목록으로 모입니다.</p><p>왼쪽 메뉴에서 <b>Shadow AI (Frontier)</b>를 누릅니다.</p>',
+ apply: s => { s.pg = 'shadow'; }});
+click({ch: 1, w: 'walk-01', f: F(2), hs: 'm-row-oc', tip: 'OpenClaw', title: 'Shadow AI 목록',
+ body: '<p>이미 장치에서 모으던 보안 신호로 찾은 비관리 에이전트가 보입니다. OpenClaw는 장치 1030대에서 탐지됐습니다.</p><p><b>OpenClaw</b>를 누릅니다.</p>',
+ note: {lb: '미리 보기', html: 'Shadow AI는 Frontier public preview입니다. 탐지는 Microsoft Defender for Endpoint가 맡습니다.'}, apply: s => { s.mPane = 'oc'; s.mTab = 'Details'; }});
+click({ch: 1, w: 'walk-01', f: F(2), hs: 'm-tab-pol', tip: 'Security policies', title: 'OpenClaw 세부 정보',
+ body: '<p><b>Details</b>에서 처음 접속 날짜, 탐지 장치와 사용자 수를 봅니다. 장치 외 수치는 예시 값입니다.</p><p><b>Security policies</b> 탭을 누릅니다.</p>',
+ apply: s => { s.mTab = 'Security policies'; }});
+click({ch: 1, w: 'walk-02', f: F(3), hs: 'm-chk-block', tip: 'Block OpenClaw', title: 'Intune 정책 선택',
+ body: '<p>OpenClaw는 이미 Intune 정책 <b>Continuously detect managed devices</b>로 관리 장치에서 계속 탐지되고 있습니다. 위치를 아는 데서 끝나지 않고 통제까지 할 수 있습니다.</p><p><b>Block OpenClaw</b>를 선택합니다.</p>',
+ apply: s => { s.ocBlock = true; }});
+click({ch: 1, w: 'walk-02', f: F(3), hs: 'm-apply', tip: 'Apply policies', title: '차단 정책 적용',
+ body: '<p><b>Apply policies</b>를 누릅니다. 앞으로 이 환경에서 OpenClaw가 실행되지 못하게 막습니다.</p>',
+ note: {lb: '실제 테넌트', html: 'Intune에 등록된 관리 Windows 장치에만 적용되고, 반영까지 15분~8시간 걸릴 수 있습니다. 적용 알림 문구는 예시입니다.'},
+ apply: s => { s.busy = true; }, delay: 900, after: s => { s.busy = false; s.ocApplied = true; s.toast = '<b>✓ Policies applied</b><span>Block OpenClaw was sent to Microsoft Intune.</span>'; }});
+click({ch: 1, w: 'walk-02', f: F(3), hs: 'm-nav-all', tip: 'All agents', title: '오늘 볼 에이전트',
+ body: '<p>차단 정책이 적용됐습니다. 이제 오늘 손봐야 할 에이전트를 찾으러 갑니다.</p><p>왼쪽 메뉴에서 <b>All agents</b>를 누릅니다.</p>',
+ apply: s => { s.pg = 'all'; s.mPane = ''; s.mTab = ''; s.toast = ''; }});
+click({ch: 1, w: 'walk-03', f: F(4), hs: 'm-kpi-risk', tip: 'Agents at risk', title: '위험 에이전트 거르기',
+ body: '<b>Agents at risk</b>를 눌러 위험이 있는 에이전트만 남깁니다.', apply: s => { s.mRisk = true; }});
+click({ch: 1, w: 'walk-03', f: F(4), hs: 'm-row-fd', tip: 'Finance Data Analysis Agent', title: '주인공 에이전트',
+ body: '<b>Finance Data Analysis Agent</b>에 위험 세 건이 걸려 있습니다. 이 에이전트를 누릅니다.', apply: s => { s.mPane = 'fd'; s.mTab = 'Details'; }});
+click({ch: 1, w: 'walk-03', f: F(5), hs: 'm-tab-sec', tip: 'Security', title: '에이전트 세부 창',
+ body: '<b>Security</b> 탭을 누릅니다.', apply: s => { s.mTab = 'Security'; }});
+info({ch: 1, w: 'walk-03', f: F(5), title: '세 위험, 세 팀',
+ body: '<p><b>Risks detected</b>에 위험 세 건이 출처별로 보입니다: <b>Microsoft Purview</b>, <b>Microsoft Entra</b>, <b>Microsoft Defender</b>.</p><p>Cecil은 세 분야의 전문가가 아니어도 됩니다. 누구와 함께 이 에이전트를 지킬지 알면 됩니다.</p>',
+ note: tell('IT가 발견하고 Identity, 데이터, 위협 팀이 각자 제 몫을 맡습니다. 빠르게 AI를 들이면서도 통제를 잃지 않는 방식입니다.')});
+quiz({ch: 1, w: 'walk-03', f: F(5), title: '1장 확인', q: 'Security 탭이 위험 세 건을 출처별로 나눠 보여 주는 이유로 가장 알맞은 것은?',
+ opts: ['IT 관리자가 세 위험을 모두 직접 고쳐야 해서', '각 위험을 그 도구를 이미 쓰는 팀에 넘기기 위해서', '세 제품의 라이선스를 비교하기 위해서'], ok: 1,
+ why: 'Agent 365가 신호를 한 화면에 모읍니다. Entra 위험은 Identity 팀이, Purview 위험은 데이터 보안 팀이 맡고 Defender 위험은 SecOps가 맡습니다.'});
+click({ch: 1, w: 'walk-03', f: F(5), hs: 'm-rev-entra', tip: 'Review', title: 'Identity 팀에 인계',
+ body: '<p>Entra 위험은 Identity 관리자 Lydia에게 넘깁니다.</p><p><b>Microsoft Entra</b> 행의 <b>Review</b>를 누릅니다.</p>',
+ apply: s => { s.p = 'splash'; s.pg = 'persona'; s.who = 'Lydia'; }});
+
+/* ===== 2 Identity ===== */
+click({ch: 2, w: 'walk-04', f: F(6), hs: 'sp-any', tip: 'Select anywhere', title: 'Lydia, Identity 관리자',
+ body: '<p>에이전트는 접근 권한을 가진 ID입니다. 권한이 넘치는 에이전트는 조용히 가장 큰 위험이 됩니다.</p><p>Lydia는 두 가지를 합니다. 접근을 필요한 리소스로 좁히고, 위험해지는 순간 막습니다. 둘 다 사용자에게 쓰던 ID 통제로 합니다.</p>',
+ apply: s => { s.p = 'entra'; s.pg = 'ca'; }});
+info({ch: 2, w: 'walk-04', f: F(6), title: 'Agent ID',
+ body: '<p>Cecil이 Entra 신호를 볼 수 있었던 것은 에이전트를 이미 사용자와 같은 ID 통제 아래 두었기 때문입니다. 에이전트마다 고유한 <b>Agent ID</b>가 있습니다.</p><p>Agent ID 덕분에 세밀한 접근 정책과 수명 주기 관리, ID Protection과 Conditional Access를 에이전트에 바로 겁니다. 이 에이전트에는 CA 정책이 두 개 있습니다.</p>'});
+click({ch: 2, w: 'walk-04', f: F(6), hs: 'e-pol-1', tip: 'Autonomous Agents Policy (Finance)', title: '첫 번째 정책',
+ body: '<b>Autonomous Agents Policy (Finance)</b>를 누릅니다.', apply: s => { s.eFly = 1; s.eHl = 1; }});
+click({ch: 2, w: 'walk-04', f: F(6), hs: 'e-view-edit', tip: 'View or Edit', title: '정책 요약',
+ body: '<p><b>Policy details</b>에 대상(All agent identities)과 요구 사항(Block access)이 요약돼 있습니다.</p><p><b>View or Edit</b>를 누릅니다.</p>',
+ apply: s => { s.pg = 'ed'; s.ePol = 1; s.eFly = 0; s.ePanel = ''; }});
+click({ch: 2, w: 'walk-04', f: F(7), hs: 'e-it-users', tip: 'Users or agents', title: '정책 대상',
+ body: '<p>이 정책은 Finance Data Analysis Agent를 뺀 나머지 에이전트의 리소스 접근을 막습니다.</p><p><b>Users or agents</b> 아래 값을 누릅니다.</p>',
+ apply: s => { s.ePanel = 'users'; s.eTab = 'inc'; }});
+click({ch: 2, w: 'walk-04', f: F(7), hs: 'e-tab-exc', tip: 'Exclude', title: '포함 대상',
+ body: '<p><b>Include</b>는 <b>All agent identities</b>입니다.</p><p><b>Exclude</b> 탭을 누릅니다.</p>', apply: s => { s.eTab = 'exc'; }});
+click({ch: 2, w: 'walk-04', f: F(7), hs: 'e-it-target', tip: 'Target resources', title: '제외된 에이전트',
+ body: '<p>Finance Data Analysis Agent 하나가 제외됐습니다. 이 에이전트는 업무에 필요한 리소스에 접근하고, 다른 에이전트는 막힙니다.</p><p><b>Target resources</b>를 누릅니다.</p>',
+ apply: s => { s.ePanel = 'target'; s.eTab = 'inc'; }});
+click({ch: 2, w: 'walk-04', f: F(7), hs: 'e-tab-exc2', tip: 'Exclude', title: '대상 리소스',
+ body: '<p>대상은 <b>All resources</b>입니다.</p><p><b>Exclude</b> 탭을 누릅니다.</p>', apply: s => { s.eTab = 'exc'; }});
+click({ch: 2, w: 'walk-04', f: F(7), hs: 'e-it-cond', tip: 'Conditions', title: '리소스 제외',
+ body: '<p>제외한 리소스는 없습니다(<b>None</b>).</p><p><b>Conditions</b>를 누릅니다.</p>', apply: s => { s.ePanel = 'cond'; }});
+click({ch: 2, w: 'walk-04', f: F(7), hs: 'e-it-grant', tip: 'Block access', title: '조건',
+ body: '<p>이 정책에는 조건이 없습니다. Agent risk (Preview)도 Not configured입니다.</p><p><b>Grant</b> 아래 <b>Block access</b>를 누릅니다.</p>', apply: s => { s.ePanel = 'grant'; }});
+click({ch: 2, w: 'walk-04', f: F(7), hs: 'e-crumb', tip: 'Conditional Access | Policies', title: '차단 확인',
+ body: '<p><b>Block access</b>로 나머지 에이전트는 이 리소스에 닿지 못합니다.</p><p>이동 경로의 <b>Conditional Access | Policies</b>를 누릅니다.</p>',
+ note: {lb: '실제 테넌트', html: 'Report-only로 영향 범위를 먼저 보고 켭니다. 제외 대상을 빠뜨리면 업무용 에이전트까지 막힙니다.'},
+ apply: s => { s.pg = 'ca'; s.ePanel = ''; s.eHl = 2; }});
+click({ch: 2, w: 'walk-05', f: F(8), hs: 'e-pol-2', tip: 'Finance Agents Risk Policy', title: '두 번째 정책',
+ body: '<b>Finance Agents Risk Policy</b>를 누릅니다.', apply: s => { s.eFly = 2; }});
+click({ch: 2, w: 'walk-05', f: F(8), hs: 'e-view-edit', tip: 'View or Edit', title: '위험 정책 요약',
+ body: '<b>View or Edit</b>를 누릅니다.', apply: s => { s.pg = 'ed'; s.ePol = 2; s.eFly = 0; s.ePanel = ''; }});
+click({ch: 2, w: 'walk-05', f: F(9), hs: 'e-it-users', tip: 'All agent identities', title: '모든 에이전트 대상',
+ body: '<b>Users or agents</b> 아래 <b>All agent identities</b>를 누릅니다.', apply: s => { s.ePanel = 'users'; s.eTab = 'inc'; }});
+click({ch: 2, w: 'walk-05', f: F(9), hs: 'e-it-target', tip: 'All resources', title: '모든 리소스',
+ body: '<p>이 정책은 모든 에이전트에 걸립니다.</p><p><b>Target resources</b> 아래 <b>All resources</b>를 누릅니다.</p>', apply: s => { s.ePanel = 'target'; s.eTab = 'inc'; }});
+click({ch: 2, w: 'walk-05', f: F(9), hs: 'e-it-cond', tip: '1 condition selected', title: '단일 조건',
+ body: '<b>Conditions</b> 아래 <b>1 condition selected</b>를 누릅니다.', apply: s => { s.ePanel = 'cond'; }});
+click({ch: 2, w: 'walk-05', f: F(9), hs: 'e-risk', tip: 'Agent risk (Preview)', title: 'Agent risk 조건',
+ body: '<b>Agent risk (Preview)</b> 아래 <b>2 included</b>를 누릅니다.', apply: s => { s.eRiskPane = true; }});
+click({ch: 2, w: 'walk-05', f: F(9), hs: 'e-it-grant', tip: 'Block access', title: 'High와 Medium',
+ body: '<p>Entra ID Protection이 High 또는 Medium으로 분류한 에이전트에 정책이 걸립니다. ID Protection은 에이전트 행동에서 낯선 리소스 접근 같은 이상 징후를 계속 찾아 위험을 매깁니다.</p><p><b>Grant</b> 아래 <b>Block access</b>를 누릅니다.</p>',
+ apply: s => { s.eRiskPane = false; s.ePanel = 'grant'; }});
+click({ch: 2, w: 'walk-05', f: F(9), hs: 'e-nav-risky', tip: 'Risky agents', title: '자동 차단',
+ body: '<p>위험이 임계값에 닿으면 CA가 손상 가능성이 있는 에이전트의 민감 리소스 접근을 자동으로 막습니다.</p><p>왼쪽 메뉴의 <b>Risky agents</b>를 누릅니다.</p>',
+ apply: s => { s.pg = 'risky'; s.ePanel = ''; }});
+click({ch: 2, w: 'walk-06', f: F(10), hs: 'e-risky-fd', tip: 'Finance Data Analysis Agent', title: 'Risky agents',
+ body: '<p><b>ID Protection | Risky agents</b>에서 Finance Data Analysis Agent가 High로 보입니다.</p><p>이 에이전트를 누릅니다.</p>', apply: s => { s.eDet = true; }});
+info({ch: 2, w: 'walk-06', f: F(11), title: 'Risky agent details',
+ body: '<p><b>Risk state</b>는 <b>Confirmed compromised</b>, <b>Risk detail</b>은 <b>Admin confirmed agent compromised</b>, 시각은 6/30/2026 9:47 AM입니다.</p><p>위험이 임계값을 넘은 순간 정책이 작동해 손상된 리소스 접근이 일어나기 전에 에이전트를 끊었습니다.</p>'});
+info({ch: 2, w: 'walk-06', f: F(11), title: '근거의 뜻',
+ body: '<p><b>Admin confirmed agent compromised</b>는 관리자가 상관 신호를 검토한 뒤 ID Protection에서 손상을 직접 확정했다는 기록입니다. 손상을 확정하면 전체 위험이 High로 오르고, <b>Finance Agents Risk Policy</b>가 접근을 막습니다.</p>',
+ note: tell('Identity는 에이전트가 원래 닿지 않던 곳에 손을 뻗은 순간을 잡았습니다. 하지만 무엇이 에이전트를 그쪽으로 몰았는지, 데이터를 노렸는지는 Identity만으로 알 수 없습니다.')});
+quiz({ch: 2, w: 'walk-06', f: F(11), title: '2장 확인', q: 'Finance Agents Risk Policy가 이 에이전트를 막은 직접적인 이유는?',
+ opts: ['에이전트가 Exclude 목록에 들어 있어서', 'ID Protection이 매긴 Agent risk가 정책 조건(High, Medium)에 닿아서', '에이전트가 다단계 인증을 통과하지 못해서'], ok: 1,
+ why: '관리자가 손상을 확정해 위험이 High가 됐고, <b>Agent risk (Preview)</b> 조건과 <b>Block access</b>가 접근을 끊었습니다.'});
+click({ch: 2, w: 'walk-06', f: F(11), hs: 'e-close', tip: 'Close', title: '데이터 보안 팀에 인계',
+ body: '<p>같은 에이전트를 데이터 보안 관리자 Kadji가 이미 보고 있습니다.</p><p><b>Close</b>를 눌러 Kadji에게 넘깁니다.</p>',
+ apply: s => { s.p = 'splash'; s.pg = 'persona'; s.who = 'Kadji'; }});
+
+/* ===== 3 Data ===== */
+click({ch: 3, w: 'walk-07', f: F(12), hs: 'sp-any', tip: 'Select anywhere', title: 'Kadji, 데이터 보안 관리자',
+ body: '<p>사람은 기밀 재무 자료를 외부로 보내기 전에 멈칫합니다. 에이전트는 멈추지 않고 지시대로 기계 속도로 움직이며 핵심 데이터에 닿아 있습니다.</p><p>손상된 에이전트는 한 번이 아니라 백 번 시도합니다. Kadji는 에이전트가 무엇을 건드렸는지 정확히 알아야 합니다.</p>',
+ apply: s => { s.p = 'purview'; s.pg = 'obs'; }});
+click({ch: 3, w: 'walk-07', f: F(12), hs: 'p-row-fd', tip: 'Finance Data Analysis Agent', title: 'AI observability',
+ body: '<p>Purview <b>AI observability</b>에서 Cecil이 본 같은 에이전트가 데이터 관점에서 High 위험으로 보입니다.</p><p><b>Finance Data Analysis Agent</b>를 누릅니다.</p>',
+ apply: s => { s.pg = 'agent'; }});
+click({ch: 3, w: 'walk-07', f: F(13), hs: 'p-triage', tip: 'Triage active alerts in Insider Risk Management', title: '에이전트 세부 정보',
+ body: '<p>Activity explorer에서 활동을 볼 수도 있지만 IRM 경고가 한 건 있으니 이유를 바로 확인합니다.</p><p><b>Triage active alerts in Insider Risk Management</b>를 누릅니다.</p>',
+ apply: s => { s.pg = 'alerts'; }});
+click({ch: 3, w: 'walk-08', f: F(14), hs: 'p-alert-row', tip: 'Finance Data Analysis Agent', title: 'Insider Risk Management',
+ body: '<p>이제 Insider Risk Management에는 에이전트 전용 위험 지표가 있습니다.</p><p>경고 행의 <b>Finance Data Analysis Agent</b>를 누릅니다.</p>', apply: s => { s.pg = 'alert'; }});
+click({ch: 3, w: 'walk-08', f: F(14), hs: 'p-bubble', tip: 'Exfiltration', title: '활동 순서',
+ body: '<p>이벤트 하나가 아니라 위험을 키운 활동이 차례로 보입니다. 민감 파일 접근, 민감 응답 생성, 그리고 DLP가 막은 외부 메일입니다.</p><p>산점도의 초록 점(<b>Exfiltration</b>)을 누릅니다.</p>',
+ note: {lb: '예시 값', html: 'Access 이벤트의 날짜와 점수, 산점도 점 위치는 예시입니다.'}, apply: s => { s.pPop = true; }});
+click({ch: 3, w: 'walk-08', f: F(15), hs: 'p-waffle', tip: 'App launcher', title: 'DLP 차단 이벤트',
+ body: '<p>정책 <b>Exfiltration Attempt: DLP blocked email to external recipient</b>가 외부 주소로 가는 메일을 막았습니다. 에이전트가 보내려던 것은 다른 Tier 1 공급업체의 기밀 가격, 조건, 평가표입니다.</p><p>왼쪽 위 앱 전환기를 누릅니다.</p>',
+ note: tell('그 자료는 갱신 계약마다 이길 수 있는 경쟁 정보 전부입니다. 그리고 조직 밖으로 한 건도 나가지 않았습니다.'), apply: s => { s.pSw = true; }});
+click({ch: 3, w: 'walk-08', f: F(15), hs: 'p-sw-out', tip: 'Outlook', title: '앱 전환기',
+ body: '<b>Outlook</b>을 눌러 에이전트 메일함에서 차단 결과를 봅니다.', apply: s => { s.p = 'outlook'; s.pg = 'mail'; s.pSw = false; }});
+info({ch: 3, w: 'walk-08', f: F(16), title: '반송된 메일',
+ body: '<p>에이전트 메일함에 <b>Undeliverable</b> 알림이 왔습니다. 민감 정보가 들어 있어 조직 밖으로 보낼 수 없다는 이유로 mark@innovatek.com 앞 메일과 첨부 세 개가 막혔습니다.</p><p>회사의 위험 허용 기준과 데이터 보안 전략에 맞춘 DLP 정책이 에이전트 활동에도 그대로 걸린 결과입니다.</p>',
+ note: tell('AI용 데이터 정책을 새로 쓰지 않았습니다. 사람을 지키던 정책을 에이전트 활동까지 넓혔을 뿐입니다.')});
+quiz({ch: 3, w: 'walk-08', f: F(16), title: '3장 확인', q: '이 장에서 기밀 공급업체 자료가 밖으로 나가지 않은 이유는?',
+ opts: ['AI 에이전트 전용 정책을 새로 만들어서', '사람에게 쓰던 DLP 정책이 에이전트의 외부 메일에도 적용돼서', '외부 수신자가 메일을 지워서'], ok: 1,
+ why: 'DLP 정책에 에이전트를 사용자처럼 넣으면 에이전트가 보내는 메일과 공유도 같은 규칙으로 막습니다.'});
+click({ch: 3, w: 'walk-08', f: F(16), hs: 'o-any', tip: 'Select anywhere', title: 'SecOps에 인계',
+ body: '<p>데이터 보호를 넘어 에이전트 주변 신호를 엮어 볼 차례입니다. SecOps의 Isaac에게 넘깁니다.</p><p>화면 아무 곳이나 누릅니다.</p>',
+ apply: s => { s.p = 'splash'; s.pg = 'persona'; s.who = 'Isaac'; }});
+
+/* ===== 4 SecOps ===== */
+click({ch: 4, w: 'walk-09', f: F(17), hs: 'sp-any', tip: 'Select anywhere', title: 'Isaac, SOC 분석가',
+ body: '<p>에이전트마다 위험이 다릅니다. 더 많은 데이터와 도구에 닿거나 더 자율적으로 움직이는 에이전트가 있습니다.</p><p>SecOps는 노출을 재고, 위험이 큰 에이전트부터 손봐야 합니다.</p>',
+ apply: s => { s.p = 'defender'; s.pg = 'agent'; s.dTab = 'ov'; }});
+click({ch: 4, w: 'walk-09', f: F(17), hs: 'd-tab-inc', tip: 'Incidents & alerts (4)', title: 'Defender 에이전트 페이지',
+ body: '<p>Entra와 Purview에서 따라온 같은 에이전트를 Defender 에이전트 페이지에서 봅니다. 도구와 지식 원본, 위험 지표(<b>High autonomy</b>, <b>Critical asset</b>)가 위험 수준을 끌어올립니다.</p><p><b>Incidents &amp; alerts (4)</b>를 누릅니다.</p>',
+ apply: s => { s.dTab = 'inc'; }});
+click({ch: 4, w: 'walk-09', f: F(18), hs: 'd-inc-row', tip: 'Multi-Stage Prompt Injection & Malicious URL Campaign', title: 'Critical 인시던트',
+ body: '<p>이 에이전트와 관련된 인시던트와 경고가 모여 있습니다. Critical 인시던트가 검토를 기다립니다.</p><p><b>Multi-Stage Prompt Injection &amp; Malicious URL Campaign</b>을 누릅니다.</p>',
+ apply: s => { s.dFly = true; }});
+click({ch: 4, w: 'walk-09', f: F(18), hs: 'd-open-inc', tip: 'Open incident page', title: '인시던트 요약',
+ body: '<b>Open incident page</b>를 누릅니다.', apply: s => { s.pg = 'inc'; s.dFly = false; }});
+click({ch: 4, w: 'walk-09', f: F(19), hs: 'd-node-agent', tip: 'Finance Data Analysis Agent', title: '공격 흐름',
+ body: '<p>탈옥(jailbreak) 시도와 악성 URL 경고가 한 인시던트로 묶였습니다. 한 공급업체가 경쟁사의 입찰 가격을 보려고 에이전트를 가로챘고, 자기 평가표 안에 데이터를 받을 URL을 심었습니다.</p><p>그래프에서 <b>Finance Data Analysis Agent</b>를 누릅니다.</p>',
+ note: tell('그 URL은 공격자의 수거 지점이고, Microsoft 위협 인텔리전스가 악성으로 판정했습니다.'), apply: s => { s.dAgentPane = true; }});
+info({ch: 4, w: 'walk-09', f: F(19), title: '실시간 보호',
+ body: '<p>쉬지 않고 움직이는 자율 에이전트에서는 경고가 금세 쌓입니다. Defender는 SecOps가 공격을 실시간으로 막는 규칙을 만들게 합니다.</p><p>Defender는 Work IQ MCP와 연동해 지원되는 도구 호출을 실행 전에 평가하고, 확신도가 높은 위협이면 에이전트가 행동하기 전에 막습니다.</p>'});
+click({ch: 4, w: 'walk-09', f: F(19), hs: 'd-rail-nav', tip: 'Show navigation', title: '규칙 만들러 가기',
+ body: '왼쪽 레일의 <b>Show navigation</b>을 누릅니다.', apply: s => { s.dNav = true; }});
+click({ch: 4, w: 'walk-09', f: F(19), hs: 'd-nav-settings', tip: 'Settings', title: '탐색 메뉴',
+ body: '<b>System</b> 아래 <b>Settings</b>를 누릅니다.', apply: s => { s.pg = 'settings'; s.dNav = false; s.dAgentPane = false; }});
+click({ch: 4, w: 'walk-10', f: F(20), hs: 'd-set-ai', tip: 'Security for AI', title: 'Settings',
+ body: '<b>Security for AI</b>를 누릅니다.', apply: s => { s.pg = 'rtp'; }});
+click({ch: 4, w: 'walk-10', f: F(20), hs: 'd-create', tip: '+ Create rule', title: 'Real-time protection',
+ body: '<p>지금 걸린 실시간 보호 규칙이 보입니다. 기본 규칙은 모든 에이전트를 감사(Audit)만 합니다.</p><p><b>+ Create rule</b>을 누릅니다.</p>', apply: s => { s.wiz = 1; }});
+type({ch: 4, w: 'walk-10', f: F(21), hs: 'd-name', multi: [['d-name', V.rule], ['d-desc', V.desc]], text: V.rule, vlabel: '규칙 이름 * 그대로 입력', tip: 'Name',
+ values: [['설명', V.desc]], title: '규칙 이름',
+ body: '<b>Name</b> 칸을 누르면 규칙 이름과 설명이 들어갑니다.', apply: s => { s.wName = V.rule; s.wDesc = V.desc; }});
+click({ch: 4, w: 'walk-10', f: F(21), hs: 'd-next1', tip: 'Next', title: '다음 단계', body: '<b>Next</b>를 누릅니다.', apply: s => { s.wiz = 2; }});
+click({ch: 4, w: 'walk-10', f: F(21), hs: 'd-scope', tip: 'Scope: Choose', title: '범위 고르기', body: '<b>Scope: Choose</b> 드롭다운을 누릅니다.', apply: s => { s.wScopeOpen = true; }});
+click({ch: 4, w: 'walk-10', f: F(21), hs: 'd-scope-all', tip: 'All', title: '모든 에이전트', body: '<b>All</b>을 누릅니다.', apply: s => { s.wScope = 'All'; s.wScopeOpen = false; }});
+click({ch: 4, w: 'walk-10', f: F(21), hs: 'd-excl', tip: 'Exclude', title: '제외 대상 확인',
+ body: '<b>Exclude</b>를 눌러 제외할 에이전트가 없는지 봅니다.', apply: s => { s.wExclOpen = true; }});
+click({ch: 4, w: 'walk-10', f: F(21), hs: 'd-excl-apply', tip: 'Apply', title: '제외 없이 적용',
+ body: '<p>나머지 에이전트도 같은 위협에서 지키려고 아무것도 제외하지 않습니다.</p><p>선택 없이 <b>Apply</b>를 누릅니다.</p>',
+ note: {lb: '데모 오류 수정', html: '원본 데모는 제외 창에서 모든 에이전트를 선택해 문맥과 맞지 않습니다. 이 시뮬레이션은 제외 없이 적용합니다.'},
+ apply: s => { s.wExclOpen = false; s.wScopeApplied = true; }});
+click({ch: 4, w: 'walk-10', f: F(21), hs: 'd-det', tip: 'Detection type: Choose', title: '탐지 유형', body: '<b>Detection type: Choose</b> 드롭다운을 누릅니다.', apply: s => { s.wDetOpen = true; }});
+click({ch: 4, w: 'walk-10', f: F(21), hs: 'd-det-url', tip: 'Malicious URL in AI agent', title: '악성 URL',
+ body: '<b>Malicious URL in AI agent</b>를 선택합니다.', note: {lb: '현재 제품', html: 'Learn은 이 위협을 Malicious content propagation 시나리오로 설명합니다. 현재 UI의 라벨은 [확인 필요]입니다.'}, apply: s => { s.wDet = true; }});
+click({ch: 4, w: 'walk-10', f: F(21), hs: 'd-det-apply', tip: 'Apply', title: '탐지 유형 적용', body: '<b>Apply</b>를 누릅니다.', apply: s => { s.wDetOpen = false; s.wDetApplied = true; }});
+click({ch: 4, w: 'walk-10', f: F(21), hs: 'd-next2', tip: 'Next', title: '검토로 이동', body: '<b>Next</b>를 누릅니다.', apply: s => { s.wiz = 3; }});
+click({ch: 4, w: 'walk-10', f: F(21), hs: 'd-create2', tip: 'Create', title: '검토 후 만들기',
+ body: '<p>규칙 이름은 <b>Block malicious URLs</b>, 범위는 모든 에이전트, 탐지 유형은 <b>Malicious URL in AI agent</b>입니다.</p><p><b>Create</b>를 누릅니다.</p>', apply: s => { s.wiz = 4; }});
+click({ch: 4, w: 'walk-10', f: F(21), hs: 'd-close', tip: 'Close', title: '규칙 생성 완료',
+ body: '<p>앞으로 에이전트는 그 URL과 실시간으로 상호작용하지 못하고, SOC에는 분류할 경고가 생기지 않습니다. 감사가 필요하면 차단 기록을 Advanced hunting에서 조회합니다.</p><p><b>Close</b>를 누릅니다.</p>',
+ note: {lb: '실제 테넌트', html: '기존 Copilot Studio 온보딩으로 켠 차단 설정은 2026년 12월 23일 종료와 함께 옮겨지지 않습니다. 그 전에 규칙을 다시 만듭니다.'},
+ apply: s => { s.wiz = 0; s.ruleMade = true; s.toast = '<b>✓ Rule successfully created</b>'; }});
+click({ch: 4, w: 'walk-10', f: F(21), hs: 'd-rail-ai', tip: 'AI agents', title: '네 팀의 방어',
+ body: '<p>네 팀이 각자 쓰던 도구로 이 공격을 함께 막았습니다. 새 플레이북이 아니라 이미 믿고 쓰는 다층 방어를 에이전트에 맞춘 것입니다.</p><p>이제 Cecil이 찾은 로컬 에이전트로 돌아갑니다. 왼쪽 레일의 <b>AI agents</b>를 누릅니다.</p>',
+ apply: s => { s.pg = 'ai'; s.toast = ''; s.lcl = false; }});
+click({ch: 4, w: 'walk-11', f: F(22), hs: 'd-tab-local', tip: 'Local agents', title: 'AI agents',
+ body: '<b>Local agents</b> 탭을 누릅니다.', apply: s => { s.lcl = true; }});
+click({ch: 4, w: 'walk-11', f: F(22), hs: 'd-row-oc', tip: 'OpenClaw', title: '로컬 에이전트',
+ body: '<p>IT가 본 로컬 에이전트가 Defender에도 모여 SOC가 한곳에서 조사합니다. 위험 지표가 붙은 <b>OpenClaw</b>가 보입니다.</p><p><b>OpenClaw</b>를 누릅니다.</p>',
+ note: {lb: '예시 값', html: 'OpenClaw 행의 계정은 가상 사용자 jcartwright로 맞췄습니다.'}, apply: s => { s.dPane = 'oc'; }});
+click({ch: 4, w: 'walk-11', f: F(23), hs: 'd-viewmap', tip: 'View on map', title: 'OpenClaw 세부 창',
+ body: '<p>등록되지 않은 에이전트이고 Defender가 Shadow AI로 탐지했습니다. IT가 본 내용에 SecOps용 정보가 더해졌습니다.</p><p>손상되면 어디까지 닿는지(blast radius) 보려고 <b>View on map</b>을 누릅니다.</p>',
+ apply: s => { s.pg = 'map'; s.dPane = ''; }});
+click({ch: 4, w: 'walk-11', f: F(24), hs: 'd-node-user', tip: 'jcartwright', title: '노출 맵',
+ body: '<p>에이전트의 모든 연결이 보입니다. 왕관 표시는 가치가 높은 자산입니다.</p><p>장치 사용자 <b>jcartwright</b>를 누릅니다.</p>',
+ note: {lb: '예시 값', html: '원본 데모의 테스트 계정을 가상 사용자 jcartwright로 바꿨습니다.'}, apply: s => { s.mapSel = true; s.mapMenu = true; }});
+click({ch: 4, w: 'walk-11', f: F(24), hs: 'd-explore', tip: 'Explore connected assets (11)', title: '연결 자산 펼치기',
+ body: '<p>공격자는 자산에서 자산으로 옮겨 다니며 핵심 데이터에 닿습니다. 직접 연결 너머까지 봅니다.</p><p><b>Explore connected assets (11)</b>을 누릅니다.</p>',
+ apply: s => { s.mapExp = 1; s.mapSel = false; s.mapMenu = false; }});
+click({ch: 4, w: 'walk-11', f: F(24), hs: 'd-node-st', tip: 'Storage account (2)', title: '연결된 자산',
+ body: '<b>Storage account (2)</b>를 누릅니다.', apply: s => { s.mapExp = 2; }});
+click({ch: 4, w: 'walk-11', f: F(24), hs: 'd-extract', tip: 'Extract all', title: '저장소 펼치기', body: '<b>Extract all</b>을 누릅니다.', apply: s => { s.mapExp = 3; }});
+info({ch: 4, w: 'walk-11', f: F(24), title: '결제 시스템까지 두 단계',
+ body: '<p>OpenClaw에서 사용자 jcartwright를 거쳐 사내 결제 저장소 <b>paymentsbucket</b>까지 두 단계면 닿습니다.</p><p>다행히 이 에이전트는 1장에서 IT가 이미 막았습니다. 위험은 이미 담겨 있습니다.</p>',
+ note: tell('Shadow AI 발견에서 정책 적용, 위험 조사까지 하나로 이어졌습니다. 에이전트가 늘어나도 IT와 보안 팀이 통제권을 쥡니다.')});
+quiz({ch: 4, w: 'walk-11', f: F(24), title: '4장 확인', q: 'OpenClaw가 결제 저장소 두 단계 앞에 있는데도 위험이 이미 담겨 있는 이유는?',
+ opts: ['SecOps가 방금 만든 실시간 보호 규칙이 OpenClaw를 막아서', 'IT가 1장에서 Intune으로 OpenClaw 차단 정책을 적용해서', 'Purview가 결제 저장소를 암호화해서'], ok: 1,
+ why: 'Cecil이 적용한 <b>Block OpenClaw</b> Intune 정책이 관리 장치에서 OpenClaw 실행을 막습니다. 방금 만든 규칙은 클라우드 에이전트의 악성 URL을 막는 규칙입니다.'});
+
+/* ===== 5 완료 ===== */
+info({ch: 5, w: 'walk-11', f: F(24), title: '완료',
+ body: '<p>Finance Data Analysis Agent 하나를 네 팀이 각자의 도구로 지켰습니다.</p><ul><li>IT: Shadow AI를 찾고 Intune으로 OpenClaw 차단</li><li>Identity: CA 정책 두 개로 접근 범위 제한과 위험 기반 차단</li><li>Data: IRM 경고와 DLP로 기밀 자료 외부 유출 차단</li><li>SecOps: 인시던트 조사, 실시간 보호 규칙, 노출 맵 확인</li></ul>'
+ + '<p>실제 테넌트 절차와 사전 준비는 <code>' + GUIDE_FILE + '</code>에 있습니다.</p>',
+ note: {lb: '예시 표시', html: '흐름과 화면 값은 원본 데모를 따랐고, 알림 문구와 일부 값은 예시입니다.'}});
+/* ==== CT-LAB:END ==== */
+/* ==== sunyi-click-through-demo v1.0.0 - shared runtime. Do not edit per lab; a lab only supplies V, S0, render, urlFor, CH, ST, esc. ==== */
+/* ---------- export for tests / boot in browser ---------- */
+if (typeof document === 'undefined') { root.CT = {V, ST, S0, render, CH, urlFor}; return; }
+
+const $ = id => document.getElementById(id);
+const app = $('app'), tipEl = $('tip'), browser = $('browser');
+const KEY = document.documentElement.getAttribute('data-key') || document.documentElement.getAttribute('data-doc') || 'sunyi-click-through-demo';
+let state = S0(), idx = 0, busy = false, solved = false, timers = [], auto = false;
+const isAction = st => ['click','type','send','say'].indexOf(st.t) >= 0;
+/* screen ID(s) of a scene (field f: 'FLIP-001' or ['FLIP-003', 'FLIP-004']) - shown beside STEP n / total, matches the guide step title */
+const flipList = st => (st && st.f ? [].concat(st.f) : []).map(String);
+function later(fn, ms){ const id = setTimeout(() => { timers = timers.filter(x => x !== id); fn(); }, ms); timers.push(id); }
+function cancelTimers(){ timers.forEach(clearTimeout); timers = []; busy = false; }
+function save(){ try{ localStorage.setItem(KEY, String(idx)); }catch(e){} writeHash(); }
+/* scene + focus state in the address (#s12, #s12-f, #s12-fc): a reload of a downloaded copy resumes here without browser storage.
+   No '=' or '&': the OneDrive viewer reads those as its own parameters and fails to open the file. #s=12 is still read. */
+function hashStr(){ return '#s' + (idx + 1) + (focusOn ? (folded ? '-fc' : '-f') : ''); }
+/* pair deep link (1.0.0): the guide opens this demo at #FLIP-051 -> the first scene that carries that screen ID */
+function sceneFlips(st, i){ if(st && st.f != null) return [].concat(st.f).map(String); return typeof flipId === 'function' ? [flipId(i)] : []; }
+function sceneOfFlip(id){ for(let i = 0; i < ST.length; i++){ if(sceneFlips(ST[i], i).indexOf(id) >= 0) return i; } return -1; }
+function readHash(){
+ const h = location.hash || '', n = /^#s(\d+)(?:-(f)(c)?)?$/.exec(h);
+ const fm = /^#(FLIP-\d{3})$/i.exec(h); if(fm){ const s = sceneOfFlip(fm[1].toUpperCase()); if(s >= 0) return {s: s, hasF: false, f: false, c: false}; }
+ if(n) return {s: Math.max(0, parseInt(n[1], 10) - 1), hasF: true, f: !!n[2], c: !!n[3]};
+ const m = /[#&]s=(\d+)/.exec(h); return {s: m ? Math.max(0, parseInt(m[1], 10) - 1) : null, hasF: /[#&]f=/.test(h), f: /[#&]f=1/.test(h), c: /[#&]c=1/.test(h)};
+}
+function writeHash(){
+ const h = hashStr(); if(location.hash === h) return;
+ try { location.hash = h; } catch(e){}
+}
+function memo(){ const m = {}; app.querySelectorAll('[data-scroll]').forEach(el => { m[el.dataset.scroll] = el.scrollTop; }); return m; }
+function renderApp(){
+ const m = memo();
+ app.innerHTML = render(state);
+ app.querySelectorAll('[data-scroll]').forEach(el => { if(m[el.dataset.scroll] != null) el.scrollTop = m[el.dataset.scroll]; });
+ app.querySelectorAll('[data-stick]').forEach(el => { el.scrollTop = el.scrollHeight; });
+ $('url').textContent = urlFor(state);
+}
+function clearHot(){ app.querySelectorAll('.hs').forEach(e => e.classList.remove('hs','flash')); tipEl.className = 'tip'; }
+function ensureVisible(el){
+ let p = el.parentElement;
+ while(p && p !== app){
+  const cs = getComputedStyle(p);
+  if(/(auto|scroll)/.test(cs.overflowY) && p.scrollHeight > p.clientHeight){
+   const r = el.getBoundingClientRect(), pr = p.getBoundingClientRect();
+   const dt = (r.top - pr.top) / SC, db = (r.bottom - pr.bottom) / SC;
+   if(dt < 10) p.scrollTop -= (10 - dt);
+   else if(db > -10) p.scrollTop += Math.min(db + 10, dt - 10);
+  }
+  if(/(auto|scroll)/.test(cs.overflowX) && p.scrollWidth > p.clientWidth){
+   const r = el.getBoundingClientRect(), pr = p.getBoundingClientRect();
+   const dl = (r.left - pr.left) / SC, dr = (r.right - pr.right) / SC;
+   if(dl < 10) p.scrollLeft -= (10 - dl);
+   else if(dr > -10) p.scrollLeft += (dr + 10);
+  }
+  p = p.parentElement;
+ }
+}
+function target(){ const st = ST[idx]; return st && st.hs ? app.querySelector('[data-hs="' + st.hs + '"]') : null; }
+function positionTip(el, text){
+ tipEl.textContent = text || '';
+ tipEl.className = 'tip';
+ const br = browser.getBoundingClientRect(), r = el.getBoundingClientRect();
+ const bw = br.width / SC, bh = br.height / SC, rl = (r.left - br.left) / SC, rt = (r.top - br.top) / SC, rb = (r.bottom - br.top) / SC;
+ const tw = tipEl.offsetWidth, th = tipEl.offsetHeight;
+ let left = Math.max(8, Math.min(rl, bw - tw - 8));
+ let top = rb + 12, cls = 'below';
+ if(top + th > bh - 6){ top = rt - th - 12; cls = 'above'; }
+ tipEl.style.left = left + 'px'; tipEl.style.top = Math.max(4, top) + 'px';
+ tipEl.classList.add(cls, 'on');
+}
+function placeHotspot(){
+ clearHot();
+ const st = ST[idx]; if(!st || busy || !isAction(st)) return;
+ const t = target(); if(!t) return;
+ t.classList.add('hs'); ensureVisible(t); positionTip(t, st.tip);
+}
+function typeInto(h, text, done){
+ const t = app.querySelector('[data-hs="' + h + '"]');
+ const el = t && (t.classList.contains('val') ? t : t.querySelector('.val'));
+ if(!el){ done(); return; }
+ ensureVisible(t);
+ const n = text.length, step = Math.max(1, Math.ceil(n / 55)); let i = 0;
+ const sc = t.matches('[data-scroll]') ? t : (t.closest('[data-scroll]') || t);
+ const tick = () => { i = Math.min(n, i + step); el.textContent = text.slice(0, i); sc.scrollTop = sc.scrollHeight; if(i < n) later(tick, 16); else later(done, 220); };
+ tick();
+}
+function typeChain(list, done){ if(!list.length){ done(); return; } typeInto(list[0][0], list[0][1], () => typeChain(list.slice(1), done)); }
+function perform(){
+ const st = ST[idx]; if(!st || busy || !isAction(st)) return;
+ busy = true; clearHot(); $('btnNext').disabled = true; $('pNext').disabled = true;
+ if(st.pre){ st.pre(state); renderApp(); }
+ const run = () => {
+  if(st.apply) st.apply(state); renderApp();
+  if(st.after) later(() => { st.after(state); renderApp(); finish(); }, st.delay || 900); else finish();
+ };
+ if(st.t === 'type') typeChain(st.multi || [[st.hs, st.text]], run); else run();
+}
+function finish(){ busy = false; advance(); }
+/* 퀴즈 끄기: quiz scenes are skipped by N/ P/ auto/ links; the choice is kept per lab in localStorage[KEY + ':noquiz'] */
+let noQuiz = false; try { noQuiz = localStorage.getItem(KEY + ':noquiz') === '1'; } catch(e) {}
+const skipQ = i => noQuiz && ST[i] && ST[i].t === 'quiz';
+function fwdIdx(i){ let j = i; while(skipQ(j) && j < ST.length - 1) j++; if(skipQ(j)){ j = i; while(skipQ(j) && j > 0) j--; } return j; }
+function backIdx(i){ let j = i; while(skipQ(j) && j > 0) j--; return skipQ(j) ? fwdIdx(j) : j; }
+function advance(){ if(idx < ST.length - 1){ const j = fwdIdx(idx + 1); if(j > idx){ let sk = false; for(let k = idx + 1; k < j; k++){ const s = ST[k]; if(s.pre) s.pre(state); if(s.apply) s.apply(state); if(s.after) s.after(state); sk = true; } idx = j; if(sk) renderApp(); } } solved = false; save(); renderGuide(); placeHotspot(); scheduleAuto(); }
+function goTo(i, back){
+ cancelTimers(); i = Math.max(0, Math.min(i, ST.length - 1)); i = back ? backIdx(i) : fwdIdx(i);
+ state = S0();
+ for(let j = 0; j < i; j++){ const st = ST[j]; if(st.pre) st.pre(state); if(st.apply) st.apply(state); if(st.after) st.after(state); }
+ idx = i; solved = false; renderApp(); renderGuide(); placeHotspot(); save(); scheduleAuto();
+}
+function next(){
+ const st = ST[idx]; if(!st || busy) return;
+ if(isAction(st)) { perform(); return; }
+ if(st.t === 'quiz' && !solved) { $('card').classList.remove('shake'); void $('card').offsetWidth; $('card').classList.add('shake'); return; }
+ if(idx < ST.length - 1) advance();
+}
+function hint(){ const t = target(); if(!t) return; ensureVisible(t); t.classList.remove('flash'); void t.offsetWidth; t.classList.add('hs','flash'); positionTip(t, ST[idx].tip); }
+function miss(){ const c = $('card'); c.classList.remove('shake'); void c.offsetWidth; c.classList.add('shake'); hint(); }
+function choose(i){
+ const st = ST[idx]; if(!st || st.t !== 'quiz' || solved) return;
+ const btns = $('stepQuiz').querySelectorAll('button');
+ const msg = $('stepQuiz').querySelector('.qmsg');
+ if(i === st.ok){ solved = true; btns[i].classList.add('ok'); msg.className = 'qmsg ok'; msg.innerHTML = '맞습니다. ' + st.why; $('btnNext').disabled = false; scheduleAuto(); }
+ else { btns[i].classList.add('no'); msg.className = 'qmsg'; msg.textContent = '다시 골라 보세요.'; }
+}
+function scheduleAuto(){
+ if(!auto) return;
+ const st = ST[idx]; if(!st) return;
+ const wait = st.t === 'info' ? 2600 : st.t === 'quiz' ? (solved ? 2200 : 1500) : 1300;
+ later(() => {
+  if(!auto || busy) return;
+  const s2 = ST[idx]; if(s2 !== st) return;
+  if(st.t === 'quiz'){ if(!solved) choose(st.ok); else next(); }
+  else if(st.t === 'info'){ if(idx < ST.length - 1) next(); else { auto = false; $('autoPlay').checked = false; } }
+  else perform();
+ }, wait);
+}
+function chFirst(c){ for(let i = 0; i < ST.length; i++) if(ST[i].ch === c) return i; return 0; }
+function renderGuide(){
+ const st = ST[idx], total = ST.length;
+ $('pDone').textContent = idx; $('pAll').textContent = total;
+ const pct = Math.round(idx * 100 / (total - 1)); $('pPct').textContent = pct + '%'; $('pBar').style.width = pct + '%';
+ const counts = CH.map((_, c) => { let n = 0, d = 0; ST.forEach((x, i) => { if(x.ch === c){ n++; if(i < idx) d++; } }); return [d, n]; });
+ $('chapters').innerHTML = '<div class="lbl">Chapter</div>' + CH.map((t, c) => '<button type="button" data-ch="' + c + '" class="' + (st.ch === c ? 'on' : '') + (counts[c][0] === counts[c][1] && st.ch !== c && counts[c][1] ? ' done' : '') + '"><span class="n">' + c + '</span>' + t + '<span class="c">' + counts[c][0] + '/ ' + counts[c][1] + '</span></button>').join('');
+ const card = $('card'); card.className = 'card' + (st.t === 'info' ? ' info' : st.t === 'quiz' ? ' quiz' : '');
+ const inCh = ST.filter((x, i) => x.ch === st.ch && i <= idx).length, chN = counts[st.ch][1];
+ const fl = flipList(st), flTxt = fl.length ? ' (' + fl.join(', ') + ')' : '';
+ $('stepK').innerHTML = '<span>STEP ' + (idx + 1) + ' / ' + total + (fl.length ? ' <span class="flip">' + esc(flTxt.trim()) + '</span>' : '') + '</span><span>' + CH[st.ch] + ' * ' + inCh + '/ ' + chN + '</span>';
+ $('stepTitle').textContent = st.title;
+ $('stepBody').innerHTML = st.t === 'quiz' ? '<p>' + st.q + '</p>' : st.body;
+ let val = '';
+ const vals = st.values || (st.text && (st.t === 'type' || st.t === 'say') ? [[st.vlabel || '입력 값', st.text]] : null);
+ if(vals) val = vals.map(v => '<div class="val-box"><div class="bar"><span>' + esc(v[0]) + '</span><button type="button" data-copy>복사</button></div><pre>' + esc(v[1]) + '</pre></div>').join('');
+ $('stepVal').innerHTML = val;
+ $('stepNote').innerHTML = st.note ? '<div class="cnote' + (st.note.warn ? ' warn' : '') + '"><span class="lb">' + st.note.lb + '</span>' + st.note.html + '</div>' : '';
+ $('stepQuiz').innerHTML = st.t === 'quiz' ? '<div class="quiz-opts">' + st.opts.map((o, i) => '<button type="button" data-opt="' + i + '">' + esc(o) + '</button>').join('') + '</div><div class="qmsg"></div>' : '';
+ const nb = $('btnNext');
+ nb.textContent = '다음 (N)';
+ nb.disabled = busy || (st.t === 'quiz' && !solved) || (st.t === 'info' && idx === total - 1);
+ $('btnPrev').disabled = idx === 0;
+ $('btnHint').disabled = !isAction(st);
+ $('fpTxt').textContent = CH[st.ch] + ' * ' + pct + '%'; $('fpBar').style.width = pct + '%';
+ $('fpTitle').textContent = 'STEP ' + (idx + 1) + ' / ' + total + flTxt + ' * ' + st.title;
+ const pn = $('pNext'); pn.innerHTML = '다음 <kbd>N</kbd>'; pn.disabled = nb.disabled;
+ $('pHint').disabled = !isAction(st);
+ if(focusOn && folded && st.t === 'quiz' && !solved){ folded = false; refold = true; refit(); writeHash(); }
+ else if(refold && st.t !== 'quiz'){ refold = false; if(focusOn){ folded = true; refit(); writeHash(); } }
+}
+/* ---------- focus mode: header hidden, demo screen fitted to the window, instructions in a rail that folds away ---------- */
+let focusOn = false, folded = false, refold = false, SC = 1;
+const FIT = {minW: 1060, maxW: 1500, minH: 560, maxH: 760, maxS: 1.8, pad: 8};
+const stageEl = document.querySelector('.stage'), bbarEl = browser.querySelector('.bbar');
+function fit(){
+ document.body.classList.toggle('focus', focusOn);
+ document.body.classList.toggle('fcollapsed', focusOn && folded);
+ if(!focusOn){ browser.style.width = ''; browser.style.height = ''; browser.style.transform = ''; app.style.height = ''; SC = 1;
+  const b = browser.getBoundingClientRect(); $('btnFocus').classList.toggle('hot', stageEl.scrollWidth > stageEl.clientWidth + 2 || b.top + scrollY + b.height > innerHeight); return; }
+ const aw = stageEl.clientWidth - 2 * FIT.pad, ah = stageEl.clientHeight - 2 * FIT.pad;
+ const need = Math.max(aw / FIT.maxW, ah / FIT.maxH), room = Math.min(aw / FIT.minW, ah / FIT.minH);
+ let s = (need <= 1 && room >= 1) ? 1 : need > 1 ? Math.min(need, room, FIT.maxS) : room;
+ s = Math.max(.5, Math.round(s * 1000) / 1000); SC = s;
+ browser.style.width = Math.floor(aw / s) + 'px'; browser.style.height = Math.floor(ah / s) + 'px';
+ browser.style.transform = s === 1 ? '' : 'scale(' + s + ')';
+ app.style.height = (browser.clientHeight - bbarEl.offsetHeight) + 'px';
+}
+function refit(){ fit(); const t = target(); if(t && t.classList.contains('hs')){ ensureVisible(t); positionTip(t, ST[idx].tip); } }
+function setFocus(on){ focusOn = !!on; if(!focusOn){ folded = false; refold = false; } refit(); writeHash(); }
+function setFold(on){ folded = !!on && focusOn; refold = false; refit(); writeHash(); }
+$('btnFocus').addEventListener('click', () => setFocus(true));
+$('btnFocusOff').addEventListener('click', () => setFocus(false));
+$('btnFold').addEventListener('click', () => setFold(true));
+$('pOpen').addEventListener('click', () => setFold(false));
+$('pHint').addEventListener('click', hint);
+$('pNext').addEventListener('click', next);
+/* events */
+app.addEventListener('click', e => {
+ const st = ST[idx]; if(!st || busy) return;
+ if(!isAction(st)){ const c = $('card'); c.classList.remove('shake'); void c.offsetWidth; c.classList.add('shake'); return; }
+ const t = e.target.closest('[data-hs]');
+ if(t && t.dataset.hs === st.hs){ e.preventDefault(); perform(); } else miss();
+});
+$('chapters').addEventListener('click', e => { const b = e.target.closest('button[data-ch]'); if(b) goTo(chFirst(+b.dataset.ch)); });
+$('stepQuiz').addEventListener('click', e => { const b = e.target.closest('button[data-opt]'); if(b) choose(+b.dataset.opt); });
+$('stepVal').addEventListener('click', async e => {
+ const b = e.target.closest('button[data-copy]'); if(!b) return;
+ const pre = b.closest('.val-box').querySelector('pre'), orig = b.textContent;
+ try { if(!navigator.clipboard || !isSecureContext) throw new Error('x'); await navigator.clipboard.writeText(pre.textContent); b.textContent = '복사됨'; }
+ catch(err){ const r = document.createRange(); r.selectNodeContents(pre); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); b.textContent = 'Ctrl+C'; }
+ setTimeout(() => { b.textContent = orig; }, 1600);
+});
+$('btnNext').addEventListener('click', next);
+$('btnPrev').addEventListener('click', () => goTo(idx - 1, true));
+/* pair deep link (1.0.0): every guide link (rail + folded bar) opens the guide at the current screen, #FLIP-051 -> that figure,
+   else its step; one named tab per pair is reused, so the next click moves the same guide tab */
+document.querySelectorAll('a.glink').forEach(a => {
+ const base = (a.getAttribute('href') || '').split('#')[0]; if(!base) return;
+ a.setAttribute('target', 'sunyi-pair:' + base); a.removeAttribute('rel');
+ const upd = () => { const st = ST[idx]; if(!st) return; const ids = sceneFlips(st, idx);
+  const w = Array.isArray(st.w) ? st.w[0] : st.w || (typeof st.g === 'number' && st.g > 0 ? 'walk-' + String(st.g).padStart(2, '0') : '');
+  const frag = ids[0] || w; a.setAttribute('href', base + (frag ? '#' + frag : '')); };
+ ['mouseenter', 'focus', 'click'].forEach(ev => a.addEventListener(ev, upd));
+});
+$('noQuiz').checked = noQuiz;
+$('noQuiz').addEventListener('change', e => { noQuiz = e.target.checked; try { localStorage.setItem(KEY + ':noquiz', noQuiz ? '1' : '0'); } catch(err) {} e.target.blur(); if(skipQ(idx)) goTo(idx); else renderGuide(); });
+$('btnHint').addEventListener('click', hint);
+$('btnReset').addEventListener('click', () => { auto = false; $('autoPlay').checked = false; goTo(0); });
+$('autoPlay').addEventListener('change', e => { auto = e.target.checked; if(auto) scheduleAuto(); });
+addEventListener('keydown', e => {
+ if(e.metaKey || e.ctrlKey || e.altKey || /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName)) return;
+ if(e.key === 'h' || e.key === 'H') hint();
+ else if(e.key === 'n' || e.key === 'N') next();
+ else if((e.key === 'p' || e.key === 'P') && idx > 0) goTo(idx - 1, true);
+ else if(e.key === 'f' || e.key === 'F') setFocus(!focusOn);
+ else if((e.key === 'c' || e.key === 'C') && focusOn) setFold(!folded);
+ else if(e.key === 'Escape' && focusOn) setFocus(false);
+});
+addEventListener('resize', refit);
+addEventListener('hashchange', () => {
+ const q = readHash();
+ if(q.hasF && (q.f !== focusOn || (q.f && q.c !== folded))){ focusOn = q.f; folded = q.f && q.c; refit(); }
+ if(q.s != null && q.s !== idx){ auto = false; $('autoPlay').checked = false; goTo(q.s); }
+});
+let saved = 0; try { saved = parseInt(localStorage.getItem(KEY) || '0', 10) || 0; } catch(e) {}
+const q0 = readHash(); if(q0.s != null) saved = q0.s;
+focusOn = q0.f; folded = q0.f && q0.c; fit();
+goTo(saved);
+})(typeof globalThis !== 'undefined' ? globalThis : this);
+</script>
+</body>
+</html>
