@@ -1,0 +1,1017 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="dark" data-doc="lab-browser-persona-profile-clickthrough@1.0">
+<head>
+<meta charset="UTF-8"><meta name="MSRAI_Label_c3feb43e-95d4-42a1-ae97-85d136991a95_AI_Disclosure" content="Made with AI">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="generator" content="sunyi-click-through-demo 1.0.0">
+<title>Lab-Browser-Persona-Profile - Click-through 랩</title>
+<style>
+
+
+
+/* ===========================================================
+   1. THEME TOKENS — DARK (default) + BRIGHT
+      Copied from sunyi-single-html v1.2.0 — the palette derives from it; keep in sync, never fork.
+   =========================================================== */
+:root{
+  --page-bg:#05070A;
+  --doc-bg:#0E1116;
+  --panel:#161C25;
+  --line:#242C39;
+  --line-soft:#1C232E;
+
+  --fg:#F1ECE3;
+  --fg-2:#C6CDD8;
+  --mut:#8B95A6;
+  --dim:#5F6879;
+
+  --A:#F2B138;
+  --B:#7BD3E8;
+  --C:#4C8DF0;
+  --D:#46C08D;
+
+  --wash-1:rgba(76,169,240,.13);
+  --wash-2:rgba(169,139,240,.09);
+  --dots:rgba(255,255,255,.05);
+  --mark:rgba(76,169,240,.32);
+  --shadow:0 18px 48px rgba(0,0,0,.45);
+
+  /* MANDATORY FONT — Microsoft GothicNeo everywhere */
+  --ko:'Microsoft GothicNeo','MS Gothic Neo','Apple SD Gothic Neo','Malgun Gothic',sans-serif;
+  --la:'Microsoft GothicNeo','MS Gothic Neo','Apple SD Gothic Neo','Segoe UI',sans-serif;
+  --mo:'Microsoft GothicNeo','MS Gothic Neo','Apple SD Gothic Neo','Segoe UI',sans-serif;
+  --ease:cubic-bezier(.2,.7,.2,1);
+}
+html[data-theme="light"]{
+  --page-bg:#E7E4DD;
+  --doc-bg:#FBFAF7;
+  --panel:#FFFFFF;
+  --line:#D8D3C9;
+  --line-soft:#E6E2D9;
+
+  --fg:#14181F;
+  --fg-2:#39414E;
+  --mut:#6B7484;
+  --dim:#98A0AE;
+
+  --A:#B77B05;
+  --B:#1E7F9B;
+  --C:#1D5FCB;
+  --D:#1C8A5D;
+
+  --wash-1:rgba(29,95,203,.09);
+  --wash-2:rgba(91,69,196,.07);
+  --dots:rgba(0,0,0,.05);
+  --mark:rgba(29,95,203,.20);
+  --shadow:0 18px 48px rgba(0,0,0,.14);
+}
+
+
+*{margin:0;padding:0;box-sizing:border-box;}
+html,body{background:var(--page-bg);}
+body{font-family:var(--ko);color:var(--fg-2);-webkit-font-smoothing:antialiased;min-height:100vh;
+  background:radial-gradient(1100px 600px at 14% 2%,var(--wash-1),transparent 62%),radial-gradient(820px 480px at 94% 96%,var(--wash-2),transparent 60%),radial-gradient(circle,var(--dots) 1px,transparent 1px) 0 0/34px 34px,var(--page-bg);background-attachment:fixed;}
+button{font:inherit;cursor:pointer;}
+a{color:var(--C);text-decoration:none;border-bottom:1px solid var(--line);}
+:focus-visible{outline:2px solid var(--C);outline-offset:2px;}
+code{font-family:var(--mo);font-size:13px;background:var(--panel);border:1px solid var(--line);border-radius:3px;padding:1px 6px;color:var(--B);}
+
+/* ---------- shell header ---------- */
+.ct-top{max-width:1720px;margin:0 auto;padding:22px 28px 14px;display:flex;flex-wrap:wrap;align-items:flex-end;gap:12px 28px;border-bottom:1px solid var(--line);}
+.ct-top .brand{font-family:var(--mo);font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--mut);}
+.ct-top h1{font-family:var(--ko);font-weight:700;font-size:26px;line-height:1.2;letter-spacing:-.02em;color:var(--fg);margin-top:6px;}
+.ct-top h1 u{text-decoration:none;background:linear-gradient(transparent 70%,var(--mark) 70%);}
+.ct-top .meta{flex:1;min-width:280px;}
+.ct-top .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;}
+.chip{font-family:var(--mo);font-size:11.5px;letter-spacing:.04em;padding:3px 10px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--mut);}
+.chip.acc{border-color:var(--C);color:var(--C);}
+.chip.warn{border-color:var(--A);color:var(--A);}
+.ct-prog{min-width:260px;background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:10px 14px;}
+.ct-prog .row{display:flex;justify-content:space-between;align-items:center;font-family:var(--la);font-size:12px;}
+.ct-prog .row b{color:var(--fg);font-weight:800;}
+.ct-prog .row span{color:var(--mut);}
+.ct-prog .pct{border:1.5px solid var(--C);color:var(--C);border-radius:999px;padding:1px 8px;font-weight:800;font-size:11px;}
+.ct-prog .bar{height:4px;margin-top:9px;border-radius:2px;background:var(--line-soft);overflow:hidden;}
+.ct-prog .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--C),var(--B));transition:width .35s var(--ease);}
+
+/* ---------- layout ---------- */
+.ct-shell{max-width:1720px;margin:0 auto;padding:18px 28px 40px;display:flex;gap:22px;align-items:flex-start;}
+.guide{width:360px;flex:none;position:sticky;top:12px;display:flex;flex-direction:column;gap:12px;max-height:calc(100vh - 24px - var(--foot-room,83px));overflow:auto;padding-right:2px;}
+/* --foot-room (set by the runtime) = footer height + the shell's bottom padding - 12px: at the page end the footer would
+   push a full-height sticky rail up, and the guide file line at its top would leave the screen */
+.stage{flex:1;min-width:0;overflow-x:auto;padding-bottom:6px;}
+
+/* chapter list */
+.chapters{background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:8px;}
+.chapters .lbl{font-family:var(--mo);font-size:10.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--dim);padding:4px 8px 6px;}
+.chapters button{display:flex;width:100%;align-items:center;gap:10px;text-align:left;background:none;border:none;border-radius:4px;padding:7px 8px;color:var(--fg-2);font-size:13.5px;}
+.chapters button:hover{background:var(--doc-bg);color:var(--fg);}
+.chapters button.on{background:var(--doc-bg);color:var(--C);font-weight:700;box-shadow:inset 3px 0 0 var(--C);}
+.chapters .n{flex:none;width:22px;height:22px;border-radius:50%;border:1.5px solid var(--C);color:var(--C);display:inline-flex;align-items:center;justify-content:center;font-family:var(--la);font-weight:800;font-size:11px;}
+.chapters button.done .n{background:var(--D);border-color:var(--D);color:var(--doc-bg);}
+.chapters .c{margin-left:auto;font-family:var(--mo);font-size:11px;color:var(--mut);}
+
+/* step card */
+.card{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--A);border-radius:4px;padding:16px 18px;}
+.card.info{border-left-color:var(--C);}
+.card.quiz{border-left-color:var(--B);}
+.card .k{font-family:var(--mo);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--mut);display:flex;justify-content:space-between;gap:8px;}
+.card h2{font-family:var(--ko);font-weight:700;font-size:19px;letter-spacing:-.02em;color:var(--fg);margin-top:8px;line-height:1.35;}
+.card .body{margin-top:8px;font-size:15px;line-height:1.65;color:var(--fg-2);font-weight:300;}
+.card .body b{color:var(--fg);font-weight:600;}
+.card .body p+p{margin-top:8px;}
+.card .body ul{margin:8px 0 0 18px;}
+.card .body li{margin:4px 0;}
+.card.shake{animation:shake .35s;}
+/* FLIP screen ID (card, folded bar) and the paired guide file (top of the rail): neon, always visible */
+.flip{font-style:normal;font-weight:700;color:var(--flip-fg);background:var(--flip-bg);border-radius:3px;padding:0 4px;letter-spacing:.04em;white-space:nowrap;}
+.rtop{position:sticky;top:0;z-index:3;display:flex;flex-direction:column;gap:8px;}
+/* 형광색 = text colour, not background. Screen-ID highlighter (FLIP-000) + companion-guide line: one fluorescent pair, readable on dark and light.
+   Not part of the sunyi-single-html palette; per Andrew (2026-12-16). Same values in sunyi-lab-guide. */
+:root{--flip-fg:#DFFF4F;--flip-bg:rgba(223,255,79,.12);--flip-line:rgba(223,255,79,.45);}
+html[data-theme="light"]{--flip-fg:#2A3600;--flip-bg:#E9FF45;--flip-line:#86B800;}
+@media print{html,html[data-theme="dark"],html[data-theme="light"]{--flip-fg:#2A3600;--flip-bg:#EEFF6A;}}
+.gref{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--flip-line);border-radius:4px;padding:8px 12px;font-size:12.5px;line-height:1.6;color:var(--fg-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.gref .lb{font-family:var(--mo);font-size:10.5px;letter-spacing:.12em;color:var(--mut);margin-right:4px;}
+.gref b{background:var(--flip-bg);color:var(--flip-fg);font-weight:700;padding:1px 5px;border-radius:3px;-webkit-box-decoration-break:clone;box-decoration-break:clone;}
+.gref a.glink{text-decoration:none;border-bottom:none;color:inherit;cursor:pointer;}
+.fpill .t a.gf.glink{text-decoration:none;border-bottom:none;cursor:pointer;}
+.gref a.glink:hover b,.fpill .t a.gf.glink:hover{text-decoration:underline;text-underline-offset:3px;}
+.gref a.glink:focus-visible,.fpill .t a.gf.glink:focus-visible{outline:2px solid var(--flip-fg);outline-offset:2px;border-radius:3px;}
+@media print{.flip,.gref b,.fpill .t .gf{-webkit-print-color-adjust:exact;print-color-adjust:exact;}}
+@keyframes shake{0%,100%{transform:none}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.val-box{margin-top:12px;border:1px solid var(--line);border-radius:4px;background:var(--doc-bg);}
+.val-box .bar{display:flex;justify-content:space-between;align-items:center;padding:6px 8px 6px 12px;border-bottom:1px solid var(--line);font-family:var(--mo);font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--mut);}
+.val-box .bar button{padding:3px 9px;border:1px solid var(--line);border-radius:4px;background:var(--panel);color:var(--fg-2);font-family:var(--mo);font-size:11px;}
+.val-box pre{margin:0;padding:10px 12px;max-height:180px;overflow:auto;font-family:var(--mo);font-size:12.5px;line-height:1.55;color:var(--fg);white-space:pre-wrap;overflow-wrap:anywhere;}
+.cnote{margin-top:12px;padding:10px 12px;border-radius:4px;background:var(--doc-bg);border:1px solid var(--line);font-size:13.5px;line-height:1.6;color:var(--fg-2);font-weight:300;}
+.cnote b{color:var(--fg);font-weight:600;}
+.cnote .lb{display:block;font-family:var(--mo);font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--C);margin-bottom:3px;}
+.cnote.warn .lb{color:var(--A);}
+.quiz-opts{display:flex;flex-direction:column;gap:8px;margin-top:12px;}
+.quiz-opts button{text-align:left;padding:9px 12px;border:1px solid var(--line);border-radius:4px;background:var(--doc-bg);color:var(--fg);font-size:14px;line-height:1.45;}
+.quiz-opts button:hover{border-color:var(--C);}
+.quiz-opts button.ok{border-color:var(--D);color:var(--D);font-weight:700;}
+.quiz-opts button.no{border-color:var(--A);color:var(--A);}
+.qmsg{margin-top:10px;font-size:13.5px;line-height:1.6;color:var(--fg-2);}
+.qmsg.ok{color:var(--D);}
+.ctrl{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;}
+.ctrl button{padding:8px 12px;border:1px solid var(--line);border-radius:4px;background:var(--doc-bg);color:var(--fg-2);font-family:var(--mo);font-size:12px;letter-spacing:.04em;}
+.ctrl button:hover:not(:disabled){color:var(--C);border-color:var(--C);}
+.ctrl button.pri{background:var(--C);border-color:var(--C);color:var(--doc-bg);font-weight:700;}
+.ctrl button:disabled{opacity:.4;cursor:default;}
+.ctrl label{display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--mut);}
+.ctrl label input{accent-color:var(--D);}
+.sim{background:var(--panel);border:1px dashed var(--line);border-radius:4px;padding:10px 12px;font-size:12.5px;line-height:1.6;color:var(--mut);}
+.sim b{color:var(--fg-2);}
+.keys{font-size:12px;color:var(--dim);}
+kbd{font-family:var(--mo);font-size:11px;border:1px solid var(--line);border-bottom-width:2px;border-radius:3px;padding:0 5px;background:var(--panel);color:var(--fg);}
+
+/* ---------- browser frame ---------- */
+.browser{position:relative;min-width:1060px;border:1px solid var(--line);border-radius:8px;overflow:hidden;box-shadow:var(--shadow);background:var(--panel);}
+.bbar{display:flex;align-items:center;gap:12px;height:38px;padding:0 12px;border-bottom:1px solid var(--line);background:var(--doc-bg);}
+.bbar .dots{display:flex;gap:6px;}
+.bbar .dots i{width:10px;height:10px;border-radius:50%;background:var(--dim);opacity:.6;}
+.bbar .url{flex:1;max-width:760px;height:24px;border-radius:999px;background:var(--panel);border:1px solid var(--line);display:flex;align-items:center;padding:0 12px;font-family:var(--mo);font-size:11.5px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.bbar .simtag{margin-left:auto;font-family:var(--mo);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--A);border:1px solid var(--A);border-radius:999px;padding:2px 9px;white-space:nowrap;}
+.tip{position:absolute;z-index:60;max-width:300px;padding:7px 11px;border-radius:6px;background:var(--A);color:#14181F;font-family:var(--ko);font-size:13px;font-weight:700;line-height:1.4;box-shadow:0 6px 18px rgba(0,0,0,.3);pointer-events:none;opacity:0;transition:opacity .2s;}
+.tip.on{opacity:1;}
+.tip::before{content:"";position:absolute;left:16px;border:7px solid transparent;}
+.tip.below::before{top:-14px;border-bottom-color:var(--A);}
+.tip.above::before{bottom:-14px;border-top-color:var(--A);}
+
+/* ==== CT-KIT:BEGIN (lab UI kit) ==== */
+/* ============ SIMULATED macOS Chrome + Microsoft sign-in + My Sign-Ins + Copilot (redrawn from the user's captures) ============ */
+.app{--c-frame:#202124;--c-tab:#35363A;--c-fg:#E8EAED;--c-mut:#9AA0A6;--c-inc:#3C3C3C;--c-line:#3C4043;
+  --m-bg:#FFFFFF;--m-bg2:#F3F2F1;--m-fg:#1B1B1B;--m-mut:#605E5C;--m-line:#E1DFDD;--m-brand:#0F6CBD;--m-link:#0067B8;
+  --k-bg:#262626;--k-fg:#F2F2F2;--k-mut:#B3B3B3;--k-line:#3D3D3D;
+  position:relative;height:720px;display:flex;flex-direction:column;background:var(--c-frame);color:var(--c-fg);font-family:var(--la);font-size:13px;overflow:hidden;}
+/* interaction block */
+.app button{color:inherit;}
+.app .val{white-space:pre-wrap;overflow-wrap:anywhere;}
+.app .ph{color:#8A8886;}
+.app .val:not(:empty)+.ph{display:none;}
+.app [data-hs]{cursor:pointer;}
+.app .hs{outline:2.5px solid var(--A);outline-offset:2px;animation:hspulse 1.4s infinite;}
+@keyframes hspulse{0%{box-shadow:0 0 0 0 rgba(242,177,56,.6)}70%{box-shadow:0 0 0 12px rgba(242,177,56,0)}100%{box-shadow:0 0 0 0 rgba(242,177,56,0)}}
+.app .flash{animation:flash .5s 2;}
+@keyframes flash{50%{outline-color:transparent}}
+
+.bp{flex:1;min-height:0;display:flex;flex-direction:column;}
+.bp-view{flex:1;min-height:0;position:relative;display:flex;flex-direction:column;}
+/* chrome tab strip */
+.bp-tabs{height:40px;flex:none;display:flex;align-items:center;gap:6px;padding:0 10px;background:var(--c-frame);border-bottom:1px solid var(--c-line);}
+.bp-tabs.inc{background:#1E1E1E;}
+.bp-tab{height:30px;display:flex;align-items:center;gap:8px;padding:0 12px;border-radius:8px 8px 0 0;background:var(--c-tab);color:var(--c-fg);font-size:12px;min-width:220px;}
+.bp-tab .fav{width:12px;height:12px;border-radius:2px;background:conic-gradient(#F25022 0 25%,#7FBA00 0 50%,#FFB900 0 75%,#00A4EF 0);}
+.bp-tab .x{margin-left:auto;color:var(--c-mut);}
+.bp-plus{color:var(--c-mut);font-size:16px;padding:0 4px;}
+.bp-sp{flex:1;}
+.bp-badge,.bp-pchip{display:flex;align-items:center;gap:7px;height:28px;padding:0 12px;border-radius:14px;background:#2B2B2B;color:var(--c-fg);font-size:12px;font-weight:600;}
+.bp-badge .spy{width:14px;height:10px;border-radius:5px 5px 2px 2px;border:2px solid var(--c-fg);}
+.bp-dots{width:28px;height:28px;display:grid;place-items:center;border-radius:50%;font-size:16px;color:var(--c-fg);}
+.av{width:22px;height:22px;border-radius:50%;display:inline-grid;place-items:center;font-size:11px;font-weight:700;color:#1B1B1B;}
+.av.big{width:74px;height:74px;font-size:28px;}
+.av.c0,.sw.c0{background:#8AB4F8;} .av.c1,.sw.c1{background:#F28B82;} .av.c2,.sw.c2{background:#C58AF9;} .av.c3,.sw.c3{background:#81C995;} .av.c4,.sw.c4{background:#FDD663;} .av.c5,.sw.c5{background:#78D9EC;}
+.av.plus{background:#5F6368;color:#FFFFFF;}
+.bp-menu{position:absolute;top:2px;right:10px;width:250px;padding:6px 0;border-radius:8px;background:#2D2E30;color:var(--c-fg);box-shadow:0 8px 24px rgba(0,0,0,.5);z-index:5;}
+.bp-menu .mi{padding:7px 16px;}
+.bp-menu .sep{height:1px;background:var(--c-line);margin:5px 0;}
+/* new tab page */
+.bp-ntp{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:#202124;}
+.bp-ntp.inc{background:#292A2D;}
+.bp-ntp .glogo{font-size:54px;font-weight:700;letter-spacing:-1px;color:#E8EAED;}
+.bp-ntp .spybig{width:64px;height:40px;border-radius:30px 30px 8px 8px;border:5px solid #9AA0A6;}
+.bp-ntp h4{font-size:22px;font-weight:600;}
+.bp-ntp p{max-width:520px;text-align:center;color:var(--c-mut);margin:0;}
+.bp-omni{width:560px;height:44px;border-radius:22px;background:#303134;display:flex;align-items:center;gap:10px;padding:0 18px;color:var(--c-fg);font-size:14px;}
+.bp-omni .mag{width:12px;height:12px;border:2px solid var(--c-mut);border-radius:50%;flex:none;}
+.bp-load{color:var(--c-mut);}
+.bp-closed{flex:1;display:grid;place-items:center;color:var(--c-mut);background:#121212;font-size:14px;}
+/* microsoft sign-in */
+.bp-si{flex:1;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:linear-gradient(135deg,#EEF1F8 0%,#F7F1F3 55%,#F1F4F8 100%);color:var(--m-fg);}
+.bp-si.brand{background:radial-gradient(ellipse at 70% 80%,#1D3E73 0%,#0B1A36 55%,#060D1F 100%);}
+.bp-wm{position:absolute;left:60px;top:18px;font-size:64px;font-weight:800;color:rgba(255,255,255,.18);letter-spacing:2px;}
+.bp-card{width:440px;background:var(--m-bg);box-shadow:0 2px 10px rgba(0,0,0,.18);padding:36px 44px 32px;position:relative;z-index:1;}
+.bp-card.ghost{opacity:.35;height:300px;}
+.bp-card h3{font-size:24px;font-weight:700;margin:10px 0 14px;}
+.bp-card h3.ok{display:flex;align-items:center;gap:10px;font-weight:600;}
+.bp-card h3 .tick{width:22px;height:22px;border-radius:50%;background:#107C10;color:#FFFFFF;display:grid;place-items:center;font-size:13px;}
+.bp-card p{margin:8px 0;color:var(--m-fg);line-height:1.45;}
+.bp-card p.sm{font-size:12.5px;}
+.bp-card a{color:var(--m-link);}
+.bp-card .who{font-size:13.5px;margin:6px 0 0;}
+.bp-ms{display:flex;align-items:center;gap:8px;font-size:19px;font-weight:600;color:#737373;}
+.bp-ms .q{display:grid;grid-template-columns:10px 10px;gap:2px;}
+.bp-ms .q i{width:10px;height:10px;display:block;}
+.bp-ms .q i:nth-child(1){background:#F25022;} .bp-ms .q i:nth-child(2){background:#7FBA00;} .bp-ms .q i:nth-child(3){background:#00A4EF;} .bp-ms .q i:nth-child(4){background:#FFB900;}
+.bp-co{font-size:21px;font-weight:700;color:#1B1B1B;letter-spacing:.5px;}
+.bp-co b{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:#1B1B1B;color:#FFFFFF;margin-right:2px;}
+.bp-in{min-height:34px;border-bottom:1px solid #666666;display:flex;align-items:center;padding:4px 0;font-size:15px;}
+.bp-in.box{border:1px solid #8A8886;border-radius:3px;padding:6px 10px;}
+.bp-row{display:flex;justify-content:flex-end;gap:8px;margin-top:22px;}
+.bp-row.l{justify-content:flex-start;}
+.bp-b{min-width:108px;height:34px;display:inline-grid;place-items:center;padding:0 16px;background:#E1E1E1;color:#1B1B1B;font-size:14px;}
+.bp-b.pri{background:var(--m-brand);color:#FFFFFF;}
+.bp-sio{width:440px;height:50px;display:flex;align-items:center;gap:14px;padding:0 44px;background:var(--m-bg);box-shadow:0 2px 10px rgba(0,0,0,.18);font-size:15px;}
+.ic{width:24px;height:24px;flex:none;border-radius:50%;background:#E1E1E1;display:inline-grid;place-items:center;}
+.ic.key{border-radius:4px;background:linear-gradient(135deg,#7A7A7A,#3B3B3B);}
+.ic.plus{background:#E1E1E1;font-size:18px;color:#1B1B1B;}
+.bp-qr{width:140px;height:140px;margin:6px auto 10px;display:grid;place-items:center;text-align:center;background:repeating-linear-gradient(45deg,#CFCFCF 0 6px,#EDEDED 6px 12px);color:#1B1B1B;font-size:12px;font-weight:700;}
+.bp-lock{width:110px;height:126px;margin:4px auto 10px;border-radius:50% 50% 46% 46%;background:radial-gradient(circle at 50% 42%,#50B4F0 0 20%,transparent 21%),linear-gradient(180deg,#1C6FC4,#0F4C93);}
+.bp-acc,.bp-opt{display:flex;align-items:center;gap:14px;padding:12px 8px;margin:0 -44px;padding-left:44px;border-top:1px solid var(--m-line);font-size:14px;}
+.bp-acc.dim{background:#F3F2F1;}
+.bp-acc .kb{margin-left:auto;margin-right:18px;}
+.bp-acc small,.bp-opt small{color:var(--m-mut);}
+.bp-opt.dim{opacity:.75;}
+
+.cb{display:inline-block;width:14px;height:14px;border:1px solid #666666;vertical-align:-2px;margin-right:6px;}
+/* my sign-ins portal */
+.bp-ms-portal{flex:1;min-height:0;position:relative;display:flex;flex-direction:column;background:var(--m-bg2);color:var(--m-fg);}
+.bp-ms-portal .top{height:48px;flex:none;display:flex;align-items:center;gap:16px;padding:0 18px;background:#FAFAFA;border-bottom:1px solid var(--m-line);}
+.bp-ms-portal .top .bp-co{font-size:16px;} .bp-ms-portal .top .bp-co b{width:22px;height:22px;}
+.bp-ms-portal .waf{width:16px;height:16px;background:radial-gradient(circle,#444 1.6px,transparent 1.8px) 0 0/5.33px 5.33px;}
+.bp-ms-portal .sp{flex:1;}
+.ava{width:30px;height:30px;border-radius:50%;background:#C8B6E2;color:#2B2B2B;display:inline-grid;place-items:center;font-size:11.5px;font-weight:700;flex:none;}
+.ava.lg{width:44px;height:44px;font-size:15px;}
+.bp-ms-portal .body{flex:1;min-height:0;display:flex;}
+.bp-ms-portal .side{width:250px;flex:none;padding:14px 10px;background:#F0F0F0;font-size:13px;}
+.bp-ms-portal .side .me{display:flex;gap:10px;align-items:center;padding:6px 8px 16px;}
+.bp-ms-portal .side small{color:var(--m-mut);font-size:11.5px;}
+.bp-ms-portal .ni{padding:8px 10px;} .bp-ms-portal .ni.sub{padding-left:34px;} .bp-ms-portal .ni.on{font-weight:700;}
+.bp-ms-portal .main{flex:1;min-width:0;overflow:auto;padding:24px 28px;background:#F5F5F5;}
+.bp-ms-portal h2{font-size:26px;font-weight:400;margin:0 0 6px;}
+.bp-ms-portal .adv{margin:16px 0 12px;} .bp-ms-portal .adv small{font-size:10.5px;} .bp-ms-portal a{color:var(--m-link);}
+.bp-ms-portal .list{max-width:820px;background:#FFFFFF;box-shadow:0 1px 4px rgba(0,0,0,.14);}
+.bp-ms-portal .add{display:flex;align-items:center;gap:8px;padding:12px 14px;border-bottom:1px solid var(--m-line);font-size:14px;}
+.bp-ms-portal .add .plus{color:var(--m-brand);font-size:20px;}
+.mr{display:grid;grid-template-columns:30px 1.4fr 1fr 70px 20px;align-items:center;gap:8px;padding:14px;border-bottom:1px solid var(--m-line);font-size:12.5px;}
+.mr.new{background:#F0F7FF;}
+.mr small{color:var(--m-mut);} .mr .ma{color:var(--m-link);} .mr .chev{color:var(--m-mut);}
+.mic{width:22px;height:22px;display:inline-grid;place-items:center;border:1.5px solid #444;border-radius:4px;font-size:9px;color:#444;}
+.mic.au,.mic.pka{border-radius:50%;} .mic.pk{border-radius:50% 50% 4px 4px;}
+.bp-ov{position:absolute;inset:0;background:rgba(0,0,0,.38);display:flex;align-items:center;justify-content:center;z-index:4;}
+.bp-dlg{width:480px;background:#FFFFFF;color:var(--m-fg);padding:22px 24px;box-shadow:0 10px 30px rgba(0,0,0,.3);}
+.bp-dlg .dh{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;font-size:18px;}
+.bp-dlg .dh .big{font-size:22px;font-weight:600;}
+.bp-dlg .opt{display:flex;gap:14px;align-items:center;padding:14px 18px;margin-bottom:10px;border:1px solid var(--m-line);border-radius:4px;font-size:13px;}
+.bp-dlg .opt small{color:var(--m-mut);}
+.bp-dlg .lm{margin:14px 0 0;} .bp-dlg .lm a{color:var(--m-link);}
+.bp-dlg.nm{padding:30px 40px;} .bp-dlg.nm .pkart{width:120px;height:120px;margin:4px auto 14px;border-radius:50%;background:radial-gradient(circle at 46% 40%,#2B7CD3 0 16%,transparent 17%),#EEF4FB;}
+/* chrome + macOS passkey sheets */
+.bp-dim{position:absolute;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;z-index:4;}
+.bp-sheet{width:440px;background:#202124;color:var(--k-fg);border:1px solid #5F6368;border-radius:12px;padding:20px 20px 16px;box-shadow:0 12px 40px rgba(0,0,0,.6);}
+.bp-sheet .art{height:80px;margin:-4px -4px 12px;border-radius:8px;background:radial-gradient(circle at 50% 55%,#2D5BD7 0 22%,transparent 23%),radial-gradient(circle at 50% 55%,#26365A 0 34%,transparent 35%);}
+.bp-sheet h4{font-size:15px;font-weight:600;margin:0 0 12px;line-height:1.4;}
+.bp-sheet .sr{display:flex;align-items:center;gap:12px;padding:12px 10px;border-top:1px solid var(--k-line);font-size:13px;}
+.bp-sheet .sr small{color:var(--k-mut);}
+.bp-sheet .sr .si{width:20px;text-align:center;color:var(--k-mut);}
+.bp-sheet .sr .ar{margin-left:auto;color:var(--k-mut);}
+.bp-sheet .ft,.bp-mac .ft,.bp-wel .ft,.bp-cw .ft{display:flex;justify-content:flex-end;gap:10px;margin-top:14px;}
+.bp-mac .ft.l{justify-content:flex-start;}
+.bp-pill{display:inline-grid;place-items:center;height:34px;padding:0 18px;border-radius:17px;background:#0B57D0;color:#FFFFFF;font-weight:600;font-size:13px;}
+.bp-pill.lt{background:#A8C7FA;color:#062E6F;} .bp-pill.ol{background:transparent;border:1px solid #8E918F;color:#C4C7C5;}
+.bp-mac{width:470px;background:#2A2A2A;color:var(--k-fg);border:1px solid #4A4A4A;border-radius:14px;padding:20px 22px;box-shadow:0 14px 44px rgba(0,0,0,.6);}
+.bp-mac.sm{width:400px;}
+.bp-mac h4{font-size:16px;font-weight:700;margin:0 0 6px;} .bp-mac p{margin:0 0 12px;color:#DADADA;font-size:12.5px;line-height:1.45;}
+.bp-mac .rg,.bp-mac .pkl{background:#333333;border-radius:8px;padding:6px 10px;}
+.bp-mac .rr,.bp-mac .pk{display:flex;align-items:center;gap:10px;padding:9px 4px;font-size:13px;}
+.bp-mac .pk{border-bottom:1px solid #444444;} .bp-mac .pk:last-child{border-bottom:0;} .bp-mac .pk small{color:var(--k-mut);}
+.bp-mac .rd{width:14px;height:14px;border-radius:50%;border:1.5px solid #777777;} .bp-mac .rd.on{border:4px solid #0A84FF;background:#FFFFFF;}
+.ap{width:22px;height:22px;border-radius:5px;flex:none;} .ap.pw{background:linear-gradient(135deg,#FFD60A,#30D158 50%,#0A84FF);} .ap.cp{background:linear-gradient(135deg,#E5E5E5,#0F6CBD);}
+.bp-fp{display:flex;flex-direction:column;align-items:center;gap:8px;margin:16px auto 4px;width:220px;padding:8px;border-radius:8px;font-size:13.5px;}
+.bp-fp .ring{width:46px;height:46px;border-radius:50%;background:repeating-radial-gradient(circle,#FF375F 0 2px,transparent 2px 5px);}
+.bp-mb{display:inline-grid;place-items:center;height:26px;padding:0 12px;border-radius:6px;background:#4A4A4A;color:#F2F2F2;font-size:12.5px;}
+/* chrome profile picker / setup / welcome */
+.bp-chw{flex:1;min-height:0;display:flex;flex-direction:column;background:#202124;color:var(--c-fg);position:relative;}
+.bp-chw .ct{height:30px;flex:none;display:flex;align-items:center;padding-left:78px;color:var(--c-mut);font-weight:700;font-size:12.5px;border-bottom:1px solid #2A2B2E;}
+.bp-chw .cl{flex:1;display:flex;flex-direction:column;align-items:center;padding-top:22px;}
+.bp-chw .cl.mid{justify-content:center;gap:14px;padding-top:0;}
+.bp-chw .clogo{width:44px;height:44px;border-radius:50%;background:radial-gradient(circle,#4285F4 0 30%,#FFFFFF 31% 38%,transparent 39%),conic-gradient(#EA4335 0 33%,#FBBC04 0 66%,#34A853 0);}
+.bp-chw h3{font-size:23px;font-weight:500;margin:12px 0 6px;} .bp-chw h2{font-size:30px;font-weight:600;margin:0;}
+.bp-chw p{max-width:520px;text-align:center;color:#C4C7C5;margin:0 0 14px;line-height:1.5;}
+.bp-chw .grid{display:grid;grid-template-columns:repeat(4,150px);gap:14px;}
+.bp-chw .pt{height:150px;border-radius:10px;background:#2D2E30;display:flex;flex-direction:column;align-items:center;gap:14px;padding-top:14px;font-size:12.5px;}
+.bp-chw .pt.new{outline:1.5px solid #8AB4F8;}
+.bp-chw .pt.add{background:#35363A;border:1.5px dashed #5F6368;}
+.bp-chw .cf{height:52px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 30px;}
+.bp-chw .gm{border:1px solid #8AB4F8;color:#8AB4F8;border-radius:17px;padding:6px 16px;font-weight:600;}
+.bp-chw .so .cb{border-color:#8AB4F8;background:#8AB4F8;color:#202124;font-size:10px;text-align:center;line-height:12px;}
+.bp-chw .pav{width:90px;height:90px;border-radius:50%;background:radial-gradient(circle at 50% 42%,transparent 0 14%,#C4C7C5 15% 19%,transparent 20%),#6A1016;}
+.bp-chw .mng{margin:0 auto 22px;padding:12px 16px;border:1px solid #5F6368;border-radius:8px;color:#C4C7C5;font-size:12px;}
+.bp-wel{width:500px;background:#2B2A33;color:var(--k-fg);border:1px solid #4A4950;border-radius:16px;padding:24px 28px;display:flex;flex-direction:column;align-items:center;gap:12px;box-shadow:0 14px 44px rgba(0,0,0,.6);}
+.bp-wel h4{font-size:18px;margin:0;}
+.bp-wel .wn{width:100%;min-height:34px;border-radius:6px 6px 0 0;background:#3B3A44;border-bottom:2px solid #C3A6FF;display:flex;align-items:center;padding:0 10px;font-size:14px;}
+.bp-wel .sws{display:flex;gap:12px;margin:8px 0;} .bp-wel .sw{width:34px;height:34px;border-radius:50%;} .bp-wel .sw.on{outline:3px solid #FFFFFF;outline-offset:2px;}
+.bp-wel .ft{align-self:stretch;}
+/* copilot */
+.bp-cp{flex:1;min-height:0;position:relative;display:flex;background:#141414;color:#EDEDED;}
+.bp-cp .side{width:230px;flex:none;display:flex;flex-direction:column;gap:2px;padding:12px 10px;background:#1B1B1B;font-size:13px;}
+.bp-cp .ttl{font-size:18px;font-weight:600;padding:4px 6px 10px;}
+.bp-cp .seg{display:flex;background:#262626;border-radius:8px;padding:3px;margin-bottom:8px;} .bp-cp .seg span{flex:1;text-align:center;padding:5px 0;border-radius:6px;color:#9E9E9E;} .bp-cp .seg .on{background:#333333;color:#FFFFFF;}
+.bp-cp .ni{padding:7px 8px;border-radius:6px;color:#CFCFCF;} .bp-cp .ni.on{background:#262626;color:#FFFFFF;}
+.bp-cp .rc{margin-top:14px;color:#8A8A8A;font-size:11.5px;padding:0 8px;} .bp-cp .emp{color:#6F6F6F;font-size:11.5px;padding:4px 8px;}
+.bp-cp .me{margin-top:auto;display:flex;align-items:center;gap:10px;padding:8px;border-radius:8px;} .bp-cp .me small{color:#9E9E9E;}
+.bp-cp .m{flex:1;display:flex;flex-direction:column;align-items:center;padding:14px 24px;}
+.bp-cp .tb{align-self:flex-start;display:flex;gap:18px;color:#CFCFCF;}
+.bp-cp .hello{margin-top:150px;font-size:26px;font-weight:600;}
+.bp-cp .box{margin-top:22px;width:620px;height:56px;border-radius:16px;background:#262626;border:1px solid #3A3A3A;display:flex;align-items:center;padding:0 18px;color:#8A8A8A;}
+.bp-ov.dk{background:rgba(0,0,0,.55);}
+.bp-cw{width:450px;background:#232323;border:1px solid #3A3A3A;border-radius:18px;padding:0 0 20px;overflow:hidden;color:#F2F2F2;}
+.bp-cw .art{height:180px;background:linear-gradient(90deg,#232323 0 18%,#6B1F18 18% 78%,#232323 78%);display:flex;align-items:center;justify-content:center;}
+.bp-cw .art span{background:#1C1C1C;border:1px solid #444444;border-radius:24px;padding:12px 26px;color:#9E9E9E;font-size:16px;}
+.bp-cw h4{font-size:19px;margin:18px 28px 6px;} .bp-cw p{margin:0 28px;color:#CFCFCF;line-height:1.45;} .bp-cw .ft{padding:0 28px;}
+.bp-acct{position:absolute;left:14px;bottom:70px;width:320px;background:#262626;border:1px solid #3A3A3A;border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.5);z-index:3;}
+.bp-acct .h{display:flex;justify-content:space-between;padding:10px 14px;border-bottom:1px solid #3A3A3A;} .bp-acct .h span{color:#9E9E9E;}
+.bp-acct .b{display:flex;gap:12px;align-items:center;padding:14px;} .bp-acct small{color:#BDBDBD;} .bp-acct a{color:#7FB2F0;}
+/* ==== CT-KIT:END ==== */
+
+.theme-toggle{position:fixed;top:16px;right:18px;z-index:1001;width:30px;height:30px;display:flex;align-items:center;justify-content:center;cursor:pointer;background:color-mix(in srgb,var(--doc-bg) 82%,transparent);border:1px solid var(--line);border-radius:999px;color:var(--mut);backdrop-filter:blur(8px);}
+.theme-toggle:hover{color:var(--fg);border-color:var(--fg-2);}
+.theme-toggle svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;}
+.theme-toggle .i-sun{display:none;}
+html[data-theme="light"] .theme-toggle .i-sun{display:block;}
+html[data-theme="light"] .theme-toggle .i-moon{display:none;}
+.foot{max-width:1720px;margin:0 auto;padding:10px 28px 30px;border-top:1px solid var(--line);font-family:var(--mo);font-size:10.5px;letter-spacing:.05em;color:var(--dim);display:flex;flex-wrap:wrap;gap:6px 14px;justify-content:space-between;}
+@media (max-width:1180px){.ct-shell{flex-direction:column;}.guide{position:static;width:100%;max-height:none;overflow:visible;}.rtop{top:0;}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;}}
+@media print{.theme-toggle{display:none;}}
+
+/* ---------- focus mode: header hidden, demo fitted to the window, rail that folds away ---------- */
+.fbtn{align-self:flex-end;padding:9px 14px;border:1px solid var(--C);border-radius:4px;background:transparent;color:var(--C);font-family:var(--mo);font-size:12.5px;letter-spacing:.04em;font-weight:700;}
+.fbtn:hover,.fbtn.hot{background:var(--C);color:var(--doc-bg);}
+.fbtn kbd,.fbar kbd,.fpill kbd{margin-left:4px;font-size:10px;padding:0 4px;}
+.fbar,.fpill{display:none;}
+body.focus{overflow:hidden;--rail:330px;}
+@media (max-width:1300px){body.focus{--rail:300px;}}
+body.focus .ct-top,body.focus .foot,body.focus .chapters,body.focus .guide .sim,body.focus .guide .keys,body.focus .theme-toggle{display:none;}
+body.focus .ct-shell{position:fixed;inset:0;max-width:none;margin:0;padding:0;display:block;}
+body.focus .guide{position:fixed;top:0;left:0;bottom:0;width:var(--rail);max-height:none;padding:0 10px 14px;gap:10px;overflow:auto;background:var(--doc-bg);border-right:1px solid var(--line);z-index:30;}
+body.focus .rtop{background:var(--doc-bg);padding:10px 0 8px;border-bottom:1px solid var(--line);}
+body.focus .fbar{display:flex;align-items:center;gap:8px;}
+body.focus .gref{padding:5px 8px;font-size:11px;}
+.fbar .fp{flex:1;min-width:0;font-family:var(--mo);font-size:11px;letter-spacing:.06em;color:var(--mut);white-space:nowrap;}
+.fbar .fp .bar{display:block;height:3px;margin-top:6px;background:var(--line);border-radius:2px;overflow:hidden;}
+.fbar .fp .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--C),var(--B));transition:width .35s var(--ease);}
+.fbar .fb{flex:none;display:flex;gap:6px;}
+.fbar button,.fpill button{padding:5px 9px;border:1px solid var(--line);border-radius:4px;background:var(--panel);color:var(--fg-2);font-family:var(--mo);font-size:11.5px;}
+.fbar button:hover,.fpill button:hover:not(:disabled){color:var(--C);border-color:var(--C);}
+body.focus .card{padding:14px 15px;}
+body.focus .card h2{font-size:17.5px;}
+body.focus .card .body{font-size:14.5px;}
+body.focus .stage{position:fixed;top:0;right:0;bottom:0;left:var(--rail);overflow:hidden;padding:0;}
+body.focus .browser{position:absolute;top:8px;left:8px;min-width:0;transform-origin:0 0;box-shadow:none;}
+body.focus.fcollapsed .guide{display:none;}
+body.focus.fcollapsed .stage{left:0;}
+body.focus.fcollapsed .fpill{display:flex;}
+.fpill{position:fixed;top:12px;right:16px;z-index:70;align-items:center;gap:6px;max-width:min(620px,72vw);padding:4px 5px 4px 12px;border:1px solid var(--line);border-left:3px solid var(--A);border-radius:6px;background:var(--panel);box-shadow:var(--shadow);font-size:12.5px;color:var(--fg);}
+.fpill .t{flex:1;min-width:0;display:flex;flex-direction:column;font-family:var(--mo);line-height:1.3;}
+.fpill .t .gf{font-style:normal;font-size:10.5px;font-weight:700;color:var(--flip-fg);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.fpill #fpTitle{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.fpill button{flex:none;border-radius:4px;}
+.fpill button.pri{background:var(--C);border-color:var(--C);color:var(--doc-bg);font-weight:700;}
+.fpill button:disabled{opacity:.4;cursor:default;}
+
+
+</style>
+</head>
+<body>
+<button class="theme-toggle" id="themeToggle" aria-label="Toggle dark / bright mode" title="Dark / Bright (T)">
+  <svg class="i-moon" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+  <svg class="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.5 1.5M17.6 17.6l1.5 1.5M19.1 4.9l-1.5 1.5M6.4 17.6l-1.5 1.5"/></svg>
+</button>
+<header class="ct-top">
+  <div class="meta">
+    <div class="brand">KR ATS * Lab Prep</div>
+    <h1>Lab-Browser-Persona-Profile <u>Click-through 랩</u></h1>
+    <div class="chips"><span class="chip acc">Passkey * Chrome 프로필</span><span class="chip acc">macOS + Chrome</span><span class="chip warn">HTML 시뮬레이션</span></div>
+  </div>
+  <div class="ct-prog" aria-live="polite"><div class="row"><span><b id="pDone">0</b> / <span id="pAll">0</span> 장면</span><span class="pct" id="pPct">0%</span></div><div class="bar"><i id="pBar"></i></div></div>
+  <button type="button" class="fbtn" id="btnFocus" title="데모 화면을 창 크기에 맞추고 안내를 옆에 고정합니다 (F)">포커스 모드 <kbd>F</kbd></button>
+</header>
+<noscript><p class="sim">이 클릭스루는 JavaScript가 켜져 있어야 동작합니다.</p></noscript>
+<div class="ct-shell">
+  <aside class="guide" aria-label="진행 안내">
+    <div class="rtop"><div class="gref" id="gref" title="이 클릭스루와 짝인 랩 가이드 파일 (같은 폴더)"><span class="lb">랩가이드 :</span> <a class="glink" href="Lab-Browser-Persona-Profile.html" target="_blank" rel="noopener" title="새 탭에서 열기: Lab-Browser-Persona-Profile.html"><b>Lab-Browser-Persona-Profile.html</b></a></div>
+    <div class="fbar" id="fbar"><div class="fp"><span id="fpTxt"></span><span class="bar"><i id="fpBar"></i></span></div><div class="fb"><button type="button" id="btnFold" title="안내 접기 (C)">접기 <kbd>C</kbd></button><button type="button" id="btnFocusOff" title="포커스 모드 끄기 (F 또는 Esc)">끄기 <kbd>F</kbd></button></div></div></div>
+    <div class="chapters" id="chapters"></div>
+    <div class="card" id="card" aria-live="polite">
+      <div class="k" id="stepK"></div>
+      <h2 id="stepTitle"></h2>
+      <div class="body" id="stepBody"></div>
+      <div id="stepVal"></div>
+      <div id="stepNote"></div>
+      <div id="stepQuiz"></div>
+      <div class="ctrl">
+        <button type="button" id="btnPrev">이전 (P)</button>
+        <button type="button" id="btnHint">힌트 (H)</button>
+        <button type="button" id="btnNext" class="pri">다음 (N)</button>
+      </div>
+      <div class="ctrl">
+        <label><input type="checkbox" id="autoPlay"> 자동 진행</label>
+        <label title="퀴즈 장면을 건너뜁니다"><input type="checkbox" id="noQuiz"> 퀴즈 끄기</label>
+        <button type="button" id="btnReset">처음부터</button>
+      </div>
+    </div>
+    <div class="sim"><b>시뮬레이션 안내</b> My Sign-Ins, Microsoft 로그인, Chrome, macOS 화면을 실제 캡처에 맞춰 HTML로 다시 그렸습니다. 아무것도 로그인하거나 바꾸지 않습니다. 테넌트/ 사용자/ 이메일/ 기기/ Passkey 이름은 예시 값(Contoso)입니다. 캡처가 없는 화면(<b>Sign-in options</b>, Passkey 선택, <b>Stay signed in?</b>, 계정 확인)은 Microsoft Learn 절차를 바탕으로 그린 예시입니다. 입력 값의 출처는 Andrew의 랩 지시와 Microsoft Learn <i>Register a synced passkey (FIDO2)</i>입니다. Windows 차이와 단계별 체크리스트는 <code>Lab-Browser-Persona-Profile.html</code>에 있습니다.</div>
+    <div class="keys"><kbd>H</kbd> 힌트 * <kbd>N</kbd> 다음 * <kbd>P</kbd> 이전 * <kbd>F</kbd> 포커스 모드 * <kbd>C</kbd> 안내 접기 * <kbd>T</kbd> 다크/ 라이트 * 주소 끝에 <code>#s37</code>(FLIP-037 화면)을 붙이면 그 화면부터 시작</div>
+  </aside>
+  <main class="stage">
+    <div class="browser" id="browser">
+      <div class="bbar"><span class="dots"><i></i><i></i><i></i></span><span class="url" id="url"></span><span class="simtag">Simulation</span></div>
+      <div class="app" id="app"></div>
+      <div class="tip" id="tip"></div>
+    </div>
+  </main>
+</div>
+<div class="fpill" id="fpill" aria-live="polite"><span class="t"><a class="gf glink" id="fpGuide" href="Lab-Browser-Persona-Profile.html" target="_blank" rel="noopener" title="새 탭에서 열기: Lab-Browser-Persona-Profile.html">랩가이드 : Lab-Browser-Persona-Profile.html</a><span id="fpTitle"></span></span><button type="button" id="pHint">힌트 <kbd>H</kbd></button><button type="button" id="pNext" class="pri">다음 <kbd>N</kbd></button><button type="button" id="pOpen" title="안내 펼치기 (C)">펼치기 <kbd>C</kbd></button></div>
+<footer class="foot"><span>KR ATS / Quick HoL / Lab-Browser-Persona-Profile * Click-through</span><span>sunyi-click-through-demo v1.0.0 (2026-12-16)</span></footer>
+<script type="application/json" id="ctMeta">{"lang": "ko", "ui_lang": "en", "doc": "lab-browser-persona-profile-clickthrough@1.0", "title": "Lab-Browser-Persona-Profile - Click-through 랩", "brand": "KR ATS * Lab Prep", "h1": "Lab-Browser-Persona-Profile", "h1_sub": "Click-through 랩", "chips": [["Passkey * Chrome 프로필", "acc"], ["macOS + Chrome", "acc"], ["HTML 시뮬레이션", "warn"]], "sim_note": "<b>시뮬레이션 안내<\/b> My Sign-Ins, Microsoft 로그인, Chrome, macOS 화면을 실제 캡처에 맞춰 HTML로 다시 그렸습니다. 아무것도 로그인하거나 바꾸지 않습니다. 테넌트/ 사용자/ 이메일/ 기기/ Passkey 이름은 예시 값(Contoso)입니다. 캡처가 없는 화면(<b>Sign-in options<\/b>, Passkey 선택, <b>Stay signed in?<\/b>, 계정 확인)은 Microsoft Learn 절차를 바탕으로 그린 예시입니다. 입력 값의 출처는 Andrew의 랩 지시와 Microsoft Learn <i>Register a synced passkey (FIDO2)<\/i>입니다. Windows 차이와 단계별 체크리스트는 <code>Lab-Browser-Persona-Profile.html<\/code>에 있습니다.", "key_scene": 37, "foot_crumb": "KR ATS / Quick HoL / Lab-Browser-Persona-Profile * Click-through", "guide_file": "Lab-Browser-Persona-Profile.html"}</script>
+<script>
+
+
+/* sunyi-click-through-demo v1.0.0 - shared head (theme + scope). Do not edit per lab. */
+/* 1. Dark / Bright mode — top-right toggle, remembered, T shortcut (sunyi-single-html v1.2.0, unchanged) */
+(function theme(){
+  if (typeof document === 'undefined') return;
+  const root=document.documentElement, btn=document.getElementById('themeToggle');
+  const KEY='doc-theme';
+  let saved=null; try{saved=localStorage.getItem(KEY);}catch(e){}
+  if(!saved) saved='dark'; /* always dark on first load — never defer to system/browser preference */
+  root.setAttribute('data-theme',saved);
+  const set=t=>{root.setAttribute('data-theme',t);try{localStorage.setItem(KEY,t);}catch(e){}};
+  const flip=()=>set(root.getAttribute('data-theme')==='dark'?'light':'dark');
+  btn.addEventListener('click',flip);
+  addEventListener('keydown',e=>{
+    if((e.key==='t'||e.key==='T')&&!e.metaKey&&!e.ctrlKey&&!e.altKey&&!/^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName)) flip();
+  });
+})();
+
+(function(root){
+'use strict';
+/* ==== CT-LAB:BEGIN ==== */
+/* ---------- typed text: kept in ONE place (check_ct.js verifies every typed scene uses V) ---------- */
+const V = {
+ secinfo: 'https://mysignins.microsoft.com/security-info',
+ email: 'MeganB@contoso.com',
+ pwd: '••••••••••',
+ pkname: 'megan-contoso-passkey',
+ profile: 'Contoso-Megan',
+ copilot: 'https://copilot.microsoft.com'
+};
+const GUIDE_FILE = 'Lab-Browser-Persona-Profile.html';
+const esc = s => String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const hs = k => ' data-hs="' + k + '"';
+const USER = {name: 'Megan Bowen', ini: 'MB', org: 'Contoso'};
+
+/* ---------- state ---------- */
+function S0(){ return {
+ win: 'normal',            // normal | incog | picker | setup | prof
+ page: 'ntp',              // ntp | si-email | si-pwd | moreinfo | qr | added | secinfo | fido | pick | si-opts | copilot
+ menu: false, ntp: '', email: '', pwd: '', busy: '',
+ methods: ['pwd'], dlg: '', sheet: '', saveIn: 'pw', pkname: '',
+ pname: '', color: 2, profiles: ['My profile', 'Contoso-Alex', 'Contoso-Lee'],
+ kmsi: false, cowork: false, acct: false, closed: false
+}; }
+
+/* ---------- small pieces ---------- */
+const msLogo = () => '<div class="bp-ms"><span class="q"><i></i><i></i><i></i><i></i></span>Microsoft</div>';
+const coLogo = () => '<div class="bp-co"><b>C</b>ontoso</div>';
+const fp = (k, label) => '<div class="bp-fp"' + (k ? hs(k) : '') + '><span class="ring"></span><span>' + label + '</span></div>';
+function tabs(s){
+ const t = {ntp: 'New Tab', 'si-email': 'Sign in to your account', 'si-pwd': 'Sign in to your account', moreinfo: 'Sign in to your account', qr: 'My Sign-Ins | Register', added: 'My Sign-Ins | Register',
+  secinfo: 'My Sign-Ins | Security Info', fido: 'Sign in to your account', pick: 'Sign in to your account', 'si-opts': 'Sign in to your account', copilot: 'Microsoft Copilot'}[s.page] || 'New Tab';
+ const badge = s.win === 'incog' ? '<span class="bp-badge"' + hs('incog-badge') + '><span class="spy"></span>Incognito</span>'
+  : s.win === 'prof' ? '<span class="bp-pchip"' + hs('prof-chip') + '><span class="av c' + s.color + '">' + esc((s.pname || 'P').charAt(s.pname.indexOf('-') + 1 || 0)) + '</span>' + esc(s.pname) + '</span>'
+  : '<span class="bp-pchip"><span class="av c0">A</span>My profile</span>';
+ return '<div class="bp-tabs' + (s.win === 'incog' ? ' inc' : '') + '"><span class="bp-tab"><span class="fav"></span>' + esc(t) + '<span class="x">×</span></span><span class="bp-plus">+</span><span class="bp-sp"></span>'
+  + badge + '<span class="bp-dots"' + hs('chrome-menu') + '>⋮</span></div>';
+}
+function chromeMenu(s){
+ if(!s.menu) return '';
+ return '<div class="bp-menu"><div class="mi">New tab</div><div class="mi">New window</div><div class="mi"' + hs('m-incog') + '>New Incognito window</div><div class="sep"></div><div class="mi">Passwords and autofill</div><div class="mi">History</div><div class="mi">Downloads</div><div class="sep"></div><div class="mi">Settings</div></div>';
+}
+function ntp(s){
+ const inc = s.win === 'incog';
+ return '<div class="bp-ntp' + (inc ? ' inc' : '') + '">' + (inc ? '<div class="spybig"></div><h4>' + 'You\u2019ve gone Incognito' + '</h4><p>Others who use this device won\u2019t see your activity, so downloads, bookmarks and reading list items are saved.</p>' : '<div class="glogo">Google</div>')
+  + '<div class="bp-omni"' + hs('ntp-box') + '><span class="mag"></span><span class="val">' + esc(s.ntp) + '</span><span class="ph">Search Google or type a URL</span></div>'
+  + (s.busy === 'nav' ? '<div class="bp-load">Loading...</div>' : '') + '</div>';
+}
+/* Microsoft sign-in (light card on a soft background; Contoso branding after the user name is known) */
+function signin(s){
+ const branded = s.page !== 'si-email' && s.page !== 'si-opts' && s.page !== 'pick';
+ let card = '';
+ if(s.page === 'si-email') card = msLogo() + '<h3>Sign in</h3><div class="bp-in"' + hs('si-email') + '><span class="val">' + esc(s.email) + '</span><span class="ph">Email, phone, or Skype</span></div>'
+  + '<p class="sm">No account? <a>Create one!</a></p><p class="sm"><a>Can\u2019t access your account?</a></p><div class="bp-row"><span class="bp-b pri"' + hs('si-next') + '>Next</span></div>';
+ else if(s.page === 'si-pwd') card = coLogo() + '<p class="who">\u2190 ' + esc(V.email) + '</p><h3>Enter password</h3><div class="bp-in"' + hs('si-pwd') + '><span class="val">' + esc(s.pwd) + '</span><span class="ph">Password</span></div>'
+  + '<p class="sm"><a>Forgot my password</a></p><div class="bp-row"><span class="bp-b pri"' + hs('si-signin') + '>Sign in</span></div>';
+ if(s.kmsi) return '<div class="bp-si brand"><div class="bp-wm">Contoso</div>' + kmsi(s) + '</div>';
+ else if(s.page === 'moreinfo') card = coLogo() + '<p class="who">' + esc(V.email) + '</p><h3>More information required</h3><p>Your organization needs more information to keep your account secure</p>'
+  + '<p class="sm"><a>Use a different account</a></p><p class="sm"><a>Learn more</a></p><div class="bp-row"><span class="bp-b pri"' + hs('mi-next') + '>Next</span></div>';
+ else if(s.page === 'qr') card = coLogo() + '<p class="who">\u2190 ' + esc(V.email) + '</p><h3>Scan the QR code</h3><div class="bp-qr"><span>QR code<br>(masked)</span></div>'
+  + '<p>Use the Microsoft Authenticator app to scan the QR code. This connects the app to your account.</p><p>Then come back and select <b>Next</b>.</p><p class="sm"><a>Can\u2019t scan the QR code?</a></p><div class="bp-row"><span class="bp-b pri"' + hs('qr-next') + '>Next</span></div>';
+ else if(s.page === 'added') card = coLogo() + '<p class="who">' + esc(V.email) + '</p><h3 class="ok"><span class="tick">\u2713</span>Authenticator Added</h3><div class="bp-lock"></div>'
+  + '<p>You can now use Microsoft Authenticator to approve sign-ins, get one-time codes, and more.</p><p>This is now your default sign-in method.</p><div class="bp-row"><span class="bp-b pri"' + hs('added-done') + '>Done</span></div>';
+ else if(s.page === 'pick') card = msLogo() + '<h3>Pick an account</h3><div class="bp-acc dim"><span class="ic"></span><div><b>Other lab account</b><br><small>signed in on this device</small></div><span class="kb">\u22ee</span></div>'
+  + '<div class="bp-acc"' + hs('use-another') + '><span class="ic plus">+</span><div>Use another account</div></div>';
+ else if(s.page === 'si-opts') card = msLogo() + '<h3>' + (s.sheet === '' && s.busy === 'opts' ? 'Sign-in options' : 'Sign in') + '</h3>'
+  + (s.busy === 'opts' ? '<div class="bp-opt"' + hs('opt-key') + '><span class="ic key"></span><div><b>Face, fingerprint, PIN or security key</b><br><small>Use your device or a security key to sign in</small></div></div><div class="bp-opt dim"><span class="ic"></span><div><b>Forgot my username</b></div></div><div class="bp-row l"><span class="bp-b">Back</span></div>'
+   : '<div class="bp-in"><span class="val"></span><span class="ph">Email, phone, or Skype</span></div><p class="sm"><a>Can\u2019t access your account?</a></p><div class="bp-row"><span class="bp-b pri">Next</span></div>');
+ const below = s.page === 'si-email' || (s.page === 'si-opts' && s.busy !== 'opts') ? '<div class="bp-sio"' + hs('si-options') + '><span class="ic key"></span>Sign-in options</div>' : '';
+ return '<div class="bp-si' + (branded ? ' brand' : '') + '">' + (branded ? '<div class="bp-wm">Contoso</div>' : '') + '<div class="bp-card">' + card + '</div>' + below + '</div>';
+}
+function kmsi(s){
+ if(!s.kmsi) return '';
+ return '<div class="bp-card kmsi">' + coLogo() + '<p class="who">' + esc(V.email) + '</p><h3>' + 'Stay signed in?' + '</h3><p>Stay signed in so you don\u2019t have to sign in again next time.</p><p class="sm"><span class="cb"></span>Don\u2019t show this again</p><div class="bp-row"><span class="bp-b">No</span><span class="bp-b pri"' + hs('kmsi-yes') + '>Yes</span></div></div>';
+}
+/* My Sign-Ins portal */
+function secinfo(s){
+ const nav = [['Home', 0], ['My Account', 0], ['Security info', 1], ['Devices', 1], ['Change Password', 1], ['Organisations', 1], ['Settings & Privacy', 1], ['Recent activity', 1], ['My Apps', 0], ['My Groups', 0], ['My Access', 0], ['Manage Agents (Preview)', 0]]
+  .map(([l, sub]) => '<div class="ni' + (sub ? ' sub' : '') + (l === 'Security info' ? ' on' : '') + '">' + l + '</div>').join('');
+ const rows = ['<div class="mr"><span class="mic pw">***</span><div class="mn">Password</div><div class="md">Last updated:<br><small>a few minutes ago</small></div><a class="ma">Change</a></div>']
+  .concat(s.methods.includes('auth') ? ['<div class="mr"><span class="mic au"></span><div class="mn">Microsoft Authenticator<br><small>Push multi-factor authentication (MFA)</small></div><div class="md">iPhone</div><a class="ma del">Delete</a></div>'] : [])
+  .concat(s.methods.includes('pk') ? ['<div class="mr new"><span class="mic pk"></span><div class="mn">Passkey (Synced)<br><small>iCloud Keychain</small></div><div class="md">' + esc(V.pkname) + '</div><a class="ma del">Delete</a><span class="chev">\u2304</span></div>'] : []).join('');
+ return '<div class="bp-ms-portal"><div class="top"><span class="waf"></span>' + coLogo() + '<span class="sp"></span><span class="ic">?</span><span class="ava">' + USER.ini + '</span></div><div class="body"><nav class="side"><div class="me"><span class="ava">' + USER.ini + '</span><div><b>' + USER.name + '</b><br><small>' + esc(V.email) + '</small></div></div>' + nav + '</nav>'
+  + '<main class="main" data-scroll="si"><h2>Security info</h2><p>These are the methods you use to sign into your account or reset your password.</p><p class="adv">You\u2019re using the most advisable sign-in method where it applies.<br><small>Sign-in method when most advisable is unavailable: Microsoft Authenticator - notification <a>Change</a></small></p>'
+  + '<div class="list"><div class="add"' + hs('add-method') + '><span class="plus">+</span>Add sign-in method</div>' + rows + '</div><p class="lost"><b>Lost device?</b> <a>Sign out everywhere</a></p></main></div>' + dlg(s) + '</div>';
+}
+function dlg(s){
+ if(s.dlg === 'add') return '<div class="bp-ov"><div class="bp-dlg"><div class="dh"><b>Add a sign-in method</b><span class="x">\u2715</span></div>'
+  + '<div class="opt"><span class="mic pka"></span><div><b>Passkey in Microsoft Authenticator</b><br><small>Sign in with your face, fingerprint, PIN</small></div></div>'
+  + '<div class="opt"' + hs('opt-passkey') + '><span class="mic pk"></span><div><b>Passkey</b><br><small>Sign in with your face, fingerprint, PIN or security key</small></div></div>'
+  + '<div class="opt"><span class="mic au"></span><div><b>Microsoft Authenticator</b><br><small>Approve sign-in requests or use one-time codes</small></div></div>'
+  + '<p class="lm">Learn more about each method <a>to help you choose.</a></p></div></div>';
+ if(s.dlg === 'name') return '<div class="bp-ov"><div class="bp-dlg nm"><div class="dh"><b class="big">Let\u2019s name your passkey</b><span class="x">\u2715</span></div><div class="pkart"></div>'
+  + '<p>Give your passkey a name to help you identify it later.</p><div class="bp-in box"' + hs('pk-name') + '><span class="val">' + esc(s.pkname) + '</span><span class="ph">Passkey name</span></div><div class="bp-row"><span class="bp-b pri"' + hs('pk-next') + '>Next</span></div></div></div>';
+ return '';
+}
+/* Chrome / macOS passkey sheets (dark, as captured) */
+function sheet(s){
+ if(s.sheet === 'where') return '<div class="bp-dim"><div class="bp-sheet"><div class="art"></div><h4>Choose where to save your passkey for login.microsoft.com</h4>'
+  + '<div class="sr"><span class="si">\u21bb</span><div><b>Sign in again</b><br><small>To use passkeys saved in your Google Account</small></div><span class="ar">\u203a</span></div>'
+  + '<div class="sr"' + hs('where-apple') + '><span class="si">\u26bf</span><div><b>Apple Passwords</b></div><span class="ar">\u203a</span></div>'
+  + '<div class="sr"><span class="si">\u25a6</span><div><b>Use a phone, tablet, or security key</b></div><span class="ar">\u203a</span></div>'
+  + '<div class="sr"><span class="si">\u25ad</span><div><b>Your Chrome profile</b></div><span class="ar">\u203a</span></div><div class="ft"><span class="bp-pill">Cancel</span></div></div></div>';
+ if(s.sheet === 'save') return '<div class="bp-dim"><div class="bp-mac"><h4>' + 'Save a passkey?' + '</h4><p>\u201clogin.microsoft.com\u201d supports passkeys, a stronger alternative to passwords that cannot be leaked or stolen.</p>'
+  + '<div class="rg"><div class="rr"' + hs('save-cp') + '><span class="rd' + (s.saveIn === 'cp' ? ' on' : '') + '"></span><span class="ap cp"></span>Save in Company Portal</div><div class="rr"' + hs('save-pw') + '><span class="rd' + (s.saveIn === 'pw' ? ' on' : '') + '"></span><span class="ap pw"></span>Save in Passwords</div></div>'
+  + fp('touch-save', 'Touch ID to Save Passkey') + '<div class="ft l"><span class="bp-mb">Cancel</span></div></div></div>';
+ if(s.sheet === 'choose') return '<div class="bp-dim"><div class="bp-mac"><h4>Sign in with a passkey</h4><p>Choose a saved passkey for \u201clogin.microsoft.com\u201d.</p>'
+  + '<div class="pkl"><div class="pk"' + hs('pick-megan') + '><span class="ap pw"></span><div><b>' + esc(V.email) + '</b><br><small>Passwords \u00b7 iCloud Keychain</small></div></div><div class="pk"><span class="ap pw"></span><div><b>AlexW@contoso.com</b><br><small>Passwords \u00b7 iCloud Keychain</small></div></div><div class="pk"><span class="ap pw"></span><div><b>LeeG@contoso.com</b><br><small>Passwords \u00b7 iCloud Keychain</small></div></div></div>'
+  + '<div class="ft l"><span class="bp-mb">Other options</span><span class="bp-mb">Cancel</span></div></div></div>';
+ if(s.sheet === 'touch') return '<div class="bp-dim"><div class="bp-mac sm"><h4>' + 'Use passkey for \u201clogin.microsoft.com\u201d?' + '</h4><p>' + esc(V.email) + '</p>' + fp('touch-sign', 'Touch ID to sign in') + '<div class="ft l"><span class="bp-mb">Cancel</span></div></div></div>';
+ return '';
+}
+/* Chrome profile picker and setup (full Chrome window, no address) */
+function picker(s){
+ const tiles = s.profiles.map((p, i) => '<div class="pt' + (p === V.profile ? ' new' : '') + '"><b>' + esc(p) + '</b><span class="av big c' + (p === V.profile ? s.color : (i + 3) % 6) + '">' + esc(p.charAt(p.indexOf('-') + 1 || 0)) + '</span></div>').join('');
+ return '<div class="bp-chw"><div class="ct">Google Chrome</div><div class="cl"><div class="clogo"></div><h3>' + 'Who\u2019s using Chrome?' + '</h3><p>With Chrome profiles, you can separate all your Chrome stuff. Create profiles for friends and family, or split between work and fun.</p>'
+  + '<div class="grid">' + tiles + '<div class="pt add"' + hs('pk-add') + '><b>Add</b><span class="av big plus">+</span></div></div></div><div class="cf"><span class="gm">Guest mode</span><span class="so"><span class="cb on">\u2713</span>Show on startup</span></div></div>';
+}
+function setup(){
+ return '<div class="bp-chw"><div class="ct">Google Chrome</div><div class="cl mid"><div class="pav"></div><h2>Set up your new Chrome profile</h2><p>Sign in to get your passwords, bookmarks, and more on all your devices</p>'
+  + '<span class="bp-pill lt">Sign in</span><span class="bp-pill"' + hs('stay-out') + '>Stay signed out</span></div><div class="mng">Your device is managed by your organization. Administrators can access the data in any profile on this device.</div></div>';
+}
+function welcome(s){
+ const sw = [0, 1, 2, 3, 4, 5].map(i => '<span class="sw c' + i + (s.color === i ? ' on' : '') + '"' + (i === 4 ? hs('color') : '') + '></span>').join('');
+ return '<div class="bp-dim"><div class="bp-wel"><div class="av big c' + s.color + '">' + esc((s.pname || 'P').charAt(s.pname.indexOf('-') + 1 || 0)) + '</div><h4>' + 'Welcome!' + '</h4>'
+  + '<div class="wn"' + hs('pname') + '><span class="val">' + esc(s.pname) + '</span><span class="ph">Add a name or label, like Work or Personal</span></div><div class="sws">' + sw + '</div>'
+  + '<div class="ft"><span class="bp-pill ol">Delete profile</span><span class="bp-pill lt"' + hs('wel-done') + '>Done</span></div></div></div>';
+}
+/* Copilot home (dark, as captured) */
+function copilot(s){
+ const pop = s.cowork ? '<div class="bp-ov dk"><div class="bp-cw"><div class="art"><span>Start a task...</span></div><h4>Cowork, here for your hardest tasks</h4><p>Hand off your next big project. Cowork plans, completes, and delivers polished results.</p><div class="ft"><span class="bp-mb"' + hs('maybe-later') + '>Maybe later</span><span class="bp-pill lt">Request access</span></div></div></div>' : '';
+ const card = s.acct ? '<div class="bp-acct"><div class="h"><b>' + USER.org + '</b><span>Sign out</span></div><div class="b"><span class="ava lg">' + USER.ini + '</span><div><b>' + USER.name + '</b><br><small>' + esc(V.email) + '</small><br><a>View account</a></div></div></div>' : '';
+ return '<div class="bp-cp"><aside class="side"><div class="ttl">Copilot</div><div class="seg"><span class="on">Home</span><span>Code</span></div><div class="ni on">New</div><div class="ni">Search</div><div class="ni">Library</div><div class="ni">Automations</div><div class="ni">Agents</div><div class="ni">Workspaces</div><div class="rc">Recent</div><div class="emp">No activity yet.</div>'
+  + '<div class="me"' + hs('cp-me') + '><span class="ava">' + USER.ini + '</span><div><b>' + USER.name + '</b><br><small>' + USER.org + '</small></div></div></aside>'
+  + '<main class="m"><div class="tb"><span>Work IQ</span><span>Auto \u2304</span></div><div class="hello">Hi ' + USER.name.split(' ')[0] + ', where should we start?</div><div class="box">Message Copilot</div></main>' + pop + card + '</div>';
+}
+function render(s){
+ if(s.win === 'picker') return '<div class="bp">' + picker(s) + '</div>';
+ if(s.win === 'setup') return '<div class="bp">' + setup() + '</div>';
+ let body;
+ if(s.closed) body = '<div class="bp-closed">Incognito window closed</div>';
+ else if(s.page === 'ntp') body = ntp(s);
+ else if(s.page === 'secinfo') body = secinfo(s);
+ else if(s.page === 'fido') body = '<div class="bp-si"><div class="bp-card ghost"></div></div>';
+ else if(s.page === 'copilot') body = copilot(s);
+ else body = signin(s);
+ return '<div class="bp' + (s.win === 'incog' ? ' inc' : '') + '">' + tabs(s) + '<div class="bp-view">' + body + chromeMenu(s) + sheet(s) + (s.win === 'prof' && s.page === 'ntp' && s.wel ? welcome(s) : '') + '</div></div>';
+}
+function urlFor(s){
+ if(s.win === 'picker' || s.win === 'setup') return 'Google Chrome \u00b7 Profile picker (no address)';
+ if(s.closed) return '';
+ return {ntp: s.win === 'incog' ? 'chrome://newtab (Incognito)' : 'chrome://newtab',
+  'si-email': V.secinfo, 'si-pwd': V.secinfo, moreinfo: 'https://login.microsoftonline.com/common/login',
+  qr: 'https://mysignins.microsoft.com/register', added: 'https://mysignins.microsoft.com/register', secinfo: V.secinfo,
+  fido: 'https://login.microsoft.com/<tenant-id>/fido/create?cid=<masked>&ShowConfirm=1',
+  pick: 'https://login.microsoftonline.com/common/oauth2/v2.0/authorize?client_id=...', 'si-opts': 'https://login.microsoftonline.com/common/oauth2/v2.0/authorize?client_id=...',
+  copilot: 'https://copilot.cloud.microsoft/home'}[s.page] || '';
+}
+
+/* ---------- scenes ---------- */
+const CH = ['시작', 'InPrivate 로그인', 'Authenticator 등록', 'Passkey 등록', '페르소나 프로필', 'Passkey 로그인', '완료'];
+const ST = [];
+/* screen ID f on every scene: FLIP-NNN = scene number NNN (= #sNNN); set explicitly to override */
+const add = o => { if (o.f == null) o.f = 'FLIP-' + String(ST.length + 1).padStart(3, '0'); ST.push(o); return o; };
+const info = o => add(Object.assign({t: 'info'}, o));
+const click = o => add(Object.assign({t: 'click'}, o));
+const type = o => add(Object.assign({t: 'type'}, o));
+const quiz = o => add(Object.assign({t: 'quiz'}, o));
+
+info({ch: 0, w: 'walk-01', title: 'Click-through 사용법',
+ body: '<p>랩 사용자(페르소나)마다 Passkey를 하나 저장하고 Chrome 프로필을 따로 만들어 그 Passkey로 로그인하는 과정을 그대로 따라 해 봅니다. 노란 테두리가 깜박이는 곳을 누르면 다음 장면으로 넘어갑니다.</p>'
+ + '<ul><li><kbd>H</kbd> 힌트: 누를 곳을 다시 깜박입니다.</li><li><kbd>N</kbd> 다음: 정보 장면은 넘기고 작업 장면은 대신 눌러 줍니다.</li><li><kbd>P</kbd> 이전: 앞 장면으로 돌아갑니다.</li><li><kbd>F</kbd> 포커스 모드: 머리글을 숨기고 데모 화면을 창 크기에 맞춥니다. <kbd>C</kbd>로 안내를 접으면 화면이 더 커집니다.</li><li><b>자동 진행</b>을 켜면 발표용으로 혼자 진행합니다.</li></ul>',
+ note: {lb: '시뮬레이션 범위', html: '실제 로그인은 일어나지 않습니다. 화면은 macOS + Chrome 캡처에 맞춰 다시 그렸습니다. 테넌트와 사용자 정보는 예시 값(Contoso, Megan Bowen)입니다. 캡처가 없는 화면은 예시로 표시합니다.'}});
+info({ch: 0, w: 'walk-01', title: '왜 InPrivate만으로는 부족한가',
+ body: '<p>InPrivate(Chrome에서는 Incognito) 창은 닫으면 로그인 정보가 사라져 페르소나를 바꿀 때마다 비밀번호와 MFA를 다시 거쳐야 합니다. 서드파티 쿠키도 막혀 Teams 웹처럼 로그인 루프에 빠지는 앱이 있습니다.</p><p>그래서 InPrivate 창은 <b>처음 한 번</b>, Authenticator와 Passkey를 등록하는 데만 씁니다. 이후로는 페르소나마다 Chrome 프로필을 따로 두고 저장한 Passkey로 들어갑니다.</p>'});
+
+/* ch1 — InPrivate sign-in */
+click({ch: 1, w: 'walk-01', hs: 'chrome-menu', tip: '⋮', title: 'Chrome 메뉴', body: '평소 쓰는 Chrome 창에서 오른쪽 위 <b>⋮</b>를 누릅니다.', apply: s => { s.menu = true; }});
+click({ch: 1, w: 'walk-01', hs: 'm-incog', tip: 'New Incognito window', title: 'Incognito 창 열기', body: '<b>New Incognito window</b>를 누릅니다. 키보드로는 <kbd>⌘</kbd>+<kbd>Shift</kbd>+<kbd>N</kbd>입니다.',
+ apply: s => { s.menu = false; s.win = 'incog'; }});
+type({ch: 1, w: 'walk-01', hs: 'ntp-box', text: V.secinfo, vlabel: 'Security info 주소 * 그대로 입력', tip: 'Search Google or type a URL', title: 'Security info 주소',
+ body: '주소 칸을 누르면 Security info 주소가 들어갑니다. 아직 로그인 전이라 로그인 화면으로 넘어갑니다.',
+ apply: s => { s.ntp = V.secinfo; s.busy = 'nav'; }, delay: 700, after: s => { s.busy = ''; s.page = 'si-email'; }});
+type({ch: 1, w: 'walk-01', hs: 'si-email', text: V.email, vlabel: '랩 사용자 계정 (예시)', tip: 'Email', title: '랩 사용자 계정',
+ body: '첫 번째 페르소나의 계정을 넣습니다. 실습에서는 본인 테넌트의 랩 사용자 계정을 씁니다.', apply: s => { s.email = V.email; }});
+click({ch: 1, w: 'walk-01', hs: 'si-next', tip: 'Next', title: '다음', body: '<b>Next</b>를 누르면 테넌트 브랜딩이 입혀진 비밀번호 화면이 열립니다.', apply: s => { s.page = 'si-pwd'; }});
+type({ch: 1, w: 'walk-01', hs: 'si-pwd', text: V.pwd, vlabel: '초기 비밀번호 (마스킹)', tip: 'Password', title: '초기 비밀번호',
+ body: '관리자에게 받은 초기 비밀번호를 넣습니다. 첫 로그인에서 비밀번호 변경을 요구하면 새 비밀번호로 바꾼 뒤 이어 갑니다.', apply: s => { s.pwd = V.pwd; }});
+click({ch: 1, w: 'walk-01', hs: 'si-signin', tip: 'Sign in', title: '로그인', body: '<b>Sign in</b>을 누릅니다. MFA 수단이 없는 계정이라 추가 정보 요청 화면이 뜹니다.', apply: s => { s.page = 'moreinfo'; },
+ note: {lb: '예시 화면', html: '다음 화면(<b>More information required</b>)은 캡처가 없어 Microsoft 지원 문서를 바탕으로 그렸습니다. 테넌트 설정에 따라 바로 QR 화면이 나오기도 합니다.'}});
+quiz({ch: 1, w: 'walk-01', title: 'InPrivate 창의 역할', q: '이 랩에서 InPrivate(Incognito) 창은 언제 쓰나요?', opts: ['페르소나를 바꿀 때마다 매번', '처음 한 번, Authenticator와 Passkey를 등록할 때', 'Copilot에 접속해 테넌트를 확인할 때'], ok: 1,
+ why: 'InPrivate 창은 다른 로그인 정보가 섞이지 않은 상태에서 <b>등록</b>만 하는 데 씁니다. 평소 전환은 프로필과 Passkey가 맡습니다.'});
+
+/* ch2 — Authenticator */
+click({ch: 2, w: 'walk-02', hs: 'mi-next', tip: 'Next', title: '추가 정보 요청', body: '<b>Next</b>를 눌러 MFA 등록을 시작합니다. Passkey를 등록하려면 먼저 MFA 수단이 하나 있어야 합니다.', apply: s => { s.page = 'qr'; }});
+info({ch: 2, w: 'walk-02', title: '휴대폰에서 QR 스캔',
+ body: '<p>휴대폰의 <b>Microsoft Authenticator</b> 앱에서 다음 순서로 진행합니다.</p><ol><li>오른쪽 위 <b>+</b> 를 누릅니다.</li><li><b>Work or school account</b>를 고릅니다.</li><li><b>Scan a QR code</b>로 화면의 QR 코드를 찍습니다.</li></ol>',
+ note: {lb: '주의', warn: true, html: 'QR 코드는 계정을 연결하는 일회용 정보입니다. 캡처나 화면 공유에 남기지 않습니다.'}});
+click({ch: 2, w: 'walk-02', hs: 'qr-next', tip: 'Next', title: 'QR 연결 확인', body: '앱에 계정이 추가되면 PC로 돌아와 <b>Next</b>를 누릅니다. 테스트 알림이 오면 앱에서 승인합니다.', apply: s => { s.busy = 'qr'; }, delay: 800, after: s => { s.busy = ''; s.page = 'added'; }});
+click({ch: 2, w: 'walk-02', hs: 'added-done', tip: 'Done', title: 'Authenticator 추가 완료', body: '<b>Authenticator Added</b>가 보이면 기본 로그인 수단이 된 것입니다. <b>Done</b>을 누릅니다.',
+ apply: s => { s.page = 'secinfo'; s.methods.push('auth'); }});
+info({ch: 2, w: 'walk-02', title: 'Security info 목록', body: '<p><b>Security info</b>에 <b>Password</b>와 <b>Microsoft Authenticator</b> 두 줄이 보입니다. 이제 Passkey를 더할 수 있습니다.</p>'});
+quiz({ch: 2, w: 'walk-02', title: 'Authenticator 먼저', q: 'Passkey보다 Authenticator를 먼저 등록하는 이유는?', opts: ['Passkey는 Authenticator 앱 안에만 저장되기 때문에', 'Passkey를 추가하려면 MFA로 로그인한 상태여야 하기 때문에', 'Authenticator가 없으면 Chrome 프로필을 만들 수 없기 때문에'], ok: 1,
+ why: 'Security info에서 Passkey를 추가하려면 먼저 <b>MFA로 로그인</b>해야 합니다. MFA 수단이 하나도 없으면 하나를 먼저 등록합니다.'});
+
+/* ch3 — Passkey */
+click({ch: 3, w: 'walk-03', hs: 'add-method', tip: '+ Add sign-in method', title: '로그인 수단 추가', body: '<b>+ Add sign-in method</b>를 누릅니다.', apply: s => { s.dlg = 'add'; }});
+click({ch: 3, w: 'walk-03', hs: 'opt-passkey', tip: 'Passkey', title: 'Passkey 선택', body: '세 가지 중 가운데 <b>Passkey</b>를 고릅니다. 위의 <b>Passkey in Microsoft Authenticator</b>는 휴대폰에만 저장되어 PC 프로필 전환에는 맞지 않습니다.',
+ apply: s => { s.dlg = ''; s.page = 'fido'; s.sheet = 'where'; },
+ note: {lb: '화면 차이', html: '테넌트에 따라 이 사이에 <b>Next</b> 안내 화면이나 MFA 재확인이 한 번 더 나올 수 있습니다.'}});
+click({ch: 3, w: 'walk-03', hs: 'where-apple', tip: 'Apple Passwords', title: '저장 위치 선택', body: 'Chrome이 저장 위치를 묻습니다. <b>Apple Passwords</b>를 고릅니다. macOS 키체인에 저장되어 이 Mac의 모든 Chrome 프로필에서 쓸 수 있습니다.',
+ apply: s => { s.sheet = 'save'; },
+ note: {lb: '피할 선택', warn: true, html: '<b>Your Chrome profile</b>을 고르면 Passkey가 지금 프로필 안에 저장되어 새로 만들 페르소나 프로필에서 보이지 않을 수 있습니다.'}});
+click({ch: 3, w: 'walk-03', hs: 'save-pw', tip: 'Save in Passwords', title: 'Passwords에 저장', body: 'macOS 창에서 <b>Save in Passwords</b>가 선택되어 있는지 봅니다. 회사 관리 Mac이면 <b>Save in Company Portal</b>도 함께 보입니다.', apply: s => { s.saveIn = 'pw'; }});
+click({ch: 3, w: 'walk-03', hs: 'touch-save', tip: 'Touch ID to Save Passkey', title: 'Touch ID 확인', body: 'Touch ID에 손가락을 댑니다(여기서는 지문 아이콘을 누릅니다). Passkey가 저장되고 Security info로 돌아옵니다.',
+ apply: s => { s.sheet = ''; s.busy = 'pk'; }, delay: 700, after: s => { s.busy = ''; s.page = 'secinfo'; s.dlg = 'name'; }});
+type({ch: 3, w: 'walk-03', hs: 'pk-name', text: V.pkname, vlabel: 'Passkey 이름 (예시)', tip: 'Passkey name', title: 'Passkey 이름',
+ body: '누구의 어느 테넌트 Passkey인지 알아볼 이름을 붙입니다. <code>사용자-테넌트-passkey</code> 꼴을 권합니다.', apply: s => { s.pkname = V.pkname; }});
+click({ch: 3, w: 'walk-03', hs: 'pk-next', tip: 'Next', title: '이름 저장', body: '<b>Next</b>를 누르면 목록에 Passkey가 더해집니다.', apply: s => { s.dlg = ''; s.methods.push('pk'); }});
+info({ch: 3, w: 'walk-03', title: 'Passkey 등록 결과', body: '<p>목록에 <b>Passkey (Synced)</b>, 아래 줄에 <b>iCloud Keychain</b>이 보이면 Apple Passwords에 저장된 것입니다. 오른쪽에 방금 붙인 이름이 보입니다.</p>'});
+quiz({ch: 3, w: 'walk-03', title: '저장 위치', q: '여러 Chrome 프로필에서 같은 Passkey를 쓰려면 어디에 저장해야 하나요?', opts: ['Your Chrome profile', 'Apple Passwords (macOS 키체인)', 'Passkey in Microsoft Authenticator'], ok: 1,
+ why: '<b>Apple Passwords</b>는 운영체제 수준 저장소라 이 Mac의 모든 Chrome 프로필이 같이 씁니다. Windows에서는 Windows Hello가 같은 역할을 합니다.'});
+click({ch: 3, w: 'walk-03', hs: 'chrome-menu', tip: '⋮', title: 'Incognito 창 닫기', body: '등록이 끝났으니 Incognito 창을 닫습니다. 여기서는 <b>⋮</b>를 누르면 창이 닫힌 것으로 처리합니다(실제로는 <kbd>⌘</kbd>+<kbd>Shift</kbd>+<kbd>W</kbd>).',
+ apply: s => { s.closed = true; }, delay: 900, after: s => { s.closed = false; s.win = 'picker'; s.page = 'ntp'; s.ntp = ''; }});
+
+/* ch4 — persona profile */
+info({ch: 4, w: 'walk-04', title: '프로필 선택 화면',
+ body: '<p>Chrome의 <b>Who\u2019s using Chrome?</b> 화면입니다. 프로필 아이콘 메뉴의 <b>Add Chrome profile</b>로도 같은 흐름이 시작됩니다.</p><p>페르소나 하나에 프로필 하나를 둡니다. 이미 다른 페르소나 프로필이 몇 개 보입니다.</p>'});
+click({ch: 4, w: 'walk-04', hs: 'pk-add', tip: 'Add', title: '프로필 추가', body: '<b>Add</b> 타일을 누릅니다.', apply: s => { s.win = 'setup'; }});
+click({ch: 4, w: 'walk-04', hs: 'stay-out', tip: 'Stay signed out', title: 'Stay signed out', body: '<b>Stay signed out</b>을 누릅니다. Google 계정을 연결하지 않아야 페르소나 프로필이 깨끗하게 유지됩니다.',
+ apply: s => { s.win = 'prof'; s.page = 'ntp'; s.wel = true; s.pname = ''; },
+ note: {lb: '주의', warn: true, html: '<b>Sign in</b>을 고르면 Google 계정의 북마크와 비밀번호가 섞입니다. 랩 프로필에서는 쓰지 않습니다.'}});
+type({ch: 4, w: 'walk-04', hs: 'pname', text: V.profile, vlabel: '프로필 이름 (예시)', tip: 'Profile name', title: '프로필 이름',
+ body: '이름 칸을 누르면 <code>테넌트-페르소나</code> 꼴 이름이 들어갑니다. 프로필 선택 화면에서 한눈에 구분됩니다.', pre: s => { s.pname = ''; }, apply: s => { s.pname = V.profile; }});
+click({ch: 4, w: 'walk-04', hs: 'color', tip: 'Color', title: '색 고르기', body: '페르소나마다 다른 색을 고릅니다. 창 색만 보고도 지금 누구로 일하는지 알 수 있습니다.', apply: s => { s.color = 4; }});
+click({ch: 4, w: 'walk-04', hs: 'wel-done', tip: 'Done', title: '프로필 만들기 완료', body: '<b>Done</b>을 누르면 새 프로필 창이 열립니다. 탭 줄 오른쪽에 프로필 이름이 보입니다.', apply: s => { s.wel = false; s.profiles.push(V.profile); }});
+quiz({ch: 4, w: 'walk-04', title: '프로필 분리', q: '페르소나마다 Chrome 프로필을 따로 두면 무엇이 달라지나요?', opts: ['쿠키와 로그인 상태가 프로필마다 따로 남는다', 'Passkey가 프로필마다 새로 만들어진다', '테넌트 정책이 프로필마다 달라진다'], ok: 0,
+ why: '프로필마다 쿠키, 기록, 로그인 상태가 따로 남습니다. 창을 닫아도 로그인이 유지되어 InPrivate처럼 매번 다시 로그인할 필요가 없습니다.'});
+
+/* ch5 — Copilot + passkey sign-in */
+type({ch: 5, w: 'walk-05', hs: 'ntp-box', text: V.copilot, vlabel: 'Copilot 주소 * 그대로 입력', tip: 'Search Google or type a URL', title: 'Copilot 접속',
+ body: '새 프로필 창의 주소 칸에 Copilot 주소를 넣습니다. 로그인 화면으로 넘어갑니다.', apply: s => { s.ntp = V.copilot; s.busy = 'nav'; }, delay: 700, after: s => { s.busy = ''; s.page = 'pick'; }});
+click({ch: 5, w: 'walk-05', hs: 'use-another', tip: 'Use another account', title: '다른 계정 사용', body: '<b>Pick an account</b>가 뜨면 <b>Use another account</b>를 누릅니다.',
+ apply: s => { s.page = 'si-opts'; },
+ note: {lb: '화면 차이', html: '회사 관리 Mac은 기기 SSO로 다른 계정이 <b>Signed in</b>으로 보일 수 있습니다. 새 프로필이면 이 화면 없이 바로 <b>Sign in</b>이 나오기도 합니다.'}});
+click({ch: 5, w: 'walk-05', hs: 'si-options', tip: 'Sign-in options', title: '로그인 옵션', body: '이메일을 넣지 않고 아래 <b>Sign-in options</b>를 누릅니다.', apply: s => { s.busy = 'opts'; }});
+click({ch: 5, w: 'walk-05', hs: 'opt-key', tip: 'Face, fingerprint, PIN or security key', title: 'Passkey로 로그인', body: '<b>Face, fingerprint, PIN or security key</b>를 누릅니다. 운영체제의 Passkey 선택 창이 열립니다.',
+ apply: s => { s.busy = ''; s.sheet = 'choose'; },
+ note: {lb: '예시 화면', html: '이 장면부터 계정 확인까지는 캡처가 없어 Microsoft Learn 절차를 바탕으로 그렸습니다. 선택 창의 문구는 macOS와 Chrome 버전에 따라 다릅니다.'}});
+click({ch: 5, w: 'walk-05', hs: 'pick-megan', tip: V.email, title: '페르소나 Passkey 선택', body: '저장된 Passkey 목록에서 <b>이 프로필의 페르소나</b>를 고릅니다. 다른 페르소나 Passkey도 함께 보이니 계정 이름을 확인합니다.', apply: s => { s.sheet = 'touch'; }});
+click({ch: 5, w: 'walk-05', hs: 'touch-sign', tip: 'Touch ID to sign in', title: 'Touch ID 로그인', body: 'Touch ID로 확인합니다. 비밀번호와 MFA 알림 없이 로그인이 끝납니다.', apply: s => { s.sheet = ''; s.kmsi = true; }});
+click({ch: 5, w: 'walk-05', hs: 'kmsi-yes', tip: 'Yes', title: '로그인 유지', body: '<b>Stay signed in?</b>에서 <b>Yes</b>를 누릅니다. 이 프로필을 다시 열면 로그인 없이 바로 들어갑니다.',
+ apply: s => { s.kmsi = false; s.busy = 'nav'; }, delay: 700, after: s => { s.busy = ''; s.page = 'copilot'; s.cowork = true; }});
+click({ch: 5, w: 'walk-05', hs: 'maybe-later', tip: 'Maybe later', title: '안내 창 닫기', body: 'Copilot 첫 화면에 안내 창이 뜨면 <b>Maybe later</b>로 닫습니다. 주소는 <code>copilot.cloud.microsoft</code>로 바뀌어 있습니다.', apply: s => { s.cowork = false; }});
+click({ch: 5, w: 'walk-05', hs: 'cp-me', tip: USER.name, title: '테넌트 확인', body: '왼쪽 아래 계정을 누르면 조직 이름과 계정이 보입니다. 랩 테넌트(예시: <b>Contoso</b>)와 페르소나 계정이 맞는지 확인합니다.', apply: s => { s.acct = true; }});
+quiz({ch: 5, w: 'walk-05', title: '로그인 확인', q: '이 프로필에서 페르소나 로그인이 제대로 됐는지 무엇으로 확인하나요?', opts: ['주소가 copilot.microsoft.com 그대로인지', 'Copilot 계정 카드의 조직 이름과 계정', 'Chrome 탭 줄의 Incognito 표시'], ok: 1,
+ why: '계정 카드에 <b>랩 테넌트 이름</b>과 <b>페르소나 계정</b>이 보이면 됩니다. 주소는 <code>copilot.cloud.microsoft</code>로 바뀌는 것이 정상입니다.'});
+click({ch: 5, w: 'walk-05', hs: 'prof-chip', tip: V.profile, title: '페르소나 전환', apply: s => { s.acct = false; s.win = 'picker'; },
+ body: '<p>탭 줄의 프로필 이름을 누르면 프로필 목록이 열립니다. 전환은 여기서 프로필을 고르기만 하면 됩니다.</p><p>다음 페르소나도 같은 순서(InPrivate 등록, 프로필, Passkey 로그인)로 하나씩 늘립니다. 프로필마다 Teams, Outlook 탭은 하나씩만 열어 둡니다.</p>'});
+/* ch6 — done */
+info({ch: 6, w: 'walk-05', title: '완료',
+ body: '<p>페르소나 하나를 위한 준비가 끝났습니다.</p><ul><li>InPrivate 창에서 Authenticator와 Passkey 등록</li><li>Passkey는 Apple Passwords(Windows는 Windows Hello)에 저장</li><li>Stay signed out으로 만든 페르소나 전용 Chrome 프로필</li><li>Passkey로 Copilot 로그인과 테넌트 확인</li></ul><p>Windows 차이점과 단계별 체크리스트는 <code>' + GUIDE_FILE + '</code>에 있습니다.</p>'});
+/* ==== CT-LAB:END ==== */
+/* ==== sunyi-click-through-demo v1.0.0 - shared runtime (0.3.0 runtime kept: per-scene FLIP, STEP tooltip, footRoom). Do not edit per lab; a lab only supplies V, S0, render, urlFor, CH, ST, esc. ==== */
+/* ---------- export for tests / boot in browser ---------- */
+if (typeof document === 'undefined') { root.CT = {V, ST, S0, render, CH, urlFor}; return; }
+
+const $ = id => document.getElementById(id);
+const app = $('app'), tipEl = $('tip'), browser = $('browser');
+const KEY = document.documentElement.getAttribute('data-key') || document.documentElement.getAttribute('data-doc') || 'sunyi-click-through-demo';
+let state = S0(), idx = 0, busy = false, solved = false, timers = [], auto = false;
+const isAction = st => ['click','type','send','say'].indexOf(st.t) >= 0;
+/* screen ID = scene number (FLIP-041 = scene 41 = #s41); a scene maps to one guide step or several (w: 'walk-04' | ['walk-03','walk-04']) */
+const flipId = i => 'FLIP-' + String(i + 1).padStart(3, '0');
+const stepsOf = st => Array.isArray(st.w) ? st.w : st.w ? [st.w] : (typeof st.g === 'number' && st.g > 0 ? ['walk-' + String(st.g).padStart(2, '0')] : []);
+const flipList = (st, i) => (st && st.f != null ? [].concat(st.f).map(String) : [flipId(i)]);
+const flipTag = (st, i) => { const ws = stepsOf(st); return '<b class="flip"' + (ws.length ? ' title="가이드 ' + ws.map(w => 'STEP ' + String(w).replace(/^walk-/, '')).join(', ') + '"' : '') + '>(' + flipList(st, i).join(', ') + ')</b>'; };
+function later(fn, ms){ const id = setTimeout(() => { timers = timers.filter(x => x !== id); fn(); }, ms); timers.push(id); }
+function cancelTimers(){ timers.forEach(clearTimeout); timers = []; busy = false; }
+function save(){ try{ localStorage.setItem(KEY, String(idx)); }catch(e){} writeHash(); }
+/* scene + focus state in the address (#s12, #s12-f, #s12-fc): a reload of a downloaded copy resumes here without browser storage.
+   No '=' or '&': the OneDrive viewer reads those as its own parameters and fails to open the file. #s=12 is still read. */
+function hashStr(){ return '#s' + (idx + 1) + (focusOn ? (folded ? '-fc' : '-f') : ''); }
+/* pair deep link (1.0.0): the guide opens this demo at #FLIP-051 -> the first scene that carries that screen ID */
+function sceneFlips(st, i){ if(st && st.f != null) return [].concat(st.f).map(String); return typeof flipId === 'function' ? [flipId(i)] : []; }
+function sceneOfFlip(id){ for(let i = 0; i < ST.length; i++){ if(sceneFlips(ST[i], i).indexOf(id) >= 0) return i; } return -1; }
+function readHash(){
+ const h = location.hash || '', n = /^#s(\d+)(?:-(f)(c)?)?$/.exec(h);
+ const fm = /^#(FLIP-\d{3})$/i.exec(h); if(fm){ const s = sceneOfFlip(fm[1].toUpperCase()); if(s >= 0) return {s: s, hasF: false, f: false, c: false}; }
+ if(n) return {s: Math.max(0, parseInt(n[1], 10) - 1), hasF: true, f: !!n[2], c: !!n[3]};
+ const m = /[#&]s=(\d+)/.exec(h); return {s: m ? Math.max(0, parseInt(m[1], 10) - 1) : null, hasF: /[#&]f=/.test(h), f: /[#&]f=1/.test(h), c: /[#&]c=1/.test(h)};
+}
+function writeHash(){
+ const h = hashStr(); if(location.hash === h) return;
+ try { location.hash = h; } catch(e){}
+}
+function memo(){ const m = {}; app.querySelectorAll('[data-scroll]').forEach(el => { m[el.dataset.scroll] = el.scrollTop; }); return m; }
+function renderApp(){
+ const m = memo();
+ app.innerHTML = render(state);
+ app.querySelectorAll('[data-scroll]').forEach(el => { if(m[el.dataset.scroll] != null) el.scrollTop = m[el.dataset.scroll]; });
+ app.querySelectorAll('[data-stick]').forEach(el => { el.scrollTop = el.scrollHeight; });
+ $('url').textContent = urlFor(state);
+}
+function clearHot(){ app.querySelectorAll('.hs').forEach(e => e.classList.remove('hs','flash')); tipEl.className = 'tip'; }
+function ensureVisible(el){
+ let p = el.parentElement;
+ while(p && p !== app){
+  const cs = getComputedStyle(p);
+  if(/(auto|scroll)/.test(cs.overflowY) && p.scrollHeight > p.clientHeight){
+   const r = el.getBoundingClientRect(), pr = p.getBoundingClientRect();
+   const dt = (r.top - pr.top) / SC, db = (r.bottom - pr.bottom) / SC;
+   if(dt < 10) p.scrollTop -= (10 - dt);
+   else if(db > -10) p.scrollTop += Math.min(db + 10, dt - 10);
+  }
+  if(/(auto|scroll)/.test(cs.overflowX) && p.scrollWidth > p.clientWidth){
+   const r = el.getBoundingClientRect(), pr = p.getBoundingClientRect();
+   const dl = (r.left - pr.left) / SC, dr = (r.right - pr.right) / SC;
+   if(dl < 10) p.scrollLeft -= (10 - dl);
+   else if(dr > -10) p.scrollLeft += (dr + 10);
+  }
+  p = p.parentElement;
+ }
+}
+function target(){ const st = ST[idx]; return st && st.hs ? app.querySelector('[data-hs="' + st.hs + '"]') : null; }
+function positionTip(el, text){
+ tipEl.textContent = text || '';
+ tipEl.className = 'tip';
+ const br = browser.getBoundingClientRect(), r = el.getBoundingClientRect();
+ const bw = br.width / SC, bh = br.height / SC, rl = (r.left - br.left) / SC, rt = (r.top - br.top) / SC, rb = (r.bottom - br.top) / SC;
+ const tw = tipEl.offsetWidth, th = tipEl.offsetHeight;
+ let left = Math.max(8, Math.min(rl, bw - tw - 8));
+ let top = rb + 12, cls = 'below';
+ if(top + th > bh - 6){ top = rt - th - 12; cls = 'above'; }
+ tipEl.style.left = left + 'px'; tipEl.style.top = Math.max(4, top) + 'px';
+ tipEl.classList.add(cls, 'on');
+}
+function placeHotspot(){
+ clearHot();
+ const st = ST[idx]; if(!st || busy || !isAction(st)) return;
+ const t = target(); if(!t) return;
+ t.classList.add('hs'); ensureVisible(t); positionTip(t, st.tip);
+}
+function typeInto(h, text, done){
+ const t = app.querySelector('[data-hs="' + h + '"]');
+ const el = t && (t.classList.contains('val') ? t : t.querySelector('.val'));
+ if(!el){ done(); return; }
+ ensureVisible(t);
+ const n = text.length, step = Math.max(1, Math.ceil(n / 55)); let i = 0;
+ const sc = t.matches('[data-scroll]') ? t : (t.closest('[data-scroll]') || t);
+ const tick = () => { i = Math.min(n, i + step); el.textContent = text.slice(0, i); sc.scrollTop = sc.scrollHeight; if(i < n) later(tick, 16); else later(done, 220); };
+ tick();
+}
+function typeChain(list, done){ if(!list.length){ done(); return; } typeInto(list[0][0], list[0][1], () => typeChain(list.slice(1), done)); }
+function perform(){
+ const st = ST[idx]; if(!st || busy || !isAction(st)) return;
+ busy = true; clearHot(); $('btnNext').disabled = true; $('pNext').disabled = true;
+ if(st.pre){ st.pre(state); renderApp(); }
+ const run = () => {
+  if(st.apply) st.apply(state); renderApp();
+  if(st.after) later(() => { st.after(state); renderApp(); finish(); }, st.delay || 900); else finish();
+ };
+ if(st.t === 'type') typeChain(st.multi || [[st.hs, st.text]], run); else run();
+}
+function finish(){ busy = false; advance(); }
+/* 퀴즈 끄기: quiz scenes are skipped by N/ P/ auto/ links; the choice is kept per lab in localStorage[KEY + ':noquiz'] */
+let noQuiz = false; try { noQuiz = localStorage.getItem(KEY + ':noquiz') === '1'; } catch(e) {}
+const skipQ = i => noQuiz && ST[i] && ST[i].t === 'quiz';
+function fwdIdx(i){ let j = i; while(skipQ(j) && j < ST.length - 1) j++; if(skipQ(j)){ j = i; while(skipQ(j) && j > 0) j--; } return j; }
+function backIdx(i){ let j = i; while(skipQ(j) && j > 0) j--; return skipQ(j) ? fwdIdx(j) : j; }
+function advance(){ if(idx < ST.length - 1){ const j = fwdIdx(idx + 1); if(j > idx){ let sk = false; for(let k = idx + 1; k < j; k++){ const s = ST[k]; if(s.pre) s.pre(state); if(s.apply) s.apply(state); if(s.after) s.after(state); sk = true; } idx = j; if(sk) renderApp(); } } solved = false; save(); renderGuide(); placeHotspot(); scheduleAuto(); }
+function goTo(i, back){
+ cancelTimers(); i = Math.max(0, Math.min(i, ST.length - 1)); i = back ? backIdx(i) : fwdIdx(i);
+ state = S0();
+ for(let j = 0; j < i; j++){ const st = ST[j]; if(st.pre) st.pre(state); if(st.apply) st.apply(state); if(st.after) st.after(state); }
+ idx = i; solved = false; renderApp(); renderGuide(); placeHotspot(); save(); scheduleAuto();
+}
+function next(){
+ const st = ST[idx]; if(!st || busy) return;
+ if(isAction(st)) { perform(); return; }
+ if(st.t === 'quiz' && !solved) { $('card').classList.remove('shake'); void $('card').offsetWidth; $('card').classList.add('shake'); return; }
+ if(idx < ST.length - 1) advance();
+}
+function hint(){ const t = target(); if(!t) return; ensureVisible(t); t.classList.remove('flash'); void t.offsetWidth; t.classList.add('hs','flash'); positionTip(t, ST[idx].tip); }
+function miss(){ const c = $('card'); c.classList.remove('shake'); void c.offsetWidth; c.classList.add('shake'); hint(); }
+function choose(i){
+ const st = ST[idx]; if(!st || st.t !== 'quiz' || solved) return;
+ const btns = $('stepQuiz').querySelectorAll('button');
+ const msg = $('stepQuiz').querySelector('.qmsg');
+ if(i === st.ok){ solved = true; btns[i].classList.add('ok'); msg.className = 'qmsg ok'; msg.innerHTML = '맞습니다. ' + st.why; $('btnNext').disabled = false; scheduleAuto(); }
+ else { btns[i].classList.add('no'); msg.className = 'qmsg'; msg.textContent = '다시 골라 보세요.'; }
+}
+function scheduleAuto(){
+ if(!auto) return;
+ const st = ST[idx]; if(!st) return;
+ const wait = st.t === 'info' ? 2600 : st.t === 'quiz' ? (solved ? 2200 : 1500) : 1300;
+ later(() => {
+  if(!auto || busy) return;
+  const s2 = ST[idx]; if(s2 !== st) return;
+  if(st.t === 'quiz'){ if(!solved) choose(st.ok); else next(); }
+  else if(st.t === 'info'){ if(idx < ST.length - 1) next(); else { auto = false; $('autoPlay').checked = false; } }
+  else perform();
+ }, wait);
+}
+function chFirst(c){ for(let i = 0; i < ST.length; i++) if(ST[i].ch === c) return i; return 0; }
+function renderGuide(){
+ const st = ST[idx], total = ST.length;
+ $('pDone').textContent = idx; $('pAll').textContent = total;
+ const pct = Math.round(idx * 100 / (total - 1)); $('pPct').textContent = pct + '%'; $('pBar').style.width = pct + '%';
+ const counts = CH.map((_, c) => { let n = 0, d = 0; ST.forEach((x, i) => { if(x.ch === c){ n++; if(i < idx) d++; } }); return [d, n]; });
+ $('chapters').innerHTML = '<div class="lbl">Chapter</div>' + CH.map((t, c) => '<button type="button" data-ch="' + c + '" class="' + (st.ch === c ? 'on' : '') + (counts[c][0] === counts[c][1] && st.ch !== c && counts[c][1] ? ' done' : '') + '"><span class="n">' + c + '</span>' + t + '<span class="c">' + counts[c][0] + '/ ' + counts[c][1] + '</span></button>').join('');
+ const card = $('card'); card.className = 'card' + (st.t === 'info' ? ' info' : st.t === 'quiz' ? ' quiz' : '');
+ const inCh = ST.filter((x, i) => x.ch === st.ch && i <= idx).length, chN = counts[st.ch][1];
+ $('stepK').innerHTML = '<span>STEP ' + (idx + 1) + ' / ' + total + ' ' + flipTag(st, idx) + '</span><span>' + CH[st.ch] + ' * ' + inCh + '/ ' + chN + '</span>';
+ $('stepTitle').textContent = st.title;
+ $('stepBody').innerHTML = st.t === 'quiz' ? '<p>' + st.q + '</p>' : st.body;
+ let val = '';
+ const vals = st.values || (st.text && (st.t === 'type' || st.t === 'say') ? [[st.vlabel || '입력 값', st.text]] : null);
+ if(vals) val = vals.map(v => '<div class="val-box"><div class="bar"><span>' + esc(v[0]) + '</span><button type="button" data-copy>복사</button></div><pre>' + esc(v[1]) + '</pre></div>').join('');
+ $('stepVal').innerHTML = val;
+ $('stepNote').innerHTML = st.note ? '<div class="cnote' + (st.note.warn ? ' warn' : '') + '"><span class="lb">' + st.note.lb + '</span>' + st.note.html + '</div>' : '';
+ $('stepQuiz').innerHTML = st.t === 'quiz' ? '<div class="quiz-opts">' + st.opts.map((o, i) => '<button type="button" data-opt="' + i + '">' + esc(o) + '</button>').join('') + '</div><div class="qmsg"></div>' : '';
+ const nb = $('btnNext');
+ nb.textContent = '다음 (N)';
+ nb.disabled = busy || (st.t === 'quiz' && !solved) || (st.t === 'info' && idx === total - 1);
+ $('btnPrev').disabled = idx === 0;
+ $('btnHint').disabled = !isAction(st);
+ $('fpTxt').textContent = CH[st.ch] + ' * ' + pct + '%'; $('fpBar').style.width = pct + '%';
+ $('fpTitle').innerHTML = 'STEP ' + (idx + 1) + ' / ' + total + ' ' + flipTag(st, idx) + ' * ' + esc(st.title);
+ const pn = $('pNext'); pn.innerHTML = '다음 <kbd>N</kbd>'; pn.disabled = nb.disabled;
+ $('pHint').disabled = !isAction(st);
+ if(focusOn && folded && st.t === 'quiz' && !solved){ folded = false; refold = true; refit(); writeHash(); }
+ else if(refold && st.t !== 'quiz'){ refold = false; if(focusOn){ folded = true; refit(); writeHash(); } }
+}
+/* ---------- focus mode: header hidden, demo screen fitted to the window, instructions in a rail that folds away ---------- */
+let focusOn = false, folded = false, refold = false, SC = 1;
+const FIT = {minW: 1060, maxW: 1500, minH: 560, maxH: 760, maxS: 1.8, pad: 8};
+const stageEl = document.querySelector('.stage'), bbarEl = browser.querySelector('.bbar');
+function fit(){
+ document.body.classList.toggle('focus', focusOn);
+ document.body.classList.toggle('fcollapsed', focusOn && folded);
+ if(!focusOn){ browser.style.width = ''; browser.style.height = ''; browser.style.transform = ''; app.style.height = ''; SC = 1;
+  const b = browser.getBoundingClientRect(); $('btnFocus').classList.toggle('hot', stageEl.scrollWidth > stageEl.clientWidth + 2 || b.top + scrollY + b.height > innerHeight); return; }
+ const aw = stageEl.clientWidth - 2 * FIT.pad, ah = stageEl.clientHeight - 2 * FIT.pad;
+ const need = Math.max(aw / FIT.maxW, ah / FIT.maxH), room = Math.min(aw / FIT.minW, ah / FIT.minH);
+ let s = (need <= 1 && room >= 1) ? 1 : need > 1 ? Math.min(need, room, FIT.maxS) : room;
+ s = Math.max(.5, Math.round(s * 1000) / 1000); SC = s;
+ browser.style.width = Math.floor(aw / s) + 'px'; browser.style.height = Math.floor(ah / s) + 'px';
+ browser.style.transform = s === 1 ? '' : 'scale(' + s + ')';
+ app.style.height = (browser.clientHeight - bbarEl.offsetHeight) + 'px';
+}
+function refit(){ fit(); const t = target(); if(t && t.classList.contains('hs')){ ensureVisible(t); positionTip(t, ST[idx].tip); } }
+function setFocus(on){ focusOn = !!on; if(!focusOn){ folded = false; refold = false; } refit(); writeHash(); }
+function setFold(on){ folded = !!on && focusOn; refold = false; refit(); writeHash(); }
+$('btnFocus').addEventListener('click', () => setFocus(true));
+$('btnFocusOff').addEventListener('click', () => setFocus(false));
+$('btnFold').addEventListener('click', () => setFold(true));
+$('pOpen').addEventListener('click', () => setFold(false));
+$('pHint').addEventListener('click', hint);
+$('pNext').addEventListener('click', next);
+/* events */
+app.addEventListener('click', e => {
+ const st = ST[idx]; if(!st || busy) return;
+ if(!isAction(st)){ const c = $('card'); c.classList.remove('shake'); void c.offsetWidth; c.classList.add('shake'); return; }
+ const t = e.target.closest('[data-hs]');
+ if(t && t.dataset.hs === st.hs){ e.preventDefault(); perform(); } else miss();
+});
+$('chapters').addEventListener('click', e => { const b = e.target.closest('button[data-ch]'); if(b) goTo(chFirst(+b.dataset.ch)); });
+$('stepQuiz').addEventListener('click', e => { const b = e.target.closest('button[data-opt]'); if(b) choose(+b.dataset.opt); });
+$('stepVal').addEventListener('click', async e => {
+ const b = e.target.closest('button[data-copy]'); if(!b) return;
+ const pre = b.closest('.val-box').querySelector('pre'), orig = b.textContent;
+ try { if(!navigator.clipboard || !isSecureContext) throw new Error('x'); await navigator.clipboard.writeText(pre.textContent); b.textContent = '복사됨'; }
+ catch(err){ const r = document.createRange(); r.selectNodeContents(pre); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); b.textContent = 'Ctrl+C'; }
+ setTimeout(() => { b.textContent = orig; }, 1600);
+});
+$('btnNext').addEventListener('click', next);
+$('btnPrev').addEventListener('click', () => goTo(idx - 1, true));
+/* pair deep link (1.0.0): every guide link (rail + folded bar) opens the guide at the current screen, #FLIP-051 -> that figure,
+   else its step; one named tab per pair is reused, so the next click moves the same guide tab */
+document.querySelectorAll('a.glink').forEach(a => {
+ const base = (a.getAttribute('href') || '').split('#')[0]; if(!base) return;
+ a.setAttribute('target', 'sunyi-pair:' + base); a.removeAttribute('rel');
+ const upd = () => { const st = ST[idx]; if(!st) return; const ids = sceneFlips(st, idx);
+  const w = Array.isArray(st.w) ? st.w[0] : st.w || (typeof st.g === 'number' && st.g > 0 ? 'walk-' + String(st.g).padStart(2, '0') : '');
+  const frag = ids[0] || w; a.setAttribute('href', base + (frag ? '#' + frag : '')); };
+ ['mouseenter', 'focus', 'click'].forEach(ev => a.addEventListener(ev, upd));
+});
+$('noQuiz').checked = noQuiz;
+$('noQuiz').addEventListener('change', e => { noQuiz = e.target.checked; try { localStorage.setItem(KEY + ':noquiz', noQuiz ? '1' : '0'); } catch(err) {} e.target.blur(); if(skipQ(idx)) goTo(idx); else renderGuide(); });
+$('btnHint').addEventListener('click', hint);
+$('btnReset').addEventListener('click', () => { auto = false; $('autoPlay').checked = false; goTo(0); });
+$('autoPlay').addEventListener('change', e => { auto = e.target.checked; if(auto) scheduleAuto(); });
+addEventListener('keydown', e => {
+ if(e.metaKey || e.ctrlKey || e.altKey || /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName)) return;
+ if(e.key === 'h' || e.key === 'H') hint();
+ else if(e.key === 'n' || e.key === 'N') next();
+ else if((e.key === 'p' || e.key === 'P') && idx > 0) goTo(idx - 1, true);
+ else if(e.key === 'f' || e.key === 'F') setFocus(!focusOn);
+ else if((e.key === 'c' || e.key === 'C') && focusOn) setFold(!folded);
+ else if(e.key === 'Escape' && focusOn) setFocus(false);
+});
+addEventListener('resize', refit);
+/* normal layout: measure the footer so the sticky rail (guide file on top) stays on screen at the page end; the observer also
+   fires when the footer comes back after focus mode or wraps to two lines */
+function footRoom(){
+ if(document.body.classList.contains('focus')) return;
+ const f = document.querySelector('.foot'), sh = document.querySelector('.ct-shell'); if(!f || !sh) return;
+ const pb = parseFloat(getComputedStyle(sh).paddingBottom) || 0;
+ document.documentElement.style.setProperty('--foot-room', Math.max(0, Math.ceil(f.offsetHeight + pb - 12 + 2)) + 'px');
+}
+if(typeof ResizeObserver !== 'undefined' && document.querySelector('.foot')) new ResizeObserver(footRoom).observe(document.querySelector('.foot'));
+addEventListener('resize', footRoom);
+addEventListener('hashchange', () => {
+ const q = readHash();
+ if(q.hasF && (q.f !== focusOn || (q.f && q.c !== folded))){ focusOn = q.f; folded = q.f && q.c; refit(); }
+ if(q.s != null && q.s !== idx){ auto = false; $('autoPlay').checked = false; goTo(q.s); }
+});
+let saved = 0; try { saved = parseInt(localStorage.getItem(KEY) || '0', 10) || 0; } catch(e) {}
+const q0 = readHash(); if(q0.s != null) saved = q0.s;
+focusOn = q0.f; folded = q0.f && q0.c; fit(); footRoom();
+goTo(saved);
+})(typeof globalThis !== 'undefined' ? globalThis : this);
+</script>
+</body>
+</html>
