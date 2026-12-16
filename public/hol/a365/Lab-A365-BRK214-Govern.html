@@ -538,9 +538,11 @@ span.vr.flash{background:var(--flip-bg);color:var(--flip-fg);transition:none;}
         <div class="tblwrap">
           <table class="files">
             <tr><th>파일</th><th>내용</th></tr>
+            <tr><td><a href="Lab-A365-BRK214-Govern-prep.html" target="_blank" rel="noopener"><code>Lab-A365-BRK214-Govern-prep.html</code></a></td><td>데모 준비 가이드. 검토 대기 게시 요청/ 소유자 없는 에이전트/ 삭제용 에이전트/ 차단할 MCP 서버를 만들고 리허설까지 마쳐 STEP 01의 시작 상태를 만듭니다</td></tr>
             <tr><td><code>Lab-A365-BRK214-Govern-ClickThrough.html</code></td><td>클릭 쓰루 데모. 장면마다 화면 ID (FLIP-000)가 있어 이 가이드의 단계 제목과 짝을 이룹니다</td></tr>
           </table>
         </div>
+        <div class="note"><div class="label">데모 준비</div><p>이 데모는 검토 대기 중인 Staffing Agent/ 소유자 없는 Customer feedback analyzer/ 지워도 되는 Payment fraud reviewer/ 차단할 MCP 서버 Slack이 이미 있는 테넌트에서 시작합니다. 빈 시험 테넌트에서 그 상태를 만드는 방법은 데모 준비 가이드 <a href="Lab-A365-BRK214-Govern-prep.html" target="_blank" rel="noopener">Lab-A365-BRK214-Govern-prep.html</a>에 단계별로 있습니다.</p></div>
         <div class="note">
           <div class="label">출처</div>
           <p>Microsoft 데모 카탈로그 'BRK214 - Manage and Secure AI Agents - Govern continuously' (Ignite 2026 세션 BRK214 "Manage and secure your AI agents at enterprise scale with Agent 365", 2026-11-18, 사내 클릭스루 데모)의 흐름을 따랐습니다. 원본 화면은 쓰지 않았고 그림은 클릭 쓰루 데모에서 새로 그린 시뮬레이션 화면입니다. 사람/ 에이전트 목록/ 숫자는 예시 값입니다. 공개 녹화: <a href="https://www.youtube.com/watch?v=UGpSZV6McVU">Manage and Secure your AI Agents at Enterprise Scale with Agent 365 | BRK214</a></p>
@@ -603,6 +605,7 @@ span.vr.flash{background:var(--flip-bg);color:var(--flip-fg);transition:none;}
     <section class="guide-section" id="sec5" data-title="사전 준비">
       <h2><button type="button" class="sec-toggle" aria-expanded="true" aria-controls="sec5-body"><span class="num">5</span><span class="t">사전 준비</span><span class="chev" aria-hidden="true"></span></button></h2>
       <div class="sec-body" id="sec5-body">
+        <p>네 실습 대상을 만드는 방법과 리허설은 <a href="Lab-A365-BRK214-Govern-prep.html" target="_blank" rel="noopener">데모 준비 가이드</a>에 있습니다.</p>
         <p>아래 묶음을 위에서부터 확인합니다. 실습 테넌트 contoso.onmicrosoft.com은 예시이며 내 테넌트에서는 영향을 확인한 테스트 대상만 씁니다.</p>
         <ul class="acts">
           <li class="act">
@@ -620,7 +623,7 @@ span.vr.flash{background:var(--flip-bg);color:var(--flip-fg);transition:none;}
             </ul>
           </li>
           <li class="act">
-            <label><input type="checkbox" data-key="prep-03"><span class="h">실습 대상 준비 (준비 방법은 이 세트에서 다루지 않음)</span></label>
+            <label><input type="checkbox" data-key="prep-03"><span class="h">실습 대상 준비 (준비 방법은 데모 준비 가이드에 있음)</span></label>
             <ul class="items">
               <li>검토 대기 중인 게시 요청 1개 (예시 Staffing Agent)</li>
               <li>소유자 없는 Agent Builder 에이전트 1개 (예시 Customer feedback analyzer)</li>
@@ -629,6 +632,7 @@ span.vr.flash{background:var(--flip-bg);color:var(--flip-fg);transition:none;}
               <li>원본 데모는 이 대상이 이미 있는 상태에서 시작합니다. 에이전트를 만들고 게시 요청을 올리는 방법은 원본에 없습니다. [확인 필요]</li>
             </ul>
           </li>
+          <li class="act"><label><input type="checkbox" data-key="prep-05"><span class="h">Requests/ Registry/ Tools에 네 실습 대상이 있는지 본다. 없으면 <a href="Lab-A365-BRK214-Govern-prep.html#walk-01" target="_blank" rel="noopener">데모 준비 가이드 STEP 01</a>로.</span></label></li>
           <li class="act"><label><input type="checkbox" data-key="prep-04"><span class="h">Agents 메뉴에 Action center (Preview)가 보이는지 확인합니다. 보이지 않으면 <a href="#walk-11">STEP 11</a>은 클릭 쓰루 데모로 따라갑니다.</span></label></li>
         </ul>
       </div>
@@ -1011,7 +1015,7 @@ span.vr.flash{background:var(--flip-bg);color:var(--flip-fg);transition:none;}
       <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="1" y="1" width="22" height="22" rx="6" fill="currentColor" opacity=".55"/><path d="M8 17.5v-11h4.6a2.9 2.9 0 0 1 1 5.6 3 3 0 0 1-.6 5.4H8z" fill="var(--doc-bg)"/></svg>
       <span>KR ATS</span><span class="sep">/</span><span>Agent 365</span><span class="sep">/</span><span>Agent 365 에이전트 지속 거버넌스</span>
     </div>
-    <div class="ver">sunyi-lab-guide v1.0.0 (2026-12-16)</div>
+    <div class="ver">sunyi-lab-guide v1.0.0 (2026-12-17)</div>
 
   </main>
 </div>

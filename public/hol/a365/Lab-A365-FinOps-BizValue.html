@@ -533,9 +533,11 @@ span.vr.flash{background:var(--flip-bg);color:var(--flip-fg);transition:none;}
         <div class="tblwrap">
           <table class="files">
             <tr><th>파일</th><th>내용</th></tr>
+            <tr><td><a href="Lab-A365-FinOps-BizValue-prep.html" target="_blank" rel="noopener"><code>Lab-A365-FinOps-BizValue-prep.html</code></a></td><td>데모 준비 가이드. usage-based billing과 Azure 구독 청구/ SG-Finance-All/ 비교용 정책/ 모델 템플릿/ 크레딧 사용 기록/ 리허설까지 STEP 01의 시작 상태를 만듭니다</td></tr>
             <tr><td><code>Lab-A365-FinOps-BizValue-ClickThrough.html</code></td><td>클릭 쓰루 데모. 장면마다 화면 ID (Identifier) FLIP-000이 있어 이 가이드의 단계 제목과 짝을 이룹니다</td></tr>
           </table>
         </div>
+        <div class="note"><div class="label">데모 준비</div><p>이 데모는 usage-based billing과 지출 정책이 켜져 있고 크레딧 사용 기록이 쌓인 테넌트에서 시작합니다. 빈 시험 테넌트에서 그 상태를 만드는 방법은 데모 준비 가이드 <a href="Lab-A365-FinOps-BizValue-prep.html" target="_blank" rel="noopener">Lab-A365-FinOps-BizValue-prep.html</a>에 단계별로 있습니다.</p></div>
         <div class="note">
           <div class="label">출처</div>
           <p>Microsoft 데모 카탈로그 'Agent 365 Business Value: FinOps for End User, IT, Business Leaders' (2026-12 갱신, 사내 클릭스루 데모)의 흐름을 따랐습니다. 화면은 HTML (HyperText Markup Language)로 다시 그렸고 사람/ 회사/ 구독 이름과 일부 수치는 예시입니다. 내레이션 보충: <a href="https://www.youtube.com/watch?v=0DxxIEeKPUc">BRK263 Master AI spend management with Agent 365</a>, <a href="https://www.youtube.com/watch?v=53stVRSReis">Microsoft Mechanics: Manage AI Cost + ROI with Copilot and Agent 365</a></p>
@@ -593,6 +595,7 @@ span.vr.flash{background:var(--flip-bg);color:var(--flip-fg);transition:none;}
       <h2><button type="button" class="sec-toggle" aria-expanded="true" aria-controls="sec5-body"><span class="num">5</span><span class="t">사전 준비</span><span class="chev" aria-hidden="true"></span></button></h2>
       <div class="sec-body" id="sec5-body">
         <p>클릭 쓰루만으로 연습하면 테넌트가 없어도 됩니다. 실제 테넌트에서 시연하려면 아래 묶음을 위에서부터 준비합니다.</p>
+        <p>아래 묶음과 이 세트가 다루지 않는 준비 항목을 만드는 방법은 <a href="Lab-A365-FinOps-BizValue-prep.html" target="_blank" rel="noopener">데모 준비 가이드</a>에 단계별로 있습니다.</p>
         <ul class="acts">
           <li class="act">
             <label><input type="checkbox" data-key="prep-01"><span class="h"><a href="https://admin.microsoft.com">Microsoft 365 admin center</a> 관리자 역할</span></label>
@@ -632,6 +635,7 @@ span.vr.flash{background:var(--flip-bg);color:var(--flip-fg);transition:none;}
             </ul>
           </li>
           <li class="act"><label><input type="checkbox" data-key="prep-06"><span class="h">클릭 쓰루 데모를 같은 폴더에 두고 열어 봅니다. 아니면 <a href="#walk-01">STEP 01</a>로.</span></label></li>
+          <li class="act"><label><input type="checkbox" data-key="prep-07"><span class="h">Configuration 탭에 기본 지출 정책과 AR Cowork pilot이 있고 Consumption 탭에 Mina Park의 사용 크레딧이 보이는지 본다. 없으면 <a href="Lab-A365-FinOps-BizValue-prep.html#walk-01" target="_blank" rel="noopener">데모 준비 가이드 STEP 01</a>로.</span></label></li>
         </ul>
         <div class="note">
           <div class="label">이 세트가 다루지 않는 준비</div>
@@ -940,7 +944,7 @@ span.vr.flash{background:var(--flip-bg);color:var(--flip-fg);transition:none;}
       <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="1" y="1" width="22" height="22" rx="6" fill="currentColor" opacity=".55"/><path d="M8 17.5v-11h4.6a2.9 2.9 0 0 1 1 5.6 3 3 0 0 1-.6 5.4H8z" fill="var(--doc-bg)"/></svg>
       <span>KR ATS</span><span class="sep">/</span><span>Agent 365 FinOps</span><span class="sep">/</span><span>Agent 365 FinOps 비즈니스 가치 랩</span>
     </div>
-    <div class="ver">sunyi-lab-guide v1.0.0 (2026-12-16)</div>
+    <div class="ver">sunyi-lab-guide v1.0.0 (2026-12-17)</div>
 
   </main>
 </div>

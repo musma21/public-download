@@ -1,0 +1,1201 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="dark" data-doc="lab-a365-brk214-govern-prep@1.0">
+<!-- sunyi-lab-guide scaffold.
+     data-doc = "<document slug>@<document version>" — the localStorage namespace for the checkboxes.
+     Bump the version when the action list changes shape; every reader's checks reset with it.
+     Palette, typography tokens, theme toggle and print tokens derive from sunyi-single-html v1.2.0
+     (references/doc-scaffold.html). Do not add colours, fonts or a second palette here. -->
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Agent 365 에이전트 지속 거버넌스 - 데모 준비</title>
+<style>
+/* ===========================================================
+   1. THEME TOKENS — DARK (default) + BRIGHT
+      Copied from sunyi-single-html v1.2.0 — the palette derives from it; keep in sync, never fork.
+   =========================================================== */
+:root{
+  --page-bg:#05070A;
+  --doc-bg:#0E1116;
+  --panel:#161C25;
+  --line:#242C39;
+  --line-soft:#1C232E;
+
+  --fg:#F1ECE3;
+  --fg-2:#C6CDD8;
+  --mut:#8B95A6;
+  --dim:#5F6879;
+
+  --A:#F2B138;
+  --B:#7BD3E8;
+  --C:#4C8DF0;
+  --D:#46C08D;
+
+  --wash-1:rgba(76,169,240,.13);
+  --wash-2:rgba(169,139,240,.09);
+  --dots:rgba(255,255,255,.05);
+  --mark:rgba(76,169,240,.32);
+  --shadow:0 18px 48px rgba(0,0,0,.45);
+
+  /* MANDATORY FONT — Microsoft GothicNeo everywhere */
+  --ko:'Microsoft GothicNeo','MS Gothic Neo','Apple SD Gothic Neo','Malgun Gothic',sans-serif;
+  --la:'Microsoft GothicNeo','MS Gothic Neo','Apple SD Gothic Neo','Segoe UI',sans-serif;
+  --mo:'Microsoft GothicNeo','MS Gothic Neo','Apple SD Gothic Neo','Segoe UI',sans-serif;
+  --ease:cubic-bezier(.2,.7,.2,1);
+}
+html[data-theme="light"]{
+  --page-bg:#E7E4DD;
+  --doc-bg:#FBFAF7;
+  --panel:#FFFFFF;
+  --line:#D8D3C9;
+  --line-soft:#E6E2D9;
+
+  --fg:#14181F;
+  --fg-2:#39414E;
+  --mut:#6B7484;
+  --dim:#98A0AE;
+
+  --A:#B77B05;
+  --B:#1E7F9B;
+  --C:#1D5FCB;
+  --D:#1C8A5D;
+
+  --wash-1:rgba(29,95,203,.09);
+  --wash-2:rgba(91,69,196,.07);
+  --dots:rgba(0,0,0,.05);
+  --mark:rgba(29,95,203,.20);
+  --shadow:0 18px 48px rgba(0,0,0,.14);
+}
+/* Screen-ID highlighter (FLIP-000) + replaced-value flash: one fluorescent pair, readable on dark and light.
+   Not part of the sunyi-single-html palette; per Andrew (2026-12-16). Same values in sunyi-click-through-demo. */
+:root{--flip-fg:#DFFF4F;--flip-bg:rgba(223,255,79,.12);--flip-line:rgba(223,255,79,.45);}
+html[data-theme="light"]{--flip-fg:#2A3600;--flip-bg:#E9FF45;--flip-line:#86B800;}
+@media print{html,html[data-theme="dark"],html[data-theme="light"]{--flip-fg:#2A3600;--flip-bg:#EEFF6A;}}
+
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+html,body{background:var(--page-bg);}
+body{
+  min-height:100%;
+  font-family:var(--ko);
+  color:var(--fg-2);
+  -webkit-font-smoothing:antialiased;
+  background:
+    radial-gradient(1100px 600px at 14% 2%,var(--wash-1),transparent 62%),
+    radial-gradient(820px 480px at 94% 96%,var(--wash-2),transparent 60%),
+    radial-gradient(circle,var(--dots) 1px,transparent 1px) 0 0/34px 34px,
+    var(--page-bg);
+  background-attachment:fixed;
+  transition:background-color .35s var(--ease),color .35s var(--ease);
+}
+img,svg{max-width:100%;}
+a{color:var(--C);text-decoration:none;border-bottom:1px solid var(--line);}
+a:hover{border-bottom-color:var(--C);}
+button{font:inherit;cursor:pointer;}
+:focus-visible{outline:2px solid var(--C);outline-offset:2px;}
+
+/* ===========================================================
+   2. SHELL — left sticky nav + right content
+   =========================================================== */
+.shell{display:flex;max-width:1560px;margin:0 auto;}
+nav.toc{width:288px;flex:none;align-self:flex-start;position:sticky;top:0;height:100vh;overflow-y:auto;
+  padding:28px 16px 60px;border-right:1px solid var(--line);
+  background:color-mix(in srgb,var(--doc-bg) 88%,transparent);}
+.toc-brand{font-family:var(--mo);font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--mut);}
+.toc-title{font-family:var(--ko);font-weight:700;font-size:15px;line-height:1.45;color:var(--fg);
+  letter-spacing:-.02em;margin:6px 0 18px;}
+nav.toc a.toc-ct{display:block;margin:-10px 0 18px;padding:0;font-family:var(--ko);font-size:12.5px;font-weight:700;line-height:1.5;letter-spacing:0;color:var(--flip-fg);text-decoration:none;border-bottom:none;overflow-wrap:anywhere;}
+nav.toc a.toc-ct:hover{background:none;color:var(--flip-fg);text-decoration:underline;text-underline-offset:3px;}
+nav.toc a.toc-ct:focus-visible{outline:2px solid var(--flip-fg);outline-offset:2px;border-radius:3px;}
+.toc a{display:flex;align-items:baseline;gap:8px;padding:7px 10px;border-radius:4px;border-bottom:none;
+  color:var(--fg-2);font-family:var(--ko);font-size:14px;line-height:1.45;font-weight:500;}
+.toc a:hover{background:var(--panel);color:var(--fg);}
+.toc a.active{background:var(--panel);color:var(--C);font-weight:700;box-shadow:inset 3px 0 0 var(--C);}
+.toc a .n{flex:none;min-width:22px;font-family:var(--mo);font-weight:800;font-size:11.5px;color:var(--C);opacity:.85;}
+.toc a.done::after{content:"✓";margin-left:auto;font-family:var(--mo);font-size:11px;color:var(--D);}
+.toc .grp{font-family:var(--mo);font-size:10.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--dim);
+  margin:18px 10px 6px;}
+/* top-level entry with sub-entries: the link navigates, the chevron (or the summary padding) toggles */
+details.nav-group>summary{display:flex;align-items:center;list-style:none;cursor:pointer;border-radius:4px;}
+details.nav-group>summary::-webkit-details-marker{display:none;}
+details.nav-group>summary>a{flex:1;}
+details.nav-group .chev{flex:none;width:28px;height:28px;display:inline-flex;align-items:center;
+  justify-content:center;color:var(--mut);border-radius:4px;}
+details.nav-group .chev:hover{color:var(--fg);background:var(--panel);}
+details.nav-group .chev::before{content:"";width:7px;height:7px;border-right:1.5px solid currentColor;
+  border-bottom:1.5px solid currentColor;transform:rotate(-45deg) translate(-1px,1px);transition:transform .2s var(--ease);}
+details.nav-group[open] .chev::before{transform:rotate(45deg) translate(-1px,-2px);}
+details.nav-group .nav-sub{margin:2px 0 6px 14px;padding-left:10px;border-left:1px solid var(--line-soft);}
+details.nav-group .nav-sub a{font-size:13.5px;font-weight:400;padding:5px 10px;}
+/* mobile: off-canvas nav + bottom-right button */
+.toc-btn{display:none;position:fixed;right:18px;bottom:18px;z-index:1002;padding:11px 16px;border-radius:999px;
+  border:1px solid var(--line);background:var(--C);color:var(--doc-bg);font-family:var(--mo);font-weight:700;
+  font-size:13px;letter-spacing:.06em;box-shadow:var(--shadow);}
+
+main.content{flex:1;min-width:0;max-width:1120px;padding:40px 52px 120px;}
+
+/* 2c. NAV PROGRESS CARD — quiet panel card under the TOC title; same grammar as .cell / h2 .num / .spine */
+.toc-progress{margin:0 0 20px;padding:12px 16px 14px;background:var(--panel);border:1px solid var(--line);border-radius:4px;}
+.toc-progress .tp-top{display:flex;align-items:center;justify-content:space-between;gap:10px;}
+.toc-progress .tp-pct{font-family:var(--la);font-weight:800;font-size:11.5px;letter-spacing:.02em;color:var(--C);
+  border:1.5px solid var(--C);border-radius:999px;padding:2px 9px;line-height:1.4;}
+.toc-progress .tp-num{display:flex;align-items:baseline;gap:4px;line-height:1.4;font-family:var(--la);font-size:11.5px;letter-spacing:.02em;}
+.toc-progress .tp-num b{font-weight:800;color:var(--fg);}
+.toc-progress .tp-num span{font-weight:300;color:var(--mut);}
+.toc-progress .tp-bar{height:4px;margin-top:12px;border-radius:2px;background:var(--line-soft);overflow:hidden;}
+.toc-progress .tp-bar i{display:block;height:100%;width:0;border-radius:2px;
+  background:linear-gradient(90deg,var(--C),var(--B));transition:width .4s var(--ease);}
+.toc-progress .tp-seg{display:grid;grid-auto-flow:column;gap:3px;margin-top:6px;}
+.toc-progress .tp-seg i{display:block;height:3px;border-radius:2px;background:var(--line-soft);overflow:hidden;}
+.toc-progress .tp-seg i b{display:block;height:100%;width:0;background:var(--C);opacity:.75;transition:width .4s var(--ease);}
+.toc-progress .tp-seg i.full b{background:var(--D);opacity:1;}
+.toc-progress.complete .tp-pct{color:var(--D);border-color:var(--D);}
+.toc-progress.complete .tp-bar i{background:var(--D);}
+.toc-progress.complete .tp-pct::after{content:" ✓";}
+@media print{.toc-progress{display:none;}}
+
+/* ===========================================================
+   3. HERO — editorial header (chrome / kicker / h1 / chips / spine — no lede)
+   =========================================================== */
+.chrome{display:flex;justify-content:space-between;align-items:center;gap:24px;
+  padding-bottom:16px;border-bottom:1px solid var(--line);}
+.chrome b{font-family:var(--mo);font-weight:700;font-size:13px;letter-spacing:.16em;
+  text-transform:uppercase;color:var(--fg);}
+.chrome i{font-style:normal;font-family:var(--mo);font-size:12px;letter-spacing:.16em;
+  text-transform:uppercase;color:var(--mut);text-align:right;}
+.kick{display:flex;align-items:center;gap:12px;font-family:var(--mo);font-size:12px;
+  letter-spacing:.2em;text-transform:uppercase;color:var(--mut);margin-top:40px;}
+.kick s{width:36px;height:3px;background:var(--B);display:inline-block;text-decoration:none;}
+h1{font-family:var(--ko);font-weight:700;font-size:38px;line-height:1.18;letter-spacing:-.03em;color:var(--fg);margin-top:16px;}
+h1 u{text-decoration:none;background:linear-gradient(transparent 74%,var(--mark) 74%);}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px;}
+.chip{font-family:var(--mo);font-size:12px;letter-spacing:.04em;padding:4px 12px;border-radius:999px;
+  border:1px solid var(--line);background:var(--panel);color:var(--mut);}
+.chip.acc{border-color:var(--C);color:var(--C);}
+.spine{height:5px;border-radius:3px;margin-top:26px;background:var(--C);width:180px;}
+
+/* ===========================================================
+   4. TOOLS ROW — search / expand all / collapse all / reset checks / print / progress
+   =========================================================== */
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:30px;padding:12px 14px;
+  background:var(--panel);border:1px solid var(--line);border-radius:4px;}
+.tools input[type="search"]{flex:1;min-width:180px;padding:8px 12px;border:1px solid var(--line);border-radius:4px;
+  background:var(--doc-bg);color:var(--fg);font-family:var(--ko);font-size:14px;}
+.tools input::placeholder{color:var(--dim);}
+.tools button{padding:8px 12px;border:1px solid var(--line);border-radius:4px;background:var(--doc-bg);
+  color:var(--fg-2);font-family:var(--mo);font-size:12.5px;letter-spacing:.04em;}
+.tools button:hover{color:var(--C);border-color:var(--C);}
+.tools .progress{margin-left:auto;font-family:var(--mo);font-weight:800;font-size:13px;color:var(--D);white-space:nowrap;}
+.status{font-family:var(--ko);font-size:13px;color:var(--mut);margin-top:8px;min-height:1.2em;}
+
+/* ===========================================================
+   5. SECTIONS — collapsible (h2 toggles the body; all open on load; never persisted)
+   =========================================================== */
+section.guide-section{margin-top:56px;scroll-margin-top:20px;}
+h2{font-family:var(--ko);font-weight:700;font-size:32px;line-height:1.2;letter-spacing:-.03em;color:var(--fg);
+  padding-bottom:14px;border-bottom:1px solid var(--line);}
+h2 .sec-toggle{display:flex;align-items:center;gap:14px;width:100%;text-align:left;
+  background:none;border:none;color:inherit;font:inherit;padding:0;letter-spacing:inherit;}
+h2 .num{flex:none;width:34px;height:34px;border-radius:50%;border:1.5px solid var(--C);color:var(--C);
+  font-family:var(--la);font-weight:800;font-size:16px;
+  display:inline-flex;align-items:center;justify-content:center;letter-spacing:0;}
+h2 .t{flex:1;}
+h2 .chev{flex:none;width:28px;height:28px;display:inline-flex;align-items:center;justify-content:center;color:var(--mut);}
+h2 .chev::before{content:"";width:9px;height:9px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;
+  transform:rotate(45deg) translate(-2px,-2px);transition:transform .2s var(--ease);}
+section.collapsed h2 .chev::before{transform:rotate(-45deg) translate(-2px,2px);}
+section.collapsed .sec-body{display:none;}
+h3{font-family:var(--ko);font-weight:600;font-size:19px;letter-spacing:-.02em;color:var(--fg);margin:32px 0 10px;}
+h4{font-family:var(--ko);font-weight:600;font-size:16px;letter-spacing:-.01em;color:var(--fg);margin:22px 0 6px;}
+p{font-family:var(--ko);font-weight:300;font-size:17px;line-height:1.72;color:var(--fg-2);margin-top:14px;}
+p b,li b,td b,dd b{font-weight:600;color:var(--fg);}
+ul,ol{margin:14px 0 0 22px;}
+li{font-family:var(--ko);font-weight:300;font-size:17px;line-height:1.7;color:var(--fg-2);margin:8px 0;}
+code{font-family:var(--mo);font-size:14.5px;background:var(--panel);border:1px solid var(--line);
+  border-radius:3px;padding:1px 7px;color:var(--B);white-space:nowrap;}
+kbd{font-family:var(--mo);font-size:13px;border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;
+  padding:0 6px;background:var(--panel);color:var(--fg);}
+
+/* facts board (overview) — label + value cells */
+.board{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-top:22px;}
+.cell{background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:18px 22px;}
+.label{font-family:var(--mo);font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--mut);}
+.cell .v{font-family:var(--ko);font-weight:700;font-size:18px;line-height:1.35;color:var(--fg);margin-top:8px;letter-spacing:-.02em;}
+
+/* flow row — one card per big block, arrows between */
+ol.flow{list-style:none;margin:22px 0 0;display:flex;flex-wrap:wrap;gap:14px 30px;}
+ol.flow li{position:relative;flex:1 1 180px;min-width:180px;margin:0;background:var(--panel);
+  border:1px solid var(--line);border-radius:4px;padding:16px 18px;}
+ol.flow li .k{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;
+  border:1.5px solid var(--C);color:var(--C);font-family:var(--la);font-weight:800;font-size:13px;}
+ol.flow li b{display:block;margin-top:10px;font-family:var(--ko);font-weight:700;font-size:16px;color:var(--fg);letter-spacing:-.02em;}
+ol.flow li .d{display:block;margin-top:4px;font-size:14px;line-height:1.55;color:var(--mut);font-weight:300;}
+ol.flow li:not(:last-child)::after{content:"→";position:absolute;right:-24px;top:50%;transform:translateY(-50%);
+  color:var(--dim);font-size:16px;}
+
+/* ===========================================================
+   6. CALLOUTS
+   =========================================================== */
+.note{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--C);
+  border-radius:4px;padding:16px 22px;margin-top:20px;}
+.note.warn{border-left-color:var(--A);}
+.note .label{margin-bottom:6px;color:var(--C);}
+.note.warn .label{color:var(--A);}
+.note p{margin-top:4px;font-size:16px;}
+
+/* ===========================================================
+   7. TABLES
+   =========================================================== */
+.tblwrap{margin-top:20px;overflow-x:auto;}
+table{width:100%;border-collapse:collapse;}
+th{font-family:var(--mo);font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--mut);
+  text-align:left;padding:0 16px 12px;border-bottom:1px solid var(--line);font-weight:400;white-space:nowrap;}
+td{font-family:var(--ko);font-weight:400;font-size:15.5px;color:var(--fg-2);padding:14px 16px;
+  border-bottom:1px solid var(--line-soft);vertical-align:top;letter-spacing:-.01em;}
+td code{white-space:normal;overflow-wrap:anywhere;}
+td a{overflow-wrap:anywhere;}
+td.fill{background:var(--doc-bg);min-width:200px;}
+.unverified{font-family:var(--mo);font-size:11.5px;color:var(--A);margin-left:8px;white-space:nowrap;}
+
+/* ===========================================================
+   8. WALK-STEP — one article per exercise step
+   =========================================================== */
+article.walk-step{margin-top:44px;padding-top:18px;border-top:2px solid var(--C);scroll-margin-top:20px;}
+.step-k{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0;
+  font-family:var(--mo);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--mut);}
+.step-k .step-progress{margin-left:auto;font-weight:800;color:var(--D);letter-spacing:.04em;}
+article.walk-step.done .step-progress::after{content:" ✓";}
+article.walk-step h3{margin-top:8px;font-size:22px;}
+.walk-summary{margin-top:14px;padding:14px 18px;background:var(--panel);border:1px solid var(--line);border-radius:4px;}
+.walk-summary dl{display:grid;grid-template-columns:96px 1fr;gap:6px 14px;margin:0;}
+.walk-summary dt{font-family:var(--mo);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--C);padding-top:3px;}
+.walk-summary dd{margin:0;font-family:var(--ko);font-size:15px;line-height:1.6;color:var(--fg-2);min-width:0;overflow-wrap:anywhere;}
+
+/* numbered steps — circle markers on a rail */
+ol.steps{list-style:none;counter-reset:st;margin:20px 0 0 13px;}
+ol.steps>li{counter-increment:st;position:relative;padding:0 0 20px 40px;margin:0;border-left:2px solid var(--line);}
+ol.steps>li:last-child{border-left-color:transparent;padding-bottom:4px;}
+ol.steps>li::before{content:counter(st);position:absolute;left:-14px;top:-1px;width:27px;height:27px;border-radius:50%;
+  background:var(--panel);border:1.5px solid var(--C);color:var(--C);display:flex;align-items:center;justify-content:center;
+  font-family:var(--la);font-weight:800;font-size:12.5px;}
+ol.steps>li>p{margin-top:6px;font-size:16px;line-height:1.65;}
+ol.steps>li>.note,ol.steps>li>.cmd,ol.steps>li>figure.fig{margin-top:12px;}
+.h{font-weight:600;color:var(--fg);font-size:17px;}
+/* un-numbered action list (e.g. prerequisites) */
+ul.acts{list-style:none;margin-left:0;}
+ul.acts>li{margin:10px 0;}
+/* an ACTION — the only thing that gets a checkbox */
+li.act>label{display:flex;gap:10px;align-items:flex-start;cursor:pointer;}
+li.act>label input{flex:none;width:18px;height:18px;margin-top:4px;accent-color:var(--D);cursor:pointer;}
+li.act.done>label .h{color:var(--mut);text-decoration:line-through;text-decoration-color:var(--dim);}
+/* prerequisite group (사전 준비): one .act = one checkbox; ul.items names the exact things, p.how is an optional click-path line */
+ul.acts>li.act>ul.items{margin:6px 0 0 28px;}
+ul.acts>li.act>ul.items>li{margin:3px 0;font-size:16px;line-height:1.65;}
+ul.acts>li.act .how{margin:2px 0 0;font-size:15.5px;line-height:1.6;}
+
+.walk-result{margin-top:18px;padding:14px 18px;border-left:4px solid var(--D);background:var(--panel);
+  border-radius:4px;font-family:var(--ko);font-size:16px;line-height:1.65;color:var(--fg-2);}
+.walk-result b{color:var(--D);font-weight:600;}
+.walk-next{display:flex;flex-wrap:wrap;gap:18px;margin-top:16px;}
+.walk-next a{font-family:var(--mo);font-size:12px;letter-spacing:.1em;text-transform:uppercase;font-weight:700;
+  color:var(--mut);border-bottom:none;}
+.walk-next a:hover{color:var(--C);}
+
+/* ===========================================================
+   9. CMD BLOCK — text the learner types verbatim, with a copy button
+   =========================================================== */
+.cmd{margin-top:16px;background:var(--panel);border:1px solid var(--line);border-radius:4px;overflow:hidden;}
+.cmd-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 10px 8px 16px;
+  border-bottom:1px solid var(--line);font-family:var(--mo);font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--mut);}
+.cmd-bar button{padding:4px 10px;border:1px solid var(--line);border-radius:4px;background:var(--doc-bg);
+  color:var(--fg-2);font-family:var(--mo);font-size:11.5px;letter-spacing:.06em;text-transform:none;}
+.cmd-bar button:hover{color:var(--C);border-color:var(--C);}
+.cmd pre{margin:0;padding:14px 16px;overflow-x:auto;font-family:var(--mo);font-size:14.5px;line-height:1.6;color:var(--fg);
+  white-space:pre-wrap;overflow-wrap:anywhere;}
+.cmd pre code{background:none;border:none;padding:0;color:inherit;white-space:inherit;font-size:inherit;}
+
+/* ===========================================================
+   10. FIGURES — the user's own screenshots, at natural size (capped, never stretched)
+   =========================================================== */
+figure.fig{margin-top:22px;background:var(--panel);border:1px solid var(--line);border-radius:4px;overflow:hidden;}
+.fig .bar{display:flex;align-items:center;gap:10px;padding:10px 16px;border-bottom:1px solid var(--line);
+  font-family:var(--mo);font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--mut);}
+.fig .bar s{width:9px;height:9px;border-radius:50%;background:var(--dim);display:inline-block;text-decoration:none;flex:none;}
+figure.fig>img{display:block;margin:0 auto;max-width:100%;height:auto;background:var(--doc-bg);}
+figcaption{padding:12px 16px;border-top:1px solid var(--line-soft);font-family:var(--ko);font-weight:300;font-size:14px;
+  line-height:1.6;color:var(--mut);}
+figcaption .fno{font-family:var(--mo);font-weight:800;font-size:11px;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--C);margin-right:8px;}
+/* pending frame — a result screen that has no capture yet; never a reconstruction */
+figure.fig.pending{border-style:dashed;}
+figure.fig.sim{border-style:dashed;}
+figure.fig.pending .ph{min-height:150px;display:flex;align-items:center;justify-content:center;text-align:center;padding:20px;
+  font-family:var(--mo);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim);
+  background:repeating-linear-gradient(135deg,transparent 0 12px,var(--dots) 12px 24px);}
+figure.fig.pending figcaption{color:var(--A);}
+
+/* ===========================================================
+   11. FOOTER BREADCRUMB — very small type + version stamp
+   =========================================================== */
+.foot{margin-top:64px;padding-top:14px;border-top:1px solid var(--line);
+  display:flex;align-items:center;gap:7px;flex-wrap:wrap;
+  font-family:var(--mo);font-size:10.5px;letter-spacing:.06em;color:var(--dim);}
+.foot svg{flex:none;width:12px;height:12px;}
+.foot .sep{opacity:.55;}
+.ver{margin-top:8px;text-align:center;font-family:var(--mo);font-size:9.5px;letter-spacing:.05em;color:var(--dim);opacity:.8;}
+
+/* ===========================================================
+   12. THEME TOGGLE — top-right, 30px, dark / bright
+   =========================================================== */
+.theme-toggle{position:fixed;top:16px;right:18px;z-index:1001;width:30px;height:30px;
+  display:flex;align-items:center;justify-content:center;cursor:pointer;
+  background:color-mix(in srgb,var(--doc-bg) 82%,transparent);
+  border:1px solid var(--line);border-radius:999px;color:var(--mut);
+  backdrop-filter:blur(8px);transition:color .25s ease,border-color .25s ease,background-color .35s var(--ease);}
+.theme-toggle:hover{color:var(--fg);border-color:var(--fg-2);}
+.theme-toggle svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;}
+.theme-toggle .i-sun{display:none;}
+html[data-theme="light"] .theme-toggle .i-sun{display:block;}
+html[data-theme="light"] .theme-toggle .i-moon{display:none;}
+
+/* ===========================================================
+   12b. OVERVIEW (목적 * 핵심 요약 * 실습 파일), CONCEPTS, VALUE TABLE (적용), SCREEN IDS (FLIP-000)
+   =========================================================== */
+.sec-body h3.ov-h{font-size:17px;margin:28px 0 0;}
+.sec-body h3.ov-h:first-child{margin-top:4px;}
+ul.purpose{margin-top:10px;}
+ul.purpose li{margin:6px 0;font-weight:400;color:var(--fg);}
+.board.sum{margin-top:12px;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));}
+.board.sum .cell .v{font-size:16px;font-weight:600;line-height:1.5;}
+table.files td:first-child{white-space:nowrap;}
+ul.concepts{list-style:none;margin:16px 0 0;display:grid;gap:12px;}
+ul.concepts>li{margin:0;background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:14px 18px;font-size:16px;}
+ul.concepts .term{display:block;font-weight:700;color:var(--fg);font-size:17px;letter-spacing:-.01em;}
+ul.concepts .learn{display:inline-block;margin-top:6px;font-family:var(--mo);font-size:12.5px;}
+/* value table: double-click a value, edit, then the row's 적용 replaces it across the guide */
+table.vals td.v code{cursor:text;}
+table.vals td.v code[contenteditable="true"]{outline:2px solid var(--C);outline-offset:2px;background:var(--doc-bg);color:var(--fg);}
+table.vals tr.dirty td.v code{border-color:var(--A);}
+table.vals tr.chg td.v code{box-shadow:inset 0 -2px 0 var(--flip-line);}
+table.vals .va{width:1%;white-space:nowrap;text-align:right;}
+.val-apply,.val-reset{font-family:var(--mo);font-size:12px;letter-spacing:.04em;padding:5px 12px;border:1px solid var(--line);border-radius:4px;background:var(--panel);color:var(--fg-2);}
+.val-apply:hover,.val-reset:hover{color:var(--C);border-color:var(--C);}
+tr.dirty .val-apply{background:var(--C);border-color:var(--C);color:var(--doc-bg);font-weight:700;}
+.val-tools{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:12px;}
+.val-tools .st{font-family:var(--mo);font-size:12.5px;color:var(--mut);}
+span.vr{border-radius:2px;transition:background-color .6s var(--ease),color .6s var(--ease);}
+span.vr.chg{box-shadow:inset 0 -2px 0 var(--flip-line);}
+span.vr.flash{background:var(--flip-bg);color:var(--flip-fg);transition:none;}
+/* screen ID on a step title - maps the step to its click-through screens */
+.flip{display:inline-block;margin-left:8px;padding:1px 6px;border-radius:3px;background:var(--flip-bg);color:var(--flip-fg);
+  font-family:var(--mo);font-size:.62em;font-weight:700;letter-spacing:.04em;vertical-align:.18em;white-space:nowrap;}
+@media print{.val-tools,table.vals .va{display:none!important;}span.vr.chg,table.vals tr.chg td.v code{box-shadow:none;}}
+
+/* ===========================================================
+   13. PRINT — always bright, nav/tools hidden, everything expanded, empty boxes
+   =========================================================== */
+@media print{
+  @page{margin:14mm;}
+  html,html[data-theme="dark"],html[data-theme="light"]{
+    --page-bg:#FFFFFF;--doc-bg:#FFFFFF;--panel:#FFFFFF;
+    --line:#C9C4BA;--line-soft:#E3DFD6;
+    --fg:#14181F;--fg-2:#39414E;--mut:#5F6874;--dim:#8C93A0;
+    --A:#8F5E05;--B:#146276;--C:#174FAB;--D:#136746;
+    --wash-1:transparent;--wash-2:transparent;--dots:transparent;
+    --mark:rgba(23,79,171,.18);--shadow:none;}
+  *{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important;}
+  html{scroll-behavior:auto;}
+  body{background:#fff;}
+  .theme-toggle,nav.toc,.toc-btn,.tools,.status,.walk-next,.cmd-bar button,h2 .chev{display:none!important;}
+  .shell{display:block;max-width:none;}
+  main.content{max-width:none;padding:0;}
+  section.collapsed .sec-body{display:block!important;}
+  section.guide-section[hidden]{display:block!important;}
+  h2,h3,h4{break-after:avoid;}
+  figure.fig,.note,.tblwrap,.walk-summary,.walk-result,.cmd,ol.flow li,.cell,ol.steps>li,ul.acts>li.act{break-inside:avoid;}
+  .cmd pre{white-space:pre-wrap;overflow:visible;}
+  li.act>label input{-webkit-appearance:none;appearance:none;width:14px;height:14px;margin-top:5px;
+    border:1.5px solid var(--fg-2);border-radius:3px;background:#fff;}
+  li.act.done>label .h{color:var(--fg);text-decoration:none;}
+}
+@media (max-width:1040px){
+  .shell{display:block;}
+  nav.toc{position:fixed;inset:0 auto 0 0;width:300px;max-width:85vw;height:100vh;z-index:1003;
+    background:var(--doc-bg);transform:translateX(-100%);transition:transform .22s var(--ease);box-shadow:var(--shadow);}
+  nav.toc.open{transform:none;}
+  .toc-btn{display:block;}
+  main.content{padding:26px 20px 100px;max-width:none;}
+}
+@media (max-width:760px){
+  h1{font-size:28px;}
+  h2{font-size:25px;}
+  .walk-summary dl{grid-template-columns:1fr;gap:2px 0;}
+  .walk-summary dd{margin-bottom:8px;}
+  ol.flow li:not(:last-child)::after{display:none;}
+  .tools .progress{margin-left:0;width:100%;}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;}html{scroll-behavior:auto;}}
+</style>
+</head>
+<body>
+
+<!-- top-right dark / bright mode toggle -->
+<button class="theme-toggle" id="themeToggle" aria-label="Toggle dark / bright mode" title="Dark / Bright (T)">
+  <svg class="i-moon" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+  <svg class="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2"/>
+    <path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.5 1.5M17.6 17.6l1.5 1.5M19.1 4.9l-1.5 1.5M6.4 17.6l-1.5 1.5"/></svg>
+</button>
+
+<!-- mobile (≤1040px) only: opens the off-canvas nav; Escape closes it. UI labels below are Korean —
+     translate them when the document is written in English. -->
+<button class="toc-btn" id="tocBtn" type="button" aria-controls="toc" aria-expanded="false">목차</button>
+
+<div class="shell">
+
+  <nav class="toc" id="toc" aria-label="목차">
+    <div class="toc-brand">KR ATS * Agent 365 Governance</div>
+    <div class="toc-title">Agent 365 에이전트 지속 거버넌스 - 데모 준비</div>
+    <div class="toc-progress" id="tocProgress" aria-live="polite" title="체크한 액션 수/ 전체 액션 수">
+      <div class="tp-top"><div class="tp-num"><b id="tpDone">0</b><span>/ <span id="tpAll">0</span></span></div><span class="tp-pct" id="tpPct">0%</span></div>
+      <div class="tp-bar"><i id="tpBar"></i></div>
+      <div class="tp-seg" id="tpSeg" aria-hidden="true"></div>
+    </div>
+    <a href="#sec1"><span class="n">01</span>HoL 개요</a>
+    <a href="#sec2"><span class="n">02</span>핵심 개념</a>
+    <a href="#sec3"><span class="n">03</span>전체 흐름</a>
+    <a href="#sec4"><span class="n">04</span>실습 값 * 식별자</a>
+    <a href="#sec5"><span class="n">05</span>사전 준비</a>
+    <details class="nav-group" open>
+      <summary><a href="#sec6"><span class="n">06</span>실습 단계</a><span class="chev" aria-hidden="true"></span></summary>
+      <div class="nav-sub"><a href="#walk-01"><span class="n">01</span>관리 센터 기본 확인</a><a href="#walk-02"><span class="n">02</span>Agent 365 CLI 설치</a><a href="#walk-03"><span class="n">03</span>MCP 서버 등록</a><a href="#walk-04"><span class="n">04</span>MCP 요청 승인 * 동의</a><a href="#walk-05"><span class="n">05</span>Staffing Agent 만들기</a><a href="#walk-06"><span class="n">06</span>게시 * 채널 연결</a><a href="#walk-07"><span class="n">07</span>조직 카탈로그 제출</a><a href="#walk-08"><span class="n">08</span>임시 제작자 계정</a><a href="#walk-09"><span class="n">09</span>Agent Builder 에이전트 만들기</a><a href="#walk-10"><span class="n">10</span>소유자 없는 상태</a><a href="#walk-11"><span class="n">11</span>삭제 대상 에이전트</a><a href="#walk-12"><span class="n">12</span>리허설</a></div>
+    </details>
+    <a href="#sec7"><span class="n">07</span>정리 * 다음 단계</a>
+    <div class="grp">부록</div>
+    <a href="#sec8"><span class="n">08</span>부록</a>
+  </nav>
+
+  <main class="content" id="content">
+    <div class="chrome">
+      <b>KR ATS * Agent 365 Governance</b>
+      <i>Govern agents continuously</i>
+    </div>
+    <div class="kick"><s></s>Hands-on Lab * Microsoft Agent 365</div>
+    <h1>Agent 365 에이전트 지속 거버넌스 <u>데모 준비</u></h1>
+    <div class="chips">
+      <span class="chip acc">Microsoft 365 admin center</span>
+      <span class="chip acc">Microsoft Copilot Studio</span>
+      <span class="chip">데모 준비</span>
+    </div>
+    <div class="spine"></div>
+    <div class="tools" role="toolbar" aria-label="문서 도구">
+      <input type="search" id="q" placeholder="섹션 검색" aria-label="섹션 검색" autocomplete="off">
+      <button type="button" id="clearSearch">검색 지우기</button>
+      <button type="button" id="expandAll">모두 펼치기</button>
+      <button type="button" id="collapseAll">모두 접기</button>
+      <button type="button" id="resetChecks" data-confirm="저장된 체크를 모두 지울까요?">체크 초기화</button>
+      <button type="button" id="printBtn">인쇄</button>
+      <span class="progress" id="progress" data-label="완료" aria-live="polite">0 / 0 완료</span>
+    </div>
+    <p class="status" id="searchStatus" role="status" aria-live="polite" data-tpl="{t}개 섹션 중 {n}개 표시"></p>
+
+    <section class="guide-section" id="sec1" data-title="HoL 개요">
+      <h2><button type="button" class="sec-toggle" aria-expanded="true" aria-controls="sec1-body"><span class="num">1</span><span class="t">HoL 개요</span><span class="chev" aria-hidden="true"></span></button></h2>
+      <div class="sec-body" id="sec1-body">
+        <h3 class="ov-h">목적</h3>
+        <ul class="purpose">
+          <li>메인 랩가이드 STEP 01을 바로 시작할 수 있게 데모 대상 네 가지를 시험 테넌트에 만든다</li>
+          <li>검토 대기 중인 게시 요청/ 소유자 없는 에이전트/ 지워도 되는 에이전트/ 차단할 MCP (Model Context Protocol) 서버를 공식 절차로 준비한다</li>
+          <li>준비 항목마다 끝났다는 증거 (포털 화면 * 명령 출력)를 확인하고 리허설 결과를 기록한다</li>
+        </ul>
+        <h3 class="ov-h">핵심 요약</h3>
+        <div class="board sum">
+          <div class="cell"><div class="label">시스템 * 툴</div><div class="v">Microsoft 365 admin center (Agents)/ Microsoft Copilot Studio/ Microsoft 365 Copilot (Agent Builder)/ Microsoft Entra admin center/ Agent 365 CLI (Command-Line Interface)</div></div>
+          <div class="cell"><div class="label">만드는 것</div><div class="v">검토 대기 게시 요청 Staffing Agent/ 소유자 없는 Agent Builder 에이전트 Customer feedback analyzer/ 삭제용 에이전트 Payment fraud reviewer/ 승인된 시험 MCP 서버 Slack</div></div>
+          <div class="cell"><div class="label">하는 작업</div><div class="v">관리 센터 확인 -&gt; CLI 설치 -&gt; MCP 서버 등록 * 승인 -&gt; Staffing Agent 만들기 * 제출 (승인하지 않음) -&gt; 임시 제작자 * 소유자 없는 에이전트 -&gt; 삭제 대상 에이전트 -&gt; 리허설</div></div>
+          <div class="cell"><div class="label">보게 될 결과</div><div class="v">Requests의 Pending review/ Agents without owners의 Customer feedback analyzer/ Registry의 Payment fraud reviewer/ Tools Registry의 Slack Available</div></div>
+          <div class="cell"><div class="label">권한 * 역할</div><div class="v">AI (Artificial Intelligence) Administrator 또는 Global Administrator (승인 * 동의 * 삭제 * 차단); User Administrator 이상 (임시 제작자 만들기 * 영구 삭제); 작성자: Copilot Studio 사용자 라이선스와 조직 테넌트 라이선스; 임시 제작자: Microsoft 365 Copilot 라이선스; Microsoft Agent 365 라이선스 사용자 1명 이상</div></div>
+          <div class="cell"><div class="label">비용</div><div class="v">위 라이선스 비용; Copilot Studio 에이전트의 Teams 채널 사용은 Copilot Credits를 소비할 수 있음; 시험 MCP 서버 호스팅은 직접 부담; 옵션 B의 연결된 플랫폼 계정 * 조회 요금</div></div>
+        </div>
+        <h3 class="ov-h">실습 파일</h3>
+        <div class="tblwrap">
+          <table class="files">
+            <tr><th>파일</th><th>내용</th></tr>
+            <tr><td><a href="Lab-A365-BRK214-Govern.html" target="_blank" rel="noopener"><code>Lab-A365-BRK214-Govern.html</code></a></td><td>메인 랩가이드. 이 가이드를 마친 뒤 STEP 01부터 진행합니다</td></tr>
+            <tr><td><a href="Lab-A365-BRK214-Govern-ClickThrough.html" target="_blank" rel="noopener"><code>Lab-A365-BRK214-Govern-ClickThrough.html</code></a></td><td>클릭 쓰루 데모. 테넌트 없이 메인 랩가이드의 흐름을 연습합니다. 준비 과정은 담겨 있지 않습니다</td></tr>
+          </table>
+        </div>
+        <div class="note">
+          <div class="label">출처</div>
+          <p>메인 랩가이드는 네 대상이 이미 있는 테넌트에서 시작하고 만드는 방법은 다루지 않아 공식 문서로 채웠습니다. 절차는 Microsoft Learn <a href="https://learn.microsoft.com/en-us/microsoft-agent-365/admin/manage-byo-mcp-server">Bring your own (BYO) MCP server in Microsoft 365 admin center</a>/ <a href="https://learn.microsoft.com/en-us/microsoft-agent-365/admin/manage-plugins-skills-mcp-servers">Manage plugins, skills, and MCP servers</a>/ <a href="https://learn.microsoft.com/en-us/microsoft-copilot-studio/publication-add-bot-to-microsoft-teams">Connect and configure an agent for Teams and Microsoft Copilot</a>/ <a href="https://learn.microsoft.com/en-us/microsoft-agent-365/admin/agent-actions">Governance and lifecycle actions for agents</a>를 따랐습니다. 에이전트 * 사람 이름은 메인 랩가이드의 예시 값이고 계정 * 설명 * 지시문 * MCP 서버 주소는 이 가이드가 정한 예시입니다.</p>
+        </div>
+      </div>
+    </section>
+    <section class="guide-section" id="sec2" data-title="핵심 개념">
+      <h2><button type="button" class="sec-toggle" aria-expanded="true" aria-controls="sec2-body"><span class="num">2</span><span class="t">핵심 개념</span><span class="chev" aria-hidden="true"></span></button></h2>
+      <div class="sec-body" id="sec2-body">
+        <ul class="concepts">
+          <li><span class="term">검토 대기 게시 요청</span>작성자가 조직 카탈로그에 제출한 에이전트는 Requests 탭에 검토 대기 상태로 남습니다. 관리자가 Publish to store나 Reject submission을 누르기 전까지 그 상태가 유지됩니다.<br><a class="learn" href="https://learn.microsoft.com/en-us/microsoft-agent-365/admin/agent-requests">Learn: Manage agent requests in Microsoft 365 admin center</a></li>
+          <li><span class="term">소유자 없는 에이전트</span>공유 에이전트를 만든 사용자를 조직에서 지우면 에이전트가 소유자를 잃습니다. 사용자를 영구 삭제하면 Agents without owners 숫자가 바로 갱신됩니다.<br><a class="learn" href="https://learn.microsoft.com/en-us/microsoft-agent-365/admin/agent-registry-overview">Learn: Agent registry in Microsoft 365 admin center</a></li>
+          <li><span class="term">일시 삭제와 영구 삭제</span>관리 센터에서 지운 에이전트는 30일 동안 보존돼 Restore agent로 되살릴 수 있습니다. Deleted 탭의 Permanently delete는 되돌릴 수 없습니다.<br><a class="learn" href="https://learn.microsoft.com/en-us/microsoft-agent-365/admin/agent-actions">Learn: Governance and lifecycle actions for agents</a></li>
+          <li><span class="term">BYO (Bring Your Own) MCP 서버</span>조직이 운영하는 원격 MCP 서버를 Agent 365 CLI로 등록하면 관리자가 Tools의 Requests (preview)에서 승인합니다. 승인 * 동의를 마친 서버는 Registry에서 Block과 Unblock으로 통제합니다.<br><a class="learn" href="https://learn.microsoft.com/en-us/microsoft-agent-365/admin/manage-byo-mcp-server">Learn: Bring your own (BYO) MCP server</a></li>
+          <li><span class="term">플러그인과 MCP 통제</span>플러그인 차단과 MCP 서버 차단은 따로 움직입니다. MCP 서버를 막으면 서버가 내보내는 모든 도구와 그 서버에 의존하는 플러그인이 막힙니다.<br><a class="learn" href="https://learn.microsoft.com/en-us/microsoft-agent-365/admin/manage-plugins-skills-mcp-servers">Learn: Manage plugins, skills, and MCP servers</a></li>
+          <li><span class="term">연결된 플랫폼</span>타사 플랫폼의 에이전트를 레지스트리로 동기화하는 미리 보기 기능입니다. 레지스트리에서 지울 때 소스 플랫폼까지 지우려면 연결에 삭제 권한이 따로 있어야 합니다.<br><a class="learn" href="https://learn.microsoft.com/en-us/microsoft-agent-365/admin/connected-platforms">Learn: Connected platforms in Microsoft Agent 365</a></li>
+        </ul>
+      </div>
+    </section>
+    <section class="guide-section" id="sec3" data-title="전체 흐름">
+      <h2><button type="button" class="sec-toggle" aria-expanded="true" aria-controls="sec3-body"><span class="num">3</span><span class="t">전체 흐름</span><span class="chev" aria-hidden="true"></span></button></h2>
+      <div class="sec-body" id="sec3-body">
+        <p>도구를 먼저 준비합니다. MCP 서버는 승인 뒤 Copilot Studio에 보이기까지 시간이 걸리기 때문입니다. 이어서 에이전트 세 개를 만들고 리허설로 시작 상태를 확인합니다.</p>
+        <ol class="flow">
+          <li><span class="k">1</span><b>기본 확인</b><span class="d">Agents 메뉴/ 설정 값/ Action center 표시</span></li>
+          <li><span class="k">2</span><b>MCP 서버</b><span class="d">CLI 설치/ 등록/ 승인 * 동의</span></li>
+          <li><span class="k">3</span><b>게시 요청</b><span class="d">Staffing Agent 만들기/ 게시/ 제출 후 대기</span></li>
+          <li><span class="k">4</span><b>소유자 없음 * 삭제 대상</b><span class="d">임시 제작자/ Agent Builder 에이전트/ 삭제용 에이전트</span></li>
+          <li><span class="k">5</span><b>리허설</b><span class="d">시작 상태 점검/ 멈춤 리허설/ 기록</span></li>
+        </ol>
+      </div>
+    </section>
+    <section class="guide-section" id="sec4" data-title="실습 값 * 식별자">
+      <h2><button type="button" class="sec-toggle" aria-expanded="true" aria-controls="sec4-body"><span class="num">4</span><span class="t">실습 값 * 식별자</span><span class="chev" aria-hidden="true"></span></button></h2>
+      <div class="sec-body" id="sec4-body">
+        <div class="note">
+          <div class="label">내 값으로 바꾸기</div>
+          <p>예시 값을 더블클릭해 내 환경 값으로 고친 뒤 그 행 오른쪽 끝의 <b>적용</b>을 누르면 (또는 Enter) 문서 전체의 같은 문자열이 바뀝니다. 바꾼 값은 이 브라우저에 저장되고 <b>초기화</b>를 누르면 원래 값으로 돌아갑니다. 메인 랩가이드와 같은 값은 두 문서에서 함께 바꿔야 맞습니다.</p>
+        </div>
+        <div class="tblwrap">
+          <table class="vals" id="valTable">
+            <tr><th>항목</th><th>예시 값</th><th>설명</th><th class="va">적용</th></tr>
+            <tr data-val="v01"><td>테넌트 도메인</td><td class="v"><code title="더블클릭해 바꾸기">contoso.onmicrosoft.com</code></td><td>실습 테넌트 (메인 랩가이드와 같은 값)</td><td class="va"><button type="button" class="val-apply">적용</button></td></tr>
+            <tr data-val="v02"><td>관리자</td><td class="v"><code title="더블클릭해 바꾸기">Alex Kim</code></td><td>승인 * 동의 * 확인을 맡는 AI 관리자 (메인 랩가이드와 같은 값)</td><td class="va"><button type="button" class="val-apply">적용</button></td></tr>
+            <tr data-val="v03"><td>관리자 계정</td><td class="v"><code title="더블클릭해 바꾸기">alex.kim@contoso.onmicrosoft.com</code></td><td>AI Administrator 역할이 있는 계정 (이 가이드의 예시)</td><td class="va"><button type="button" class="val-apply">적용</button></td></tr>
+            <tr data-val="v04"><td>게시 요청 에이전트</td><td class="v"><code title="더블클릭해 바꾸기">Staffing Agent</code></td><td>Copilot Studio로 만들어 검토 대기로 둘 에이전트 (메인 랩가이드와 같은 값)</td><td class="va"><button type="button" class="val-apply">적용</button></td></tr>
+            <tr data-val="v05"><td>에이전트 작성자</td><td class="v"><code title="더블클릭해 바꾸기">Jamie Lee</code></td><td>Staffing Agent를 만들어 제출하는 사람 (메인 랩가이드와 같은 값)</td><td class="va"><button type="button" class="val-apply">적용</button></td></tr>
+            <tr data-val="v06"><td>작성자 계정</td><td class="v"><code title="더블클릭해 바꾸기">jamie.lee@contoso.onmicrosoft.com</code></td><td>Jamie Lee의 계정 (이 가이드의 예시)</td><td class="va"><button type="button" class="val-apply">적용</button></td></tr>
+            <tr data-val="v07"><td>소유자 없는 에이전트</td><td class="v"><code title="더블클릭해 바꾸기">Customer feedback analyzer</code></td><td>임시 제작자가 Agent Builder로 만들 에이전트 (메인 랩가이드와 같은 값)</td><td class="va"><button type="button" class="val-apply">적용</button></td></tr>
+            <tr data-val="v08"><td>임시 제작자 계정</td><td class="v"><code title="더블클릭해 바꾸기">temp.maker@contoso.onmicrosoft.com</code></td><td>소유자 없는 에이전트를 만든 뒤 영구 삭제할 계정 (이 가이드의 예시)</td><td class="va"><button type="button" class="val-apply">적용</button></td></tr>
+            <tr data-val="v09"><td>새 소유자</td><td class="v"><code title="더블클릭해 바꾸기">Mina Park</code></td><td>메인 데모에서 소유자로 지정할 사용자 (메인 랩가이드와 같은 값)</td><td class="va"><button type="button" class="val-apply">적용</button></td></tr>
+            <tr data-val="v10"><td>새 소유자 메일</td><td class="v"><code title="더블클릭해 바꾸기">mina.park@contoso.onmicrosoft.com</code></td><td>Mina Park의 계정. 에이전트 공유 대상으로도 씀 (메인 랩가이드와 같은 값)</td><td class="va"><button type="button" class="val-apply">적용</button></td></tr>
+            <tr data-val="v11"><td>비관리 에이전트</td><td class="v"><code title="더블클릭해 바꾸기">Payment fraud reviewer</code></td><td>메인 데모에서 지울 시험 에이전트 (메인 랩가이드와 같은 값)</td><td class="va"><button type="button" class="val-apply">적용</button></td></tr>
+            <tr data-val="v12"><td>MCP 서버</td><td class="v"><code title="더블클릭해 바꾸기">Slack</code></td><td>등록하고 승인해 둘 시험 MCP 서버 이름 (메인 랩가이드와 같은 값)</td><td class="va"><button type="button" class="val-apply">적용</button></td></tr>
+            <tr data-val="v13"><td>MCP 서버 주소</td><td class="v"><code title="더블클릭해 바꾸기">https://mcp.contoso.com/slack/mcp</code></td><td>공개 접근이 되는 시험 MCP 서버 주소 (자리 표시 값) [확인 필요]</td><td class="va"><button type="button" class="val-apply">적용</button></td></tr>
+          </table>
+        </div>
+        <div class="val-tools"><button type="button" class="val-reset" id="valReset">초기화</button><span class="st" id="valStatus" role="status" aria-live="polite"></span></div>
+      </div>
+    </section>
+    <section class="guide-section" id="sec5" data-title="사전 준비">
+      <h2><button type="button" class="sec-toggle" aria-expanded="true" aria-controls="sec5-body"><span class="num">5</span><span class="t">사전 준비</span><span class="chev" aria-hidden="true"></span></button></h2>
+      <div class="sec-body" id="sec5-body">
+        <p>아래 묶음을 위에서부터 차례로 갖춥니다. 링크를 누르면 작업할 포털이 열립니다.</p>
+        <ul class="acts">
+          <li class="act">
+            <label><input type="checkbox" data-key="prep-01"><span class="h"><a href="https://admin.cloud.microsoft">라이선스</a></span></label>
+            <ul class="items"><li>Microsoft Agent 365: 사용자 1명 이상에게 할당. Learn은 Microsoft E5를 선행 조건으로 권장</li><li>Copilot Studio 사용자 라이선스와 조직 테넌트 라이선스: 작성자 Jamie Lee (체험판으로는 게시 불가)</li><li>Microsoft 365 Copilot: 임시 제작자와 Agent Builder 작성자 (이 가이드의 가정)<p class="how">: Billing -&gt; Licenses</p></li></ul>
+          </li>
+          <li class="act">
+            <label><input type="checkbox" data-key="prep-02"><span class="h"><a href="https://entra.microsoft.com">Entra</a> 역할</span></label>
+            <ul class="items"><li>AI Administrator 또는 Global Administrator: MCP 요청 승인 * 테넌트 전체 동의 * 확인 (관리자 Alex Kim)</li><li>User Administrator 이상: 임시 제작자 만들기 * 삭제 * 영구 삭제<p class="how">: Roles &amp; admins -&gt; 역할 이름 -&gt; Add assignments</p></li></ul>
+          </li>
+          <li class="act">
+            <label><input type="checkbox" data-key="prep-03"><span class="h"><a href="https://copilotstudio.microsoft.com">Copilot Studio</a> 환경</span></label>
+            <ul class="items"><li>작성자 계정이 에이전트를 만들 수 있는 환경 권한<p class="how">: 로그인 뒤 "You don't have permissions to any environments" 오류가 나면 관리자에게 환경 접근을 요청</p></li></ul>
+          </li>
+          <li class="act">
+            <label><input type="checkbox" data-key="prep-04"><span class="h">테스트 계정</span></label>
+            <ul class="items"><li>관리자 Alex Kim: alex.kim@contoso.onmicrosoft.com</li><li>작성자 Jamie Lee: jamie.lee@contoso.onmicrosoft.com</li><li>새 소유자 Mina Park: mina.park@contoso.onmicrosoft.com (메인 데모에서 검색되는 사용자)</li><li>임시 제작자: temp.maker@contoso.onmicrosoft.com (STEP 08에서 만들고 STEP 10에서 영구 삭제)</li></ul>
+          </li>
+          <li class="act">
+            <label><input type="checkbox" data-key="prep-05"><span class="h">MCP 서버 등록 환경</span></label>
+            <ul class="items"><li>.NET 10 SDK (Software Development Kit)가 설치된 PC (Agent 365 CLI 실행용)</li><li>공개 접근이 되는 시험용 원격 MCP 서버 1개. 지원 인증 방식: NoAuth/ APIKey/ ExternalOAuth/ EntraOAuth</li></ul>
+          </li>
+        </ul>
+        <div class="note warn"><div class="label">⚠ 시험 테넌트</div><p>영구 삭제/ MCP 서버 차단/ 테넌트 전체 동의는 되돌리기 어렵거나 사용자에게 바로 영향을 줍니다. 시험 테넌트의 시험 계정과 시험 대상으로만 준비합니다.</p></div>
+      </div>
+    </section>
+    <section class="guide-section" id="sec6" data-title="실습 단계">
+      <h2><button type="button" class="sec-toggle" aria-expanded="true" aria-controls="sec6-body"><span class="num">6</span><span class="t">실습 단계</span><span class="chev" aria-hidden="true"></span></button></h2>
+      <div class="sec-body" id="sec6-body">
+        <p>결과 화면 그림은 아직 캡처가 없어 빈 틀로 두었습니다. 캡처를 그림 번호 이름 (예: <code>1.png</code>)으로 한 폴더에 저장하면 한 번에 바꿔 넣을 수 있습니다.</p>
+        <article class="walk-step" id="walk-01">
+          <p class="step-k"><span>STEP 01 / 12</span><span class="step-progress" data-progress="walk-01">0 / 0</span></p>
+          <h3>01. 관리 센터 기본 확인</h3>
+          <div class="walk-summary"><dl>
+            <dt>담당</dt><dd>AI 관리자 (Alex Kim)</dd>
+            <dt>준비값</dt><dd>관리자 계정 alex.kim@contoso.onmicrosoft.com</dd>
+            <dt>작업 위치</dt><dd><a href="https://admin.cloud.microsoft">Microsoft 365 admin center</a> * Agents</dd>
+          </dl></div>
+          <ol class="steps"><li class="act"><label><input type="checkbox" data-key="walk-01-01"><span class="h">Agents 메뉴 확인</span></label><p><a href="https://admin.cloud.microsoft">Microsoft 365 admin center</a>에 alex.kim@contoso.onmicrosoft.com으로 로그인합니다. 왼쪽 메뉴 <b>Agents</b> 아래에 <b>All agents</b>/ <b>Tools</b>/ <b>Settings</b>가 보이는지 봅니다.</p><div class="note"><div class="label">Agent 365 사용 조건</div><p>Learn은 Microsoft Agent 365 라이선스를 받은 사용자가 1명 이상 있어야 Agent 365가 켜진다고 설명합니다. 메뉴가 없으면 사전 준비의 라이선스부터 확인합니다.</p></div></li><li class="act"><label><input type="checkbox" data-key="walk-01-02"><span class="h">Agent and plugin access 확인</span></label><p><b>Agents</b> &gt; <b>Settings</b> &gt; <b>Agent and plugin access</b>를 엽니다. 우리 조직 게시자 항목이 허용돼 있는지 보고 값은 바꾸지 않습니다.</p><p>메인 랩가이드 STEP 09가 이 패널의 세 옵션을 보여 줍니다. 원래 값을 부록의 식별자 기록표에 적어 둡니다.</p></li><li class="act"><label><input type="checkbox" data-key="walk-01-03"><span class="h">Action center 표시 확인</span></label><p><b>Agents</b> 메뉴에 <b>Action center (Preview)</b>가 있는지 봅니다. 있으면 기록표에 "보임"으로 적습니다.</p><div class="note"><div class="label">켜는 방법 미확인</div><p>Microsoft Learn에서 Action center를 켜거나 설정하는 절차를 찾지 못했습니다 [확인 필요]. 메뉴가 없으면 메인 랩가이드 STEP 11은 클릭 쓰루 데모로 보여 줍니다.</p></div></li></ol>
+          
+          <div class="walk-result"><b>다음 단계로 넘어갈 조건:</b> Agents 아래 All agents/ Tools/ Settings가 보이고 Agent and plugin access 값과 Action center 표시 여부를 기록했습니다.</div>
+          <div class="walk-next"><a href="#walk-02">다음 단계 -&gt;</a><a href="#sec6">단계 목록</a></div>
+        </article>
+        <article class="walk-step" id="walk-02">
+          <p class="step-k"><span>STEP 02 / 12</span><span class="step-progress" data-progress="walk-02">0 / 0</span></p>
+          <h3>02. Agent 365 CLI 설치</h3>
+          <div class="walk-summary"><dl>
+            <dt>담당</dt><dd>개발자 (MCP 서버 등록 담당)</dd>
+            <dt>준비값</dt><dd>.NET 10 SDK, 관리자 계정 alex.kim@contoso.onmicrosoft.com</dd>
+            <dt>작업 위치</dt><dd>로컬 PC 터미널 * <a href="https://entra.microsoft.com">Microsoft Entra admin center</a></dd>
+          </dl></div>
+          <ol class="steps"><li class="act"><label><input type="checkbox" data-key="walk-02-01"><span class="h">CLI 설치</span></label><p>.NET 10 이상이 깔린 PC에서 터미널을 열고 아래 명령을 실행합니다. 최신 안정 버전이 설치됩니다.</p><div class="cmd"><div class="cmd-bar"><span>설치 명령 * 그대로 실행</span><button type="button" data-copy data-done="복사됨" data-fallback="선택됨 * Ctrl+C">복사</button></div><pre><code>dotnet tool install --global Microsoft.Agents.A365.DevTools.Cli</code></pre></div><p>이미 설치돼 있으면 업데이트합니다.</p><div class="cmd"><div class="cmd-bar"><span>업데이트 명령 * 그대로 실행</span><button type="button" data-copy data-done="복사됨" data-fallback="선택됨 * Ctrl+C">복사</button></div><pre><code>dotnet tool update --global Microsoft.Agents.A365.DevTools.Cli</code></pre></div></li><li class="act"><label><input type="checkbox" data-key="walk-02-02"><span class="h">버전 확인</span></label><div class="cmd"><div class="cmd-bar"><span>버전 확인 * 그대로 실행</span><button type="button" data-copy data-done="복사됨" data-fallback="선택됨 * Ctrl+C">복사</button></div><pre><code>a365 --version</code></pre></div><p>BYO (Bring Your Own) MCP 서버 문서는 CLI 버전 1.1.165-preview 이상을 요구합니다. 출력된 버전이 그보다 높은지 봅니다.</p></li><li class="act"><label><input type="checkbox" data-key="walk-02-03"><span class="h">Agent 365 서비스 주체 확인</span></label><p><a href="https://entra.microsoft.com">Microsoft Entra admin center</a>에서 <b>Enterprise applications</b> &gt; <b>All applications</b>를 열고 아래 앱 ID (Identifier)로 검색합니다.</p><div class="cmd"><div class="cmd-bar"><span>Agent 365 서비스 주체 앱 ID * 그대로 검색</span><button type="button" data-copy data-done="복사됨" data-fallback="선택됨 * Ctrl+C">복사</button></div><pre><code>ea9ffc3e-8a23-4a7d-836d-234d7c7565c1</code></pre></div><p>결과가 없으면 BYO MCP 서버 문서가 연결한 서비스 주체 설정 절차로 먼저 만듭니다. 그 절차는 이 가이드에 옮기지 않았습니다 [확인 필요].</p></li></ol>
+          
+          <div class="walk-result"><b>다음 단계로 넘어갈 조건:</b> a365 --version이 1.1.165-preview 이상을 출력하고 Enterprise applications에서 앱 ID ea9ffc3e-8a23-4a7d-836d-234d7c7565c1이 검색됩니다.</div>
+          <div class="walk-next"><a href="#walk-03">다음 단계 -&gt;</a><a href="#sec6">단계 목록</a></div>
+        </article>
+        <article class="walk-step" id="walk-03">
+          <p class="step-k"><span>STEP 03 / 12</span><span class="step-progress" data-progress="walk-03">0 / 0</span></p>
+          <h3>03. MCP 서버 등록</h3>
+          <div class="walk-summary"><dl>
+            <dt>담당</dt><dd>개발자 (MCP 서버 등록 담당)</dd>
+            <dt>준비값</dt><dd>MCP 서버 Slack, 서버 주소 https://mcp.contoso.com/slack/mcp</dd>
+            <dt>작업 위치</dt><dd>로컬 PC 터미널 * Agent 365 CLI</dd>
+          </dl></div>
+          <ol class="steps"><li class="act"><label><input type="checkbox" data-key="walk-03-01"><span class="h">등록할 서버 정하기</span></label><p>메인 랩가이드 STEP 07~08은 MCP 서버 목록에서 Slack을 골라 차단합니다. 차단해도 업무에 영향이 없는 시험용 원격 MCP 서버를 하나 정합니다.</p><p>옵션 A (데모 권장): 직접 운영하는 시험 MCP 서버를 Slack이라는 이름으로 등록합니다. 이름만 원본 데모에 맞춘 것이고 실제 Slack 서비스와는 관계없습니다.</p><p>옵션 B: Agents &gt; Tools &gt; Registry에 이미 Slack MCP 서버가 있으면 등록을 건너뛰고 STEP 04의 상태 확인으로 갑니다.</p><div class="note warn"><div class="label">⚠ 옵션 B의 영향</div><p>이미 쓰는 MCP 서버를 차단하면 그 서버를 쓰는 모든 플러그인과 에이전트가 막힙니다. Learn은 차단 전에 의존하는 플러그인을 먼저 보라고 안내합니다.</p></div><div class="note"><div class="label">서버 주소 미정</div><p>Learn의 등록 예시는 가상의 도메인만 씁니다. 공개 시험용 MCP 엔드포인트는 공식 문서에서 찾지 못했습니다. https://mcp.contoso.com/slack/mcp는 자리 표시 값이니 공개 접근이 되는 내 서버 주소로 바꿉니다 [확인 필요].</p></div></li><li class="act"><label><input type="checkbox" data-key="walk-03-02"><span class="h">CLI로 등록 (옵션 1, 데모 권장)</span></label><p>서버 정보를 명령줄로 넘겨 등록합니다. 인증 방식은 NoAuth이고 <code>--tools</code>에는 서버가 실제로 내보내는 도구 이름을 넣습니다 [확인 필요].</p><div class="cmd"><div class="cmd-bar"><span>등록 명령 * 서버 주소 확인 후 실행</span><button type="button" data-copy data-done="복사됨" data-fallback="선택됨 * Ctrl+C">복사</button></div><pre><code>a365 develop-mcp register-external-mcp-server --server-name &quot;Slack&quot; --server-url &quot;https://mcp.contoso.com/slack/mcp&quot; --publisher &quot;Contoso&quot; --description &quot;Test MCP server for the Agent 365 governance demo&quot; --auth-type &quot;NoAuth&quot; --tools &quot;search_messages,post_message&quot;</code></pre></div><p>CLI는 처음 실행할 때 로그인을 요청합니다. Windows는 계정 선택 창이 뜨고 macOS * Linux는 장치 코드 로그인을 씁니다 (Learn). 등록에 필요한 역할은 문서에서 찾지 못했습니다 [확인 필요].</p></li><li class="act"><label><input type="checkbox" data-key="walk-03-03"><span class="h">설정 파일로 등록 (옵션 2)</span></label><p>서버 정보를 JSON (JavaScript Object Notation) 파일 하나에 담아 등록하는 방법입니다. 아래 내용을 <code>slack-mcp.json</code>으로 저장합니다.</p><div class="cmd" data-assembled><div class="cmd-bar"><span>slack-mcp.json 전체 * 그대로 저장</span><button type="button" data-copy data-done="복사됨" data-fallback="선택됨 * Ctrl+C">복사</button></div><pre><code>{
+  &quot;serverName&quot;: &quot;Slack&quot;,
+  &quot;serverUrl&quot;: &quot;https://mcp.contoso.com/slack/mcp&quot;,
+  &quot;authType&quot;: &quot;NoAuth&quot;,
+  &quot;description&quot;: &quot;Test MCP server for the Agent 365 governance demo&quot;,
+  &quot;publisherName&quot;: &quot;Contoso&quot;,
+  &quot;tools&quot;: [
+    { &quot;name&quot;: &quot;search_messages&quot;, &quot;description&quot;: &quot;Search messages in test channels.&quot; },
+    { &quot;name&quot;: &quot;post_message&quot;, &quot;description&quot;: &quot;Post a message to a test channel.&quot; }
+  ],
+  &quot;remoteScopes&quot;: null,
+  &quot;externalOAuth&quot;: null,
+  &quot;apiKey&quot;: null
+}</code></pre></div><div class="cmd"><div class="cmd-bar"><span>JSON 등록 명령 * 그대로 실행</span><button type="button" data-copy data-done="복사됨" data-fallback="선택됨 * Ctrl+C">복사</button></div><pre><code>a365 develop-mcp register-external-mcp-server -f slack-mcp.json</code></pre></div></li><li class="act"><label><input type="checkbox" data-key="walk-03-04"><span class="h">관리자 검토로 넘기기</span></label><p>Learn은 등록에 성공하면 관리 센터에 검토를 요청하라고 적었지만 제출 방법은 따로 설명하지 않습니다 [확인 필요]. STEP 04에서 요청이 보이는지로 확인합니다.</p><div class="note"><div class="label">미리 보기 제한</div><p>BYO MCP 서버는 미리 보기 기능입니다. 미리 보기 기간에는 같은 서버의 새 버전을 다시 게시할 수 없습니다 (Learn). 서버 이름과 도구 목록을 정한 뒤 등록합니다.</p></div></li></ol>
+          
+          <div class="walk-result"><b>다음 단계로 넘어갈 조건:</b> 등록 명령이 오류 없이 끝났습니다. 옵션 B라면 Registry에서 Slack을 찾았습니다.</div>
+          <div class="walk-next"><a href="#walk-04">다음 단계 -&gt;</a><a href="#sec6">단계 목록</a></div>
+        </article>
+        <article class="walk-step" id="walk-04">
+          <p class="step-k"><span>STEP 04 / 12</span><span class="step-progress" data-progress="walk-04">0 / 0</span></p>
+          <h3>04. MCP 요청 승인 * 동의</h3>
+          <div class="walk-summary"><dl>
+            <dt>담당</dt><dd>AI 관리자 (Alex Kim)</dd>
+            <dt>준비값</dt><dd>MCP 서버 Slack</dd>
+            <dt>작업 위치</dt><dd><a href="https://admin.cloud.microsoft">Microsoft 365 admin center</a> * Agents &gt; Tools</dd>
+          </dl></div>
+          <ol class="steps"><li class="act"><label><input type="checkbox" data-key="walk-04-01"><span class="h">Requests (preview) 탭 열기</span></label><p><a href="https://admin.cloud.microsoft">Microsoft 365 admin center</a>에서 <b>Agents</b> &gt; <b>Tools</b>를 열고 <b>Requests (preview)</b> 탭을 고릅니다. 서버 이름/ 게시자/ 요청자/ 요청 날짜로 Slack 요청을 찾습니다.</p></li><li class="act"><label><input type="checkbox" data-key="walk-04-02"><span class="h">서버 정보 검토 후 Approve</span></label><p>선언된 도구 목록이 STEP 03에서 넣은 값과 같은지 보고 <b>Approve</b>를 누릅니다. <b>Reject</b>를 누르면 요청이 거절됩니다.</p><p>메인 랩가이드는 차단 시연에 승인된 서버가 필요합니다. MCP 요청은 준비 단계에서 승인합니다.</p></li><li class="act"><label><input type="checkbox" data-key="walk-04-03"><span class="h">Microsoft Entra 권한 동의</span></label><p>승인 뒤 서버가 요구하는 Microsoft Entra 권한에 동의합니다. 동의해야 에이전트 제작 화면에서 서버를 쓸 수 있습니다. 동의 버튼의 정확한 이름은 문서에 없습니다 [확인 필요].</p><div class="note"><div class="label">반영 시간</div><p>승인과 동의 뒤 테넌트의 모든 Copilot Studio 환경에 서버가 보이기까지 최대 30분이 걸릴 수 있습니다 (Learn).</p></div><div class="note"><div class="label">필요한 역할</div><p>Tools 화면 접근과 테넌트 전체 동의를 모두 할 수 있는 역할은 AI Administrator와 Global Administrator입니다 (Learn).</p></div></li><li class="act"><label><input type="checkbox" data-key="walk-04-04"><span class="h">Registry에서 상태 확인</span></label><p><b>Agents</b> &gt; <b>Tools</b> &gt; <b>Registry</b> 탭에서 Slack을 엽니다. 상태가 <b>Available</b>이고 개요 창 위에 <b>Block</b>이 보이는지 봅니다. 차단은 누르지 않습니다.</p></li></ol>
+          <figure class="fig pending" data-fig="1" data-src="pending" data-alt="Tools Registry의 Slack"><div class="ph">Tools Registry의 Slack</div><figcaption><span class="fno">그림 1</span>[결과 캡처 추가 예정] ① Registry 탭 ② Slack 상태 Available ③ 개요 창의 Block 버튼</figcaption></figure>
+          <div class="walk-result"><b>다음 단계로 넘어갈 조건:</b> Tools &gt; Registry에서 Slack 상태가 Available이고 개요 창에 Block 버튼이 보입니다.</div>
+          <div class="walk-next"><a href="#walk-05">다음 단계 -&gt;</a><a href="#sec6">단계 목록</a></div>
+        </article>
+        <article class="walk-step" id="walk-05">
+          <p class="step-k"><span>STEP 05 / 12</span><span class="step-progress" data-progress="walk-05">0 / 0</span></p>
+          <h3>05. Staffing Agent 만들기</h3>
+          <div class="walk-summary"><dl>
+            <dt>담당</dt><dd>에이전트 작성자 (Jamie Lee)</dd>
+            <dt>준비값</dt><dd>작성자 계정 jamie.lee@contoso.onmicrosoft.com, 에이전트 Staffing Agent</dd>
+            <dt>작업 위치</dt><dd><a href="https://copilotstudio.microsoft.com">Microsoft Copilot Studio</a> * Agents</dd>
+          </dl></div>
+          <ol class="steps"><li class="act"><label><input type="checkbox" data-key="walk-05-01"><span class="h">표준 화면으로 전환</span></label><p><a href="https://copilotstudio.microsoft.com">Copilot Studio</a>에 jamie.lee@contoso.onmicrosoft.com으로 로그인합니다. <b>New experience</b>를 끄고 <b>Submit</b>을 눌러 Feedback 창을 닫습니다.</p><div class="note"><div class="label">표준 화면을 쓰는 이유</div><p>채널 연결과 조직 카탈로그 제출 절차는 standard harness 기준 Learn 문서를 따릅니다.</p></div></li><li class="act"><label><input type="checkbox" data-key="walk-05-02"><span class="h">빈 에이전트 만들기</span></label><p><b>Agents</b> 화면에서 <b>Create blank agent</b>를 누르고 이름을 넣은 뒤 <b>Create</b>를 누릅니다.</p><div class="cmd"><div class="cmd-bar"><span>에이전트 이름 * 그대로 입력 (메인 랩가이드의 예시 이름)</span><button type="button" data-copy data-done="복사됨" data-fallback="선택됨 * Ctrl+C">복사</button></div><pre><code>Staffing Agent</code></pre></div></li><li class="act"><label><input type="checkbox" data-key="walk-05-03"><span class="h">설명 * 지시문 넣기</span></label><p><b>Overview</b>의 <b>Details</b> 영역에서 <b>Edit</b>을 누르고 설명을 붙여 넣은 뒤 <b>Save</b>를 누릅니다.</p><div class="cmd"><div class="cmd-bar"><span>설명 * 그대로 붙여넣기 (이 가이드의 예시)</span><button type="button" data-copy data-done="복사됨" data-fallback="선택됨 * Ctrl+C">복사</button></div><pre><code>Helps the Contoso HR team match open roles with internal candidates.</code></pre></div><p><b>Instruction</b> 영역에서도 <b>Edit</b>을 누르고 지시문을 붙여 넣은 뒤 <b>Save</b>를 누릅니다.</p><div class="cmd"><div class="cmd-bar"><span>지시문 * 그대로 붙여넣기 (이 가이드의 예시)</span><button type="button" data-copy data-done="복사됨" data-fallback="선택됨 * Ctrl+C">복사</button></div><pre><code>You are Staffing Agent for the Contoso HR team.
+Help HR staff review open roles and suggest internal candidates based on the details the user gives.
+Keep answers short.
+Say so when a request needs the HR team to decide.</code></pre></div></li><li class="act"><label><input type="checkbox" data-key="walk-05-04"><span class="h">Slack 도구 추가 (선택)</span></label><p>메인 랩가이드 STEP 08은 Slack을 쓰는 에이전트 수를 보여 줍니다. 그 수를 0보다 크게 만들려면 <b>Tools</b>에서 <b>MCP Server</b>를 고르고 레지스트리의 Slack을 추가합니다 (Learn). STEP 04의 승인 * 동의 뒤 최대 30분이 지나야 보일 수 있습니다.</p><div class="note"><div class="label">제출 전에만</div><p>도구는 STEP 07의 조직 카탈로그 제출 전에 붙입니다. 제출 뒤 바꾸면 검토 대기 중인 요청이 달라질 수 있습니다 [확인 필요]. 자리 표시 주소로 등록한 서버라면 호출은 실패하니 이 동작은 건너뜁니다.</p></div></li><li class="act"><label><input type="checkbox" data-key="walk-05-05"><span class="h">테스트 창에서 확인</span></label><p>오른쪽 테스트 창에 아래 질문을 보내 답이 오는지 봅니다.</p><div class="cmd"><div class="cmd-bar"><span>테스트 질문 * 그대로 입력</span><button type="button" data-copy data-done="복사됨" data-fallback="선택됨 * Ctrl+C">복사</button></div><pre><code>What can you help me with?</code></pre></div></li></ol>
+          
+          <div class="walk-result"><b>다음 단계로 넘어갈 조건:</b> Overview에 이름 * 설명 * 지시문이 저장됐고 테스트 창에서 Staffing Agent가 답합니다.</div>
+          <div class="walk-next"><a href="#walk-06">다음 단계 -&gt;</a><a href="#sec6">단계 목록</a></div>
+        </article>
+        <article class="walk-step" id="walk-06">
+          <p class="step-k"><span>STEP 06 / 12</span><span class="step-progress" data-progress="walk-06">0 / 0</span></p>
+          <h3>06. 게시 * 채널 연결</h3>
+          <div class="walk-summary"><dl>
+            <dt>담당</dt><dd>에이전트 작성자 (Jamie Lee)</dd>
+            <dt>준비값</dt><dd>에이전트 Staffing Agent</dd>
+            <dt>작업 위치</dt><dd><a href="https://copilotstudio.microsoft.com">Microsoft Copilot Studio</a> * Staffing Agent &gt; Channels</dd>
+          </dl></div>
+          <ol class="steps"><li class="act"><label><input type="checkbox" data-key="walk-06-01"><span class="h">게시</span></label><p>Staffing Agent를 연 상태에서 <b>Publish</b>를 누르고 다시 <b>Publish</b>를 눌러 확인합니다. Learn은 채널에 연결하기 전에 한 번 이상 게시해야 한다고 설명합니다.</p></li><li class="act"><label><input type="checkbox" data-key="walk-06-02"><span class="h">Microsoft 365 * Teams 채널 연결</span></label><p>위쪽 메뉴에서 <b>Channels</b>를 누르고 <b>Microsoft 365 and Microsoft Teams</b> 타일을 고릅니다. <b>Turn on Microsoft 365</b> 아래 <b>Make agent available in Microsoft Copilot</b>이 선택돼 있는지 보고 <b>Add channel</b>을 누릅니다.</p></li><li class="act"><label><input type="checkbox" data-key="walk-06-03"><span class="h">작성자 본인 설치</span></label><p>구성 창에서 <b>See agent in Teams</b>를 누르고 <b>Add</b>를 누릅니다. 레지스트리 문서는 이 동작으로 Shared by creator 행이 생긴다고 설명합니다.</p></li></ol>
+          
+          <div class="walk-result"><b>다음 단계로 넘어갈 조건:</b> 구성 창에 채널이 연결됐고 작성자의 Teams와 Copilot에 Staffing Agent가 설치됐습니다.</div>
+          <div class="walk-next"><a href="#walk-07">다음 단계 -&gt;</a><a href="#sec6">단계 목록</a></div>
+        </article>
+        <article class="walk-step" id="walk-07">
+          <p class="step-k"><span>STEP 07 / 12</span><span class="step-progress" data-progress="walk-07">0 / 0</span></p>
+          <h3>07. 조직 카탈로그 제출</h3>
+          <div class="walk-summary"><dl>
+            <dt>담당</dt><dd>에이전트 작성자 (Jamie Lee) * AI 관리자 (Alex Kim)</dd>
+            <dt>준비값</dt><dd>에이전트 Staffing Agent</dd>
+            <dt>작업 위치</dt><dd><a href="https://copilotstudio.microsoft.com">Microsoft Copilot Studio</a> * Channels, <a href="https://admin.cloud.microsoft">Microsoft 365 admin center</a> * Agents &gt; All agents &gt; Requests</dd>
+          </dl></div>
+          <ol class="steps"><li class="act"><label><input type="checkbox" data-key="walk-07-01"><span class="h">Submit to org catalog</span></label><p>같은 구성 창에서 <b>Availability options</b>를 누르고 <b>Show to everyone in my org</b>를 고릅니다. 제출 요건을 읽고 <b>Submit to org catalog</b>를 누른 뒤 확인 창에서 <b>Yes</b>를 누릅니다.</p><div class="note warn"><div class="label">⚠ 제출 뒤 접근 범위</div><p>관리자 승인을 요청한 뒤에는 에이전트 접근 설정을 조직 전체보다 좁히지 않습니다 (Learn).</p></div></li><li class="act"><label><input type="checkbox" data-key="walk-07-02"><span class="h">승인하지 않고 멈추기</span></label><p>관리 센터에서 Staffing Agent를 승인하지 않습니다. Publish to store와 Reject submission은 메인 랩가이드 STEP 01~02에서 처음 누릅니다.</p><div class="note warn"><div class="label">⚠ 준비 중에 승인 금지</div><p>준비 단계에서 승인하거나 거절하면 요청이 Requests 목록에서 검토 대기 상태를 벗어나 메인 데모를 시작할 수 없습니다. 같은 에이전트는 관리자가 처리하기 전까지 다른 사용자가 다시 제출할 수 없습니다 (Learn).</p></div></li><li class="act"><label><input type="checkbox" data-key="walk-07-03"><span class="h">Requests에서 대기 상태 확인</span></label><p><a href="https://admin.cloud.microsoft">Microsoft 365 admin center</a>에서 <b>Agents</b> &gt; <b>All agents</b> &gt; <b>Requests</b>를 엽니다. Staffing Agent의 상태가 <b>Pending review</b>인지 보고 행만 확인한 뒤 창을 닫습니다.</p><p>Copilot Studio 구성 창에도 제출 상태 안내가 보입니다. 승인되면 Approved로 바뀌므로 데모 전까지 Approved가 아닌지 봅니다.</p><div class="note"><div class="label">요청이 보이기까지</div><p>제출 뒤 Requests 목록에 나타나기까지 걸리는 시간은 문서에 없습니다. 보이지 않으면 필터를 풀고 다시 봅니다.</p></div></li></ol>
+          <figure class="fig pending" data-fig="2" data-src="pending" data-alt="Requests의 Staffing Agent"><div class="ph">Requests의 Staffing Agent</div><figcaption><span class="fno">그림 2</span>[결과 캡처 추가 예정] ① Requests 탭 ② Staffing Agent ③ 상태 Pending review</figcaption></figure>
+          <div class="walk-result"><b>다음 단계로 넘어갈 조건:</b> Requests 목록에서 Staffing Agent가 Pending review 상태로 남아 있습니다.</div>
+          <div class="walk-next"><a href="#walk-08">다음 단계 -&gt;</a><a href="#sec6">단계 목록</a></div>
+        </article>
+        <article class="walk-step" id="walk-08">
+          <p class="step-k"><span>STEP 08 / 12</span><span class="step-progress" data-progress="walk-08">0 / 0</span></p>
+          <h3>08. 임시 제작자 계정</h3>
+          <div class="walk-summary"><dl>
+            <dt>담당</dt><dd>관리자 (User Administrator 이상)</dd>
+            <dt>준비값</dt><dd>임시 제작자 계정 temp.maker@contoso.onmicrosoft.com</dd>
+            <dt>작업 위치</dt><dd><a href="https://entra.microsoft.com">Microsoft Entra admin center</a> * Entra ID &gt; Users, <a href="https://admin.cloud.microsoft">Microsoft 365 admin center</a></dd>
+          </dl></div>
+          <ol class="steps"><li class="act"><label><input type="checkbox" data-key="walk-08-01"><span class="h">임시 제작자 만들기</span></label><p><a href="https://entra.microsoft.com">Microsoft Entra admin center</a>에서 <b>Entra ID</b> &gt; <b>Users</b>를 열고 <b>New user</b> &gt; <b>Create new user</b>를 누릅니다. <b>User principal name</b>과 <b>Display name</b>을 넣고 <b>Review + create</b> &gt; <b>Create</b>를 누릅니다.</p><div class="cmd"><div class="cmd-bar"><span>User principal name * 그대로 입력 (이 가이드의 예시)</span><button type="button" data-copy data-done="복사됨" data-fallback="선택됨 * Ctrl+C">복사</button></div><pre><code>temp.maker@contoso.onmicrosoft.com</code></pre></div></li><li class="act"><label><input type="checkbox" data-key="walk-08-02"><span class="h">라이선스 할당</span></label><p><a href="https://admin.cloud.microsoft">Microsoft 365 admin center</a>에서 이 계정에 Microsoft 365 Copilot 라이선스를 할당합니다. 이 가이드는 Agent Builder 제작자에게 이 라이선스가 있다고 가정합니다.</p></li><li class="act"><label><input type="checkbox" data-key="walk-08-03"><span class="h">첫 로그인</span></label><p>다른 브라우저 프로필에서 temp.maker@contoso.onmicrosoft.com으로 <a href="https://m365.cloud.microsoft">Microsoft 365 Copilot</a>에 로그인해 초기 암호를 바꿉니다.</p></li></ol>
+          
+          <div class="walk-result"><b>다음 단계로 넘어갈 조건:</b> temp.maker@contoso.onmicrosoft.com으로 Microsoft 365 Copilot에 로그인됩니다.</div>
+          <div class="walk-next"><a href="#walk-09">다음 단계 -&gt;</a><a href="#sec6">단계 목록</a></div>
+        </article>
+        <article class="walk-step" id="walk-09">
+          <p class="step-k"><span>STEP 09 / 12</span><span class="step-progress" data-progress="walk-09">0 / 0</span></p>
+          <h3>09. Agent Builder 에이전트 만들기</h3>
+          <div class="walk-summary"><dl>
+            <dt>담당</dt><dd>임시 제작자 (temp.maker)</dd>
+            <dt>준비값</dt><dd>에이전트 Customer feedback analyzer, 공유 대상 mina.park@contoso.onmicrosoft.com</dd>
+            <dt>작업 위치</dt><dd><a href="https://m365.cloud.microsoft">Microsoft 365 Copilot</a> * New agent</dd>
+          </dl></div>
+          <ol class="steps"><li class="act"><label><input type="checkbox" data-key="walk-09-01"><span class="h">Configure 탭 열기</span></label><p>temp.maker@contoso.onmicrosoft.com으로 로그인한 <a href="https://m365.cloud.microsoft">Microsoft 365 Copilot</a>에서 <b>New agent</b>를 누르고 <b>Skip to configure</b>를 누릅니다.</p></li><li class="act"><label><input type="checkbox" data-key="walk-09-02"><span class="h">이름 * 설명 * 지시문</span></label><p><b>Name</b>/ <b>Description</b>/ <b>Instructions</b>에 아래 값을 차례로 붙여 넣습니다.</p><div class="cmd"><div class="cmd-bar"><span>Name * 그대로 입력 (메인 랩가이드의 예시 이름)</span><button type="button" data-copy data-done="복사됨" data-fallback="선택됨 * Ctrl+C">복사</button></div><pre><code>Customer feedback analyzer</code></pre></div><div class="cmd"><div class="cmd-bar"><span>Description * 그대로 붙여넣기 (이 가이드의 예시)</span><button type="button" data-copy data-done="복사됨" data-fallback="선택됨 * Ctrl+C">복사</button></div><pre><code>Summarizes customer feedback themes for the Contoso support team.</code></pre></div><div class="cmd"><div class="cmd-bar"><span>Instructions * 그대로 붙여넣기 (이 가이드의 예시)</span><button type="button" data-copy data-done="복사됨" data-fallback="선택됨 * Ctrl+C">복사</button></div><pre><code>You are Customer feedback analyzer.
+Summarize the customer feedback that the user pastes into three themes with one example each.
+Keep answers short.</code></pre></div></li><li class="act"><label><input type="checkbox" data-key="walk-09-03"><span class="h">만들기 * 공유</span></label><p><b>Create</b>를 누릅니다. 만든 직후의 에이전트는 제작자만 씁니다. <b>Share</b>를 누르고 Add a name, group, or email 칸에 공유 대상을 넣습니다.</p><div class="cmd"><div class="cmd-bar"><span>공유 대상 * 그대로 입력</span><button type="button" data-copy data-done="복사됨" data-fallback="선택됨 * Ctrl+C">복사</button></div><pre><code>mina.park@contoso.onmicrosoft.com</code></pre></div><p><b>Add people</b> 패널에서 역할을 <b>Can chat</b>으로 두고 <b>Add</b>를 누릅니다.</p><div class="note"><div class="label">공유가 필요한 이유</div><p>Learn은 공유 에이전트를 만든 사용자를 조직에서 지우면 그 에이전트가 소유자를 잃는다고 설명합니다. 공유하지 않은 에이전트는 이 상태를 만들 수 없습니다.</p></div></li></ol>
+          
+          <div class="walk-result"><b>다음 단계로 넘어갈 조건:</b> Customer feedback analyzer를 만들어 mina.park@contoso.onmicrosoft.com과 Can chat으로 공유했습니다.</div>
+          <div class="walk-next"><a href="#walk-10">다음 단계 -&gt;</a><a href="#sec6">단계 목록</a></div>
+        </article>
+        <article class="walk-step" id="walk-10">
+          <p class="step-k"><span>STEP 10 / 12</span><span class="step-progress" data-progress="walk-10">0 / 0</span></p>
+          <h3>10. 소유자 없는 상태</h3>
+          <div class="walk-summary"><dl>
+            <dt>담당</dt><dd>관리자 (User Administrator 이상) * AI 관리자 (Alex Kim)</dd>
+            <dt>준비값</dt><dd>임시 제작자 계정 temp.maker@contoso.onmicrosoft.com</dd>
+            <dt>작업 위치</dt><dd><a href="https://entra.microsoft.com">Microsoft Entra admin center</a> * Entra ID &gt; Users, <a href="https://admin.cloud.microsoft">Microsoft 365 admin center</a> * Agents &gt; All agents &gt; Registry</dd>
+          </dl></div>
+          <ol class="steps"><li class="act"><label><input type="checkbox" data-key="walk-10-01"><span class="h">임시 제작자 삭제</span></label><p>관리자 계정으로 <b>Entra ID</b> &gt; <b>Users</b>에서 temp.maker@contoso.onmicrosoft.com을 고르고 <b>Delete user</b>를 누릅니다. 삭제한 사용자는 30일 동안 <b>Deleted users</b>에 남습니다.</p></li><li class="act"><label><input type="checkbox" data-key="walk-10-02"><span class="h">영구 삭제</span></label><p><b>Entra ID</b> &gt; <b>Users</b> &gt; <b>Deleted users</b>에서 같은 계정을 고르고 <b>Delete permanently</b>를 누릅니다.</p><div class="note warn"><div class="label">⚠ 되돌릴 수 없음</div><p>영구 삭제한 사용자는 복원할 수 없습니다. Learn은 사용자를 영구 삭제하면 소유자 없는 에이전트 수가 바로 갱신된다고 설명합니다. 일시 삭제만으로 카드에 잡히는지는 문서에 없습니다 [확인 필요].</p></div></li><li class="act"><label><input type="checkbox" data-key="walk-10-03"><span class="h">Registry에서 확인</span></label><p><a href="https://admin.cloud.microsoft">Microsoft 365 admin center</a>에서 <b>Agents</b> &gt; <b>All agents</b> &gt; <b>Registry</b>를 엽니다. <b>Agents without owners</b> 카드를 눌러 Customer feedback analyzer가 목록에 있는지 봅니다.</p><p>메인 랩가이드 STEP 04의 소유자 재지정은 Agent Builder와 Copilot Studio의 공유 에이전트만 대상입니다 (Learn). 이 에이전트는 그 조건에 맞습니다.</p></li></ol>
+          <figure class="fig pending" data-fig="3" data-src="pending" data-alt="Agents without owners 목록"><div class="ph">Agents without owners 목록</div><figcaption><span class="fno">그림 3</span>[결과 캡처 추가 예정] ① Agents without owners 카드 ② Customer feedback analyzer ③ Owner 열</figcaption></figure>
+          <div class="walk-result"><b>다음 단계로 넘어갈 조건:</b> Agents without owners 목록에 Customer feedback analyzer가 보입니다.</div>
+          <div class="walk-next"><a href="#walk-11">다음 단계 -&gt;</a><a href="#sec6">단계 목록</a></div>
+        </article>
+        <article class="walk-step" id="walk-11">
+          <p class="step-k"><span>STEP 11 / 12</span><span class="step-progress" data-progress="walk-11">0 / 0</span></p>
+          <h3>11. 삭제 대상 에이전트</h3>
+          <div class="walk-summary"><dl>
+            <dt>담당</dt><dd>에이전트 작성자 (Jamie Lee)</dd>
+            <dt>준비값</dt><dd>에이전트 Payment fraud reviewer</dd>
+            <dt>작업 위치</dt><dd><a href="https://m365.cloud.microsoft">Microsoft 365 Copilot</a> * New agent, <a href="https://admin.cloud.microsoft">Microsoft 365 admin center</a> * Registry</dd>
+          </dl></div>
+          <ol class="steps"><li class="act"><label><input type="checkbox" data-key="walk-11-01"><span class="h">만들 방법 고르기</span></label><p>메인 랩가이드 STEP 05~06은 Unmanaged agents 카드에서 Payment fraud reviewer를 골라 지웁니다. 지워도 되는 시험 에이전트를 하나 만듭니다.</p><p>옵션 A (데모 권장): Agent Builder로 만든 시험 에이전트입니다. 몇 분이면 다시 만들 수 있어 리허설과 반복 시연에 맞습니다.</p><p>옵션 B: 연결된 플랫폼 (Amazon Bedrock 등)의 시험 에이전트를 <a href="https://learn.microsoft.com/en-us/microsoft-agent-365/admin/connected-platforms">Connected platforms</a>로 레지스트리에 동기화합니다. 플랫폼 쪽 계정과 자격 증명이 필요하고 절차는 플랫폼별 Learn 구성 가이드를 따릅니다.</p><div class="note"><div class="label">Unmanaged 표시 미확인</div><p>Learn은 Unmanaged agents를 Agent 365 밖에서 만들어지거나 관리돼 위험 보호와 관측을 받지 못하는 에이전트로 정의합니다. 옵션 A와 B의 에이전트가 이 카드에 잡히는지는 문서에 없습니다 [확인 필요]. 잡히지 않으면 데모에서 Registry 검색으로 고릅니다.</p></div></li><li class="act"><label><input type="checkbox" data-key="walk-11-02"><span class="h">옵션 A: 에이전트 만들기</span></label><p>jamie.lee@contoso.onmicrosoft.com으로 <a href="https://m365.cloud.microsoft">Microsoft 365 Copilot</a>에 로그인합니다. <b>New agent</b> &gt; <b>Skip to configure</b>에서 아래 값을 넣고 <b>Create</b>를 누릅니다.</p><div class="cmd"><div class="cmd-bar"><span>Name * 그대로 입력 (메인 랩가이드의 예시 이름)</span><button type="button" data-copy data-done="복사됨" data-fallback="선택됨 * Ctrl+C">복사</button></div><pre><code>Payment fraud reviewer</code></pre></div><div class="cmd"><div class="cmd-bar"><span>Description * 그대로 붙여넣기 (이 가이드의 예시)</span><button type="button" data-copy data-done="복사됨" data-fallback="선택됨 * Ctrl+C">복사</button></div><pre><code>Flags payment requests that need a fraud review. Demo agent that can be deleted.</code></pre></div><div class="cmd"><div class="cmd-bar"><span>Instructions * 그대로 붙여넣기 (이 가이드의 예시)</span><button type="button" data-copy data-done="복사됨" data-fallback="선택됨 * Ctrl+C">복사</button></div><pre><code>You are Payment fraud reviewer.
+This agent exists only for a governance demo.
+Reply in one short sentence that it is a demo agent.</code></pre></div></li><li class="act"><label><input type="checkbox" data-key="walk-11-03"><span class="h">옵션 A: 공유</span></label><p><b>Share</b>에서 아래 사용자를 <b>Can chat</b>으로 추가하고 <b>Add</b>를 누릅니다. 공유해야 레지스트리에 Shared by creator 에이전트로 나타납니다.</p><div class="cmd"><div class="cmd-bar"><span>공유 대상 * 그대로 입력</span><button type="button" data-copy data-done="복사됨" data-fallback="선택됨 * Ctrl+C">복사</button></div><pre><code>mina.park@contoso.onmicrosoft.com</code></pre></div></li><li class="act"><label><input type="checkbox" data-key="walk-11-04"><span class="h">옵션 B: 삭제 권한 정하기</span></label><p>메인 랩가이드 STEP 06의 확인 창은 외부 플랫폼의 에이전트도 함께 지운다고 안내합니다. Learn에 따르면 연결에 플랫폼의 삭제 권한이 있을 때만 소스 플랫폼에서도 지워지고 없으면 레지스트리에서만 지워집니다. 시험 계정에서만 그 권한을 줍니다.</p><div class="note"><div class="label">조회 비용</div><p>옵션 B에서 관측을 켜면 소스 플랫폼 공급자가 데이터 조회 요금을 매길 수 있습니다 (Learn).</p></div></li><li class="act"><label><input type="checkbox" data-key="walk-11-05"><span class="h">Registry에서 확인</span></label><p><b>Agents</b> &gt; <b>All agents</b> &gt; <b>Registry</b>의 <b>Search</b>에 이름을 넣어 행이 보이는지 봅니다. 이어서 <b>Unmanaged agents</b> 카드를 눌러 목록에 들어 있는지 보고 결과를 기록표에 적습니다.</p><div class="cmd"><div class="cmd-bar"><span>검색어 * 그대로 입력</span><button type="button" data-copy data-done="복사됨" data-fallback="선택됨 * Ctrl+C">복사</button></div><pre><code>Payment fraud reviewer</code></pre></div><p>원본 데모의 45일 비활성 같은 활동 값은 새로 만든 에이전트에서 재현되지 않습니다.</p></li></ol>
+          
+          <div class="walk-result"><b>다음 단계로 넘어갈 조건:</b> Registry 검색에 Payment fraud reviewer가 보이고 Unmanaged agents 카드 포함 여부를 기록했습니다.</div>
+          <div class="walk-next"><a href="#walk-12">다음 단계 -&gt;</a><a href="#sec6">단계 목록</a></div>
+        </article>
+        <article class="walk-step" id="walk-12">
+          <p class="step-k"><span>STEP 12 / 12</span><span class="step-progress" data-progress="walk-12">0 / 0</span></p>
+          <h3>12. 리허설</h3>
+          <div class="walk-summary"><dl>
+            <dt>담당</dt><dd>랩 진행자 * AI 관리자 (Alex Kim)</dd>
+            <dt>준비값</dt><dd>메인 랩가이드의 실습 값 전체</dd>
+            <dt>작업 위치</dt><dd><a href="https://admin.cloud.microsoft">Microsoft 365 admin center</a> * Agents</dd>
+          </dl></div>
+          <ol class="steps"><li class="act"><label><input type="checkbox" data-key="walk-12-01"><span class="h">시작 상태 점검</span></label><p>메인 랩가이드를 열기 전에 네 대상을 한 번에 확인합니다.</p><ul class="items"><li>Requests: Staffing Agent 상태 Pending review</li><li>Registry: Agents without owners에 Customer feedback analyzer</li><li>Registry: Payment fraud reviewer 행 (Unmanaged agents 카드 포함 여부)</li><li>Tools &gt; Registry: Slack 상태 Available</li><li>Settings &gt; Agent management rules: 규칙 목록</li><li>Agents 메뉴: Action center (Preview) 표시 여부</li></ul><div class="note"><div class="label">규칙 목록</div><p>Learn은 Reassign ownerless agents created with Agent Builder to manager와 Block ownerless agents without usage를 지원하는 규칙 종류로 적습니다. 목록이 비어 있을 때 Add rule로 미리 만들어야 하는지는 문서에 없습니다 [확인 필요].</p></div></li><li class="act"><label><input type="checkbox" data-key="walk-12-02"><span class="h">멈춤 리허설 (옵션 1, 데모 권장)</span></label><p><a href="Lab-A365-BRK214-Govern.html#walk-01" target="_blank" rel="noopener">메인 랩가이드 STEP 01</a>부터 STEP 11까지 그대로 따라갑니다. 대상을 소모하는 마지막 버튼에서만 멈춥니다.</p><ul class="items"><li>STEP 02: Finish 화면까지 보고 Publish를 누르지 않고 닫습니다</li><li>STEP 04: Mina Park를 고른 뒤 Assign을 누르지 않고 닫습니다</li><li>STEP 06: Learn의 Delete agent가 있으면 지운 뒤 Deleted 탭에서 Restore agent로 되살립니다. Permanently delete만 보이면 확인 창에서 취소합니다</li><li>STEP 08: Block을 누른 뒤 같은 개요 창에서 Unblock으로 되돌립니다</li></ul><div class="note warn"><div class="label">⚠ 되돌리기 근거</div><p>Learn에 따르면 일시 삭제한 에이전트는 30일 안에 Restore agent로 되살릴 수 있고 MCP 서버는 Unblock으로 다시 열 수 있습니다. 영구 삭제는 되돌릴 수 없습니다.</p></div></li><li class="act"><label><input type="checkbox" data-key="walk-12-03"><span class="h">전체 리허설 (옵션 2)</span></label><p>네 동작을 끝까지 누르면 대상이 소모됩니다. 끝난 뒤 Slack은 Unblock으로 되돌리고 나머지는 이 가이드의 STEP 05~11을 새 시험 대상으로 다시 합니다. 게시된 Staffing Agent를 다시 검토 대기로 돌리는 방법은 문서에 없습니다 [확인 필요].</p></li><li class="act"><label><input type="checkbox" data-key="walk-12-04"><span class="h">결과 기록</span></label><p>리허설에서 본 화면 이름과 숫자를 부록의 식별자 기록표에 적습니다. 마법사 단계 이름/ 확인 창 제목/ 카드 숫자가 메인 랩가이드와 다르면 함께 적습니다.</p></li></ol>
+          <figure class="fig pending" data-fig="4" data-src="pending" data-alt="리허설 시작 상태"><div class="ph">리허설 시작 상태</div><figcaption><span class="fno">그림 4</span>[결과 캡처 추가 예정] ① Requests의 Pending review ② Agents without owners ③ Tools Registry의 Slack Available</figcaption></figure>
+          <div class="walk-result"><b>다음 단계로 넘어갈 조건:</b> 네 대상이 시작 상태로 남아 있고 리허설 결과를 기록표에 적었습니다.</div>
+          <div class="walk-next"><a href="#sec7">정리 * 다음 단계 -&gt;</a><a href="#sec6">단계 목록</a></div>
+        </article>
+      </div>
+    </section>
+    <section class="guide-section" id="sec7" data-title="정리 * 다음 단계">
+      <h2><button type="button" class="sec-toggle" aria-expanded="true" aria-controls="sec7-body"><span class="num">7</span><span class="t">정리 * 다음 단계</span><span class="chev" aria-hidden="true"></span></button></h2>
+      <div class="sec-body" id="sec7-body">
+        <h3>다음 단계</h3>
+        <ul class="acts">
+          <li class="act"><label><input type="checkbox" data-key="next-01"><span class="h">메인 랩가이드 진행</span></label><p><a href="Lab-A365-BRK214-Govern.html#walk-01" target="_blank" rel="noopener">메인 랩가이드 STEP 01</a>부터 진행합니다. STEP 01은 Requests 탭에서 Staffing Agent를 고르는 단계입니다.</p></li>
+          <li class="act"><label><input type="checkbox" data-key="next-02"><span class="h">데모 당일 점검</span></label><p>데모 직전에 STEP 12의 시작 상태 점검을 다시 합니다. Requests/ Registry/ Tools 탭을 미리 열어 둡니다.</p></li>
+        </ul>
+        <h3>데모 뒤 정리</h3>
+        <ul class="acts">
+          <li class="act"><label><input type="checkbox" data-key="wrap-01"><span class="h">MCP 서버 되돌리기</span></label><p><b>Agents</b> &gt; <b>Tools</b> &gt; <b>Registry</b>에서 Slack을 열고 <b>Unblock</b>을 누릅니다. 더 쓰지 않으면 같은 개요 창의 <b>Delete</b>로 등록을 지웁니다. 등록을 지워도 원격 서버 자체는 꺼지지 않습니다 (Learn).</p></li>
+          <li class="act"><label><input type="checkbox" data-key="wrap-02"><span class="h">다음 시연 대상 다시 만들기</span></label><p>메인 데모에서 게시 * 소유자 지정 * 삭제를 끝까지 했다면 그 대상은 다시 쓸 수 없습니다. 이 가이드의 STEP 05~11을 새 시험 대상으로 다시 합니다.</p></li>
+          <li class="act"><label><input type="checkbox" data-key="wrap-03"><span class="h">시험 에이전트 정리 (선택)</span></label><p>Customer feedback analyzer와 게시된 Staffing Agent를 관리 센터에서 지웁니다. 지운 에이전트는 30일 동안 Deleted 탭에서 되살릴 수 있습니다.</p></li>
+        </ul>
+      </div>
+    </section>
+    <section class="guide-section" id="sec8" data-title="부록">
+      <h2><button type="button" class="sec-toggle" aria-expanded="true" aria-controls="sec8-body"><span class="num">8</span><span class="t">부록</span><span class="chev" aria-hidden="true"></span></button></h2>
+      <div class="sec-body" id="sec8-body">
+        <h3>포털 주소 모음</h3>
+        <div class="tblwrap">
+          <table>
+            <tr><th>포털</th><th>주소</th><th>사용 단계</th></tr>
+            <tr><td>Microsoft 365 admin center</td><td><a href="https://admin.cloud.microsoft">https://admin.cloud.microsoft</a> [접근 확인 필요]</td><td>사전 준비/ STEP 01 * 04 * 07 * 08 * 10~12</td></tr>
+            <tr><td>Microsoft Copilot Studio</td><td><a href="https://copilotstudio.microsoft.com">https://copilotstudio.microsoft.com</a> [접근 확인 필요]</td><td>사전 준비/ STEP 05~07</td></tr>
+            <tr><td>Microsoft 365 Copilot</td><td><a href="https://m365.cloud.microsoft">https://m365.cloud.microsoft</a></td><td>STEP 08 * 09 * 11</td></tr>
+            <tr><td>Microsoft Entra admin center</td><td><a href="https://entra.microsoft.com">https://entra.microsoft.com</a></td><td>사전 준비/ STEP 02 * 08 * 10</td></tr>
+          </table>
+        </div>
+        <h3>식별자 기록표</h3>
+        <div class="tblwrap">
+          <table>
+            <tr><th>항목</th><th>예시 값</th><th>내 값</th></tr>
+            <tr><td>Agent and plugin access 원래 값</td><td>STEP 01</td><td class="fill">&nbsp;</td></tr>
+            <tr><td>Action center (Preview) 표시</td><td>보임/ 안 보임 (STEP 01)</td><td class="fill">&nbsp;</td></tr>
+            <tr><td>Agent 365 CLI 버전</td><td>STEP 02</td><td class="fill">&nbsp;</td></tr>
+            <tr><td>MCP 서버 이름 * 주소</td><td><code>Slack</code> * <code>https://mcp.contoso.com/slack/mcp</code></td><td class="fill">&nbsp;</td></tr>
+            <tr><td>MCP 승인 * 동의 시각</td><td>STEP 04</td><td class="fill">&nbsp;</td></tr>
+            <tr><td>Staffing Agent 제출 시각 * 상태</td><td>Pending review (STEP 07)</td><td class="fill">&nbsp;</td></tr>
+            <tr><td>임시 제작자 영구 삭제 시각</td><td><code>temp.maker@contoso.onmicrosoft.com</code> (STEP 10)</td><td class="fill">&nbsp;</td></tr>
+            <tr><td>Agents without owners 숫자</td><td>STEP 10 * 12</td><td class="fill">&nbsp;</td></tr>
+            <tr><td>Unmanaged agents 숫자 * Payment fraud reviewer 포함 여부</td><td>STEP 11 * 12</td><td class="fill">&nbsp;</td></tr>
+            <tr><td>리허설 시각 * 방식</td><td>멈춤 리허설/ 전체 리허설 (STEP 12)</td><td class="fill">&nbsp;</td></tr>
+            <tr><td>메인 랩가이드와 다른 화면 이름</td><td>STEP 12</td><td class="fill">&nbsp;</td></tr>
+          </table>
+        </div>
+        <h3>참고 문서</h3>
+        <ul class="refs">
+          <li><a href="https://learn.microsoft.com/en-us/microsoft-agent-365/admin/manage-byo-mcp-server">Bring your own (BYO) MCP server in Microsoft 365 admin center</a><br>&nbsp;&nbsp;&nbsp;&nbsp;: CLI 버전 * 서비스 주체 * 인증 방식/ register-external-mcp-server 명령과 JSON 예시/ 등록 삭제</li>
+          <li><a href="https://learn.microsoft.com/en-us/microsoft-agent-365/admin/manage-plugins-skills-mcp-servers">Manage plugins, skills, and MCP servers</a><br>&nbsp;&nbsp;&nbsp;&nbsp;: Requests (preview) 승인 * 동의/ 최대 30분 반영/ Registry의 Block * Unblock</li>
+          <li><a href="https://learn.microsoft.com/en-us/microsoft-agent-365/developer/agent-365-cli">Install and use the Agent 365 CLI</a><br>&nbsp;&nbsp;&nbsp;&nbsp;: .NET 10/ dotnet tool install * update/ a365 --version/ 로그인 방식</li>
+          <li><a href="https://learn.microsoft.com/en-us/microsoft-agent-365/admin/agent-tools-overview">Overview of the Tools page in Microsoft 365 admin center</a><br>&nbsp;&nbsp;&nbsp;&nbsp;: Tools 화면의 도구 종류</li>
+          <li><a href="https://learn.microsoft.com/en-us/microsoft-agent-365/admin/agent-requests">Manage agent requests in Microsoft 365 admin center</a><br>&nbsp;&nbsp;&nbsp;&nbsp;: Requests 탭/ Pending review 상태/ Publish to store * Reject submission</li>
+          <li><a href="https://learn.microsoft.com/en-us/microsoft-copilot-studio/publication-add-bot-to-microsoft-teams">Connect and configure an agent for Teams and Microsoft Copilot</a><br>&nbsp;&nbsp;&nbsp;&nbsp;: Channels 타일/ See agent in Teams/ Show to everyone in my org/ Submit to org catalog</li>
+          <li><a href="https://learn.microsoft.com/en-us/microsoft-copilot-studio/authoring-first-bot">Create and delete agents</a><br>&nbsp;&nbsp;&nbsp;&nbsp;: New experience 끄기/ Create blank agent/ 설명 * 지시문 편집</li>
+          <li><a href="https://learn.microsoft.com/en-us/microsoft-365/copilot/extensibility/agent-builder-build-agents">Build agents in Agent Builder</a><br>&nbsp;&nbsp;&nbsp;&nbsp;: New agent/ Skip to configure/ Configure 탭 필드</li>
+          <li><a href="https://learn.microsoft.com/en-us/microsoft-365/copilot/extensibility/agent-builder-share-manage-agents">Share and manage agents built in Agent Builder</a><br>&nbsp;&nbsp;&nbsp;&nbsp;: Share/ Add a name, group, or email/ Can chat</li>
+          <li><a href="https://learn.microsoft.com/en-us/microsoft-agent-365/admin/agent-registry-overview">Agent registry in Microsoft 365 admin center</a><br>&nbsp;&nbsp;&nbsp;&nbsp;: Agents without owners/ Unmanaged agents 정의/ 영구 삭제 시 실시간 갱신</li>
+          <li><a href="https://learn.microsoft.com/en-us/microsoft-agent-365/admin/agent-actions">Governance and lifecycle actions for agents</a><br>&nbsp;&nbsp;&nbsp;&nbsp;: Delete agent * Restore agent * Permanently delete/ Assign new owner 대상</li>
+          <li><a href="https://learn.microsoft.com/en-us/microsoft-agent-365/admin/agent-settings">Agent settings in Microsoft 365 admin center</a><br>&nbsp;&nbsp;&nbsp;&nbsp;: Agent and plugin access/ Agent management rules 지원 규칙</li>
+          <li><a href="https://learn.microsoft.com/en-us/microsoft-agent-365/admin/connected-platforms">Connected platforms in Microsoft Agent 365</a><br>&nbsp;&nbsp;&nbsp;&nbsp;: 지원 플랫폼/ 삭제 권한과 소스 플랫폼 삭제/ 조회 요금</li>
+          <li><a href="https://learn.microsoft.com/en-us/entra/fundamentals/how-to-create-delete-users">How to create, invite, and delete users</a><br>&nbsp;&nbsp;&nbsp;&nbsp;: New user/ Delete user</li>
+          <li><a href="https://learn.microsoft.com/en-us/entra/fundamentals/users-restore">Restore or remove a recently deleted user</a><br>&nbsp;&nbsp;&nbsp;&nbsp;: Deleted users/ Delete permanently</li>
+          <li><a href="https://learn.microsoft.com/en-us/microsoft-agent-365/overview">Overview of Microsoft Agent 365</a><br>&nbsp;&nbsp;&nbsp;&nbsp;: Agent 365 라이선스 사용자 1명 이상/ Microsoft E5 권장</li>
+          <li><a href="https://learn.microsoft.com/en-us/microsoft-copilot-studio/requirements-licensing">Assign licenses and manage access to Copilot Studio</a><br>&nbsp;&nbsp;&nbsp;&nbsp;: 작성자 라이선스</li>
+          <li><a href="https://learn.microsoft.com/en-us/microsoft-copilot-studio/requirements-licensing-subscriptions">Get access to Copilot Studio</a><br>&nbsp;&nbsp;&nbsp;&nbsp;: 체험판은 게시 불가</li>
+          <li><a href="https://learn.microsoft.com/en-us/microsoft-copilot-studio/faq-billing-licensing">FAQ for Copilot Studio billing and licensing</a><br>&nbsp;&nbsp;&nbsp;&nbsp;: Teams 채널 사용의 Copilot Credits</li>
+          <li><a href="Lab-A365-BRK214-Govern.html" target="_blank" rel="noopener">메인 랩가이드 Lab-A365-BRK214-Govern.html</a><br>&nbsp;&nbsp;&nbsp;&nbsp;: 데모 대상 이름과 사람 이름/ 시작 상태 (Ignite 2026 BRK214 데모 흐름)</li>
+        </ul>
+      </div>
+    </section>
+
+    <div class="foot">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="1" y="1" width="22" height="22" rx="6" fill="currentColor" opacity=".55"/><path d="M8 17.5v-11h4.6a2.9 2.9 0 0 1 1 5.6 3 3 0 0 1-.6 5.4H8z" fill="var(--doc-bg)"/></svg>
+      <span>KR ATS</span><span class="sep">/</span><span>Agent 365</span><span class="sep">/</span><span>Agent 365 에이전트 지속 거버넌스 - 데모 준비</span>
+    </div>
+    <div class="ver">sunyi-lab-guide v1.0.0 (2026-12-17)</div>
+
+  </main>
+</div>
+
+<script>
+/* 1. Dark / Bright mode — top-right toggle, remembered, T shortcut (sunyi-single-html v1.2.0, unchanged) */
+(function theme(){
+  const root=document.documentElement, btn=document.getElementById('themeToggle');
+  const KEY='doc-theme';
+  let saved=null; try{saved=localStorage.getItem(KEY);}catch(e){}
+  if(!saved) saved='dark'; /* always dark on first load — never defer to system/browser preference */
+  root.setAttribute('data-theme',saved);
+  const set=t=>{root.setAttribute('data-theme',t);try{localStorage.setItem(KEY,t);}catch(e){}};
+  const flip=()=>set(root.getAttribute('data-theme')==='dark'?'light':'dark');
+  btn.addEventListener('click',flip);
+  addEventListener('keydown',e=>{
+    if((e.key==='t'||e.key==='T')&&!e.metaKey&&!e.ctrlKey&&!e.altKey&&!/^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName)) flip();
+  });
+})();
+
+/* 2. Left nav — mobile off-canvas, scroll-spy (nearest heading with top ≤ 130px), auto-open the active group */
+(function nav(){
+  const toc=document.getElementById('toc'), btn=document.getElementById('tocBtn');
+  const setOpen=o=>{toc.classList.toggle('open',o);btn.setAttribute('aria-expanded',String(o));};
+  btn.addEventListener('click',()=>setOpen(!toc.classList.contains('open')));
+  toc.addEventListener('click',e=>{ if(e.target.closest('a')&&innerWidth<=1040) setOpen(false); });
+  addEventListener('keydown',e=>{ if(e.key==='Escape'&&toc.classList.contains('open')){setOpen(false);btn.focus();} });
+  const links=[...toc.querySelectorAll('a[href^="#"]')];
+  const targets=links.map(a=>document.getElementById(a.getAttribute('href').slice(1)));
+  let current=null;
+  function spy(){
+    let best=-1,nearest=-Infinity;
+    for(let i=0;i<targets.length;i++){
+      const t=targets[i]; if(!t) continue;
+      const sec=t.closest('section.guide-section')||t;
+      if(sec.hidden) continue;                                        /* filtered out by search */
+      if(t!==sec&&sec.classList.contains('collapsed')) continue;      /* a step inside a collapsed section is not on screen */
+      if(best===-1) best=i;
+      const top=t.getBoundingClientRect().top;
+      if(top<=130&&top>nearest){nearest=top;best=i;}
+    }
+    links.forEach((a,i)=>{
+      const on=i===best; a.classList.toggle('active',on);
+      if(on) a.setAttribute('aria-current','location'); else a.removeAttribute('aria-current');
+    });
+    if(best!==-1&&links[best]!==current){
+      current=links[best];
+      const g=current.closest('details.nav-group'); if(g&&!g.open) g.open=true;   /* current section's group auto-opens */
+    }
+  }
+  addEventListener('scroll',spy,{passive:true});
+  addEventListener('resize',spy);
+  addEventListener('guide:change',spy);
+  spy();
+})();
+
+/* 3. Collapsible sections — h2 toggles its body; 모두 펼치기 / 모두 접기; a hash inside a collapsed (or
+      search-hidden) section reveals it. State is NEVER persisted: every load starts fully open. */
+(function sections(){
+  const secs=[...document.querySelectorAll('section.guide-section')];
+  const fire=()=>dispatchEvent(new Event('guide:change'));
+  function set(sec,open){
+    sec.classList.toggle('collapsed',!open);
+    const b=sec.querySelector('h2 .sec-toggle'); if(b) b.setAttribute('aria-expanded',String(open));
+  }
+  secs.forEach(sec=>{
+    const b=sec.querySelector('h2 .sec-toggle'); if(!b) return;
+    b.addEventListener('click',()=>{ set(sec,sec.classList.contains('collapsed')); fire(); });
+  });
+  document.getElementById('expandAll').addEventListener('click',()=>{ secs.forEach(s=>set(s,true)); fire(); });
+  document.getElementById('collapseAll').addEventListener('click',()=>{ secs.forEach(s=>set(s,false)); fire(); });
+  function reveal(){
+    const id=decodeURIComponent(location.hash.slice(1)); if(!id) return;
+    const t=document.getElementById(id); if(!t) return;
+    const sec=t.closest('section.guide-section'); let changed=false;
+    if(sec&&sec.hidden){ const q=document.getElementById('q'); if(q){ q.value=''; q.dispatchEvent(new Event('input')); } changed=true; }
+    if(sec&&sec.classList.contains('collapsed')){ set(sec,true); changed=true; }
+    if(changed) requestAnimationFrame(()=>{ t.scrollIntoView({block:'start'}); fire(); });
+  }
+  addEventListener('hashchange',reveal);
+  /* clicking a link whose hash is already current fires no hashchange — reveal directly */
+  document.addEventListener('click',e=>{ const a=e.target.closest('a[href^="#"]'); if(a&&a.getAttribute('href')===location.hash) reveal(); });
+  reveal();
+})();
+
+/* 4. Checkboxes — every .act input persists in localStorage under "sunyi-lab-guide:<slug>@<version>";
+      per-step counters ([data-progress] → the step's id) and the whole-document counter; 체크 초기화 resets. */
+(function checks(){
+  const ns='sunyi-lab-guide:'+(document.documentElement.getAttribute('data-doc')||'doc');
+  let st={}; try{ st=JSON.parse(localStorage.getItem(ns)||'{}')||{}; }catch(e){ st={}; }
+  const save=()=>{ try{ localStorage.setItem(ns,JSON.stringify(st)); }catch(e){} };
+  const boxes=[...document.querySelectorAll('.act input[type="checkbox"][data-key]')];
+  const total=document.getElementById('progress');
+  const scopes=[...document.querySelectorAll('[data-progress]')];
+  const navLinks=[...document.querySelectorAll('#toc a[href^="#"]')];
+  function paint(){
+    boxes.forEach(b=>b.closest('.act').classList.toggle('done',b.checked));
+    const done=boxes.filter(b=>b.checked).length;
+    total.textContent=done+' / '+boxes.length+' '+(total.dataset.label||'');
+    const tpD=document.getElementById('tpDone'),tpA=document.getElementById('tpAll'),tpP=document.getElementById('tpPct'),tpB=document.getElementById('tpBar'),tpS=document.getElementById('tpSeg'),tpBox=document.getElementById('tocProgress');
+    if(tpD){
+      const pct=boxes.length?Math.round(done*100/boxes.length):0;
+      tpD.textContent=done; tpA.textContent=boxes.length; tpP.textContent=pct+'%'; tpB.style.width=pct+'%';
+      tpBox.classList.toggle('complete',boxes.length>0&&done===boxes.length);
+      if(tpS){
+        if(!tpS.childElementCount) scopes.forEach(el=>{ const i=document.createElement('i'); i.appendChild(document.createElement('b')); i.dataset.for=el.dataset.progress; tpS.appendChild(i); });
+        [...tpS.children].forEach(seg=>{
+          const scope=document.getElementById(seg.dataset.for); if(!scope) return;
+          const list=[...scope.querySelectorAll('.act input[type="checkbox"]')], d=list.filter(b=>b.checked).length;
+          seg.firstChild.style.width=(list.length?Math.round(d*100/list.length):0)+'%';
+          seg.classList.toggle('full',list.length>0&&d===list.length);
+          seg.title=(scope.querySelector('h3')?.textContent.trim()||scope.id)+' '+d+'/ '+list.length;
+        });
+      }
+    }
+    scopes.forEach(el=>{
+      const scope=document.getElementById(el.dataset.progress); if(!scope) return;
+      const list=[...scope.querySelectorAll('.act input[type="checkbox"]')];
+      const d=list.filter(b=>b.checked).length, all=list.length>0&&d===list.length;
+      el.textContent=d+' / '+list.length;
+      scope.classList.toggle('done',all);
+      navLinks.forEach(a=>{ if(a.getAttribute('href')==='#'+scope.id) a.classList.toggle('done',all); });
+    });
+  }
+  boxes.forEach(b=>{
+    b.checked=!!st[b.dataset.key];
+    b.addEventListener('change',()=>{ if(b.checked) st[b.dataset.key]=1; else delete st[b.dataset.key]; save(); paint(); });
+  });
+  const reset=document.getElementById('resetChecks');
+  reset.addEventListener('click',()=>{
+    if(reset.dataset.confirm&&!confirm(reset.dataset.confirm)) return;
+    st={}; save(); boxes.forEach(b=>b.checked=false); paint();
+  });
+  paint();
+})();
+
+/* 5. Tools — section search (hides non-matching sections), print, copy buttons on .cmd blocks */
+(function tools(){
+  const q=document.getElementById('q'), status=document.getElementById('searchStatus');
+  const secs=[...document.querySelectorAll('section.guide-section')];
+  function filter(){
+    const terms=q.value.trim().toLocaleLowerCase().split(/\s+/).filter(Boolean); let n=0;
+    secs.forEach(s=>{ const hit=terms.every(t=>s.textContent.toLocaleLowerCase().includes(t)); s.hidden=!hit; if(hit) n++; });
+    status.textContent=terms.length?(status.dataset.tpl||'{n} / {t}').replace('{n}',n).replace('{t}',secs.length):'';
+    dispatchEvent(new Event('guide:change'));
+  }
+  q.addEventListener('input',filter);
+  document.getElementById('clearSearch').addEventListener('click',()=>{ q.value=''; filter(); q.focus(); });
+  document.getElementById('printBtn').addEventListener('click',()=>print());
+  document.querySelectorAll('.cmd [data-copy]').forEach(btn=>{
+    btn.addEventListener('click',async()=>{
+      const pre=btn.closest('.cmd').querySelector('pre'), orig=btn.textContent;
+      try{
+        if(!navigator.clipboard||!isSecureContext) throw new Error('clipboard unavailable');
+        await navigator.clipboard.writeText(pre.textContent); btn.textContent=btn.dataset.done||'OK';
+      }catch(e){
+        const r=document.createRange(); r.selectNodeContents(pre);
+        const s=getSelection(); s.removeAllRanges(); s.addRange(r); btn.textContent=btn.dataset.fallback||'Ctrl+C';
+      }
+      setTimeout(()=>{ btn.textContent=orig; },1800);
+    });
+  });
+})();
+/* 6. Practice values (실습 값 * 식별자) - double-click a value in table.vals, edit it, press the row's 적용 (or Enter):
+      every occurrence of that row's value in the guide is replaced - text in every section and in the nav, .cmd blocks
+      (so the copy buttons copy the new value), link text. A link's href follows only when the same value is also in the
+      link's visible text (a URL shown in full); other attributes, images, the <title> and the footer stamp never change.
+      On load each original value (longest first) is wrapped once in span.vr[data-v=<row key>], so a change, a reload and
+      초기화 always touch exactly those places. Saved in localStorage "sunyi-lab-guide:vals:<slug>@<version>"; Escape
+      cancels an edit; an empty value is ignored; replaced text flashes in the highlighter colour. */
+(function vals(){
+  const table=document.getElementById('valTable'); if(!table) return;
+  const ns='sunyi-lab-guide:vals:'+(document.documentElement.getAttribute('data-doc')||'doc');
+  const status=document.getElementById('valStatus'), resetBtn=document.getElementById('valReset');
+  const rows=[...table.querySelectorAll('tr[data-val]')].map((tr,i)=>{
+    const code=tr.querySelector('td.v code'); if(!code) return null;
+    return {tr,code,key:tr.dataset.val||('v'+(i+1)),orig:code.textContent.trim(),label:(tr.cells[0]?tr.cells[0].textContent.trim():'값')};
+  }).filter(r=>r&&r.orig);
+  if(!rows.length) return;
+  const byLen=[...rows].sort((a,b)=>b.orig.length-a.orig.length);
+  let saved={}; try{ saved=JSON.parse(localStorage.getItem(ns)||'{}')||{}; }catch(e){ saved={}; }
+  const store=()=>{ try{ localStorage.setItem(ns,JSON.stringify(saved)); }catch(e){} };
+  const say=t=>{ if(status) status.textContent=t; };
+  const SKIP='script,style,textarea,input,select,button,table.vals td.v,.ver,[data-noval],.theme-toggle,#tocBtn';
+  const roots=[document.getElementById('toc'),document.getElementById('content')].filter(Boolean);
+  function textNodes(){
+    const out=[];
+    roots.forEach(r=>{
+      const w=document.createTreeWalker(r,NodeFilter.SHOW_TEXT,{acceptNode:n=>{
+        const p=n.parentElement;
+        return (!p||!n.nodeValue.trim()||p.closest(SKIP)||p.closest('span.vr'))?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT;
+      }});
+      let n; while((n=w.nextNode())) out.push(n);
+    });
+    return out;
+  }
+  byLen.forEach(r=>{
+    textNodes().forEach(n=>{
+      const t=n.nodeValue; if(t.indexOf(r.orig)<0) return;
+      const frag=document.createDocumentFragment(); let i=0,j;
+      while((j=t.indexOf(r.orig,i))>=0){
+        if(j>i) frag.appendChild(document.createTextNode(t.slice(i,j)));
+        const sp=document.createElement('span'); sp.className='vr'; sp.dataset.v=r.key; sp.textContent=r.orig; frag.appendChild(sp);
+        i=j+r.orig.length;
+      }
+      if(i<t.length) frag.appendChild(document.createTextNode(t.slice(i)));
+      n.parentNode.replaceChild(frag,n);
+    });
+  });
+  const cur={}; rows.forEach(r=>{ cur[r.key]=r.orig; });
+  const links=[...document.querySelectorAll('#toc a[href],#content a[href]')]
+    .filter(a=>!a.getAttribute('href').startsWith('#')&&a.querySelector('span.vr'))
+    .map(a=>({a,h0:a.getAttribute('href'),keys:new Set([...a.querySelectorAll('span.vr')].map(x=>x.dataset.v))}));
+  function relink(key){
+    links.forEach(l=>{
+      if(!l.keys.has(key)) return;
+      let h=l.h0; byLen.forEach(x=>{ if(l.keys.has(x.key)&&cur[x.key]!==x.orig) h=h.split(x.orig).join(cur[x.key]); });
+      l.a.setAttribute('href',h);
+    });
+  }
+  function setValue(r,v,flash){
+    cur[r.key]=v;
+    const spans=[...document.querySelectorAll('span.vr[data-v="'+r.key+'"]')];
+    spans.forEach(sp=>{
+      sp.textContent=v; sp.classList.toggle('chg',v!==r.orig);
+      if(flash){ sp.classList.add('flash'); setTimeout(()=>sp.classList.remove('flash'),1400); }
+    });
+    r.code.textContent=v; r.tr.classList.remove('dirty'); r.tr.classList.toggle('chg',v!==r.orig);
+    relink(r.key); dispatchEvent(new Event('guide:change'));
+    return spans.length;
+  }
+  function startEdit(r){
+    if(r.code.isContentEditable) return;
+    r.code.contentEditable='true'; r.code.spellcheck=false; r.code.focus();
+    const rg=document.createRange(); rg.selectNodeContents(r.code); const sel=getSelection(); sel.removeAllRanges(); sel.addRange(rg);
+  }
+  function endEdit(r){ r.code.removeAttribute('contenteditable'); }
+  function apply(r){
+    const v=r.code.textContent.replace(/\s+/g,' ').trim(); endEdit(r);
+    if(!v){ r.code.textContent=cur[r.key]; r.tr.classList.remove('dirty'); say('빈 값은 적용하지 않습니다.'); return; }
+    if(v===cur[r.key]){ r.code.textContent=v; r.tr.classList.remove('dirty'); say(r.label+': 바뀐 값이 없습니다.'); return; }
+    const n=setValue(r,v,true);
+    if(v===r.orig) delete saved[r.key]; else saved[r.key]=v;
+    store(); say(r.label+': '+n+'곳을 바꿨습니다.');
+  }
+  rows.forEach(r=>{
+    const btn=r.tr.querySelector('.val-apply');
+    r.code.addEventListener('dblclick',()=>startEdit(r));
+    r.code.addEventListener('keydown',e=>{
+      e.stopPropagation();                                 /* T, Escape etc. stay inside the edit */
+      if(e.key==='Enter'){ e.preventDefault(); apply(r); }
+      else if(e.key==='Escape'){ e.preventDefault(); r.code.textContent=cur[r.key]; r.tr.classList.remove('dirty'); endEdit(r); }
+    });
+    r.code.addEventListener('input',()=>r.tr.classList.toggle('dirty',r.code.textContent.trim()!==cur[r.key]));
+    r.code.addEventListener('paste',e=>{
+      e.preventDefault(); const t=(e.clipboardData||window.clipboardData).getData('text').replace(/\s+/g,' ');
+      if(!document.execCommand('insertText',false,t)) r.code.textContent+=t;
+    });
+    r.code.addEventListener('blur',()=>endEdit(r));      /* the edited text stays (row marked) until 적용 */
+    if(btn) btn.addEventListener('click',()=>apply(r));
+  });
+  if(resetBtn) resetBtn.addEventListener('click',()=>{
+    let n=0; rows.forEach(r=>{ if(cur[r.key]!==r.orig||r.tr.classList.contains('dirty')){ endEdit(r); setValue(r,r.orig,true); n++; } });
+    saved={}; store(); say(n?'원래 값으로 되돌렸습니다.':'바꾼 값이 없습니다.');
+  });
+  let restored=0; rows.forEach(r=>{ const v=saved[r.key]; if(typeof v==='string'&&v.trim()&&v!==r.orig){ setValue(r,v,false); restored++; } });
+  if(restored) say('저장해 둔 값 '+restored+'개를 적용했습니다.');
+})();
+</script>
+
+<script>
+/* sunyi-lab-guide pair deep link (1.0.0)
+   - #FLIP-051 in the address opens the figure "그림 FLIP-051-n", else the step that lists FLIP-051, expands its section and flashes it
+   - the nav link a.toc-ct ("클릭 쓰루 데모 열기") opens the click-through at the screen in view: the figure in view, else the first
+     screen ID of the step in view; one named tab per pair is reused */
+(function(){
+  'use strict';
+  const num=id=>{const m=/^FLIP-(\d{3})$/i.exec(id||'');return m?+m[1]:null;};
+  const pad=n=>'FLIP-'+String(n).padStart(3,'0');
+  const steps=()=>[...document.querySelectorAll('article.walk-step')];
+  function stepFlips(art){
+    const out=[]; const r=(art.getAttribute('data-flip')||'').trim();
+    if(r) r.split(',').forEach(p=>{const [x,y]=p.trim().split('-').map(Number); if(x) for(let k=x;k<=(y||x);k++) out.push(pad(k));});
+    if(!out.length){ const t=art.querySelector('h3 .flip'); if(t) (t.textContent.match(/FLIP-\d{3}/gi)||[]).forEach(f=>out.push(f.toUpperCase())); }
+    return out;
+  }
+  function target(id){
+    const f=document.querySelector('figure[data-flip="'+id+'"]'); if(f) return {el:f,art:f.closest('article.walk-step')};
+    const a=steps().find(s=>stepFlips(s).indexOf(id)>=0); return a?{el:a,art:a}:null;
+  }
+  function openTo(el){
+    const sec=el.closest('section.guide-section');
+    if(sec&&sec.hidden){ const q=document.getElementById('q'); if(q){ q.value=''; q.dispatchEvent(new Event('input')); } }
+    if(sec&&sec.classList.contains('collapsed')){ const b=sec.querySelector('h2 .sec-toggle'); if(b) b.click(); else sec.classList.remove('collapsed'); }
+    el.querySelectorAll && el.closest('details') && (el.closest('details').open=true);
+  }
+  function go(){
+    const h=decodeURIComponent(location.hash.slice(1)); if(num(h)==null) return;
+    const t=target(h.toUpperCase()); if(!t) return;
+    openTo(t.el);
+    let moved=false; const stop=()=>{moved=true;};
+    ['wheel','touchstart','keydown','mousedown'].forEach(ev=>addEventListener(ev,stop,{once:true,passive:true}));
+    const jump=()=>{ if(!moved) t.el.scrollIntoView({block:t.el.tagName==='FIGURE'?'center':'start',behavior:'instant'}); };
+    requestAnimationFrame(()=>{ jump(); if(t.art){ t.art.classList.remove('flash'); void t.art.offsetWidth; t.art.classList.add('flash'); } });
+    [250,700,1400].forEach(ms=>setTimeout(jump,ms));
+    if(document.readyState!=='complete') addEventListener('load',()=>setTimeout(jump,60),{once:true});
+  }
+  addEventListener('hashchange',go); go();
+  const a=document.querySelector('a.toc-ct'); if(!a) return;
+  const base=(a.getAttribute('href')||'').split('#')[0]; a.setAttribute('target','sunyi-pair:'+base); a.removeAttribute('rel');
+  function current(){
+    const vh=innerHeight, line=vh*0.3;
+    const vis=steps().filter(s=>s.offsetParent);
+    let art=vis.find(s=>{const r=s.getBoundingClientRect(); return r.top<=line&&r.bottom>line;});
+    if(!art) art=vis.find(s=>{const r=s.getBoundingClientRect(); return r.top>=0&&r.top<vh;});
+    if(!art) return '';
+    let best=null,bd=1e9;
+    [...art.querySelectorAll('figure[data-flip]')].forEach(f=>{const r=f.getBoundingClientRect(); if(r.bottom<0||r.top>vh) return; const d=Math.abs((r.top+r.bottom)/2-vh*0.45); if(d<bd){bd=d;best=f;}});
+    if(best) return best.getAttribute('data-flip');
+    const l=stepFlips(art); return l.length?l[0]:'';
+  }
+  const upd=()=>{ const id=current(); a.setAttribute('href',base+(id?'#'+id:'')); };
+  ['mouseenter','focus','click'].forEach(ev=>a.addEventListener(ev,upd));
+})();
+</script>
+</body>
+</html>

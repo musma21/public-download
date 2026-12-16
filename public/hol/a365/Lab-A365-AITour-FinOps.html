@@ -530,9 +530,11 @@ span.vr.flash{background:var(--flip-bg);color:var(--flip-fg);transition:none;}
 <div class="tblwrap">
   <table class="files">
     <tr><th>파일</th><th>내용</th></tr>
+            <tr><td><a href="Lab-A365-AITour-FinOps-prep.html" target="_blank" rel="noopener"><code>Lab-A365-AITour-FinOps-prep.html</code></a></td><td>데모 준비 가이드. usage-based billing/ Sourcing Group 정책/ 크레딧 사용 기록/ Staffing Agent의 Pending review 요청/ 점검 에이전트/ 리허설까지 STEP 01의 시작 상태를 만듭니다</td></tr>
     <tr><td><code>Lab-A365-AITour-FinOps-ClickThrough.html</code></td><td>클릭 쓰루 데모. 장면마다 화면 ID (Identifier, FLIP-000)가 있어 이 가이드의 단계 제목과 짝을 이룹니다</td></tr>
   </table>
 </div>
+        <div class="note"><div class="label">데모 준비</div><p>이 데모는 지출 정책과 크레딧 사용 기록이 있고 Requests 탭에 승인 대기 요청이 있는 테넌트에서 시작합니다. 빈 시험 테넌트에서 그 상태를 만드는 방법은 데모 준비 가이드 <a href="Lab-A365-AITour-FinOps-prep.html" target="_blank" rel="noopener">Lab-A365-AITour-FinOps-prep.html</a>에 단계별로 있습니다.</p></div>
 <div class="note">
   <div class="label">출처</div>
   <p>Microsoft 데모 카탈로그 'Frontier Tour FY27 - Chapter 1 - Part 2 - Microsoft Admin Center'와 'Frontier Tour FY27 - Chapter 2 - Part 2 - A365 FinOps' (Frontier Tour FY27 (Fiscal Year 2027) 키노트, 사내 클릭스루 데모)를 한 흐름으로 묶었습니다. 화면은 HTML (HyperText Markup Language)로 다시 그렸고 테넌트 * 사람 이름 * 숫자는 예시 값입니다. 데모 카탈로그는 사내 자료라 공개 URL (Uniform Resource Locator)이 없습니다.</p>
@@ -596,6 +598,7 @@ span.vr.flash{background:var(--flip-bg);color:var(--flip-fg);transition:none;}
   <h2><button type="button" class="sec-toggle" aria-expanded="true" aria-controls="sec5-body"><span class="num">5</span><span class="t">사전 준비</span><span class="chev" aria-hidden="true"></span></button></h2>
   <div class="sec-body" id="sec5-body">
 <p>아래 그룹을 순서대로 확인합니다. 클릭 쓰루만 따라 할 때는 준비가 필요 없습니다.</p>
+        <p>아래 항목을 처음부터 만드는 방법은 <a href="Lab-A365-AITour-FinOps-prep.html" target="_blank" rel="noopener">데모 준비 가이드</a>에 단계별로 있습니다.</p>
 <ul class="acts">
   <li class="act">
     <label><input type="checkbox" data-key="prep-01"><span class="h"><a href="https://admin.microsoft.com">라이선스</a></span></label>
@@ -622,6 +625,7 @@ span.vr.flash{background:var(--flip-bg);color:var(--flip-fg);transition:none;}
     </ul>
   </li>
   <li class="act"><label><input type="checkbox" data-key="prep-04"><span class="h">Agents -&gt; All agents -&gt; Requests에 Pending review 요청이 하나 이상 있는지 본다. 아니면 <a href="#walk-05">STEP 05</a>로.</span></label></li>
+  <li class="act"><label><input type="checkbox" data-key="prep-05"><span class="h">Configuration 탭에 Sourcing Group이 있고 Consumption 탭에 Mina Park의 사용 크레딧이 보이는지 본다. 없으면 <a href="Lab-A365-AITour-FinOps-prep.html#walk-01" target="_blank" rel="noopener">데모 준비 가이드 STEP 01</a>로.</span></label></li>
 </ul>
   </div>
 </section>
@@ -1013,7 +1017,7 @@ span.vr.flash{background:var(--flip-bg);color:var(--flip-fg);transition:none;}
       <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="1" y="1" width="22" height="22" rx="6" fill="currentColor" opacity=".55"/><path d="M8 17.5v-11h4.6a2.9 2.9 0 0 1 1 5.6 3 3 0 0 1-.6 5.4H8z" fill="var(--doc-bg)"/></svg>
       <span>KR ATS</span><span class="sep">/</span><span>Quick HoL</span><span class="sep">/</span><span>Agent 365 FinOps 크레딧 정책과 에이전트 가치</span>
     </div>
-    <div class="ver">sunyi-lab-guide v1.0.0 (2026-12-16)</div>
+    <div class="ver">sunyi-lab-guide v1.0.0 (2026-12-17)</div>
   </main>
 </div>
 

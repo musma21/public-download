@@ -496,9 +496,11 @@ span.vr.flash{background:var(--flip-bg);color:var(--flip-fg);transition:none;}
 </div>
 <h3 class="ov-h">실습 파일</h3>
 <div class="tblwrap"><table class="files"><tr><th>파일</th><th>내용</th></tr>
+<tr><td><a href="Lab-A365-BRK344-Access-prep.html" target="_blank" rel="noopener"><code>Lab-A365-BRK344-Access-prep.html</code></a></td><td>데모 준비 가이드. Frontier 등록 * 디지털 팀원 * 액세스 패키지 * Snowflake 연결과 리허설까지 STEP 02~06 * 09~10의 시작 상태를 만듭니다</td></tr>
 <tr><td><code>Lab-A365-BRK344-Access-ClickThrough.html</code></td><td>클릭 쓰루 데모. 장면마다 화면 ID (FLIP-000)가 있어 이 가이드의 단계 제목과 짝을 이룹니다</td></tr>
 </table>
 </div>
+<div class="note"><div class="label">데모 준비</div><p>이 랩은 디지털 팀원 * 액세스 패키지 * Snowflake 연결이 미리 구성된 상태에서 시작합니다. 빈 테스트 테넌트에서 그 상태를 만드는 방법은 데모 준비 가이드 <a href="Lab-A365-BRK344-Access-prep.html" target="_blank" rel="noopener">Lab-A365-BRK344-Access-prep.html</a>에 단계별로 있습니다. 준비 가이드는 STEP 02~06 * 09~10만 다룹니다. STEP 01 (정책 템플릿 속 액세스 패키지)과 STEP 07~08 (Claude + Snowflake MCP)은 공개 절차로 재현할 수 없어 클릭 쓰루로만 보여 주고, STEP 06 * 10은 일부만 실제 화면으로 보여 줍니다.</p></div>
 <div class="note"><div class="label">출처</div>
 <p>이 가이드는 Microsoft 데모 카탈로그 'BRK344 – Build, secure and govern agents – Govern Agents Access' (Ignite 2026, 사내 클릭스루 데모)의 흐름을 따릅니다. 세션은 BRK344 'Build, secure and govern agents across platforms with A365 and Entra' (2026-11-18)입니다. 화면은 HTML로 다시 그렸고 이름 * 날짜 * 역할 * 입력 문구는 예시 값입니다. 공개 세션 페이지: <a href="https://ignite.microsoft.com/en-US/sessions/BRK344">Ignite 2026 BRK344</a></p>
 </div>
@@ -549,7 +551,9 @@ span.vr.flash{background:var(--flip-bg);color:var(--flip-fg);transition:none;}
 </section>
 <section class="guide-section" id="sec5" data-title="사전 준비"><h2><button type="button" class="sec-toggle" aria-expanded="true" aria-controls="sec5-body"><span class="num">5</span><span class="t">사전 준비</span><span class="chev" aria-hidden="true"></span></button></h2>
 <div class="sec-body" id="sec5-body"><p>이 랩은 미리 구성된 환경에서 출발합니다. 앞의 두 묶음은 권한이고, 나머지는 이 세트가 만드는 과정을 다루지 않는 준비 항목입니다. 실제 테넌트에서 재현하려면 링크한 문서로 먼저 갖춥니다.</p>
-<ul class="acts"><li class="act"><label><input type="checkbox" data-key="prep-01"><span class="h"><a href="https://admin.microsoft.com">라이선스</a> * 프로그램</span></label><ul class="items"><li>Microsoft 365 E7 또는 Microsoft Agent 365 + Microsoft Entra P1 이상</li>
+<p>STEP 02~06 * 09~10의 준비 항목을 만드는 방법은 <a href="Lab-A365-BRK344-Access-prep.html" target="_blank" rel="noopener">데모 준비 가이드</a>에 있습니다.</p>
+<ul class="acts"><li class="act"><label><input type="checkbox" data-key="prep-guide"><span class="h">디지털 팀원 * 액세스 패키지 * Snowflake 연결이 테넌트에 있는지 본다. 없으면 <a href="Lab-A365-BRK344-Access-prep.html#walk-01" target="_blank" rel="noopener">데모 준비 가이드 STEP 01</a>로.</span></label></li>
+<li class="act"><label><input type="checkbox" data-key="prep-01"><span class="h"><a href="https://admin.microsoft.com">라이선스</a> * 프로그램</span></label><ul class="items"><li>Microsoft 365 E7 또는 Microsoft Agent 365 + Microsoft Entra P1 이상</li>
 <li>Dynamic permissions 프리뷰: Microsoft 365 E7</li>
 <li>AI teammates: Frontier 프로그램 (Microsoft 365 Frontier for AI Teammates)</li>
 </ul>
@@ -844,7 +848,7 @@ span.vr.flash{background:var(--flip-bg);color:var(--flip-fg);transition:none;}
 </div>
 </section>
 <div class="foot"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="1" y="1" width="22" height="22" rx="6" fill="currentColor" opacity=".55"/><path d="M8 17.5v-11h4.6a2.9 2.9 0 0 1 1 5.6 3 3 0 0 1-.6 5.4H8z" fill="var(--doc-bg)"/></svg><span>KR ATS</span><span class="sep">/</span><span>Quick HoL</span><span class="sep">/</span><span>Lab-A365-BRK344-Access</span></div>
-<div class="ver">sunyi-lab-guide v1.0.0 (2026-12-16)</div>
+<div class="ver">sunyi-lab-guide v1.0.0 (2026-12-17)</div>
 </main>
 </div>
 
