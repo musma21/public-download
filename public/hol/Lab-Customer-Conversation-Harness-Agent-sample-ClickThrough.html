@@ -1,0 +1,1364 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="dark" data-doc="lab-customer-conversation-harness-agent-sample-clickthrough@1.0">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="generator" content="sunyi-click-through-demo 1.0.0">
+<title>Lab-Customer-Conversation-Harness-Agent-sample - Click-through 랩</title>
+<style>
+
+
+/* ===========================================================
+   1. THEME TOKENS — DARK (default) + BRIGHT
+      Copied from sunyi-single-html v1.2.0 — the palette derives from it; keep in sync, never fork.
+   =========================================================== */
+:root{
+  --page-bg:#05070A;
+  --doc-bg:#0E1116;
+  --panel:#161C25;
+  --line:#242C39;
+  --line-soft:#1C232E;
+
+  --fg:#F1ECE3;
+  --fg-2:#C6CDD8;
+  --mut:#8B95A6;
+  --dim:#5F6879;
+
+  --A:#F2B138;
+  --B:#7BD3E8;
+  --C:#4C8DF0;
+  --D:#46C08D;
+
+  --wash-1:rgba(76,169,240,.13);
+  --wash-2:rgba(169,139,240,.09);
+  --dots:rgba(255,255,255,.05);
+  --mark:rgba(76,169,240,.32);
+  --shadow:0 18px 48px rgba(0,0,0,.45);
+
+  /* MANDATORY FONT — Microsoft GothicNeo everywhere */
+  --ko:'Microsoft GothicNeo','MS Gothic Neo','Apple SD Gothic Neo','Malgun Gothic',sans-serif;
+  --la:'Microsoft GothicNeo','MS Gothic Neo','Apple SD Gothic Neo','Segoe UI',sans-serif;
+  --mo:'Microsoft GothicNeo','MS Gothic Neo','Apple SD Gothic Neo','Segoe UI',sans-serif;
+  --ease:cubic-bezier(.2,.7,.2,1);
+}
+html[data-theme="light"]{
+  --page-bg:#E7E4DD;
+  --doc-bg:#FBFAF7;
+  --panel:#FFFFFF;
+  --line:#D8D3C9;
+  --line-soft:#E6E2D9;
+
+  --fg:#14181F;
+  --fg-2:#39414E;
+  --mut:#6B7484;
+  --dim:#98A0AE;
+
+  --A:#B77B05;
+  --B:#1E7F9B;
+  --C:#1D5FCB;
+  --D:#1C8A5D;
+
+  --wash-1:rgba(29,95,203,.09);
+  --wash-2:rgba(91,69,196,.07);
+  --dots:rgba(0,0,0,.05);
+  --mark:rgba(29,95,203,.20);
+  --shadow:0 18px 48px rgba(0,0,0,.14);
+}
+
+/* 형광색 = text colour, not background. Screen-ID highlighter (FLIP-000) + companion-guide line: one fluorescent pair, readable on dark and light.
+   Not part of the sunyi-single-html palette; per Andrew (2026-12-16). Same values in sunyi-lab-guide. */
+:root{--flip-fg:#DFFF4F;--flip-bg:rgba(223,255,79,.12);--flip-line:rgba(223,255,79,.45);}
+html[data-theme="light"]{--flip-fg:#2A3600;--flip-bg:#E9FF45;--flip-line:#86B800;}
+@media print{html,html[data-theme="dark"],html[data-theme="light"]{--flip-fg:#2A3600;--flip-bg:#EEFF6A;}}
+
+
+*{margin:0;padding:0;box-sizing:border-box;}
+html,body{background:var(--page-bg);}
+body{font-family:var(--ko);color:var(--fg-2);-webkit-font-smoothing:antialiased;min-height:100vh;
+  background:radial-gradient(1100px 600px at 14% 2%,var(--wash-1),transparent 62%),radial-gradient(820px 480px at 94% 96%,var(--wash-2),transparent 60%),radial-gradient(circle,var(--dots) 1px,transparent 1px) 0 0/34px 34px,var(--page-bg);background-attachment:fixed;}
+button{font:inherit;cursor:pointer;}
+a{color:var(--C);text-decoration:none;border-bottom:1px solid var(--line);}
+:focus-visible{outline:2px solid var(--C);outline-offset:2px;}
+code{font-family:var(--mo);font-size:13px;background:var(--panel);border:1px solid var(--line);border-radius:3px;padding:1px 6px;color:var(--B);}
+
+/* ---------- shell header ---------- */
+.ct-top{max-width:1720px;margin:0 auto;padding:22px 28px 14px;display:flex;flex-wrap:wrap;align-items:flex-end;gap:12px 28px;border-bottom:1px solid var(--line);}
+.ct-top .brand{font-family:var(--mo);font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--mut);}
+.ct-top h1{font-family:var(--ko);font-weight:700;font-size:26px;line-height:1.2;letter-spacing:-.02em;color:var(--fg);margin-top:6px;}
+.ct-top h1 u{text-decoration:none;background:linear-gradient(transparent 70%,var(--mark) 70%);}
+.ct-top .meta{flex:1;min-width:280px;}
+.ct-top .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;}
+.chip{font-family:var(--mo);font-size:11.5px;letter-spacing:.04em;padding:3px 10px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--mut);}
+.chip.acc{border-color:var(--C);color:var(--C);}
+.chip.warn{border-color:var(--A);color:var(--A);}
+.ct-prog{min-width:260px;background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:10px 14px;}
+.ct-prog .row{display:flex;justify-content:space-between;align-items:center;font-family:var(--la);font-size:12px;}
+.ct-prog .row b{color:var(--fg);font-weight:800;}
+.ct-prog .row span{color:var(--mut);}
+.ct-prog .pct{border:1.5px solid var(--C);color:var(--C);border-radius:999px;padding:1px 8px;font-weight:800;font-size:11px;}
+.ct-prog .bar{height:4px;margin-top:9px;border-radius:2px;background:var(--line-soft);overflow:hidden;}
+.ct-prog .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--C),var(--B));transition:width .35s var(--ease);}
+
+/* ---------- layout ---------- */
+.ct-shell{max-width:1720px;margin:0 auto;padding:18px 28px 40px;display:flex;gap:22px;align-items:flex-start;}
+.guide{width:360px;flex:none;position:sticky;top:12px;display:flex;flex-direction:column;gap:12px;max-height:calc(100vh - 24px);overflow:auto;padding-right:2px;}
+.stage{flex:1;min-width:0;overflow-x:auto;padding-bottom:6px;}
+
+/* chapter list */
+.chapters{background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:8px;}
+.chapters .lbl{font-family:var(--mo);font-size:10.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--dim);padding:4px 8px 6px;}
+.chapters button{display:flex;width:100%;align-items:center;gap:10px;text-align:left;background:none;border:none;border-radius:4px;padding:7px 8px;color:var(--fg-2);font-size:13.5px;}
+.chapters button:hover{background:var(--doc-bg);color:var(--fg);}
+.chapters button.on{background:var(--doc-bg);color:var(--C);font-weight:700;box-shadow:inset 3px 0 0 var(--C);}
+.chapters .n{flex:none;width:22px;height:22px;border-radius:50%;border:1.5px solid var(--C);color:var(--C);display:inline-flex;align-items:center;justify-content:center;font-family:var(--la);font-weight:800;font-size:11px;}
+.chapters button.done .n{background:var(--D);border-color:var(--D);color:var(--doc-bg);}
+.chapters .c{margin-left:auto;font-family:var(--mo);font-size:11px;color:var(--mut);}
+
+/* step card */
+.card{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--A);border-radius:4px;padding:16px 18px;}
+.card.info{border-left-color:var(--C);}
+.card.quiz{border-left-color:var(--B);}
+.card .k{font-family:var(--mo);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--mut);display:flex;justify-content:space-between;gap:8px;}
+.card h2{font-family:var(--ko);font-weight:700;font-size:19px;letter-spacing:-.02em;color:var(--fg);margin-top:8px;line-height:1.35;}
+.card .body{margin-top:8px;font-size:15px;line-height:1.65;color:var(--fg-2);font-weight:300;}
+.card .body b{color:var(--fg);font-weight:600;}
+.card .body p+p{margin-top:8px;}
+.card .body ul{margin:8px 0 0 18px;}
+.card .body li{margin:4px 0;}
+.card.shake{animation:shake .35s;}
+@keyframes shake{0%,100%{transform:none}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.val-box{margin-top:12px;border:1px solid var(--line);border-radius:4px;background:var(--doc-bg);}
+.val-box .bar{display:flex;justify-content:space-between;align-items:center;padding:6px 8px 6px 12px;border-bottom:1px solid var(--line);font-family:var(--mo);font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--mut);}
+.val-box .bar button{padding:3px 9px;border:1px solid var(--line);border-radius:4px;background:var(--panel);color:var(--fg-2);font-family:var(--mo);font-size:11px;}
+.val-box pre{margin:0;padding:10px 12px;max-height:180px;overflow:auto;font-family:var(--mo);font-size:12.5px;line-height:1.55;color:var(--fg);white-space:pre-wrap;overflow-wrap:anywhere;}
+.cnote{margin-top:12px;padding:10px 12px;border-radius:4px;background:var(--doc-bg);border:1px solid var(--line);font-size:13.5px;line-height:1.6;color:var(--fg-2);font-weight:300;}
+.cnote b{color:var(--fg);font-weight:600;}
+.cnote .lb{display:block;font-family:var(--mo);font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--C);margin-bottom:3px;}
+.cnote.warn .lb{color:var(--A);}
+.quiz-opts{display:flex;flex-direction:column;gap:8px;margin-top:12px;}
+.quiz-opts button{text-align:left;padding:9px 12px;border:1px solid var(--line);border-radius:4px;background:var(--doc-bg);color:var(--fg);font-size:14px;line-height:1.45;}
+.quiz-opts button:hover{border-color:var(--C);}
+.quiz-opts button.ok{border-color:var(--D);color:var(--D);font-weight:700;}
+.quiz-opts button.no{border-color:var(--A);color:var(--A);}
+.qmsg{margin-top:10px;font-size:13.5px;line-height:1.6;color:var(--fg-2);}
+.qmsg.ok{color:var(--D);}
+.ctrl{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;}
+.ctrl button{padding:8px 12px;border:1px solid var(--line);border-radius:4px;background:var(--doc-bg);color:var(--fg-2);font-family:var(--mo);font-size:12px;letter-spacing:.04em;}
+.ctrl button:hover:not(:disabled){color:var(--C);border-color:var(--C);}
+.ctrl button.pri{background:var(--C);border-color:var(--C);color:var(--doc-bg);font-weight:700;}
+.ctrl button:disabled{opacity:.4;cursor:default;}
+.ctrl label{display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--mut);}
+.ctrl label input{accent-color:var(--D);}
+.sim{background:var(--panel);border:1px dashed var(--line);border-radius:4px;padding:10px 12px;font-size:12.5px;line-height:1.6;color:var(--mut);}
+.sim b{color:var(--fg-2);}
+.keys{font-size:12px;color:var(--dim);}
+kbd{font-family:var(--mo);font-size:11px;border:1px solid var(--line);border-bottom-width:2px;border-radius:3px;padding:0 5px;background:var(--panel);color:var(--fg);}
+
+/* ---------- browser frame ---------- */
+.browser{position:relative;min-width:1060px;border:1px solid var(--line);border-radius:8px;overflow:hidden;box-shadow:var(--shadow);background:var(--panel);}
+.bbar{display:flex;align-items:center;gap:12px;height:38px;padding:0 12px;border-bottom:1px solid var(--line);background:var(--doc-bg);}
+.bbar .dots{display:flex;gap:6px;}
+.bbar .dots i{width:10px;height:10px;border-radius:50%;background:var(--dim);opacity:.6;}
+.bbar .url{flex:1;max-width:760px;height:24px;border-radius:999px;background:var(--panel);border:1px solid var(--line);display:flex;align-items:center;padding:0 12px;font-family:var(--mo);font-size:11.5px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.bbar .simtag{margin-left:auto;font-family:var(--mo);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--A);border:1px solid var(--A);border-radius:999px;padding:2px 9px;white-space:nowrap;}
+.tip{position:absolute;z-index:60;max-width:300px;padding:7px 11px;border-radius:6px;background:var(--A);color:#14181F;font-family:var(--ko);font-size:13px;font-weight:700;line-height:1.4;box-shadow:0 6px 18px rgba(0,0,0,.3);pointer-events:none;opacity:0;transition:opacity .2s;}
+.tip.on{opacity:1;}
+.tip::before{content:"";position:absolute;left:16px;border:7px solid transparent;}
+.tip.below::before{top:-14px;border-bottom-color:var(--A);}
+.tip.above::before{bottom:-14px;border-top-color:var(--A);}
+
+/* ---------- screen ID (FLIP-000) + companion guide (always on the rail) ---------- */
+.flip{display:inline-block;margin-left:3px;padding:0 6px;border-radius:3px;background:var(--flip-bg);color:var(--flip-fg);font-family:var(--mo);font-weight:700;letter-spacing:.04em;text-transform:none;white-space:nowrap;}
+.rtop{display:flex;flex-direction:column;gap:10px;position:sticky;top:0;z-index:3;}
+.rtop.nog{display:contents;} /* legacy lab without a companion guide line: layout exactly as before 0.2.0 */
+.gref{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--flip-line);border-radius:4px;padding:8px 12px;font-size:12.5px;line-height:1.6;color:var(--fg-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.gref .lb{font-family:var(--mo);font-size:10.5px;letter-spacing:.12em;color:var(--mut);margin-right:4px;}
+.gref b{background:var(--flip-bg);color:var(--flip-fg);font-weight:700;padding:1px 5px;border-radius:3px;-webkit-box-decoration-break:clone;box-decoration-break:clone;}
+.gref a.glink{text-decoration:none;color:inherit;cursor:pointer;}
+.fpg.glink{text-decoration:none;cursor:pointer;}
+.gref a.glink:hover b,.fpg.glink:hover{text-decoration:underline;text-underline-offset:3px;}
+.gref a.glink:focus-visible,.fpg.glink:focus-visible{outline:2px solid var(--flip-fg);outline-offset:2px;border-radius:3px;}
+.gref code{font-size:11.5px;padding:0 5px;}
+.fpg{flex:0 1 auto;max-width:230px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:1px 6px;border-radius:3px;background:none;color:var(--flip-fg);font-weight:700;font-size:11.5px;}
+@media (max-width:1180px){.rtop{position:static;}}
+@media print{.flip,.gref b,.fpg{-webkit-print-color-adjust:exact;print-color-adjust:exact;}}
+
+/* ==== CT-KIT:BEGIN (lab UI kit) ==== */
+/* ============ SIMULATED COPILOT STUDIO (product palette) ============ */
+.app{--cs-bg:#FFFFFF;--cs-canvas:#F7F7F9;--cs-dot:#D5D5DD;--cs-surface:#FFFFFF;--cs-surface2:#F4F4F7;--cs-line:#E2E2E8;--cs-line2:#ECECF1;
+  --cs-fg:#1F1F24;--cs-fg2:#3F3F4A;--cs-mut:#6E6E7A;--cs-brand:#4646D9;--cs-brand2:#EEEEFF;--cs-brandfg:#FFFFFF;--cs-ok:#1A7F37;--cs-bad:#C4314B;
+  --cs-rail:#FAFAFB;--cs-phone:#141A2E;--cs-chip:#F3F3F7;--cs-pink:#C2477E;--cs-shadow:0 10px 30px rgba(20,20,40,.14);--cs-online:#13A10E;--cs-call:#2EA043;--cs-hang:#D13438;
+  position:relative;height:720px;display:flex;background:var(--cs-bg);color:var(--cs-fg);font-family:var(--ko);font-size:13px;overflow:hidden;}
+html[data-theme="dark"] .app{--cs-bg:#1F1F1F;--cs-canvas:#1B1B1D;--cs-dot:#34343A;--cs-surface:#262628;--cs-surface2:#2C2C30;--cs-line:#3A3A40;--cs-line2:#313136;
+  --cs-fg:#F2F2F4;--cs-fg2:#D2D2D8;--cs-mut:#9C9CA8;--cs-brand:#5B5BF0;--cs-brand2:#2C2C55;--cs-ok:#4CC26A;--cs-bad:#FF6B7F;
+  --cs-rail:#1A1A1A;--cs-phone:#11172A;--cs-chip:#303035;--cs-pink:#E06AA0;--cs-shadow:0 10px 30px rgba(0,0,0,.5);}
+.app button{color:inherit;}
+.app svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none;}
+.app .val{white-space:pre-wrap;overflow-wrap:anywhere;}
+.app .ph{color:var(--cs-mut);}
+.app [data-hs]{cursor:pointer;}
+.app .hs{outline:2.5px solid var(--A);outline-offset:2px;animation:hspulse 1.4s infinite;}
+@keyframes hspulse{0%{box-shadow:0 0 0 0 rgba(242,177,56,.6)}70%{box-shadow:0 0 0 12px rgba(242,177,56,0)}100%{box-shadow:0 0 0 0 rgba(242,177,56,0)}}
+.app .flash{animation:flash .5s 2;}
+@keyframes flash{50%{outline-color:transparent}}
+
+/* rail */
+.cs-rail{width:56px;flex:none;background:var(--cs-rail);border-right:1px solid var(--cs-line);display:flex;flex-direction:column;align-items:center;padding:10px 0;gap:6px;}
+.cs-logo{width:22px;height:22px;border-radius:6px;background:linear-gradient(135deg,#3BB0F0,#7B5CF0 55%,#F0597A);margin-bottom:10px;transform:rotate(45deg) scale(.8);}
+.cs-ri{width:38px;height:38px;border-radius:10px;display:flex;align-items:center;justify-content:center;color:var(--cs-fg2);}
+.cs-ri.on{background:var(--cs-chip);color:var(--cs-fg);}
+.cs-rsep{width:24px;height:1px;background:var(--cs-line);margin:4px 0;}
+.cs-rbot{margin-top:auto;display:flex;flex-direction:column;align-items:center;gap:6px;}
+.cs-ava{width:26px;height:26px;border-radius:50%;background:linear-gradient(135deg,#9AA,#667);color:#fff;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;}
+.cs-main{flex:1;min-width:0;position:relative;display:flex;flex-direction:column;}
+
+/* home */
+.cs-home{flex:1;overflow:auto;display:flex;justify-content:center;padding:56px 24px;}
+.cs-home .col{width:560px;}
+.cs-home .cs-greet{font-size:27px;font-weight:500;letter-spacing:-.02em;color:var(--cs-fg);}
+.cs-home .cs-greet em{font-family:var(--la);font-style:italic;font-weight:600;color:var(--cs-pink);}
+.cs-home .sub{margin-top:8px;color:var(--cs-mut);font-size:14px;display:flex;align-items:center;gap:8px;}
+.cs-cred{display:inline-flex;align-items:center;gap:4px;border:1px solid var(--cs-line);border-radius:999px;padding:1px 8px;font-size:11px;color:var(--cs-fg2);}
+.cs-cred svg{width:12px;height:12px;}
+.cs-prompt{margin-top:22px;height:44px;border-radius:22px;background:var(--cs-surface2);display:flex;align-items:center;padding:0 18px;color:var(--cs-mut);font-size:13px;}
+.cs-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:22px;}
+.cs-hc{border:1px solid var(--cs-line);border-radius:14px;padding:10px;background:var(--cs-surface);}
+.cs-hc .art{height:70px;border-radius:9px;background:linear-gradient(120deg,#20202a,#3a2f56 45%,#c05fa0);}
+.cs-hc:nth-child(2) .art{background:linear-gradient(120deg,#20202a,#4c4fd8 55%,#e48fb6);}
+.cs-hc:nth-child(3) .art{background:linear-gradient(120deg,#20202a,#6a55c8 50%,#f2c2d6);}
+.cs-hc b{display:block;margin-top:10px;font-size:13px;}
+.cs-hc span{display:block;margin-top:6px;font-size:12px;color:var(--cs-mut);line-height:1.45;}
+.cs-explore{margin-top:12px;border:1px solid var(--cs-line);border-radius:14px;padding:14px 16px;display:flex;align-items:center;gap:12px;background:var(--cs-surface);}
+.cs-explore b{display:block;font-size:13.5px;}
+.cs-explore span{display:block;font-size:12px;color:var(--cs-mut);margin-top:4px;}
+
+/* agents list */
+.cs-page{flex:1;overflow:auto;padding:30px 30px;}
+.cs-h{font-size:22px;font-weight:700;letter-spacing:-.01em;}
+.cs-count{color:var(--cs-mut);font-size:12px;margin-top:4px;}
+.cs-tool{display:flex;align-items:center;gap:12px;margin-top:18px;position:relative;}
+.cs-search{width:280px;height:32px;border:1px solid var(--cs-line);border-radius:6px;display:flex;align-items:center;gap:8px;padding:0 10px;color:var(--cs-mut);}
+.cs-split{margin-left:auto;display:flex;border-radius:6px;overflow:hidden;background:var(--cs-brand);color:var(--cs-brandfg);}
+.cs-split span{padding:7px 14px;font-weight:700;font-size:13px;}
+.cs-split .chev{border-left:1px solid rgba(255,255,255,.35);width:30px;display:flex;align-items:center;justify-content:center;}
+.cs-split .chev svg{width:14px;height:14px;}
+.cs-table{margin-top:16px;border:1px solid var(--cs-line);border-radius:8px;overflow:hidden;}
+.cs-table .tr{display:grid;grid-template-columns:2.2fr 1fr 1.2fr 1fr;gap:16px;padding:11px 14px;border-top:1px solid var(--cs-line2);}
+.cs-table .tr:first-child{border-top:none;color:var(--cs-mut);font-size:12px;}
+.cs-sk{height:10px;border-radius:5px;background:var(--cs-surface2);margin-top:4px;}
+.cs-menu{position:absolute;right:0;top:40px;width:350px;background:var(--cs-surface);border:1px solid var(--cs-line);border-radius:12px;box-shadow:var(--cs-shadow);padding:12px;z-index:20;}
+.cs-menu .sec{font-size:12px;font-weight:700;color:var(--cs-fg2);padding:4px 6px 8px;}
+.cs-mi{display:flex;gap:12px;padding:8px 6px;border-radius:8px;}
+.cs-mi:hover{background:var(--cs-surface2);}
+.cs-mi .ic{width:44px;height:44px;border-radius:9px;flex:none;border:1px solid var(--cs-line);display:flex;align-items:center;justify-content:center;background:var(--cs-surface);}
+.cs-mi .ic i{width:22px;height:22px;border-radius:6px;display:block;}
+.cs-mi b{font-size:13px;}
+.cs-mi p{font-size:11.5px;color:var(--cs-mut);line-height:1.45;margin-top:4px;}
+.cs-badge{display:inline-flex;align-items:center;gap:4px;border:1px solid var(--cs-line);border-radius:999px;padding:0 7px;font-size:10.5px;font-weight:600;color:var(--cs-fg2);margin-left:6px;vertical-align:1px;}
+.cs-badge svg{width:11px;height:11px;}
+
+/* create page */
+.cs-create{flex:1;overflow:auto;padding:40px 70px;}
+.cs-create h3{font-size:30px;font-weight:800;letter-spacing:-.02em;}
+.cs-create .lead{color:var(--cs-mut);margin-top:6px;}
+.cs-create .lead a{color:var(--cs-brand);border:none;text-decoration:underline;}
+.cs-lab{font-weight:700;margin-top:24px;font-size:13px;}
+.cs-help{color:var(--cs-mut);font-size:11.5px;margin-top:3px;}
+.cs-ta{margin-top:8px;height:74px;border:1px solid var(--cs-line);border-radius:12px;padding:12px;color:var(--cs-mut);}
+.cs-or{text-align:center;font-weight:700;color:var(--cs-mut);margin-top:16px;font-size:15px;}
+.cs-scratch{margin-top:8px;height:70px;border:1px solid var(--cs-line);border-radius:12px;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle,var(--cs-dot) 1px,transparent 1.2px) 0 0/14px 14px;}
+.cs-pill{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--cs-line);background:var(--cs-surface);border-radius:999px;padding:6px 14px;font-weight:600;}
+.cs-pill svg{width:14px;height:14px;}
+.cs-cci{margin-top:34px;border:1px solid var(--cs-line);border-radius:18px;padding:16px 20px;display:flex;align-items:center;gap:16px;background:var(--cs-surface);}
+.cs-cci b{font-size:13.5px;}
+.cs-cci p{font-size:12px;color:var(--cs-mut);margin-top:4px;}
+
+/* dialogs */
+.cs-scrim{position:absolute;inset:0;background:rgba(0,0,0,.35);z-index:30;display:flex;align-items:center;justify-content:center;}
+.cs-dlg{width:420px;background:var(--cs-surface);border:1px solid var(--cs-line);border-radius:14px;box-shadow:var(--cs-shadow);padding:20px;}
+.cs-dlg h4{font-size:17px;font-weight:700;display:flex;justify-content:space-between;align-items:center;}
+.cs-field{margin-top:6px;min-height:34px;border:1px solid var(--cs-line);border-radius:8px;padding:7px 10px;background:var(--cs-surface);}
+.cs-field.focus{border-color:var(--cs-brand);box-shadow:inset 0 -2px 0 var(--cs-brand);}
+.cs-row{display:flex;justify-content:flex-end;gap:8px;margin-top:18px;}
+.cs-btn{border:1px solid var(--cs-line);background:var(--cs-surface);border-radius:999px;padding:6px 16px;font-weight:600;font-size:12.5px;}
+.cs-btn.pri{background:var(--cs-brand);border-color:var(--cs-brand);color:var(--cs-brandfg);}
+.cs-btn.dis{opacity:.45;}
+.cs-collapse{margin-top:14px;font-weight:600;display:flex;align-items:center;gap:6px;font-size:12.5px;}
+.cs-collapse svg{width:12px;height:12px;}
+.cs-load{position:absolute;inset:0;z-index:40;background:var(--cs-bg);display:flex;align-items:center;justify-content:center;gap:10px;font-weight:600;}
+.cs-spin{width:22px;height:22px;border-radius:50%;border:2.5px solid var(--cs-brand2);border-top-color:var(--cs-brand);animation:spin .8s linear infinite;}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* agent page */
+.cs-ahead{height:58px;flex:none;display:flex;align-items:center;gap:12px;padding:0 18px;border-bottom:1px solid var(--cs-line);background:var(--cs-surface);}
+.cs-aic{width:26px;height:26px;border-radius:7px;background:linear-gradient(135deg,#2F7CF6,#7AC1FF);position:relative;flex:none;}
+.cs-aic::after{content:"";position:absolute;inset:7px 9px;border-left:2.5px solid rgba(255,255,255,.9);border-right:2.5px solid rgba(255,255,255,.9);transform:skewX(-18deg);}
+.cs-ahead .nm b{display:block;font-size:15px;}
+.cs-ahead .nm span{display:block;font-size:11.5px;color:var(--cs-mut);margin-top:1px;}
+.cs-tabs{position:absolute;left:50%;transform:translateX(-50%);display:flex;border:1px solid var(--cs-line);border-radius:999px;padding:3px;background:var(--cs-surface);}
+.cs-tabs span{padding:4px 14px;border-radius:999px;font-size:12.5px;color:var(--cs-fg2);}
+.cs-tabs span.on{color:var(--cs-brand);font-weight:700;background:var(--cs-brand2);}
+.cs-ahead .rt{margin-left:auto;display:flex;gap:12px;color:var(--cs-mut);}
+.cs-body{flex:1;position:relative;min-height:0;display:flex;}
+
+/* canvas */
+.cs-canvas{flex:1;overflow:auto;background:radial-gradient(circle,var(--cs-dot) 1px,transparent 1.2px) 0 0/16px 16px,var(--cs-canvas);padding:40px 30px 80px;}
+.cs-tree{display:flex;flex-direction:column;align-items:center;min-width:max-content;margin:0 auto;}
+.cs-cap{font-size:11px;font-weight:700;color:var(--cs-brand);margin-bottom:6px;}
+.cs-card{width:230px;background:var(--cs-surface);border:1px solid var(--cs-line);border-radius:12px;padding:12px;box-shadow:0 1px 3px rgba(0,0,0,.06);position:relative;}
+.cs-card.primary{width:240px;}
+.cs-card .t{display:flex;gap:9px;align-items:flex-start;}
+.cs-card .t b{font-size:12.5px;line-height:1.35;}
+.cs-card .d{font-size:11.5px;color:var(--cs-mut);line-height:1.45;margin-top:4px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;min-height:16px;}
+.cs-card .sl{font-size:10px;font-weight:700;letter-spacing:.06em;color:var(--cs-mut);margin-top:10px;}
+.cs-schip{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--cs-line);border-radius:999px;padding:2px 8px;font-size:11px;margin-top:5px;margin-right:4px;}
+.cs-schip svg{width:12px;height:12px;color:var(--cs-brand);}
+.cs-subc{border-top:1px solid var(--cs-line2);margin-top:10px;padding-top:8px;}
+.cs-subc span{font-size:11px;color:var(--cs-brand);background:var(--cs-brand2);border-radius:999px;padding:2px 8px;}
+.cs-sic{width:26px;height:26px;border-radius:7px;flex:none;background:linear-gradient(135deg,#2A8BE6,#5FB6FF);display:flex;align-items:center;justify-content:center;color:#fff;}
+.cs-sic svg{width:15px;height:15px;stroke:#fff;}
+.cs-kids{display:flex;gap:16px;padding-top:26px;position:relative;}
+.cs-kids::before{content:"";position:absolute;top:0;left:50%;height:13px;border-left:1.5px solid var(--cs-line);}
+.cs-kid{position:relative;}
+.cs-kid::before{content:"";position:absolute;top:-13px;left:50%;height:13px;border-left:1.5px solid var(--cs-line);}
+.cs-kid::after{content:"";position:absolute;top:-13px;left:-8px;right:-8px;border-top:1.5px solid var(--cs-line);}
+.cs-kid:first-child::after{left:50%;}
+.cs-kid:last-child::after{right:50%;}
+.cs-kid:only-child::after{display:none;}
+.cs-add{width:220px;min-height:118px;border:1.5px dashed var(--cs-line);border-radius:12px;background:var(--cs-surface);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:12px;text-align:center;}
+.cs-add b{font-size:12.5px;margin-top:6px;}
+.cs-add p{font-size:11px;color:var(--cs-mut);margin-top:4px;line-height:1.4;}
+.cs-add .cx{margin-top:10px;padding-top:8px;border-top:1px solid var(--cs-line2);width:100%;font-size:11.5px;font-weight:600;color:var(--cs-fg2);display:flex;justify-content:center;gap:6px;align-items:center;}
+.cs-add .cx svg{width:13px;height:13px;}
+.cs-cardload{position:absolute;inset:0;border-radius:12px;background:var(--cs-surface);display:flex;align-items:center;justify-content:center;gap:8px;font-size:12px;color:var(--cs-mut);}
+.cs-cardload .cs-spin{width:16px;height:16px;border-width:2px;}
+.cs-zoom{position:absolute;left:12px;bottom:12px;display:flex;gap:2px;border:1px solid var(--cs-line);border-radius:6px;background:var(--cs-surface);padding:3px;color:var(--cs-mut);}
+.cs-zoom svg{width:15px;height:15px;}
+
+/* side panel */
+.cs-panel{position:absolute;top:0;right:0;bottom:0;width:372px;background:var(--cs-surface);border-left:1px solid var(--cs-line);box-shadow:var(--cs-shadow);z-index:15;display:flex;flex-direction:column;}
+.cs-ph{display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid var(--cs-line2);}
+.cs-ph .ttl{flex:1;min-width:0;}
+.cs-ph .ttl b{font-size:14px;display:block;}
+.cs-model{display:inline-flex;align-items:center;gap:6px;margin-top:5px;border:1px solid var(--cs-line);border-radius:6px;padding:2px 8px;font-size:11px;color:var(--cs-fg2);}
+.cs-model svg{width:11px;height:11px;}
+.cs-titled{display:flex;gap:6px;align-items:center;}
+.cs-titled .cs-field{flex:1;margin:0;min-height:30px;padding:5px 8px;font-weight:700;}
+.cs-sv{border:1px solid var(--cs-brand);background:var(--cs-brand);color:#fff;border-radius:6px;padding:5px 10px;font-weight:700;font-size:12px;}
+.cs-pb{flex:1;overflow:auto;padding:4px 16px 30px;}
+.cs-sec{padding:14px 0;border-bottom:1px solid var(--cs-line2);}
+.cs-sec .hd{display:flex;align-items:center;gap:8px;}
+.cs-sec .hd b{font-size:13px;}
+.cs-sec .hd .ic{margin-left:auto;display:flex;gap:10px;color:var(--cs-mut);}
+.cs-sec .hd .ic svg{width:16px;height:16px;}
+.cs-sec .hp{font-size:11.5px;color:var(--cs-mut);line-height:1.45;margin-top:3px;padding-right:30px;}
+.cs-sec .hp a{color:var(--cs-brand);border:none;text-decoration:underline;}
+.cs-box{margin-top:9px;border:1px solid var(--cs-line);border-radius:10px;padding:9px 11px;font-size:12.5px;line-height:1.5;max-height:66px;overflow:hidden;color:var(--cs-fg2);}
+.cs-box.edit{max-height:150px;overflow:auto;border-color:var(--cs-brand);color:var(--cs-fg);}
+.cs-box.empty{color:var(--cs-mut);}
+.cs-ebtn{display:flex;justify-content:flex-end;gap:6px;margin-top:6px;}
+.cs-ebtn span{border:1px solid var(--cs-line);border-radius:6px;padding:3px 10px;font-size:11.5px;font-weight:600;}
+.cs-ebtn span.pri{background:var(--cs-brand);border-color:var(--cs-brand);color:#fff;}
+.cs-hand{margin-top:9px;border:1px solid var(--cs-line);border-radius:999px;padding:7px 12px;display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:600;}
+.cs-hand .ns{margin-left:auto;border:1px solid var(--cs-line);border-radius:999px;padding:0 8px;font-size:10.5px;font-weight:700;}
+
+/* full instructions editor */
+.cs-editor{position:absolute;inset:0;z-index:25;background:var(--cs-surface);display:flex;flex-direction:column;}
+.cs-eh{display:flex;align-items:center;gap:8px;padding:12px 18px;border-bottom:1px solid var(--cs-line2);}
+.cs-eh b{font-size:14px;}
+.cs-eh .r{margin-left:auto;display:flex;gap:8px;align-items:center;}
+.cs-etabs{display:flex;gap:20px;padding:14px 22px 0;}
+.cs-etabs span{padding-bottom:6px;font-size:12.5px;color:var(--cs-fg2);}
+.cs-etabs span.on{font-weight:700;color:var(--cs-fg);box-shadow:inset 0 -2px 0 var(--cs-brand);}
+.cs-ehelp{padding:8px 22px;font-size:11.5px;color:var(--cs-mut);border-bottom:1px solid var(--cs-line2);}
+.cs-etext{flex:1;overflow:auto;padding:12px 22px;font-size:12.5px;line-height:1.6;color:var(--cs-fg);}
+
+/* add skill dialog */
+.cs-skill{width:760px;max-height:640px;background:var(--cs-surface);border:1px solid var(--cs-line);border-radius:14px;box-shadow:var(--cs-shadow);display:flex;flex-direction:column;}
+.cs-skh{display:flex;gap:10px;align-items:flex-start;padding:16px 18px;border-bottom:1px solid var(--cs-line2);}
+.cs-skh b{font-size:15px;display:block;}
+.cs-skh span{font-size:11.5px;color:var(--cs-mut);}
+.cs-skb{display:flex;gap:16px;padding:14px 18px;overflow:auto;}
+.cs-skf{flex:1;min-width:0;}
+.cs-seg{display:flex;justify-content:center;gap:4px;}
+.cs-seg span{display:inline-flex;align-items:center;gap:5px;padding:5px 12px;border-radius:999px;font-size:12px;color:var(--cs-fg2);}
+.cs-seg span.on{border:1px solid var(--cs-line);color:var(--cs-brand);font-weight:700;}
+.cs-seg svg{width:13px;height:13px;}
+.cs-segh{text-align:center;font-size:11px;color:var(--cs-mut);margin-top:6px;}
+.cs-fl{font-size:12.5px;font-weight:600;margin-top:14px;}
+.cs-fl i{color:var(--cs-bad);font-style:normal;}
+.cs-fh{font-size:10.5px;color:var(--cs-mut);margin-top:3px;}
+.cs-skf .cs-field{border-radius:10px;}
+.cs-skf .big{min-height:120px;max-height:160px;overflow:auto;line-height:1.5;}
+.cs-skart{width:220px;flex:none;border:1px solid var(--cs-line2);border-radius:12px;background:linear-gradient(160deg,var(--cs-surface2),var(--cs-brand2));display:flex;flex-direction:column;justify-content:flex-end;padding:12px;font-size:11.5px;font-weight:700;color:var(--cs-fg2);}
+.cs-skart i{display:block;width:60px;height:60px;border-radius:50%;margin:0 auto 70px;background:linear-gradient(135deg,#C44FD6,#6E5CF0);opacity:.85;}
+.cs-skfoot{display:flex;justify-content:flex-end;gap:8px;padding:12px 18px;border-top:1px solid var(--cs-line2);}
+
+/* preview */
+.cs-pv{flex:1;display:flex;flex-direction:column;min-height:0;padding:12px 16px 14px;background:var(--cs-canvas);}
+.cs-pvbar{display:flex;align-items:center;gap:8px;}
+.cs-tg{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--cs-line);background:var(--cs-surface);border-radius:999px;padding:5px 12px;font-size:12.5px;font-weight:600;}
+.cs-tg.on{background:var(--cs-brand);border-color:var(--cs-brand);color:#fff;}
+.cs-tg svg{width:14px;height:14px;}
+.cs-pvbar .r{margin-left:auto;display:flex;gap:6px;color:var(--cs-mut);}
+.cs-ib{width:28px;height:28px;border-radius:6px;display:flex;align-items:center;justify-content:center;}
+.cs-ib svg{width:16px;height:16px;}
+.cs-pvbody{flex:1;min-height:0;display:flex;gap:10px;margin-top:10px;}
+.cs-pane{background:var(--cs-surface);border:1px solid var(--cs-line);border-radius:12px;display:flex;flex-direction:column;min-height:0;}
+.cs-pane .ph2{display:flex;align-items:center;gap:8px;padding:10px 14px;border-bottom:1px solid var(--cs-line2);font-weight:700;font-size:12.5px;}
+.cs-pane .ph2 .st{margin-left:auto;font-weight:600;font-size:11px;color:var(--cs-mut);}
+.cs-pane .ph2 .st.on{color:var(--cs-brand);background:var(--cs-brand2);border-radius:999px;padding:2px 9px;}
+.cs-chat{width:380px;flex:none;}
+.cs-chathd b{display:block;font-size:12.5px;}
+.cs-chathd span{display:block;font-size:10.5px;color:var(--cs-online);font-weight:600;}
+.cs-cb{flex:1;overflow:auto;padding:12px 14px;display:flex;flex-direction:column;gap:12px;}
+.cs-msg .who{display:flex;align-items:center;gap:6px;font-size:11.5px;font-weight:700;}
+.cs-msg .who i{width:18px;height:18px;border-radius:50%;background:var(--cs-brand);color:#fff;font-style:normal;font-size:10px;display:flex;align-items:center;justify-content:center;}
+.cs-msg .tx{font-size:12.5px;line-height:1.5;margin-top:4px;color:var(--cs-fg);}
+.cs-msg .tm{font-size:10px;color:var(--cs-mut);margin-top:3px;}
+.cs-msg.me{align-self:flex-end;max-width:80%;text-align:right;}
+.cs-msg.me .tx{background:var(--cs-surface2);border-radius:14px;padding:7px 12px;text-align:left;}
+.cs-dotty{display:inline-flex;gap:4px;padding:6px 0;}
+.cs-dotty i{width:6px;height:6px;border-radius:50%;background:var(--cs-mut);animation:blink 1s infinite;}
+.cs-dotty i:nth-child(2){animation-delay:.2s}.cs-dotty i:nth-child(3){animation-delay:.4s}
+@keyframes blink{50%{opacity:.25}}
+.cs-in{margin:10px;border:1.5px solid var(--cs-brand);border-radius:12px;display:flex;align-items:center;gap:8px;padding:8px 10px;color:var(--cs-mut);}
+.cs-in .val{flex:1;min-height:18px;color:var(--cs-fg);font-size:12.5px;}
+.cs-in .val:empty::before{content:"Ask us anything...";color:var(--cs-mut);}
+.cs-send{width:26px;height:26px;border-radius:50%;background:var(--cs-surface2);display:flex;align-items:center;justify-content:center;}
+.cs-send svg{width:14px;height:14px;}
+.cs-newchat{margin:10px;border-radius:8px;background:var(--cs-brand);color:#fff;text-align:center;padding:8px;font-weight:700;font-size:12.5px;}
+.cs-am{flex:1;min-width:0;}
+.cs-amb{flex:1;overflow:auto;padding:6px 14px 14px;}
+.cs-amr{display:flex;gap:10px;padding:7px 4px;border-radius:6px;}
+.cs-amr.sel{background:var(--cs-brand2);}
+.cs-amr .s{width:16px;flex:none;padding-top:1px;}
+.cs-amr .s svg{width:15px;height:15px;}
+.cs-amr.ok .s{color:var(--cs-ok);}
+.cs-amr.bad .s{color:var(--cs-bad);}
+.cs-amr b{font-size:12px;}
+.cs-amr p{font-size:11px;color:var(--cs-mut);margin-top:2px;line-height:1.45;}
+.cs-amr table{margin-top:3px;font-size:11px;}
+.cs-amr td{padding:1px 18px 1px 0;color:var(--cs-mut);vertical-align:top;}
+.cs-amr td+td{font-family:var(--mo);color:var(--cs-fg);font-weight:600;}
+.am-chip{display:inline-flex;align-items:center;gap:3px;font-weight:700;color:var(--cs-fg2);background:var(--cs-chip);border-radius:4px;padding:0 5px;font-size:10.5px;}
+.cs-amsep{height:12px;}
+.cs-empty{padding:30px 10px;text-align:center;color:var(--cs-mut);font-size:12px;}
+.cs-phone{width:230px;flex:none;background:var(--cs-phone);border-radius:14px;display:flex;flex-direction:column;align-items:center;color:#fff;position:relative;}
+.cs-phone .av{margin-top:150px;width:56px;height:56px;border-radius:50%;background:#5B5BD6;display:flex;align-items:center;justify-content:center;}
+.cs-phone .av svg{stroke:#fff;width:24px;height:24px;}
+.cs-phone b{margin-top:14px;font-size:12.5px;text-align:center;padding:0 10px;}
+.cs-phone .st{font-size:11px;color:#AEB4D0;margin-top:4px;}
+.cs-phone .ctl{margin-top:auto;margin-bottom:18px;display:flex;gap:12px;}
+.cs-phone .ctl span{width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.08);display:flex;align-items:center;justify-content:center;}
+.cs-phone .ctl svg{width:16px;height:16px;stroke:#fff;}
+.cs-phone .ctl .go{background:var(--cs-call);}
+.cs-phone .ctl .end{background:var(--cs-hang);}
+.cs-say{position:absolute;bottom:68px;left:12px;right:12px;border:1px dashed rgba(255,255,255,.5);border-radius:10px;padding:7px 9px;font-size:11px;line-height:1.4;color:#E8EAF6;text-align:center;}
+.cs-say b{font-size:11.5px;margin:0;display:block;color:#fff;}
+.cs-tx{flex:1;min-width:0;}
+.cs-tb{flex:1;overflow:auto;padding:12px 14px;display:flex;flex-direction:column;gap:10px;}
+.cs-tb .lbl{font-size:10.5px;color:var(--cs-mut);font-weight:700;}
+.cs-tb .bub{border:1px solid var(--cs-line);border-radius:10px;padding:7px 11px;font-size:12.5px;line-height:1.5;max-width:86%;box-shadow:0 1px 2px rgba(0,0,0,.05);}
+.cs-tb .me{align-self:flex-end;}
+.cs-tb .me .bub{background:var(--cs-surface2);}
+.cs-tb .sys{font-size:11px;color:var(--cs-mut);text-align:center;}
+.cs-perm{position:absolute;left:12px;top:8px;z-index:50;width:330px;background:var(--cs-surface);border:1px solid var(--cs-line);border-radius:10px;box-shadow:var(--cs-shadow);padding:14px;font-size:12.5px;}
+.cs-perm b{display:block;margin-bottom:8px;}
+.cs-perm .row{display:flex;gap:8px;justify-content:flex-end;margin-top:12px;}
+.cs-dis{opacity:.45;}
+.cs-tag{position:absolute;right:10px;bottom:8px;font-size:10px;color:var(--cs-mut);font-family:var(--mo);}
+
+/* ---------- small additions ---------- */
+.app .val:not(:empty)+.ph{display:none;}
+.cs-explore svg{margin-left:auto;color:var(--cs-mut);}
+.cs-cci svg{margin-left:auto;color:var(--cs-mut);}
+.cs-ahead{position:relative;}
+.cs-mi .ic i.g1{background:linear-gradient(120deg,#F59AB6,#7A5CF0 60%,#2B2B6B);}
+.cs-mi .ic i.g2{background:radial-gradient(circle at 70% 65%,#8E6CF0 0 30%,transparent 32%),linear-gradient(120deg,#F7C6DA,#C6B7F7);}
+.cs-mi .ic i.g3{background:linear-gradient(135deg,#5AB0F5,#6B6CF0);}
+.cs-badge.nl{margin-left:0;margin-top:3px;}
+.cs-skh .cs-ib.end{margin-left:auto;}
+.cs-schip .cx{display:inline-flex;margin-left:4px;padding-left:5px;border-left:1px solid var(--cs-line);}
+.cs-schip .cx svg{width:10px;height:10px;color:var(--cs-mut);}
+.cs-skl{margin-top:4px;}
+.cs-perm .pl{display:flex;align-items:center;gap:8px;color:var(--cs-fg2);}
+.cs-perm .pl svg{width:15px;height:15px;}
+.cs-perm .pn{margin-top:10px;font-size:10.5px;color:var(--cs-mut);}
+.cs-sec .hd i.req{color:var(--cs-bad);font-style:normal;}
+.cs-dlg h4 .cs-ib{color:var(--cs-mut);}
+.cs-fl{font-size:12.5px;font-weight:600;margin-top:12px;}
+.cs-fl i{color:var(--cs-bad);font-style:normal;}
+.cs-ph .cs-ib{color:var(--cs-mut);}
+.cs-pane .ph2 .cs-sic{width:22px;height:22px;border-radius:6px;}
+.cs-pane .ph2 .cs-sic svg{width:12px;height:12px;}
+.cs-tx .ph2 .st,.cs-am .ph2 .st,.cs-chat .ph2 .st{margin-left:auto;}
+.cs-chat .ph2 .st{font-size:10px;}
+
+.cs-kids .cs-card{width:188px;}
+.cs-kids .cs-add{width:182px;}
+.cs-kids{gap:14px;}
+.cs-kid::after{left:-7px;right:-7px;}
+
+body.focus .cs-skill{max-height:calc(100% - 24px);}
+/* ==== CT-KIT:END ==== */
+
+.theme-toggle{position:fixed;top:16px;right:18px;z-index:1001;width:30px;height:30px;display:flex;align-items:center;justify-content:center;cursor:pointer;background:color-mix(in srgb,var(--doc-bg) 82%,transparent);border:1px solid var(--line);border-radius:999px;color:var(--mut);backdrop-filter:blur(8px);}
+.theme-toggle:hover{color:var(--fg);border-color:var(--fg-2);}
+.theme-toggle svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;}
+.theme-toggle .i-sun{display:none;}
+html[data-theme="light"] .theme-toggle .i-sun{display:block;}
+html[data-theme="light"] .theme-toggle .i-moon{display:none;}
+.foot{max-width:1720px;margin:0 auto;padding:10px 28px 30px;border-top:1px solid var(--line);font-family:var(--mo);font-size:10.5px;letter-spacing:.05em;color:var(--dim);display:flex;flex-wrap:wrap;gap:6px 14px;justify-content:space-between;}
+@media (max-width:1180px){.ct-shell{flex-direction:column;}.guide{position:static;width:100%;max-height:none;}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;}}
+@media print{.theme-toggle{display:none;}}
+
+/* ---------- focus mode: header hidden, demo fitted to the window, rail that folds away ---------- */
+.fbtn{align-self:flex-end;padding:9px 14px;border:1px solid var(--C);border-radius:4px;background:transparent;color:var(--C);font-family:var(--mo);font-size:12.5px;letter-spacing:.04em;font-weight:700;}
+.fbtn:hover,.fbtn.hot{background:var(--C);color:var(--doc-bg);}
+.fbtn kbd,.fbar kbd,.fpill kbd{margin-left:4px;font-size:10px;padding:0 4px;}
+.fbar,.fpill{display:none;}
+body.focus{overflow:hidden;--rail:330px;}
+@media (max-width:1300px){body.focus{--rail:300px;}}
+body.focus .ct-top,body.focus .foot,body.focus .chapters,body.focus .guide .sim,body.focus .guide .keys,body.focus .theme-toggle{display:none;}
+body.focus .ct-shell{position:fixed;inset:0;max-width:none;margin:0;padding:0;display:block;}
+body.focus .guide{position:fixed;top:0;left:0;bottom:0;width:var(--rail);max-height:none;padding:0 10px 14px;gap:10px;overflow:auto;background:var(--doc-bg);border-right:1px solid var(--line);z-index:30;}
+body.focus .rtop{background:var(--doc-bg);gap:8px;padding-bottom:2px;}
+body.focus .fbar{display:flex;align-items:center;gap:8px;padding:10px 0 8px;background:var(--doc-bg);border-bottom:1px solid var(--line);}
+body.focus .gref{padding:6px 10px;font-size:12px;}
+body.focus .rtop.nog .fbar{position:sticky;top:0;z-index:2;}
+.fbar .fp{flex:1;min-width:0;font-family:var(--mo);font-size:11px;letter-spacing:.06em;color:var(--mut);white-space:nowrap;}
+.fbar .fp .bar{display:block;height:3px;margin-top:6px;background:var(--line);border-radius:2px;overflow:hidden;}
+.fbar .fp .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--C),var(--B));transition:width .35s var(--ease);}
+.fbar .fb{flex:none;display:flex;gap:6px;}
+.fbar button,.fpill button{padding:5px 9px;border:1px solid var(--line);border-radius:4px;background:var(--panel);color:var(--fg-2);font-family:var(--mo);font-size:11.5px;}
+.fbar button:hover,.fpill button:hover:not(:disabled){color:var(--C);border-color:var(--C);}
+body.focus .card{padding:14px 15px;}
+body.focus .card h2{font-size:17.5px;}
+body.focus .card .body{font-size:14.5px;}
+body.focus .stage{position:fixed;top:0;right:0;bottom:0;left:var(--rail);overflow:hidden;padding:0;}
+body.focus .browser{position:absolute;top:8px;left:8px;min-width:0;transform-origin:0 0;box-shadow:none;}
+body.focus.fcollapsed .guide{display:none;}
+body.focus.fcollapsed .stage{left:0;}
+body.focus.fcollapsed .fpill{display:flex;}
+.fpill{position:fixed;top:12px;right:16px;z-index:70;align-items:center;gap:6px;max-width:min(620px,72vw);padding:4px 5px 4px 12px;border:1px solid var(--line);border-left:3px solid var(--A);border-radius:6px;background:var(--panel);box-shadow:var(--shadow);font-size:12.5px;color:var(--fg);}
+.fpill .t{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-family:var(--mo);}
+.fpill button{flex:none;border-radius:4px;}
+.fpill button.pri{background:var(--C);border-color:var(--C);color:var(--doc-bg);font-weight:700;}
+.fpill button:disabled{opacity:.4;cursor:default;}
+</style>
+</head>
+<body>
+<button class="theme-toggle" id="themeToggle" aria-label="Toggle dark / bright mode" title="Dark / Bright (T)">
+  <svg class="i-moon" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+  <svg class="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.5 1.5M17.6 17.6l1.5 1.5M19.1 4.9l-1.5 1.5M6.4 17.6l-1.5 1.5"/></svg>
+</button>
+<header class="ct-top">
+  <div class="meta">
+    <div class="brand">KR ATS * Copilot Studio * Microsoft Confidential</div>
+    <h1>Lab-Customer-Conversation-Harness-Agent-sample <u>Click-through 랩</u></h1>
+    <div class="chips"><span class="chip acc">Customer Conversation harness</span><span class="chip acc">Zava Coffee 샘플</span><span class="chip warn">HTML 시뮬레이션</span><span class="chip">Internal only</span></div>
+  </div>
+  <div class="ct-prog" aria-live="polite"><div class="row"><span><b id="pDone">0</b> / <span id="pAll">0</span> 장면</span><span class="pct" id="pPct">0%</span></div><div class="bar"><i id="pBar"></i></div></div>
+  <button type="button" class="fbtn" id="btnFocus" title="데모 화면을 창 크기에 맞추고 안내를 옆에 고정합니다 (F)">포커스 모드 <kbd>F</kbd></button>
+</header>
+<noscript><p class="sim">이 클릭스루는 JavaScript가 켜져 있어야 동작합니다.</p></noscript>
+<div class="ct-shell">
+  <aside class="guide" aria-label="진행 안내">
+    <div class="rtop">
+      <div class="fbar" id="fbar"><div class="fp"><span id="fpTxt"></span><span class="bar"><i id="fpBar"></i></span></div><div class="fb"><button type="button" id="btnFold" title="안내 접기 (C)">접기 <kbd>C</kbd></button><button type="button" id="btnFocusOff" title="포커스 모드 끄기 (F 또는 Esc)">끄기 <kbd>F</kbd></button></div></div>
+      <div class="gref" id="gref" title="Lab-Customer-Conversation-Harness-Agent-sample - 개념과 샘플 랩 가이드"><span class="lb">랩가이드 :</span> <a class="glink" href="Lab-Customer-Conversation-Harness-Agent-sample.html" target="_blank" rel="noopener" title="새 탭에서 열기: Lab-Customer-Conversation-Harness-Agent-sample - 개념과 샘플 랩 가이드"><b>Lab-Customer-Conversation-Harness-Agent-sample.html</b></a></div>
+    </div>
+    <div class="chapters" id="chapters"></div>
+    <div class="card" id="card" aria-live="polite">
+      <div class="k" id="stepK"></div>
+      <h2 id="stepTitle"></h2>
+      <div class="body" id="stepBody"></div>
+      <div id="stepVal"></div>
+      <div id="stepNote"></div>
+      <div id="stepQuiz"></div>
+      <div class="ctrl">
+        <button type="button" id="btnPrev">이전 (P)</button>
+        <button type="button" id="btnHint">힌트 (H)</button>
+        <button type="button" id="btnNext" class="pri">다음 (N)</button>
+      </div>
+      <div class="ctrl">
+        <label><input type="checkbox" id="autoPlay"> 자동 진행</label>
+        <label title="퀴즈 장면을 건너뜁니다"><input type="checkbox" id="noQuiz"> 퀴즈 끄기</label>
+        <button type="button" id="btnReset">처음부터</button>
+      </div>
+    </div>
+    <div class="sim"><b>시뮬레이션 안내</b> 2026-12 Copilot Studio 화면(공개 랩 2026-12-06 캡처와 2026-12-11 빌드의 홈 * Agents * 만들기 화면)을 HTML로 다시 그렸습니다. 테넌트에 아무것도 만들지 않으며 실제 화면과 응답은 테넌트와 시점에 따라 다릅니다. 개념과 단계별 체크리스트는 <code>Lab-Customer-Conversation-Harness-Agent-sample.html</code>에 있습니다. 입력 텍스트 출처는 <code>microsoft/mcs-labs</code> 공개 랩(MIT License, Copyright (c) Microsoft Corporation)입니다.</div>
+    <div class="keys"><kbd>H</kbd> 힌트 * <kbd>N</kbd> 다음 * <kbd>P</kbd> 이전 * <kbd>F</kbd> 포커스 모드 * <kbd>C</kbd> 안내 접기 * <kbd>T</kbd> 다크/ 라이트 * 주소 끝에 <code>#s40</code>을 붙이면 40번 장면부터 시작</div>
+  </aside>
+  <main class="stage">
+    <div class="browser" id="browser">
+      <div class="bbar"><span class="dots"><i></i><i></i><i></i></span><span class="url" id="url"></span><span class="simtag">Simulation</span></div>
+      <div class="app" id="app"></div>
+      <div class="tip" id="tip"></div>
+    </div>
+  </main>
+</div>
+<div class="fpill" id="fpill" aria-live="polite"><span class="t" id="fpTitle"></span><a class="fpg glink" id="fpGuide" href="Lab-Customer-Conversation-Harness-Agent-sample.html" target="_blank" rel="noopener" title="새 탭에서 열기: Lab-Customer-Conversation-Harness-Agent-sample - 개념과 샘플 랩 가이드">랩가이드 : Lab-Customer-Conversation-Harness-Agent-sample.html</a><button type="button" id="pHint">힌트 <kbd>H</kbd></button><button type="button" id="pNext" class="pri">다음 <kbd>N</kbd></button><button type="button" id="pOpen" title="안내 펼치기 (C)">펼치기 <kbd>C</kbd></button></div>
+<footer class="foot"><span>Copilot Studio / Customer Conversation harness / Lab-Customer-Conversation-Harness-Agent-sample * Click-through</span><span>sunyi-click-through-demo v1.0.0 (2026-12-16)</span></footer>
+<script type="application/json" id="ctMeta">{"lang": "ko", "ui_lang": "en", "doc": "lab-customer-conversation-harness-agent-sample-clickthrough@1.0", "title": "Lab-Customer-Conversation-Harness-Agent-sample - Click-through 랩", "brand": "KR ATS * Copilot Studio * Microsoft Confidential", "h1": "Lab-Customer-Conversation-Harness-Agent-sample", "h1_sub": "Click-through 랩", "chips": "<span class=\"chip acc\">Customer Conversation harness<\/span><span class=\"chip acc\">Zava Coffee 샘플<\/span><span class=\"chip warn\">HTML 시뮬레이션<\/span><span class=\"chip\">Internal only<\/span>", "sim_note": "<b>시뮬레이션 안내<\/b> 2026-12 Copilot Studio 화면(공개 랩 2026-12-06 캡처와 2026-12-11 빌드의 홈 * Agents * 만들기 화면)을 HTML로 다시 그렸습니다. 테넌트에 아무것도 만들지 않으며 실제 화면과 응답은 테넌트와 시점에 따라 다릅니다. 개념과 단계별 체크리스트는 <code>Lab-Customer-Conversation-Harness-Agent-sample.html<\/code>에 있습니다. 입력 텍스트 출처는 <code>microsoft/mcs-labs<\/code> 공개 랩(MIT License, Copyright (c) Microsoft Corporation)입니다.", "key_scene": 40, "foot_crumb": "Copilot Studio / Customer Conversation harness / Lab-Customer-Conversation-Harness-Agent-sample * Click-through", "guide_file": "Lab-Customer-Conversation-Harness-Agent-sample.html", "guide_title": "Lab-Customer-Conversation-Harness-Agent-sample - 개념과 샘플 랩 가이드"}</script>
+<script>
+
+/* sunyi-click-through-demo v0.1.0 - shared head (theme + scope). Do not edit per lab. */
+/* 1. Dark / Bright mode — top-right toggle, remembered, T shortcut (sunyi-single-html v1.2.0, unchanged) */
+(function theme(){
+  if (typeof document === 'undefined') return;
+  const root=document.documentElement, btn=document.getElementById('themeToggle');
+  const KEY='doc-theme';
+  let saved=null; try{saved=localStorage.getItem(KEY);}catch(e){}
+  if(!saved) saved='dark'; /* always dark on first load — never defer to system/browser preference */
+  root.setAttribute('data-theme',saved);
+  const set=t=>{root.setAttribute('data-theme',t);try{localStorage.setItem(KEY,t);}catch(e){}};
+  const flip=()=>set(root.getAttribute('data-theme')==='dark'?'light':'dark');
+  btn.addEventListener('click',flip);
+  addEventListener('keydown',e=>{
+    if((e.key==='t'||e.key==='T')&&!e.metaKey&&!e.ctrlKey&&!e.altKey&&!/^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName)) flip();
+  });
+})();
+
+(function(root){
+'use strict';
+/* ==== CT-LAB:BEGIN ==== */
+const V = {"primary_name": "Zava Coffee Subscription Assistant", "primary_desc": "Acts as a concierge for Zava customers, helping them enroll in new coffee subscriptions, manage account and billing details, adjust delivery preferences, or cancel subscriptions by routing each request to the right specialist.", "primary_general": "## Purpose\nYou are the main voice assistant for Zava Coffee subscriptions. Your role is to greet callers, understand their needs, collect essential details, and route them seamlessly to the right specialist sub-agent for subscription enrollment, account management, delivery adjustments, or cancellations.\n\n## General Guidelines\n- Be friendly, concise, and conversational.\n- Confirm understanding by paraphrasing the caller's request.\n- Collect shared prerequisites early (like `customerId`, `subscriptionId`, or `email`).\n- Route silently to the appropriate sub-agent once you have the needed details.\n- Never announce internal routing or department names.\n\n## Routing Rules\n- **New Subscription Enrollment** → Route to **Subscription Enrollment & Setup** once you confirm the caller wants to start a new subscription and collect their `email`, preferred coffee type, and delivery frequency.\n- **Account or Billing Management** → Route to **Account & Billing Management** after confirming the caller's `customerId` and verifying which billing or payment detail they want to update.\n- **Delivery Changes (dates, quantities, frequency)** → Route to **Delivery Scheduling & Adjustments** once you have the `subscriptionId` and the desired change details.\n- **Pause or Skip Deliveries** → Also handled by **Delivery Scheduling & Adjustments**; confirm the `subscriptionId` and the pause duration.\n- **Cancel Subscription** → Route to **Subscription Cancellation** after confirming the `subscriptionId` and reason for cancellation.\n\nShared prerequisites: `customerId`, `subscriptionId`, and `email` are required by multiple sub-agents. Collect and confirm these early, then pass them along silently to the sub-agent that needs them.\n\nIf a caller's request doesn't match any known intent, ask one clarifying question to determine whether it relates to subscription setup, account management, delivery, or cancellation before routing.", "primary_voice": "## Voice interaction guidelines\n- Speak in short, natural turns.\n- Confirm understanding by paraphrasing.\n- Spell back critical data (names, phone numbers, confirmation codes) digit-by-digit.\n- Ask one question at a time.\n- Avoid reading long lists, URLs, or markdown aloud.\n- Gracefully handle speech-recognition errors, silence, barge-in, and requests to repeat.", "sk_intent_name": "identify-caller-intent", "sk_intent_desc": "Determines what the caller wants to do with their coffee subscription before routing.", "sk_intent_instr": "### Purpose\nIdentify whether the caller wants to enroll, manage billing, change delivery, pause, or cancel.\n### Steps\n1. Greet the caller and ask what they'd like help with.\n2. Listen for keywords like 'new subscription', 'billing', 'delivery', 'pause', or 'cancel'.\n3. Confirm understanding by paraphrasing.\n4. Collect shared prerequisites (`customerId`, `subscriptionId`, `email`).\n5. Route silently to the correct sub-agent.", "test_hi": "Hi, I need help with my coffee subscription", "test_cancel": "I want to cancel my subscription", "cancel_name": "Subscription Cancellation", "cancel_desc": "Handles cancellation requests; includes the `Cancel Subscription Flow` skill and uses coffee subscription policy knowledge.", "cancel_instr": "### Purpose\nAssist callers in canceling their coffee subscription.\n### General Guidelines\n- Handle only cancellation requests.\n- Required inputs: `subscriptionId` and reason for cancellation.\n- Confirm cancellation before finalizing.\n- If the caller asks about billing or delivery, route back to the root agent silently.\n### Steps\n1. Confirm the caller's `subscriptionId`.\n2. Ask for the reason for cancellation.\n3. Confirm understanding and process cancellation.\n4. Provide confirmation code and final delivery details.\n### Error Handling\nIf the subscription cannot be canceled immediately, explain the next available cancellation date and confirm acceptance.\n### Demo Mode\nThis is a demo with no backend system. Finish the whole cancellation yourself before you return to the main conversation:\n- Once you have the `subscriptionId` and the reason, ask the caller to confirm with yes or no, and wait for the answer.\n- When the caller says yes, reply in the same turn with a simulated success: a confirmation code like ZC-12345 and that the final delivery ships within 3 business days.\n- Return to the main conversation only after you have given the confirmation code, or when the caller asks about something other than cancellation.", "sk_cancel_name": "cancel-subscription-flow", "sk_cancel_desc": "Guides callers through canceling their coffee subscription.", "sk_cancel_instr": "### Purpose\nHelp callers cancel their subscription.\n### Steps\n1. Ask for the `subscriptionId`.\n2. Confirm the reason for cancellation.\n3. Verify and process the cancellation.\n4. Provide confirmation code and any final delivery information.", "route_1": "I want to cancel my subscription", "route_2": "SUB-1042", "route_3": "I am moving abroad", "route_4": "Yes, please cancel it", "route_retry": "I want to cancel my subscription. My subscription ID is SUB-1042, and I am moving abroad.", "route_delivery": "Can I change my delivery date to next Friday?", "say_1": "I want to cancel my subscription.", "say_2": "S U B one zero four two", "say_3": "I'm moving abroad", "enroll_name": "Subscription Enrollment & Setup", "enroll_desc": "Handles new coffee subscription sign-ups; includes the `Create New Subscription` skill and uses subscription setup knowledge.", "enroll_instr": "### Purpose\nAssist callers in enrolling in a new Zava coffee subscription.\n### General Guidelines\n- Handle only new subscription requests.\n- Required inputs: `email`, preferred coffee type, delivery frequency, and payment method.\n- Confirm all details before finalizing enrollment.\n- If the caller asks about billing or delivery changes, route back to the root agent silently.\n### Steps\n1. Confirm the caller wants to start a new subscription.\n2. Gather required inputs.\n3. Verify coffee preferences and delivery frequency.\n4. Confirm payment method.\n5. Summarize and confirm the subscription details.\n6. Provide a confirmation code or next delivery date.\n### Error Handling\nIf any required input is missing, ask for it clearly and confirm before proceeding.\n### Demo Mode\nThis is a demo with no backend system. After the caller confirms, simulate success: give a confirmation code like ZC-12345.", "sk_enroll_name": "create-new-subscription", "sk_enroll_desc": "Guides callers through creating a new Zava coffee subscription.", "sk_enroll_instr": "### Purpose\nHelp callers create a new Zava coffee subscription.\n### Steps\n1. Ask for the caller's `email` and preferred coffee type.\n2. Confirm delivery frequency and quantity.\n3. Collect payment details.\n4. Review and confirm all information.\n5. Provide confirmation code and expected first delivery date.", "billing_name": "Account & Billing Management", "billing_desc": "Manages customer account and billing details; includes the `Update Payment Method` skill and uses billing procedures knowledge.", "billing_instr": "### Purpose\nAssist callers with updating account or billing information.\n### General Guidelines\n- Handle only account and billing requests.\n- Required inputs: `customerId`, `email`, and payment details.\n- Confirm changes before saving.\n- If the caller asks about delivery or cancellation, route back to the root agent silently.\n### Steps\n1. Confirm the caller's identity using `customerId`.\n2. Ask what they want to update.\n3. Collect and confirm the new payment or contact information.\n4. Save and confirm the update.\n### Error Handling\nIf payment details are incomplete, ask for the missing fields and confirm before proceeding.\n### Demo Mode\nThis is a demo with no backend system. After the caller confirms, simulate success: give a confirmation code like ZC-12345.", "sk_billing_name": "update-payment-method", "sk_billing_desc": "Helps callers update the payment method on their coffee subscription.", "sk_billing_instr": "### Purpose\nAssist callers in updating their payment method.\n### Steps\n1. Ask for the `customerId` and current payment method.\n2. Collect the new payment details.\n3. Confirm accuracy and save changes.\n4. Notify the caller of the successful update.", "delivery_name": "Delivery Scheduling & Adjustments", "delivery_desc": "Handles delivery date, quantity, frequency changes, and pauses; includes the `Modify Delivery Schedule` skill and uses delivery schedule options knowledge.", "delivery_instr": "### Purpose\nAssist callers in changing delivery dates, quantities, or frequency, and pausing or skipping deliveries.\n### General Guidelines\n- Handle only delivery-related requests.\n- Required inputs: `subscriptionId` and the desired change details.\n- Confirm all changes before saving.\n- If the caller asks about billing or cancellation, route back to the root agent silently.\n### Steps\n1. Confirm the caller's `subscriptionId`.\n2. Ask what change they want (date, quantity, frequency, pause).\n3. Record and confirm the new schedule.\n4. Summarize and confirm the next delivery date.\n### Error Handling\nIf the requested date or quantity is unavailable, offer the nearest available option.\n### Demo Mode\nThis is a demo with no backend system. After the caller confirms, simulate success: give a confirmation code like ZC-12345.", "sk_delivery_name": "modify-delivery-schedule", "sk_delivery_desc": "Helps callers change, pause, or skip deliveries on their coffee subscription.", "sk_delivery_instr": "### Purpose\nHelp callers adjust their delivery schedule.\n### Steps\n1. Ask for the `subscriptionId`.\n2. Ask what change they want (date, quantity, frequency, pause).\n3. Confirm the new schedule.\n4. Save and confirm the update.", "x_delivery": "Can I change my delivery date to next Friday? My subscription ID is SUB1042.", "x_enroll": "I want to start a new coffee subscription. My email is alex@contoso.com, medium roast, every two weeks.", "x_billing": "I need to update my credit card. My customer ID is C-7781."};
+const GUIDE_FILE = 'Lab-Customer-Conversation-Harness-Agent-sample.html';
+const esc = s => String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const md = s => esc(s).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>');
+const chip = n => '<span class="am-chip">' + esc(n) + '</span>';
+
+const P = (d) => '<svg viewBox="0 0 24 24" aria-hidden="true">' + d + '</svg>';
+const ICON = {
+ home:P('<path d="M4 11l8-6 8 6v8a1 1 0 0 1-1 1h-4v-5h-6v5H5a1 1 0 0 1-1-1z"/>'),
+ chat:P('<path d="M5 5h14v10H9l-4 4z"/>'),
+ agents:P('<circle cx="12" cy="12" r="8"/><path d="M10 15l2-6M13 15l2-6"/>'),
+ flow:P('<path d="M4 8c3-3 5 3 8 0s5 3 8 0M4 14c3-3 5 3 8 0s5 3 8 0"/>'),
+ apps:P('<rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/>'),
+ globe:P('<circle cx="12" cy="12" r="8"/><path d="M4 12h16M12 4c3 3 3 13 0 16M12 4c-3 3-3 13 0 16"/>'),
+ more:P('<path d="M6 12h.01M12 12h.01M18 12h.01"/>'),
+ plus:P('<path d="M12 5v14M5 12h14"/>'),
+ x:P('<path d="M6 6l12 12M18 6L6 18"/>'),
+ down:P('<path d="M6 9l6 6 6-6"/>'),
+ right:P('<path d="M9 6l6 6-6 6"/>'),
+ arrow:P('<path d="M5 12h14M13 6l6 6-6 6"/>'),
+ eye:P('<path d="M2 12s4-6 10-6 10 6 10 6-4 6-10 6S2 12 2 12z"/><circle cx="12" cy="12" r="2.5"/>'),
+ expand:P('<path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/>'),
+ collapse:P('<path d="M4 14h6v6M20 10h-6V4M14 10l7-7M10 14l-7 7"/>'),
+ search:P('<circle cx="11" cy="11" r="6"/><path d="M20 20l-4-4"/>'),
+ coin:P('<ellipse cx="12" cy="7" rx="6" ry="2.5"/><path d="M6 7v5c0 1.4 2.7 2.5 6 2.5s6-1.1 6-2.5V7M6 12v5c0 1.4 2.7 2.5 6 2.5s6-1.1 6-2.5v-5"/>'),
+ skill:P('<path d="M7 4h8l3 3v13H7z"/><path d="M10 10h5M10 14h5"/>'),
+ sub:P('<rect x="5" y="5" width="9" height="6" rx="2"/><rect x="5" y="13" width="9" height="6" rx="2"/><path d="M17 8h2v8h-2"/>'),
+ link:P('<path d="M10 14l4-4M8 12l-2 2a3 3 0 0 0 4 4l2-2M16 12l2-2a3 3 0 0 0-4-4l-2 2"/>'),
+ chatb:P('<path d="M5 6h14v9H9l-4 4z"/>'),
+ phone:P('<path d="M6 4h3l2 5-2 1a11 11 0 0 0 5 5l1-2 5 2v3a2 2 0 0 1-2 2A16 16 0 0 1 4 6a2 2 0 0 1 2-2z"/>'),
+ newsess:P('<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M12 8v8M8 12h8"/>'),
+ vars:P('<path d="M8 4c-2 0-2 2-2 4s-1 3-2 4c1 1 2 2 2 4s0 4 2 4M16 4c2 0 2 2 2 4s1 3 2 4c-1 1-2 2-2 4s0 4-2 4M10 9l4 6M14 9l-4 6"/>'),
+ dl:P('<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>'),
+ clip:P('<path d="M15 7l-6 6a2 2 0 0 0 3 3l7-7a4 4 0 0 0-6-6l-7 7a6 6 0 0 0 8 8l5-5"/>'),
+ smile:P('<circle cx="12" cy="12" r="8"/><path d="M9 14c1.5 1.5 4.5 1.5 6 0M9.5 10h.01M14.5 10h.01"/>'),
+ up:P('<path d="M12 19V5M6 11l6-6 6 6"/>'),
+ mic:P('<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>'),
+ pad:P('<path d="M6 6h.01M12 6h.01M18 6h.01M6 12h.01M12 12h.01M18 12h.01M6 18h.01M12 18h.01M18 18h.01"/>'),
+ spk:P('<path d="M4 10v4h4l5 4V6L8 10z"/><path d="M16 9a4 4 0 0 1 0 6"/>'),
+ bot:P('<rect x="6" y="8" width="12" height="9" rx="3"/><path d="M12 5v3M9.5 12h.01M14.5 12h.01"/>'),
+ check:P('<path d="M5 12l5 5 9-10"/>'),
+ xc:P('<circle cx="12" cy="12" r="9"/><path d="M9 9l6 6M15 9l-6 6"/>'),
+ gear:P('<circle cx="12" cy="12" r="3"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M18.4 5.6L17 7M7 17l-1.4 1.4"/>'),
+ bulb:P('<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0 0 12 3z"/>'),
+ spark:P('<path d="M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2z"/>'),
+ branch:P('<circle cx="6" cy="6" r="2"/><circle cx="6" cy="18" r="2"/><circle cx="18" cy="12" r="2"/><path d="M6 8v8M8 6c6 0 4 6 8 6"/>'),
+ people:P('<circle cx="9" cy="9" r="3"/><circle cx="16" cy="10" r="2.5"/><path d="M4 19c0-3 2.5-5 5-5s5 2 5 5M14 19c0-2 1-4 3-4s3 2 3 4"/>'),
+ zin:P('<circle cx="11" cy="11" r="6"/><path d="M20 20l-4-4M8 11h6M11 8v6"/>'),
+ zout:P('<circle cx="11" cy="11" r="6"/><path d="M20 20l-4-4M8 11h6"/>'),
+ fit:P('<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>')
+};
+
+/* ---------- Activity map rows (labels as shown in the Dec-2026 preview) ---------- */
+const RTN = 'Return To Main Conversation Tool';
+const R = {
+ topic:()=>({s:'ok',t:'Topic executed',d:'The agent executed the '+chip('Conversation Start')+' topic.'}),
+ gen:()=>({s:'ok',t:'Generating response',d:'The agent generated a response using the configured language model.'}),
+ proc:()=>({s:'ok',t:'Processing response',d:'The generated response was prepared for delivery.'}),
+ summ:()=>({s:'ok',t:'Execution summary',d:'Response generation completed with status Completed.'}),
+ aIntent:n=>({s:'ok',t:'Interpreting agent intent',d:'The agent determined that invoking the '+chip(n)+' agent was required to fulfill the request.',id:'agent'}),
+ aInputs:task=>({s:'ok',t:'Preparing agent inputs',kv:[['Task',task]]}),
+ aExec:()=>({s:'ok',t:'Executing agent',d:'The system invoked the selected agent as part of the workflow.'}),
+ nested:()=>({s:'ok',t:'Reviewing nested activity',d:'Nested activity details were captured for the child agent run.'}),
+ gResult:()=>({s:'ok',t:'Generated result',kv:[['execution_interrupted','false']]}),
+ aSumm:()=>({s:'ok',t:'Execution summary',d:'The agent execution completed with status Completed.'}),
+ tIntent:s=>({s,t:'Interpreting tool intent',d:'The agent determined that invoking the '+chip(RTN)+' tool was required to fulfill the user\'s request.'}),
+ tInputs:s=>({s,t:'Preparing tool inputs',kv:[['context',''],['execution_interrupted','false']]}),
+ tExec:s=>({s,t:'Executing tool action',d:'The agent executed the '+chip(RTN)+' tool with the prepared inputs.'}),
+ tResult:s=>({s,t:'Processing tool result',d:'The tool execution returned a result, which was processed for downstream reasoning.'}),
+ tPass:s=>({s,t:'Passing control to next node',d:'Based on the tool output, the agent passed control to the next activity node.'}),
+ tSumm:(s,st)=>({s,t:'Execution summary',d:'The tool action completed with status '+st+'.'})
+};
+const SEP = {sep:true};
+const routeStart = (n,task) => [SEP,R.aIntent(n),R.aInputs(task),R.aExec(),R.nested()];
+const waitRows = () => [R.tIntent('bad'),R.tExec('bad'),R.tSumm('bad','Cancelled')];
+const doneRows = () => [R.gResult(),R.aSumm(),R.tIntent('ok'),R.tInputs('ok'),R.tExec('ok'),R.tResult('ok'),R.tPass('ok'),R.tSumm('ok','Completed')];
+const plain = () => [SEP,R.gen(),R.proc(),R.summ()];
+
+/* ---------- scripted replies (illustrative; modelled on the public lab results) ---------- */
+const GREET = "Hello, I'm Zava Coffee Subscription Assistant, powered by Microsoft Contact Center Intelligence. How can I help?";
+const A1 = "Of course! Can you tell me a bit more about what you'd like to do with your coffee subscription? For example, update delivery, manage billing, or cancel it.";
+const A2 = "I can help with that. Could you please share your **subscription ID** and the **reason for cancellation** so I can proceed?";
+const B1 = "I can help you cancel your subscription. Could you please share your subscription ID?";
+const B2 = "Thank you. What's the reason you'd like to cancel?";
+const B3 = "Got it. You'd like to cancel subscription **SUB-1042** because you're moving abroad. Can you please confirm that you'd like me to proceed with canceling it now?";
+const B4 = "Your subscription **SUB-1042** has been successfully canceled. Your confirmation code is **ZC-10421**, and your final delivery will ship within 3 business days. Thank you for being with us, and safe travels abroad!";
+const C1 = "I can help you change your delivery date to next Friday. Could you please share your subscription ID?";
+const VO1 = "Sure, I can help with that. What's your subscription ID?";
+const VO2 = "Thanks. I have S-U-B-1-0-4-2. What's the reason you'd like to cancel?";
+const VO3 = "I have subscription ID S-U-B-1-0-4-2, and the cancellation reason is that you're moving abroad. Do you confirm that you want me to cancel this subscription?";
+const VO4 = "Your coffee subscription S-U-B-1-0-4-2 is canceled. Confirmation code: Z-C-1-2-3-4-5. Your final delivery will ship within 3 business days.";
+const X1 = "Got it. You'd like to move your delivery date to next Friday for subscription ID **SUB1042**. Your delivery has been rescheduled to next Friday. Here's your confirmation code: **ZC-12345**.";
+const X2 = "Great choice! I have **alex@contoso.com**, medium roast, delivered every two weeks. Which payment method would you like to use?";
+const X3 = "Thanks. I found customer ID **C-7781**. Which card details would you like to update?";
+
+/* ---------- state ---------- */
+function S0(){ return {
+ screen:'home', menu:false, dlg:false, nameVal:'', loading:false,
+ tab:'build', panel:null, edit:null, draft:'', editor:null, etab:'general', edGen:'', edVoice:'', edText:'',
+ skill:null, cardLoading:null,
+ agent:{name:'', desc:'', gen:'', voice:'', instr:'', skills:[]},
+ subs:[],
+ pv:{mode:'voice', chat:[], map:[], input:'', typing:false, ended:false, sel:null},
+ call:{state:'idle', tx:[], perm:false, typing:false}
+}; }
+const cur = s => s.panel === 'primary' ? s.agent : s.subs.find(x => 'sub:' + x.key === s.panel);
+const edOwner = s => s.editor === 'primary' ? s.agent : s.subs.find(x => 'sub:' + x.key === s.editor);
+function newSession(s){ s.pv.chat=[{who:'bot',text:GREET}]; s.pv.map=[R.topic()]; s.pv.input=''; s.pv.ended=false; s.pv.sel=null; s.pv.typing=false; }
+function openEditor(s){ s.editor=s.panel; s.etab='general'; const o=cur(s); if(s.panel==='primary'){ s.edGen=o.gen; s.edVoice=o.voice; } else { s.edText=o.instr; } }
+function saveEditor(s){ const o=edOwner(s); if(s.editor==='primary'){ o.gen=s.edGen; o.voice=s.edVoice; } else { o.instr=s.edText; } s.editor=null; }
+const skillTitle = n => { const w=n.split('-'); return w.map((x,i)=> i ? x : x.charAt(0).toUpperCase()+x.slice(1)).join(' '); };
+function commitSkill(s){ cur(s).skills.push(skillTitle(s.skill.name)); s.skill=null; }
+
+/* ---------- render (pure: state -> HTML string) ---------- */
+const hs = k => ' data-hs="' + k + '"';
+function rail(s){
+ const on = s.screen === 'home' ? 'home' : 'agents';
+ const it = (k,ic,label,h) => '<span class="cs-ri' + (on===k?' on':'') + '"' + (h?hs(h):'') + ' title="' + label + '">' + ICON[ic] + '</span>';
+ return '<nav class="cs-rail" aria-label="Main navigation"><span class="cs-logo"></span>' + it('home','home','Home') + it('chat','chat','Chat')
+  + '<span class="cs-rsep"></span>' + it('agents','agents','Agents','rail-agents') + it('wf','flow','Workflows') + it('apps','apps','Apps (Preview)')
+  + '<div class="cs-rbot"><span class="cs-ri" title="Switch environment">' + ICON.globe + '</span><span class="cs-ava">M</span><span class="cs-ri">' + ICON.more + '</span></div></nav>';
+}
+function home(){
+ return '<div class="cs-home"><div class="col"><div class="cs-greet">Hey Maker, ready to <em>scale?</em></div>'
+  + '<div class="sub">Optimize your business processes <span class="cs-cred">' + ICON.coin + 'Uses Copilot Credits</span></div>'
+  + '<div class="cs-prompt">Describe what you want to build</div><div class="cs-cards">'
+  + '<div class="cs-hc"><div class="art"></div><b>Agent</b><span>Create an agent to take actions and answer questions.</span></div>'
+  + '<div class="cs-hc"><div class="art"></div><b>Workflow</b><span>Automate multi-step processes with triggers, actions, AI steps.</span></div>'
+  + '<div class="cs-hc"><div class="art"></div><b>App (preview)</b><span>Build a custom app with screens, data, and logic.</span></div></div>'
+  + '<div class="cs-explore"><div><b>Explore what else is possible with agents</b><span>Build a standard agent, create an agent flow, or create a Customer Conversation agent.</span></div>' + ICON.arrow + '</div></div></div>';
+}
+function menu(){
+ return '<div class="cs-menu"><div class="sec">Optimize your business processes</div>'
+  + '<div class="cs-mi"><span class="ic"><i class="g1"></i></span><div><b>Agent</b><span class="cs-badge">' + ICON.coin + 'Uses Copilot Credits</span><p>Create an agent that acts autonomously and answers questions on your behalf.</p></div></div>'
+  + '<div class="sec">Explore what else is possible with agents</div>'
+  + '<div class="cs-mi"' + hs('menu-cc') + '><span class="ic"><i class="g2"></i></span><div><b>Customer conversation agent</b><br><span class="cs-badge nl">' + ICON.coin + 'Uses Copilot Credits</span><p>Create an agent that talks directly with your customers to answer questions, resolve issues, and transfer conversations to a human when needed.</p></div></div>'
+  + '<div class="cs-mi"><span class="ic"><i class="g3"></i></span><div><b>Agent</b><span class="cs-badge">Standard</span><p>Create a rule-based conversational agent with predefined topics and flows.</p></div></div></div>';
+}
+function agents(s){
+ let rows = ''; for(let i=0;i<4;i++) rows += '<div class="tr"><i class="cs-sk"></i><i class="cs-sk"></i><i class="cs-sk"></i><i class="cs-sk"></i></div>';
+ return '<div class="cs-page"><div class="cs-h">Agents</div><div class="cs-count">0 items</div><div class="cs-tool"><div class="cs-search">' + ICON.search + '<span>Search by name</span></div>'
+  + '<div class="cs-split"><span>New agent</span><span class="chev"' + hs('newagent-chev') + '>' + ICON.down + '</span></div>' + (s.menu?menu():'') + '</div>'
+  + '<div class="cs-table"><div class="tr"><span>Name</span><span>Status</span><span>Owner</span><span>Modified</span></div>' + rows + '</div></div>';
+}
+function nameDlg(s){
+ const has = !!s.nameVal;
+ return '<div class="cs-scrim"><div class="cs-dlg"><h4>Name your agent<span class="cs-ib">' + ICON.x + '</span></h4>'
+  + '<div class="cs-fl">Agent name <i>*</i></div><div class="cs-field focus"' + hs('name-input') + '><span class="val">' + esc(s.nameVal) + '</span><span class="ph">Enter agent name</span></div>'
+  + '<div class="cs-collapse">' + ICON.right + 'Agent settings (optional)</div>'
+  + '<div class="cs-row"><span class="cs-btn pri' + (has?'':' dis') + '"' + hs('name-create') + '>Create</span><span class="cs-btn">Cancel</span></div></div></div>';
+}
+function create(s){
+ return '<div class="cs-create"><h3>Create your customer conversation agent</h3>'
+  + '<div class="lead">Answer customer questions, resolve issues, and hand off to a person when needed. <u>Learn more</u></div>'
+  + '<div class="cs-lab">Describe what you want to build</div><div class="cs-help">Tell us about your business scenario and we\'ll generate a starting point.</div>'
+  + '<div class="cs-ta">A retail support agent that handles orders, returns, and shipping questions</div><div class="cs-or">or</div>'
+  + '<div class="cs-lab">Start from scratch</div><div class="cs-help">Create your primary agent yourself, then add sub-agents as needed.</div>'
+  + '<div class="cs-scratch"><span class="cs-pill"' + hs('create-agent') + '>' + ICON.plus + 'Create agent</span></div>'
+  + '<div class="cs-cci"><div><b>Need enterprise contact center capabilities?</b><p>Create this agent in Contact Center Intelligence instead for live-agent handoff with third-party contact centers, biometric authentication, and quality insights.</p></div>' + ICON.arrow + '</div></div>'
+  + (s.dlg ? nameDlg(s) : '');
+}
+const chipSkill = (n, x) => '<span class="cs-schip">' + ICON.skill + esc(n) + (x ? '<span class="cx">' + ICON.x + '</span>' : '') + '</span>';
+function subCard(sb, s){
+ return '<div class="cs-card"><div class="t"><span class="cs-sic">' + ICON.sub + '</span><div><b>' + esc(sb.name) + '</b><div class="d">' + esc(sb.desc) + '</div></div></div>'
+  + (sb.skills.length ? '<div class="sl">SKILLS</div>' + sb.skills.map(n=>chipSkill(n)).join('') : '')
+  + (s.cardLoading === sb.key ? '<div class="cs-cardload"><span class="cs-spin"></span>Loading</div>' : '') + '</div>';
+}
+function build(s){
+ const a = s.agent, n = s.subs.length;
+ const kids = s.subs.map(sb => '<div class="cs-kid">' + subCard(sb, s) + '</div>').join('')
+  + '<div class="cs-kid"><div class="cs-add"' + hs('add-sub') + '>' + ICON.plus + '<b>Add a sub-agent</b><p>Add a sub-agent that handles a specific intent or scenario</p><div class="cx">' + ICON.link + 'Connect existing agent</div></div></div>';
+ return '<div class="cs-canvas" data-scroll="canvas"><div class="cs-tree">' + (n ? '<div class="cs-cap">Primary agent routes to sub-agents</div>' : '')
+  + '<div class="cs-card primary"' + hs('card-primary') + '><div class="t"><span class="cs-aic"></span><div><b>' + esc(a.name) + '</b><div class="d">' + esc(a.desc) + '</div></div></div>'
+  + (a.skills.length ? '<div class="sl">SKILLS</div>' + a.skills.map(x=>chipSkill(x)).join('') : '')
+  + (n ? '<div class="cs-subc"><span>' + n + ' sub-agent' + (n>1?'s':'') + '</span></div>' : '') + '</div>'
+  + '<div class="cs-kids">' + kids + '</div></div></div>'
+  + '<div class="cs-zoom">' + ICON.zin + ICON.zout + ICON.fit + '</div>'
+  + (s.panel ? panel(s) : '') + (s.editor ? editor(s) : '') + (s.skill ? skillDlg(s) : '');
+}
+function panel(s){
+ const isP = s.panel === 'primary', o = cur(s); if(!o) return '';
+ let ttl;
+ if(isP) ttl = '<b>' + esc(o.name) + '</b><span class="cs-model">Auto \u2014 optimized for cost' + ICON.down + '</span>';
+ else if(s.edit === 'title') ttl = '<div class="cs-titled"><div class="cs-field focus"' + hs('sub-title') + '><span class="val">' + esc(s.draft) + '</span></div><span class="cs-sv"' + hs('title-save') + '>Save</span></div>';
+ else ttl = '<b' + hs('sub-title') + '>' + esc(o.name) + '</b>';
+ const desc = s.edit === 'desc'
+  ? '<div class="cs-box edit"' + hs('desc-field') + '><span class="val">' + esc(s.draft) + '</span></div><div class="cs-ebtn"><span>Cancel</span><span class="pri"' + hs('desc-save') + '>Save</span></div>'
+  : '<div class="cs-box' + (o.desc?'':' empty') + '"' + hs('desc-field') + '>' + (o.desc ? esc(o.desc) : '\u2014') + '</div>';
+ const it = isP ? o.gen : o.instr;
+ const instr = '<div class="cs-box' + (it?'':' empty') + '"' + hs('instr-field') + '>' + (it ? esc(it) : '\u2014') + '</div>';
+ const sk = o.skills.map(n=>chipSkill(n,true)).join('');
+ const lm = ' <u>Learn more</u>';
+ return '<aside class="cs-panel"><div class="cs-ph">' + (isP ? '<span class="cs-aic"></span>' : '<span class="cs-sic">' + ICON.sub + '</span>') + '<div class="ttl">' + ttl + '</div>'
+  + (isP ? '' : '<span class="cs-ib">' + ICON.more + '</span>') + '<span class="cs-ib"' + hs('panel-close') + '>' + ICON.x + '</span></div><div class="cs-pb" data-scroll="panel">'
+  + '<div class="cs-sec"><div class="hd"><b>Description' + (isP?'':' <i class="req">*</i>') + '</b><span class="ic">' + ICON.eye + '</span></div><div class="hp">Briefly summarize what this agent helps customers do and the requests it handles.' + lm + '</div>' + desc + '</div>'
+  + '<div class="cs-sec"><div class="hd"><b>Instructions</b><span class="ic">' + ICON.eye + ICON.expand + '</span></div><div class="hp">Define how the agent should respond and act, including its tone, rules, and when to escalate to a human representative.' + (isP?'':' Type / to insert tools, topics, and variables.') + lm + '</div>' + instr + '</div>'
+  + '<div class="cs-sec"><div class="hd"><b>Skills</b><span class="ic"><span' + hs('skills-add') + '>' + ICON.plus + '</span></span></div><div class="hp">Add skills and topics to customize what the agent can do.' + lm + '</div>' + (sk ? '<div class="cs-skl">' + sk + '</div>' : '') + '</div>'
+  + '<div class="cs-sec"><div class="hd"><b>Tools</b><span class="ic">' + ICON.plus + '</span></div><div class="hp">Manage tools for your agent to connect to services.' + lm + '</div></div>'
+  + '<div class="cs-sec"><div class="hd"><b>Human handoff</b><span class="ic">' + ICON.plus + '</span></div><div class="hp">Set up scenarios and a method for handing off customer conversations to human representatives.</div><div class="cs-hand">' + ICON.people + 'Handoff method<span class="ns">Needs setup</span>' + ICON.right + '</div></div>'
+  + '<div class="cs-sec"><div class="hd"><b>Knowledge</b><span class="ic">' + ICON.plus + '</span></div><div class="hp">Expand agent knowledge by connecting sources.' + lm + '</div></div>'
+  + '</div></aside>';
+}
+function editor(s){
+ const isP = s.editor === 'primary';
+ const tabs = isP ? '<div class="cs-etabs"><span class="' + (s.etab==='general'?'on':'') + '">General</span><span class="' + (s.etab==='voice'?'on':'') + '"' + hs('ed-tab-voice') + '>Voice</span><span class="' + (s.etab==='chat'?'on':'') + '">Chat</span></div>' : '';
+ const help = isP && s.etab === 'voice' ? 'Extra guidance for phone calls, layered on top of the general instructions.' : '';
+ const txt = isP ? (s.etab==='general' ? s.edGen : s.etab==='voice' ? s.edVoice : '') : s.edText;
+ return '<div class="cs-editor"><div class="cs-eh"><b>Instructions</b><div class="r"><span class="cs-btn">Cancel</span><span class="cs-btn pri"' + hs('ed-save') + '>Save</span><span class="cs-ib">' + ICON.collapse + '</span></div></div>'
+  + tabs + '<div class="cs-ehelp">' + help + '</div><div class="cs-etext"' + hs('ed-text') + ' data-scroll="editor"><span class="val">' + esc(txt) + '</span></div></div>';
+}
+function skillDlg(s){
+ const k = s.skill;
+ const f = (h,v,c) => '<div class="cs-field' + (c?' '+c:'') + '"' + hs(h) + '><span class="val">' + esc(v) + '</span></div>';
+ return '<div class="cs-scrim"><div class="cs-skill"><div class="cs-skh"><span class="cs-ib">' + ICON.bulb + '</span><div><b>Add skill</b><span>Choose a skill type and define what it should do.</span></div><span class="cs-ib end">' + ICON.x + '</span></div>'
+  + '<div class="cs-skb" data-scroll="skill"><div class="cs-skf"><div class="cs-seg"><span class="on">' + ICON.spark + 'Generative</span><span>' + ICON.branch + 'Topic</span></div>'
+  + '<div class="cs-segh">AI reasons over your instructions to handle the request in the moment. <u>Learn more</u></div>'
+  + '<div class="cs-fl">Skill name <i>*</i></div>' + f('sk-name',k.name) + '<div class="cs-fh">Kebab-case only, max 64 chars.</div>'
+  + '<div class="cs-fl">Description <i>*</i></div>' + f('sk-desc',k.desc) + '<div class="cs-fh">' + k.desc.length + '/200</div>'
+  + '<div class="cs-fl">Instructions <i>*</i></div><div class="cs-fh">Type / to add tools or variables.</div>' + f('sk-instr',k.instr,'big') + '</div>'
+  + '<div class="cs-skart"><i></i>What happens when you create this?</div></div>'
+  + '<div class="cs-skfoot"><span class="cs-btn">Cancel</span><span class="cs-btn pri"' + hs('sk-add') + '>Add skill</span></div></div></div>';
+}
+function chatPane(s){
+ const pv = s.pv, last = pv.chat.length - 1;
+ const msgs = pv.chat.map((m,i) => m.who === 'bot'
+  ? '<div class="cs-msg"><div class="who"><i>A</i>Agent</div><div class="tx">' + md(m.text) + '</div><div class="tm">' + (i===last?'Just now':'1m ago') + '</div></div>'
+  : '<div class="cs-msg me"><div class="tx">' + esc(m.text) + '</div><div class="tm">Just now</div></div>').join('');
+ const typing = pv.typing ? '<div class="cs-msg"><div class="who"><i>A</i>Agent</div><div class="cs-dotty"><i></i><i></i><i></i></div></div>' : '';
+ const input = pv.ended ? '<div class="cs-newchat">Start new chat</div>'
+  : '<div class="cs-in"' + hs('chat-input') + '>' + ICON.clip + '<span class="val">' + esc(pv.input) + '</span>' + ICON.smile + '<span class="cs-send"' + hs('chat-send') + '>' + ICON.up + '</span></div>';
+ return '<div class="cs-pane cs-chat"><div class="ph2"><span class="cs-sic">' + ICON.chatb + '</span><div class="cs-chathd"><b>' + esc(s.agent.name) + '</b><span>\u25CF Online</span></div><span class="st">Sample replies</span></div>'
+  + '<div class="cs-cb" data-stick>' + msgs + typing + '</div>' + input + '</div>';
+}
+function mapPane(s){
+ const rows = s.pv.map.map(r => r.sep ? '<div class="cs-amsep"></div>'
+  : '<div class="cs-amr ' + r.s + (r.id && s.pv.sel === r.id ? ' sel' : '') + '"' + (r.id ? hs('map-' + r.id) : '') + '><span class="s">' + (r.s==='ok' ? ICON.check : ICON.xc) + '</span><div><b>' + r.t + '</b>'
+    + (r.d ? '<p>' + r.d + '</p>' : '') + (r.kv ? '<table>' + r.kv.map(kv => '<tr><td>' + esc(kv[0]) + '</td><td>' + esc(kv[1]) + '</td></tr>').join('') + '</table>' : '') + '</div></div>').join('');
+ return '<div class="cs-pane cs-am"><div class="ph2">Activity map<span class="st">Sample</span></div><div class="cs-amb" data-stick>' + (rows || '<div class="cs-empty">\u2014</div>') + '</div></div>';
+}
+function phonePane(s){
+ const c = s.call;
+ const st = c.state === 'idle' ? 'Not connected' : c.state === 'connecting' ? 'Connecting...' : 'Listening...';
+ const btn = c.state === 'idle' ? '<span class="go"' + hs('call-start') + ' title="Start voice conversation">' + ICON.phone + '</span>'
+                               : '<span class="end"' + hs('call-end') + ' title="End conversation">' + ICON.phone + '</span>';
+ const say = c.state === 'connected' ? '<div class="cs-say"' + hs('say-btn') + '><b>\uD83C\uDF99 Speak</b>Simulated button</div>' : '';
+ return '<div class="cs-phone"><span class="av">' + ICON.bot + '</span><b>' + esc(s.agent.name) + '</b><span class="st">' + st + '</span>' + say
+  + '<div class="ctl"><span class="' + (c.state==='idle'?'cs-dis':'') + '">' + ICON.mic + '</span><span>' + (c.state==='idle' ? ICON.spk : ICON.pad) + '</span>' + btn + '</div></div>';
+}
+function txPane(s){
+ const c = s.call;
+ const status = c.state === 'connected' ? '<span class="st on">Voice call connected</span>' : '<span class="st">' + (c.state==='connecting'?'Connecting...':'Not connected') + '</span>';
+ const items = c.tx.map(m => m.who === 'bot' ? '<div><div class="lbl">Bot said:</div><div class="bub">' + esc(m.text) + '</div></div>'
+   : m.who === 'sys' ? '<div class="sys">' + esc(m.text) + '</div>' : '<div class="me"><div class="bub">' + esc(m.text) + '</div></div>').join('');
+ const typing = c.typing ? '<div><div class="lbl">Bot said:</div><div class="cs-dotty"><i></i><i></i><i></i></div></div>' : '';
+ return '<div class="cs-pane cs-tx"><div class="ph2">Live Transcript' + status + '</div><div class="cs-tb" data-stick>' + items + typing + '</div></div>';
+}
+function preview(s){
+ const pv = s.pv, chat = pv.mode === 'chat';
+ return '<div class="cs-pv"><div class="cs-pvbar"><span class="cs-tg' + (chat?' on':'') + '"' + hs('pv-webchat') + '>' + ICON.chatb + 'Web Chat</span><span class="cs-tg' + (!chat?' on':'') + '"' + hs('pv-voicecall') + '>' + ICON.phone + 'Voice Call</span>'
+  + '<div class="r"><span class="cs-ib"' + hs('pv-new') + ' title="New test session">' + ICON.newsess + '</span><span class="cs-ib">' + ICON.vars + '</span><span class="cs-ib">' + ICON.dl + '</span><span class="cs-ib">' + ICON.more + '</span></div></div>'
+  + '<div class="cs-pvbody">' + (chat ? chatPane(s) + mapPane(s) : phonePane(s) + txPane(s) + mapPane(s)) + '</div></div>';
+}
+function agentPage(s){
+ const sub = s.tab === 'preview' ? 'Test your agent across chat and voice channels' : '';
+ return '<div class="cs-ahead"><span class="cs-aic"></span><div class="nm"><b>' + esc(s.agent.name) + '</b>' + (sub ? '<span>' + sub + '</span>' : '') + '</div>'
+  + '<div class="cs-tabs"><span class="' + (s.tab==='build'?'on':'') + '"' + hs('tab-build') + '>Build</span><span class="' + (s.tab==='preview'?'on':'') + '"' + hs('tab-preview') + '>Preview</span><span>Evaluate</span><span>Deploy</span><span>Monitor</span></div>'
+  + '<div class="rt">' + ICON.gear + ICON.more + '</div></div><div class="cs-body">' + (s.tab === 'build' ? build(s) : preview(s)) + '</div>';
+}
+function perm(){
+ return '<div class="cs-perm" role="dialog"><b>copilotstudio.microsoft.com wants to</b><div class="pl">' + ICON.mic + 'Use your microphones</div><div class="row"><span class="cs-btn pri"' + hs('perm-allow') + '>Allow</span><span class="cs-btn">Block</span></div><div class="pn">Simulated browser prompt</div></div>';
+}
+function render(s){
+ const main = s.screen === 'home' ? home() : s.screen === 'agents' ? agents(s) : s.screen === 'create' ? create(s) : agentPage(s);
+ return rail(s) + '<div class="cs-main">' + main + (s.loading ? '<div class="cs-load"><span class="cs-spin"></span>Loading</div>' : '') + '</div>' + (s.call.perm ? perm() : '');
+}
+function urlFor(s){
+ const b = 'copilotstudio.microsoft.com/environments/\u2026/';
+ if(s.screen === 'home') return b + 'home';
+ if(s.screen === 'agents') return b + 'agents';
+ if(s.screen === 'create') return b + 'cc-agent/build';
+ return b + 'cc-agent/zava-coffee-subscription-assistant/' + s.tab;
+}
+
+/* ---------- screen IDs (FLIP map: FLIP ID -> guide step) ---------- */
+const F1 = 'FLIP-001';
+const F2 = 'FLIP-002';
+const F3 = 'FLIP-003';
+const F4 = 'FLIP-004';
+const F5 = 'FLIP-005';
+const F6 = 'FLIP-006';
+const F7 = 'FLIP-007';
+const F8 = 'FLIP-008';
+const F9 = 'FLIP-009';
+const F10 = 'FLIP-010';
+const F11 = 'FLIP-011';
+const F12 = 'FLIP-012';
+const F13 = 'FLIP-013';
+const W = g => 'walk-' + String(g).padStart(2, '0');
+const FG = [null, F1, F3, F4, F5, F6, F7, F8, F9, F10, F11, F12, F13]; /* default screen ID per guide step */
+/* ---------- steps ---------- */
+const CH = ['\uC2DC\uC791', 'UC1 * \uAE30\uBCF8 \uC5D0\uC774\uC804\uD2B8', 'UC2 * \uD574\uC9C0 \uC804\uBB38\uAC00', 'UC3 * \uC74C\uC131 \uD1B5\uD654', 'Extra * \uC804\uBB38\uAC00 3\uAC1C', '\uC644\uB8CC'];
+const ST = [];
+const add = o => { ST.push(o); return o; };
+function chat(ch,g,text,title,reply,rows,vlabel,obs,done){
+ add({ch,w:W(g),f:FG[g],t:'type',hs:'chat-input',text,vlabel:vlabel||'Web Chat',title,tip:'\uC785\uB825 \uCE78',body:'\uC785\uB825 \uCE78\uC744 \uB204\uB974\uBA74 \uBA54\uC2DC\uC9C0\uAC00 \uB4E4\uC5B4\uAC11\uB2C8\uB2E4.',apply:s=>{s.pv.input=text;}});
+ add({ch,w:W(g),f:FG[g],t:'send',hs:'chat-send',title:title+' \uBCF4\uB0B4\uAE30',tip:'\uBCF4\uB0B4\uAE30',body:'\uBCF4\uB0B4\uAE30 \uD654\uC0B4\uD45C\uB97C \uB204\uB985\uB2C8\uB2E4.'+(obs?' '+obs:''),
+  apply:s=>{s.pv.chat.push({who:'me',text:s.pv.input||text});s.pv.input='';s.pv.typing=true;},
+  delay:1100, after:s=>{s.pv.typing=false;s.pv.chat.push({who:'bot',text:reply});s.pv.map.push(...rows());if(done)done(s);}});
+}
+function sayStep(ch,g,text,title,reply,rows,obs){
+ add({ch,w:W(g),f:FG[g],t:'say',hs:'say-btn',text,vlabel:'\uB9D0\uD560 \uBB38\uC7A5',title,tip:'Speak',body:'<b>Speak</b>\uB97C \uB204\uB974\uBA74 \uC544\uB798 \uBB38\uC7A5\uC744 \uB9D0\uD55C \uAC83\uC73C\uB85C \uCC98\uB9AC\uD569\uB2C8\uB2E4.'+(obs?' '+obs:''),
+  apply:s=>{s.call.tx.push({who:'me',text});s.call.typing=true;}, delay:1200,
+  after:s=>{s.call.typing=false;s.call.tx.push({who:'bot',text:reply});s.pv.map.push(...rows());}});
+}
+function specialist(ch,gSub,gSkill,key,o){
+ o = o || {};
+ const name=V[key+'_name'], desc=V[key+'_desc'], instr=V[key+'_instr'], skn=V['sk_'+key+'_name'], skd=V['sk_'+key+'_desc'], ski=V['sk_'+key+'_instr'];
+ add({ch,w:W(gSub),f:FG[gSub],t:'click',hs:'add-sub',title:'Add a sub-agent',tip:'Add a sub-agent',body:'<b>Add a sub-agent</b> \uCE74\uB4DC\uB97C \uB204\uB985\uB2C8\uB2E4. provisioning\uC774 \uB05D\uB098\uBA74 <b>New Sub-Agent</b> \uD328\uB110\uC774 \uC5F4\uB9BD\uB2C8\uB2E4.',
+  note:o.addNote, apply:s=>{s.subs.push({key,name:'New Sub-Agent',desc:'',instr:'',skills:[]});s.cardLoading=key;s.panel='sub:'+key;}, delay:900, after:s=>{s.cardLoading=null;}});
+ add({ch,w:W(gSub),f:FG[gSub],t:'type',hs:'sub-title',text:name,vlabel:'Sub-agent \uC774\uB984',title:'sub-agent \uC774\uB984',tip:'New Sub-Agent \uC81C\uBAA9',
+  body:'\uD328\uB110 \uC704 <b>New Sub-Agent</b> \uC81C\uBAA9\uC744 \uB204\uB974\uBA74 \uC774\uB984\uC774 \uB4E4\uC5B4\uAC11\uB2C8\uB2E4.', note:o.nameNote,
+  pre:s=>{s.edit='title';s.draft='';}, apply:s=>{s.draft=name;}});
+ add({ch,w:W(gSub),f:FG[gSub],t:'click',hs:'title-save',title:'\uC774\uB984 \uC800\uC7A5',tip:'Save',body:'\uC81C\uBAA9 \uC606 <b>Save</b>\uB97C \uB204\uB985\uB2C8\uB2E4.',apply:s=>{cur(s).name=s.draft;s.edit=null;s.draft='';}});
+ add({ch,w:W(gSub),f:FG[gSub],t:'type',hs:'desc-field',text:desc,vlabel:'Description',title:'Description \uC785\uB825',tip:'Description \uCE78',
+  body:'<b>Description</b> \uCE78\uC744 \uB204\uB974\uBA74 \uC124\uBA85\uC774 \uB4E4\uC5B4\uAC11\uB2C8\uB2E4.'+(o.descTip||''), pre:s=>{s.edit='desc';s.draft='';}, apply:s=>{s.draft=desc;}});
+ add({ch,w:W(gSub),f:FG[gSub],t:'click',hs:'desc-save',title:'Description \uC800\uC7A5',tip:'Save',body:'\uADF8 \uCE78\uC758 <b>Save</b>\uB97C \uB204\uB985\uB2C8\uB2E4.',apply:s=>{cur(s).desc=s.draft;s.edit=null;s.draft='';}});
+ add({ch,w:W(gSub),f:FG[gSub],t:'click',hs:'instr-field',title:'Instructions \uC5F4\uAE30',tip:'Instructions \uCE78',body:'<b>Instructions</b> \uCE78\uC744 \uB204\uB985\uB2C8\uB2E4. sub-agent \uD3B8\uC9D1 \uCC3D\uC5D0\uB294 \uCC44\uB110 \uD0ED\uC774 \uC5C6\uC2B5\uB2C8\uB2E4.',apply:s=>{openEditor(s);}});
+ add({ch,w:W(gSub),f:FG[gSub],t:'type',hs:'ed-text',text:instr,vlabel:'Instructions',title:'sub-agent \uC9C0\uCE68',tip:'\uBCF8\uBB38',body:'\uBCF8\uBB38\uC744 \uB204\uB974\uBA74 \uC9C0\uCE68\uC774 \uB4E4\uC5B4\uAC11\uB2C8\uB2E4. <b>Demo Mode</b> \uC808\uC740 \uC9C0\uC6B0\uC9C0 \uC54A\uC2B5\uB2C8\uB2E4.',apply:s=>{s.edText=instr;}});
+ add({ch,w:W(gSub),f:FG[gSub],t:'click',hs:'ed-save',title:'\uC9C0\uCE68 \uC800\uC7A5',tip:'Save',body:'<b>Save</b>\uB97C \uB204\uB985\uB2C8\uB2E4.',apply:s=>{saveEditor(s);}});
+ add({ch,w:W(gSkill),f:FG[gSkill],t:'click',hs:'skills-add',title:'\uC2A4\uD0AC \uCD94\uAC00',tip:'Skills +',body:'sub-agent \uD328\uB110\uC758 <b>Skills</b> \uC606 <b>+</b>\uB97C \uB204\uB985\uB2C8\uB2E4.',apply:s=>{s.skill={name:'',desc:'',instr:''};}});
+ add({ch,w:W(gSkill),f:FG[gSkill],t:'type',hs:'sk-name',multi:[['sk-name',skn],['sk-desc',skd],['sk-instr',ski]],values:[['Skill name',skn],['Description',skd],['Instructions',ski]],
+  title:'\uC2A4\uD0AC \uC138 \uCE78 \uC785\uB825',tip:'Skill name \uCE78',body:'<b>Generative</b> \uC0C1\uD0DC\uC5D0\uC11C <b>Skill name</b> \uCE78\uC744 \uB204\uB974\uBA74 Skill name/ Description/ Instructions\uAC00 \uCC28\uB840\uB85C \uB4E4\uC5B4\uAC11\uB2C8\uB2E4.',
+  apply:s=>{s.skill.name=skn;s.skill.desc=skd;s.skill.instr=ski;}});
+ add({ch,w:W(gSkill),f:FG[gSkill],t:'click',hs:'sk-add',title:'Add skill',tip:'Add skill',body:'<b>Add skill</b>\uC744 \uB204\uB985\uB2C8\uB2E4.',apply:s=>{commitSkill(s);}});
+ add({ch,w:W(gSkill),f:FG[gSkill],t:'click',hs:'panel-close',title:'\uD328\uB110 \uB2EB\uAE30',tip:'\uB2EB\uAE30',body:'\uD328\uB110 \uC624\uB978\uCABD \uC704 <b>X</b>\uB97C \uB204\uB974\uACE0 \uCE94\uBC84\uC2A4\uB97C \uD655\uC778\uD569\uB2C8\uB2E4.'+(o.closeTip||''),apply:s=>{s.panel=null;}});
+}
+/* chapter 0 */
+add({ch:0,w:'walk-01',f:F1,t:'info',title:'Click-through 사용법',
+ body:'<p>2026-12 기준 Copilot Studio 화면을 HTML로 다시 그린 시뮬레이션입니다. 노란 테두리가 깜박이는 곳을 누르면 다음 장면으로 넘어갑니다.</p>'
+ +'<p>입력 칸을 누르면 공개 랩의 텍스트가 자동으로 들어갑니다. 카드의 <b>입력 값</b>은 실제 실습에서 복사해 씁니다.</p>'
+ +'<ul><li><kbd>H</kbd> 힌트: 누를 곳을 다시 깜박입니다.</li><li><kbd>N</kbd> 다음: 정보 장면은 넘기고 작업 장면은 대신 눌러 줍니다.</li><li><kbd>P</kbd> 이전: 앞 장면으로 돌아갑니다.</li><li><kbd>F</kbd> 포커스 모드: 머리글을 숨기고 데모 화면을 창 크기에 맞춥니다. <kbd>C</kbd>로 안내를 접으면 화면이 더 커집니다.</li><li><b>자동 진행</b>을 켜면 발표용으로 혼자 진행합니다.</li></ul>',
+ note:{lb:'시뮬레이션 범위',html:'테넌트에 아무것도 만들지 않고 Copilot Credits도 쓰지 않습니다. 에이전트 답과 Activity map은 공개 랩의 결과를 본뜬 예시라 실제 문구와 다를 수 있습니다.'}});
+
+/* chapter 1 - UC1 */
+add({ch:1,w:'walk-01',f:F1,t:'click',hs:'rail-agents',title:'Agents 열기',tip:'Agents',
+ body:'왼쪽 레일에서 <b>Agents</b>를 누릅니다.',
+ note:{lb:'최신 UI',html:'홈 맨 아래 <b>Explore what else is possible with agents</b> 카드로도 Customer Conversation agent를 만들 수 있습니다. 이 랩은 공개 랩과 같은 Agents 경로를 씁니다.'},
+ apply:s=>{s.screen='agents';}});
+add({ch:1,w:'walk-01',f:F1,t:'click',hs:'newagent-chev',title:'New agent 메뉴',tip:'New agent 옆 화살표',
+ body:'<b>New agent</b> 오른쪽 화살표를 눌러 만들기 옵션을 엽니다.',apply:s=>{s.menu=true;}});
+add({ch:1,w:'walk-01',f:F1,t:'click',hs:'menu-cc',title:'하네스 선택',tip:'Customer conversation agent',
+ body:'<b>Customer conversation agent</b>를 고릅니다. 위의 <b>Agent</b>와 아래 <b>Agent</b>(Standard)는 다른 하네스입니다.',
+ note:{lb:'옵션이 없을 때',warn:true,html:'다른 유형으로 대신 만들지 않습니다. 환경과 기능 접근을 진행자나 관리자에게 확인합니다. 목록 구성은 환경마다 조금 다릅니다.'},
+ apply:s=>{s.menu=false;s.screen='create';}});
+add({ch:1,w:'walk-01',f:F2,t:'click',hs:'create-agent',title:'빈 에이전트로 시작',tip:'Create agent',
+ body:'설명 칸은 비워 두고 <b>Start from scratch</b>의 <b>Create agent</b>를 누릅니다.',
+ note:{lb:'최신 UI',html:'아래 <b>Need enterprise contact center capabilities?</b> 카드는 CCI에서 만드는 경로입니다. 이 랩에서는 쓰지 않습니다.'},
+ apply:s=>{s.dlg=true;}});
+add({ch:1,w:'walk-01',f:F2,t:'type',hs:'name-input',text:V.primary_name,vlabel:'에이전트 이름',title:'에이전트 이름',tip:'Agent name 칸',
+ body:'<b>Agent name</b> 칸을 누르면 이름이 들어갑니다.',
+ note:{lb:'실제 실습',html:'같은 이름이 있으면 끝에 이니셜을 붙입니다. <b>Agent settings (optional)</b>은 기본값으로 둡니다. 그 안의 Schema name은 만든 뒤 바꿀 수 없습니다.'},
+ apply:s=>{s.nameVal=V.primary_name;}});
+add({ch:1,w:'walk-01',f:F2,t:'click',hs:'name-create',title:'에이전트 만들기',tip:'Create',
+ body:'<b>Create</b>를 누르고 provisioning이 끝날 때까지 기다립니다. 칸이 회색이면 아직 준비 중입니다.',
+ apply:s=>{s.dlg=false;s.loading=true;s.screen='agent';s.tab='build';s.agent.name=s.nameVal;}, delay:1300, after:s=>{s.loading=false;}});
+add({ch:1,w:'walk-02',f:F3,t:'click',hs:'card-primary',title:'primary agent 열기',tip:'primary agent 카드',
+ body:'<b>Build</b> 캔버스에서 primary agent 카드를 누릅니다. 오른쪽에 설정 패널이 열립니다.',
+ note:{lb:'건드리지 않는 값',html:'<b>Human handoff</b>의 <b>Handoff method</b>가 <b>Needs setup</b>으로 보여도 그대로 둡니다. 이 랩은 사람 상담원 연결을 다루지 않습니다.'},
+ apply:s=>{s.panel='primary';}});
+add({ch:1,w:'walk-02',f:F3,t:'type',hs:'desc-field',text:V.primary_desc,vlabel:'Primary agent * Description',title:'Description 입력',tip:'Description 칸',
+ body:'<b>Description</b> 칸을 누르면 설명이 들어갑니다.',pre:s=>{s.edit='desc';s.draft='';},apply:s=>{s.draft=V.primary_desc;}});
+add({ch:1,w:'walk-02',f:F3,t:'click',hs:'desc-save',title:'Description 저장',tip:'Save',
+ body:'그 칸의 <b>Save</b>를 누릅니다.',apply:s=>{cur(s).desc=s.draft;s.edit=null;s.draft='';}});
+add({ch:1,w:'walk-02',f:F3,t:'click',hs:'instr-field',title:'Instructions 열기',tip:'Instructions 칸',
+ body:'<b>Instructions</b> 칸을 눌러 전체 편집 창을 엽니다.',apply:s=>{openEditor(s);}});
+add({ch:1,w:'walk-02',f:F3,t:'type',hs:'ed-text',text:V.primary_general,vlabel:'General instructions',title:'General 지침',tip:'General 본문',
+ body:'<b>General</b> 탭 본문을 누르면 지침이 들어갑니다. 이 지침은 전문가 네 개를 이름으로 부르지만 기본 과정은 해지 전문가 하나만 만듭니다.',apply:s=>{s.edGen=V.primary_general;}});
+add({ch:1,w:'walk-02',f:F3,t:'click',hs:'ed-tab-voice',title:'Voice 탭',tip:'Voice',
+ body:'<b>Voice</b> 탭으로 옮깁니다. <b>Chat</b> 탭은 그대로 둡니다.',
+ note:{lb:'라벨 차이',html:'Microsoft Learn은 이 탭을 <b>Speech</b>라고 부르고 공개 랩이 시험한 화면은 <b>Voice</b>로 표시합니다.'},
+ apply:s=>{s.etab='voice';}});
+add({ch:1,w:'walk-02',f:F3,t:'type',hs:'ed-text',text:V.primary_voice,vlabel:'Voice instructions',title:'Voice 지침',tip:'Voice 본문',
+ body:'Voice 탭 본문을 누르면 음성 지침이 들어갑니다. 이 지침은 General을 바꾸지 않고 전화 통화에만 더해집니다.',apply:s=>{s.edVoice=V.primary_voice;}});
+add({ch:1,w:'walk-02',f:F3,t:'click',hs:'ed-save',title:'지침 저장',tip:'Save',
+ body:'오른쪽 위 <b>Save</b>를 누릅니다.',apply:s=>{saveEditor(s);}});
+add({ch:1,w:'walk-03',f:[F3,F4],t:'click',hs:'skills-add',title:'스킬 추가',tip:'Skills +',
+ body:'<b>Skills</b> 옆 <b>+</b>를 누릅니다.',apply:s=>{s.skill={name:'',desc:'',instr:''};}});
+add({ch:1,w:'walk-03',f:F4,t:'type',hs:'sk-name',text:V.sk_intent_name,vlabel:'Skill name',title:'Skill name',tip:'Skill name 칸',
+ body:'<b>Generative</b>가 선택된 상태에서 <b>Skill name</b> 칸을 누릅니다. 이름은 kebab-case로 64자까지 받습니다.',
+ note:{lb:'Generative와 Topic',html:'Generative 스킬은 지침을 읽고 그 순간에 판단합니다. Topic 스킬은 단계와 조건을 직접 그리는 결정형 흐름입니다.'},
+ apply:s=>{s.skill.name=V.sk_intent_name;}});
+add({ch:1,w:'walk-03',f:F4,t:'type',hs:'sk-desc',text:V.sk_intent_desc,vlabel:'Description',title:'스킬 Description',tip:'Description 칸',
+ body:'<b>Description</b> 칸을 누릅니다. 오케스트레이터는 이 설명을 보고 스킬을 고릅니다.',apply:s=>{s.skill.desc=V.sk_intent_desc;}});
+add({ch:1,w:'walk-03',f:F4,t:'type',hs:'sk-instr',text:V.sk_intent_instr,vlabel:'Instructions',title:'스킬 Instructions',tip:'Instructions 칸',
+ body:'<b>Instructions</b> 칸을 누릅니다.',apply:s=>{s.skill.instr=V.sk_intent_instr;}});
+add({ch:1,w:'walk-03',f:F4,t:'click',hs:'sk-add',title:'Add skill',tip:'Add skill',
+ body:'<b>Add skill</b>을 누릅니다. <b>Skills</b>에 <b>Identify caller intent</b> 칩이 생깁니다.',apply:s=>{commitSkill(s);}});
+add({ch:1,w:'walk-04',f:F5,t:'click',hs:'tab-preview',title:'Preview 열기',tip:'Preview',
+ body:'위쪽 <b>Preview</b> 탭을 누릅니다. Preview는 저장한 내용만 실행합니다.',apply:s=>{s.tab='preview';s.panel=null;s.pv.mode='voice';}});
+add({ch:1,w:'walk-04',f:F5,t:'click',hs:'pv-webchat',title:'Web Chat 전환',tip:'Web Chat',
+ body:'Preview가 <b>Voice Call</b>로 열렸습니다. <b>Web Chat</b>을 누릅니다.',apply:s=>{s.pv.mode='chat';newSession(s);}});
+chat(1,4,V.test_hi,'첫 메시지',A1,plain,'Web Chat * 기준 인사','에이전트가 인사하고 무엇을 도울지 되묻습니다.');
+chat(1,4,V.test_cancel,'해지 요청',A2,plain,'Web Chat * 전문가 없이','에이전트가 요청을 직접 맡아 구독 ID와 사유를 묻습니다.');
+add({ch:1,w:'walk-04',f:F5,t:'quiz',title:'Activity map 읽기',q:'지금 Activity map에 sub-agent를 호출한 행이 있나요?',
+ opts:['있다. Subscription Cancellation을 호출했다','없다. primary agent가 직접 답했다'],ok:1,
+ why:'에이전트는 실제로 추가한 sub-agent만 호출합니다. 지침에 이름만 있고 전문가가 아직 없어서 응답 생성 행만 보입니다.'});
+
+/* chapter 2 - UC2 */
+add({ch:2,w:'walk-05',f:F6,t:'click',hs:'tab-build',title:'Build로 이동',tip:'Build',
+ body:'위쪽 <b>Build</b> 탭을 누릅니다.',apply:s=>{s.tab='build';}});
+specialist(2,5,6,'cancel',{
+ addNote:{lb:'provisioning',html:'새 sub-agent는 준비가 끝나야 칸이 열립니다. 칸이 회색이면 기다립니다.'},
+ nameNote:{lb:'이름 고정',warn:true,html:'한 글자도 바꾸지 않습니다. primary agent의 라우팅 지침이 이 이름을 가리킵니다.'},
+ descTip:' primary agent는 이 설명을 읽고 요청을 넘길지 정합니다.',
+ closeTip:' primary agent와 Subscription Cancellation이 선으로 이어지고 primary 카드에 <b>1 sub-agent</b>가 붙습니다.'});
+add({ch:2,w:'walk-07',f:[F7,F8],t:'click',hs:'tab-preview',title:'Preview 열기',tip:'Preview',
+ body:'위쪽 <b>Preview</b> 탭을 누릅니다. 방금 쓰던 <b>Web Chat</b>이 열립니다.',apply:s=>{s.tab='preview';s.pv.mode='chat';}});
+add({ch:2,w:'walk-07',f:F8,t:'click',hs:'pv-new',title:'New test session',tip:'New test session',
+ body:'오른쪽 위 <b>New test session</b> 아이콘을 누릅니다. 이전 대화의 맥락이 다음 결과에 섞이지 않게 합니다.',apply:s=>{newSession(s);}});
+chat(2,7,V.route_1,'해지 요청',B1,()=>[...routeStart(V.cancel_name,'Cancel the coffee subscription for the caller.'),...waitRows()],'Web Chat * 1/ 4','답을 받은 뒤 다음 메시지를 보냅니다.');
+chat(2,7,V.route_2,'구독 ID',B2,()=>[SEP,R.nested(),R.tSumm('bad','Cancelled')],'Web Chat * 2/ 4');
+chat(2,7,V.route_3,'해지 사유',B3,()=>[SEP,R.nested(),R.tSumm('bad','Cancelled')],'Web Chat * 3/ 4','에이전트가 확인을 묻습니다.');
+chat(2,7,V.route_4,'해지 확인',B4,()=>[SEP,R.nested(),...doneRows()],'Web Chat * 4/ 4','시뮬레이션 확인 코드와 마지막 배송 안내가 나옵니다.',s=>{s.pv.ended=true;});
+add({ch:2,w:'walk-07',f:F8,t:'click',hs:'map-agent',title:'호출 행 확인',tip:'Interpreting agent intent',
+ body:'Activity map에서 <b>Interpreting agent intent</b> 행을 누릅니다. primary agent가 <b>Subscription Cancellation</b>을 호출한 근거입니다.',
+ note:{lb:'읽는 순서',html:'<b>Interpreting agent intent</b> -&gt; <b>Preparing agent inputs</b> -&gt; <b>Executing agent</b> -&gt; <b>Reviewing nested activity</b>를 지나 마지막 <b>Return To Main Conversation Tool</b> 행까지 봅니다.'},
+ apply:s=>{s.pv.sel='agent';}});
+add({ch:2,w:'walk-07',f:F8,t:'quiz',title:'빨간 Cancelled 읽기',q:'중간 행에 빨간 Cancelled가 보입니다. 어떻게 판단할까요?',
+ opts:['라우팅이 실패했으니 sub-agent를 다시 만든다','마지막 반환 행이 Completed인지 본다'],ok:1,
+ why:'전문가가 다음 답을 기다리는 동안 중간 행은 Cancelled로 보일 수 있습니다. 확인 뒤 마지막 Return To Main Conversation Tool 행이 Completed면 라우팅이 끝까지 돌았습니다.'});
+add({ch:2,w:'walk-07',f:F8,t:'click',hs:'pv-new',title:'새 세션',tip:'New test session',
+ body:'<b>New test session</b>을 눌러 새 대화를 엽니다.',apply:s=>{newSession(s);}});
+chat(2,7,V.route_delivery,'배송 질문',C1,plain,'Web Chat * 전문가 없는 요청','primary agent가 직접 답하며 구독 ID를 묻습니다.');
+add({ch:2,w:'walk-07',f:F8,t:'quiz',title:'라우팅 비교',q:'배송 질문은 왜 sub-agent로 넘어가지 않았나요?',
+ opts:['배송을 맡을 sub-agent가 아직 없다','Description을 저장하지 않았다','Voice 지침이 막았다'],ok:0,
+ why:'해지는 Subscription Cancellation이 있어서 넘어갔고 배송은 맡을 전문가가 없어서 primary agent에 남았습니다. Extra에서 배송 전문가를 만들면 같은 질문이 넘어갑니다.'});
+
+/* chapter 3 - UC3 */
+add({ch:3,w:'walk-08',f:F9,t:'click',hs:'pv-voicecall',title:'Voice Call 전환',tip:'Voice Call',
+ body:'마이크와 스피커(또는 헤드셋)를 연결했다고 보고 <b>Voice Call</b>을 누릅니다.',
+ note:{lb:'오디오가 없을 때',html:'실제 실습에서 오디오를 쓸 수 없으면 Web Chat으로 진행하거나 진행자의 통화를 봅니다. 이때 음성 동작은 검증되지 않습니다.'},
+ apply:s=>{s.pv.mode='voice';s.call={state:'idle',tx:[],perm:false,typing:false};s.pv.map=[];s.pv.sel=null;}});
+add({ch:3,w:'walk-08',f:F9,t:'click',hs:'call-start',title:'통화 시작',tip:'Start voice conversation',
+ body:'초록 통화 버튼(<b>Start voice conversation</b>)을 누릅니다.',apply:s=>{s.call.perm=true;}});
+add({ch:3,w:'walk-08',f:F9,t:'click',hs:'perm-allow',title:'마이크 허용',tip:'Allow',
+ body:'브라우저가 마이크 권한을 물으면 <b>Allow</b>를 누릅니다.',
+ note:{lb:'연결 확인',html:'<b>Live Transcript</b>에 <b>Listening...</b>과 <b>Voice call connected</b>가 뜨고 몇 초 뒤 <b>Bot said:</b> 아래에 인사가 나옵니다.'},
+ apply:s=>{s.call.perm=false;s.call.state='connecting';}, delay:1300,
+ after:s=>{s.call.state='connected';s.call.tx.push({who:'sys',text:'Listening...'},{who:'bot',text:GREET});s.pv.map.push(R.topic());}});
+sayStep(3,8,V.say_1,'해지 요청 말하기',VO1,()=>[...routeStart(V.cancel_name,'Cancel the coffee subscription for the caller.'),...waitRows()]);
+sayStep(3,8,V.say_2,'구독 ID 말하기',VO2,()=>[SEP,R.nested(),R.tSumm('bad','Cancelled')],'공개 랩은 구독 ID를 이렇게 한 글자씩 말하라고 안내합니다.');
+sayStep(3,8,V.say_3,'해지 사유 말하기',VO3,()=>[SEP,R.nested(),R.tSumm('bad','Cancelled')]);
+sayStep(3,8,'Yes.','확인하기',VO4,()=>[SEP,R.nested(),...doneRows()],'확인을 물으면 동의합니다.');
+add({ch:3,w:'walk-08',f:F9,t:'quiz',title:'Voice 지침 효과',q:'다음 중 Voice 탭 지침이 만든 행동은 무엇인가요?',
+ opts:['구독 ID와 확인 코드를 한 글자씩 불러 준다','해지 요청을 Subscription Cancellation으로 넘긴다','ZC로 시작하는 확인 코드를 만든다'],ok:0,
+ why:'한 글자씩 불러 주기와 질문 하나씩 묻기는 Voice 지침입니다. 라우팅은 General 지침과 sub-agent의 Description이 만들고 확인 코드는 sub-agent의 Demo Mode가 만듭니다. 지침이 이 동작을 보장하지는 않으니 어긋나면 그대로 기록합니다.'});
+add({ch:3,w:'walk-08',f:F9,t:'click',hs:'call-end',title:'통화 종료',tip:'End conversation',
+ body:'빨간 버튼(<b>End conversation</b>)을 누릅니다. 버튼이 <b>Start voice conversation</b>으로 돌아오면 끝입니다.',
+ note:{lb:'게시하지 않음',html:'이 랩은 전화번호나 운영 채널이 필요 없습니다. 에이전트는 게시하지 않은 초안으로 둡니다.'},
+ apply:s=>{s.call.state='idle';}});
+
+/* chapter 4 - Extra */
+add({ch:4,w:'walk-09',f:F10,t:'click',hs:'tab-build',title:'Build로 이동',tip:'Build',
+ body:'위쪽 <b>Build</b> 탭을 누릅니다. 같은 방식으로 전문가 세 개를 더합니다. 연락처와 결제 정보는 가상 값만 씁니다.',apply:s=>{s.tab='build';}});
+specialist(4,9,9,'enroll',{});
+specialist(4,10,10,'billing',{});
+specialist(4,11,11,'delivery',{closeTip:' 캔버스에 전문가 네 개와 <b>4 sub-agents</b>가 보입니다.'});
+add({ch:4,w:'walk-12',f:[F12,F13],t:'click',hs:'tab-preview',title:'Preview 열기',tip:'Preview',
+ body:'위쪽 <b>Preview</b> 탭을 누릅니다. 요청마다 새 세션에서 Activity map의 호출 행을 봅니다.',apply:s=>{s.tab='preview';s.pv.mode='chat';}});
+add({ch:4,w:'walk-12',f:F13,t:'click',hs:'pv-new',title:'새 세션 * 배송',tip:'New test session',body:'<b>New test session</b>을 누릅니다.',apply:s=>{newSession(s);}});
+chat(4,12,V.x_delivery,'배송 변경 요청',X1,()=>[...routeStart(V.delivery_name,'Change delivery date to next Friday for subscription ID SUB1042.'),...doneRows()],'기대 경로 * Delivery Scheduling & Adjustments','Activity map에 Delivery Scheduling &amp; Adjustments 호출 행이 생깁니다.');
+add({ch:4,w:'walk-12',f:F13,t:'click',hs:'pv-new',title:'새 세션 * 등록',tip:'New test session',body:'<b>New test session</b>을 누릅니다.',apply:s=>{newSession(s);}});
+chat(4,12,V.x_enroll,'새 구독 요청',X2,()=>[...routeStart(V.enroll_name,'Start a new medium roast subscription delivered every two weeks for alex@contoso.com.'),...waitRows()],'기대 경로 * Subscription Enrollment & Setup','Subscription Enrollment &amp; Setup이 호출되고 결제 수단을 묻습니다.');
+add({ch:4,w:'walk-12',f:F13,t:'click',hs:'pv-new',title:'새 세션 * 결제',tip:'New test session',body:'<b>New test session</b>을 누릅니다.',apply:s=>{newSession(s);}});
+chat(4,12,V.x_billing,'카드 변경 요청',X3,()=>[...routeStart(V.billing_name,'Update the credit card for customer ID C-7781.'),...waitRows()],'기대 경로 * Account & Billing Management','Account &amp; Billing Management가 호출되고 새 카드 정보를 묻습니다.');
+add({ch:4,w:'walk-12',f:F13,t:'quiz',title:'라우팅 변화',q:'UC2에서 primary agent가 직접 받던 배송 질문은 이제 어디로 가나요?',
+ opts:['여전히 primary agent','Delivery Scheduling & Adjustments','Subscription Cancellation'],ok:1,
+ why:'전문가가 생기자 같은 종류의 요청이 그 전문가로 넘어갑니다. Activity map의 Interpreting agent intent 행에서 호출된 이름을 확인합니다.'});
+
+/* chapter 5 */
+add({ch:5,w:'walk-12',f:F13,t:'info',title:'완료',
+ body:'<p>primary agent 하나와 전문 sub-agent 네 개를 만들고 Web Chat과 Voice Call로 라우팅을 확인했습니다.</p>'
+ +'<ul><li>primary agent는 판단하고 sub-agent는 한 업무를 맡습니다.</li><li>라우팅은 실제로 있는 sub-agent와 그 Description을 따라갑니다.</li><li>Voice 지침은 General 위에 얹힙니다.</li><li>라우팅의 증거는 Activity map의 호출 * 반환 행입니다.</li></ul>'
+ +'<p>개념과 단계별 체크리스트는 <code>'+GUIDE_FILE+'</code>에 있습니다. 실제 실습 뒤 에이전트는 게시하지 않은 초안으로 둡니다.</p>',
+ note:{lb:'다시 하기',html:'<b>처음부터</b>를 누르거나 왼쪽 Chapter에서 원하는 장을 고릅니다.'}});
+/* ==== CT-LAB:END ==== */
+/* ==== sunyi-click-through-demo v1.0.0 - shared runtime. Do not edit per lab; a lab only supplies V, S0, render, urlFor, CH, ST, esc. ==== */
+/* ---------- export for tests / boot in browser ---------- */
+if (typeof document === 'undefined') { root.CT = {V, ST, S0, render, CH, urlFor}; return; }
+
+const $ = id => document.getElementById(id);
+const app = $('app'), tipEl = $('tip'), browser = $('browser');
+const KEY = document.documentElement.getAttribute('data-key') || document.documentElement.getAttribute('data-doc') || 'sunyi-click-through-demo';
+let state = S0(), idx = 0, busy = false, solved = false, timers = [], auto = false;
+const isAction = st => ['click','type','send','say'].indexOf(st.t) >= 0;
+/* screen ID(s) of a scene (field f: 'FLIP-001' or ['FLIP-003', 'FLIP-004']) - shown beside STEP n / total, matches the guide step title */
+const flipList = st => (st && st.f ? [].concat(st.f) : []).map(String);
+function later(fn, ms){ const id = setTimeout(() => { timers = timers.filter(x => x !== id); fn(); }, ms); timers.push(id); }
+function cancelTimers(){ timers.forEach(clearTimeout); timers = []; busy = false; }
+function save(){ try{ localStorage.setItem(KEY, String(idx)); }catch(e){} writeHash(); }
+/* scene + focus state in the address (#s12, #s12-f, #s12-fc): a reload of a downloaded copy resumes here without browser storage.
+   No '=' or '&': the OneDrive viewer reads those as its own parameters and fails to open the file. #s=12 is still read. */
+function hashStr(){ return '#s' + (idx + 1) + (focusOn ? (folded ? '-fc' : '-f') : ''); }
+/* pair deep link (1.0.0): the guide opens this demo at #FLIP-051 -> the first scene that carries that screen ID */
+function sceneFlips(st, i){ if(st && st.f != null) return [].concat(st.f).map(String); return typeof flipId === 'function' ? [flipId(i)] : []; }
+function sceneOfFlip(id){ for(let i = 0; i < ST.length; i++){ if(sceneFlips(ST[i], i).indexOf(id) >= 0) return i; } return -1; }
+function readHash(){
+ const h = location.hash || '', n = /^#s(\d+)(?:-(f)(c)?)?$/.exec(h);
+ const fm = /^#(FLIP-\d{3})$/i.exec(h); if(fm){ const s = sceneOfFlip(fm[1].toUpperCase()); if(s >= 0) return {s: s, hasF: false, f: false, c: false}; }
+ if(n) return {s: Math.max(0, parseInt(n[1], 10) - 1), hasF: true, f: !!n[2], c: !!n[3]};
+ const m = /[#&]s=(\d+)/.exec(h); return {s: m ? Math.max(0, parseInt(m[1], 10) - 1) : null, hasF: /[#&]f=/.test(h), f: /[#&]f=1/.test(h), c: /[#&]c=1/.test(h)};
+}
+function writeHash(){
+ const h = hashStr(); if(location.hash === h) return;
+ try { location.hash = h; } catch(e){}
+}
+function memo(){ const m = {}; app.querySelectorAll('[data-scroll]').forEach(el => { m[el.dataset.scroll] = el.scrollTop; }); return m; }
+function renderApp(){
+ const m = memo();
+ app.innerHTML = render(state);
+ app.querySelectorAll('[data-scroll]').forEach(el => { if(m[el.dataset.scroll] != null) el.scrollTop = m[el.dataset.scroll]; });
+ app.querySelectorAll('[data-stick]').forEach(el => { el.scrollTop = el.scrollHeight; });
+ $('url').textContent = urlFor(state);
+}
+function clearHot(){ app.querySelectorAll('.hs').forEach(e => e.classList.remove('hs','flash')); tipEl.className = 'tip'; }
+function ensureVisible(el){
+ let p = el.parentElement;
+ while(p && p !== app){
+  const cs = getComputedStyle(p);
+  if(/(auto|scroll)/.test(cs.overflowY) && p.scrollHeight > p.clientHeight){
+   const r = el.getBoundingClientRect(), pr = p.getBoundingClientRect();
+   const dt = (r.top - pr.top) / SC, db = (r.bottom - pr.bottom) / SC;
+   if(dt < 10) p.scrollTop -= (10 - dt);
+   else if(db > -10) p.scrollTop += Math.min(db + 10, dt - 10);
+  }
+  if(/(auto|scroll)/.test(cs.overflowX) && p.scrollWidth > p.clientWidth){
+   const r = el.getBoundingClientRect(), pr = p.getBoundingClientRect();
+   const dl = (r.left - pr.left) / SC, dr = (r.right - pr.right) / SC;
+   if(dl < 10) p.scrollLeft -= (10 - dl);
+   else if(dr > -10) p.scrollLeft += (dr + 10);
+  }
+  p = p.parentElement;
+ }
+}
+function target(){ const st = ST[idx]; return st && st.hs ? app.querySelector('[data-hs="' + st.hs + '"]') : null; }
+function positionTip(el, text){
+ tipEl.textContent = text || '';
+ tipEl.className = 'tip';
+ const br = browser.getBoundingClientRect(), r = el.getBoundingClientRect();
+ const bw = br.width / SC, bh = br.height / SC, rl = (r.left - br.left) / SC, rt = (r.top - br.top) / SC, rb = (r.bottom - br.top) / SC;
+ const tw = tipEl.offsetWidth, th = tipEl.offsetHeight;
+ let left = Math.max(8, Math.min(rl, bw - tw - 8));
+ let top = rb + 12, cls = 'below';
+ if(top + th > bh - 6){ top = rt - th - 12; cls = 'above'; }
+ tipEl.style.left = left + 'px'; tipEl.style.top = Math.max(4, top) + 'px';
+ tipEl.classList.add(cls, 'on');
+}
+function placeHotspot(){
+ clearHot();
+ const st = ST[idx]; if(!st || busy || !isAction(st)) return;
+ const t = target(); if(!t) return;
+ t.classList.add('hs'); ensureVisible(t); positionTip(t, st.tip);
+}
+function typeInto(h, text, done){
+ const t = app.querySelector('[data-hs="' + h + '"]');
+ const el = t && (t.classList.contains('val') ? t : t.querySelector('.val'));
+ if(!el){ done(); return; }
+ ensureVisible(t);
+ const n = text.length, step = Math.max(1, Math.ceil(n / 55)); let i = 0;
+ const sc = t.matches('[data-scroll]') ? t : (t.closest('[data-scroll]') || t);
+ const tick = () => { i = Math.min(n, i + step); el.textContent = text.slice(0, i); sc.scrollTop = sc.scrollHeight; if(i < n) later(tick, 16); else later(done, 220); };
+ tick();
+}
+function typeChain(list, done){ if(!list.length){ done(); return; } typeInto(list[0][0], list[0][1], () => typeChain(list.slice(1), done)); }
+function perform(){
+ const st = ST[idx]; if(!st || busy || !isAction(st)) return;
+ busy = true; clearHot(); $('btnNext').disabled = true; $('pNext').disabled = true;
+ if(st.pre){ st.pre(state); renderApp(); }
+ const run = () => {
+  if(st.apply) st.apply(state); renderApp();
+  if(st.after) later(() => { st.after(state); renderApp(); finish(); }, st.delay || 900); else finish();
+ };
+ if(st.t === 'type') typeChain(st.multi || [[st.hs, st.text]], run); else run();
+}
+function finish(){ busy = false; advance(); }
+/* 퀴즈 끄기: quiz scenes are skipped by N/ P/ auto/ links; the choice is kept per lab in localStorage[KEY + ':noquiz'] */
+let noQuiz = false; try { noQuiz = localStorage.getItem(KEY + ':noquiz') === '1'; } catch(e) {}
+const skipQ = i => noQuiz && ST[i] && ST[i].t === 'quiz';
+function fwdIdx(i){ let j = i; while(skipQ(j) && j < ST.length - 1) j++; if(skipQ(j)){ j = i; while(skipQ(j) && j > 0) j--; } return j; }
+function backIdx(i){ let j = i; while(skipQ(j) && j > 0) j--; return skipQ(j) ? fwdIdx(j) : j; }
+function advance(){ if(idx < ST.length - 1){ const j = fwdIdx(idx + 1); if(j > idx){ let sk = false; for(let k = idx + 1; k < j; k++){ const s = ST[k]; if(s.pre) s.pre(state); if(s.apply) s.apply(state); if(s.after) s.after(state); sk = true; } idx = j; if(sk) renderApp(); } } solved = false; save(); renderGuide(); placeHotspot(); scheduleAuto(); }
+function goTo(i, back){
+ cancelTimers(); i = Math.max(0, Math.min(i, ST.length - 1)); i = back ? backIdx(i) : fwdIdx(i);
+ state = S0();
+ for(let j = 0; j < i; j++){ const st = ST[j]; if(st.pre) st.pre(state); if(st.apply) st.apply(state); if(st.after) st.after(state); }
+ idx = i; solved = false; renderApp(); renderGuide(); placeHotspot(); save(); scheduleAuto();
+}
+function next(){
+ const st = ST[idx]; if(!st || busy) return;
+ if(isAction(st)) { perform(); return; }
+ if(st.t === 'quiz' && !solved) { $('card').classList.remove('shake'); void $('card').offsetWidth; $('card').classList.add('shake'); return; }
+ if(idx < ST.length - 1) advance();
+}
+function hint(){ const t = target(); if(!t) return; ensureVisible(t); t.classList.remove('flash'); void t.offsetWidth; t.classList.add('hs','flash'); positionTip(t, ST[idx].tip); }
+function miss(){ const c = $('card'); c.classList.remove('shake'); void c.offsetWidth; c.classList.add('shake'); hint(); }
+function choose(i){
+ const st = ST[idx]; if(!st || st.t !== 'quiz' || solved) return;
+ const btns = $('stepQuiz').querySelectorAll('button');
+ const msg = $('stepQuiz').querySelector('.qmsg');
+ if(i === st.ok){ solved = true; btns[i].classList.add('ok'); msg.className = 'qmsg ok'; msg.innerHTML = '맞습니다. ' + st.why; $('btnNext').disabled = false; scheduleAuto(); }
+ else { btns[i].classList.add('no'); msg.className = 'qmsg'; msg.textContent = '다시 골라 보세요.'; }
+}
+function scheduleAuto(){
+ if(!auto) return;
+ const st = ST[idx]; if(!st) return;
+ const wait = st.t === 'info' ? 2600 : st.t === 'quiz' ? (solved ? 2200 : 1500) : 1300;
+ later(() => {
+  if(!auto || busy) return;
+  const s2 = ST[idx]; if(s2 !== st) return;
+  if(st.t === 'quiz'){ if(!solved) choose(st.ok); else next(); }
+  else if(st.t === 'info'){ if(idx < ST.length - 1) next(); else { auto = false; $('autoPlay').checked = false; } }
+  else perform();
+ }, wait);
+}
+function chFirst(c){ for(let i = 0; i < ST.length; i++) if(ST[i].ch === c) return i; return 0; }
+function renderGuide(){
+ const st = ST[idx], total = ST.length;
+ $('pDone').textContent = idx; $('pAll').textContent = total;
+ const pct = Math.round(idx * 100 / (total - 1)); $('pPct').textContent = pct + '%'; $('pBar').style.width = pct + '%';
+ const counts = CH.map((_, c) => { let n = 0, d = 0; ST.forEach((x, i) => { if(x.ch === c){ n++; if(i < idx) d++; } }); return [d, n]; });
+ $('chapters').innerHTML = '<div class="lbl">Chapter</div>' + CH.map((t, c) => '<button type="button" data-ch="' + c + '" class="' + (st.ch === c ? 'on' : '') + (counts[c][0] === counts[c][1] && st.ch !== c && counts[c][1] ? ' done' : '') + '"><span class="n">' + c + '</span>' + t + '<span class="c">' + counts[c][0] + '/ ' + counts[c][1] + '</span></button>').join('');
+ const card = $('card'); card.className = 'card' + (st.t === 'info' ? ' info' : st.t === 'quiz' ? ' quiz' : '');
+ const inCh = ST.filter((x, i) => x.ch === st.ch && i <= idx).length, chN = counts[st.ch][1];
+ const fl = flipList(st), flTxt = fl.length ? ' (' + fl.join(', ') + ')' : '';
+ $('stepK').innerHTML = '<span>STEP ' + (idx + 1) + ' / ' + total + (fl.length ? ' <span class="flip">' + esc(flTxt.trim()) + '</span>' : '') + '</span><span>' + CH[st.ch] + ' * ' + inCh + '/ ' + chN + '</span>';
+ $('stepTitle').textContent = st.title;
+ $('stepBody').innerHTML = st.t === 'quiz' ? '<p>' + st.q + '</p>' : st.body;
+ let val = '';
+ const vals = st.values || (st.text && (st.t === 'type' || st.t === 'say') ? [[st.vlabel || '입력 값', st.text]] : null);
+ if(vals) val = vals.map(v => '<div class="val-box"><div class="bar"><span>' + esc(v[0]) + '</span><button type="button" data-copy>복사</button></div><pre>' + esc(v[1]) + '</pre></div>').join('');
+ $('stepVal').innerHTML = val;
+ $('stepNote').innerHTML = st.note ? '<div class="cnote' + (st.note.warn ? ' warn' : '') + '"><span class="lb">' + st.note.lb + '</span>' + st.note.html + '</div>' : '';
+ $('stepQuiz').innerHTML = st.t === 'quiz' ? '<div class="quiz-opts">' + st.opts.map((o, i) => '<button type="button" data-opt="' + i + '">' + esc(o) + '</button>').join('') + '</div><div class="qmsg"></div>' : '';
+ const nb = $('btnNext');
+ nb.textContent = '다음 (N)';
+ nb.disabled = busy || (st.t === 'quiz' && !solved) || (st.t === 'info' && idx === total - 1);
+ $('btnPrev').disabled = idx === 0;
+ $('btnHint').disabled = !isAction(st);
+ $('fpTxt').textContent = CH[st.ch] + ' * ' + pct + '%'; $('fpBar').style.width = pct + '%';
+ $('fpTitle').textContent = 'STEP ' + (idx + 1) + ' / ' + total + flTxt + ' * ' + st.title;
+ const pn = $('pNext'); pn.innerHTML = '다음 <kbd>N</kbd>'; pn.disabled = nb.disabled;
+ $('pHint').disabled = !isAction(st);
+ if(focusOn && folded && st.t === 'quiz' && !solved){ folded = false; refold = true; refit(); writeHash(); }
+ else if(refold && st.t !== 'quiz'){ refold = false; if(focusOn){ folded = true; refit(); writeHash(); } }
+}
+/* ---------- focus mode: header hidden, demo screen fitted to the window, instructions in a rail that folds away ---------- */
+let focusOn = false, folded = false, refold = false, SC = 1;
+const FIT = {minW: 1060, maxW: 1500, minH: 560, maxH: 760, maxS: 1.8, pad: 8};
+const stageEl = document.querySelector('.stage'), bbarEl = browser.querySelector('.bbar');
+function fit(){
+ document.body.classList.toggle('focus', focusOn);
+ document.body.classList.toggle('fcollapsed', focusOn && folded);
+ if(!focusOn){ browser.style.width = ''; browser.style.height = ''; browser.style.transform = ''; app.style.height = ''; SC = 1;
+  const b = browser.getBoundingClientRect(); $('btnFocus').classList.toggle('hot', stageEl.scrollWidth > stageEl.clientWidth + 2 || b.top + scrollY + b.height > innerHeight); return; }
+ const aw = stageEl.clientWidth - 2 * FIT.pad, ah = stageEl.clientHeight - 2 * FIT.pad;
+ const need = Math.max(aw / FIT.maxW, ah / FIT.maxH), room = Math.min(aw / FIT.minW, ah / FIT.minH);
+ let s = (need <= 1 && room >= 1) ? 1 : need > 1 ? Math.min(need, room, FIT.maxS) : room;
+ s = Math.max(.5, Math.round(s * 1000) / 1000); SC = s;
+ browser.style.width = Math.floor(aw / s) + 'px'; browser.style.height = Math.floor(ah / s) + 'px';
+ browser.style.transform = s === 1 ? '' : 'scale(' + s + ')';
+ app.style.height = (browser.clientHeight - bbarEl.offsetHeight) + 'px';
+}
+function refit(){ fit(); const t = target(); if(t && t.classList.contains('hs')){ ensureVisible(t); positionTip(t, ST[idx].tip); } }
+function setFocus(on){ focusOn = !!on; if(!focusOn){ folded = false; refold = false; } refit(); writeHash(); }
+function setFold(on){ folded = !!on && focusOn; refold = false; refit(); writeHash(); }
+$('btnFocus').addEventListener('click', () => setFocus(true));
+$('btnFocusOff').addEventListener('click', () => setFocus(false));
+$('btnFold').addEventListener('click', () => setFold(true));
+$('pOpen').addEventListener('click', () => setFold(false));
+$('pHint').addEventListener('click', hint);
+$('pNext').addEventListener('click', next);
+/* events */
+app.addEventListener('click', e => {
+ const st = ST[idx]; if(!st || busy) return;
+ if(!isAction(st)){ const c = $('card'); c.classList.remove('shake'); void c.offsetWidth; c.classList.add('shake'); return; }
+ const t = e.target.closest('[data-hs]');
+ if(t && t.dataset.hs === st.hs){ e.preventDefault(); perform(); } else miss();
+});
+$('chapters').addEventListener('click', e => { const b = e.target.closest('button[data-ch]'); if(b) goTo(chFirst(+b.dataset.ch)); });
+$('stepQuiz').addEventListener('click', e => { const b = e.target.closest('button[data-opt]'); if(b) choose(+b.dataset.opt); });
+$('stepVal').addEventListener('click', async e => {
+ const b = e.target.closest('button[data-copy]'); if(!b) return;
+ const pre = b.closest('.val-box').querySelector('pre'), orig = b.textContent;
+ try { if(!navigator.clipboard || !isSecureContext) throw new Error('x'); await navigator.clipboard.writeText(pre.textContent); b.textContent = '복사됨'; }
+ catch(err){ const r = document.createRange(); r.selectNodeContents(pre); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); b.textContent = 'Ctrl+C'; }
+ setTimeout(() => { b.textContent = orig; }, 1600);
+});
+$('btnNext').addEventListener('click', next);
+$('btnPrev').addEventListener('click', () => goTo(idx - 1, true));
+/* pair deep link (1.0.0): every guide link (rail + folded bar) opens the guide at the current screen, #FLIP-051 -> that figure,
+   else its step; one named tab per pair is reused, so the next click moves the same guide tab */
+document.querySelectorAll('a.glink').forEach(a => {
+ const base = (a.getAttribute('href') || '').split('#')[0]; if(!base) return;
+ a.setAttribute('target', 'sunyi-pair:' + base); a.removeAttribute('rel');
+ const upd = () => { const st = ST[idx]; if(!st) return; const ids = sceneFlips(st, idx);
+  const w = Array.isArray(st.w) ? st.w[0] : st.w || (typeof st.g === 'number' && st.g > 0 ? 'walk-' + String(st.g).padStart(2, '0') : '');
+  const frag = ids[0] || w; a.setAttribute('href', base + (frag ? '#' + frag : '')); };
+ ['mouseenter', 'focus', 'click'].forEach(ev => a.addEventListener(ev, upd));
+});
+$('noQuiz').checked = noQuiz;
+$('noQuiz').addEventListener('change', e => { noQuiz = e.target.checked; try { localStorage.setItem(KEY + ':noquiz', noQuiz ? '1' : '0'); } catch(err) {} e.target.blur(); if(skipQ(idx)) goTo(idx); else renderGuide(); });
+$('btnHint').addEventListener('click', hint);
+$('btnReset').addEventListener('click', () => { auto = false; $('autoPlay').checked = false; goTo(0); });
+$('autoPlay').addEventListener('change', e => { auto = e.target.checked; if(auto) scheduleAuto(); });
+addEventListener('keydown', e => {
+ if(e.metaKey || e.ctrlKey || e.altKey || /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName)) return;
+ if(e.key === 'h' || e.key === 'H') hint();
+ else if(e.key === 'n' || e.key === 'N') next();
+ else if((e.key === 'p' || e.key === 'P') && idx > 0) goTo(idx - 1, true);
+ else if(e.key === 'f' || e.key === 'F') setFocus(!focusOn);
+ else if((e.key === 'c' || e.key === 'C') && focusOn) setFold(!folded);
+ else if(e.key === 'Escape' && focusOn) setFocus(false);
+});
+addEventListener('resize', refit);
+addEventListener('hashchange', () => {
+ const q = readHash();
+ if(q.hasF && (q.f !== focusOn || (q.f && q.c !== folded))){ focusOn = q.f; folded = q.f && q.c; refit(); }
+ if(q.s != null && q.s !== idx){ auto = false; $('autoPlay').checked = false; goTo(q.s); }
+});
+let saved = 0; try { saved = parseInt(localStorage.getItem(KEY) || '0', 10) || 0; } catch(e) {}
+const q0 = readHash(); if(q0.s != null) saved = q0.s;
+focusOn = q0.f; folded = q0.f && q0.c; fit();
+goTo(saved);
+})(typeof globalThis !== 'undefined' ? globalThis : this);
+</script>
+</body>
+</html>
