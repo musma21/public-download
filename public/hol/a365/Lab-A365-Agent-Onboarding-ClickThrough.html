@@ -1,0 +1,1376 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="dark" data-doc="lab-a365-agent-onboarding-clickthrough@1.0">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="generator" content="sunyi-click-through-demo 1.0.0">
+<title>Lab-A365-Agent-Onboarding - Click-through 랩</title>
+<style>
+
+
+/* ===========================================================
+   1. THEME TOKENS — DARK (default) + BRIGHT
+      Copied from sunyi-single-html v1.2.0 — the palette derives from it; keep in sync, never fork.
+   =========================================================== */
+:root{
+  --page-bg:#05070A;
+  --doc-bg:#0E1116;
+  --panel:#161C25;
+  --line:#242C39;
+  --line-soft:#1C232E;
+
+  --fg:#F1ECE3;
+  --fg-2:#C6CDD8;
+  --mut:#8B95A6;
+  --dim:#5F6879;
+
+  --A:#F2B138;
+  --B:#7BD3E8;
+  --C:#4C8DF0;
+  --D:#46C08D;
+
+  --wash-1:rgba(76,169,240,.13);
+  --wash-2:rgba(169,139,240,.09);
+  --dots:rgba(255,255,255,.05);
+  --mark:rgba(76,169,240,.32);
+  --shadow:0 18px 48px rgba(0,0,0,.45);
+
+  /* MANDATORY FONT — Microsoft GothicNeo everywhere */
+  --ko:'Microsoft GothicNeo','MS Gothic Neo','Apple SD Gothic Neo','Malgun Gothic',sans-serif;
+  --la:'Microsoft GothicNeo','MS Gothic Neo','Apple SD Gothic Neo','Segoe UI',sans-serif;
+  --mo:'Microsoft GothicNeo','MS Gothic Neo','Apple SD Gothic Neo','Segoe UI',sans-serif;
+  --ease:cubic-bezier(.2,.7,.2,1);
+}
+html[data-theme="light"]{
+  --page-bg:#E7E4DD;
+  --doc-bg:#FBFAF7;
+  --panel:#FFFFFF;
+  --line:#D8D3C9;
+  --line-soft:#E6E2D9;
+
+  --fg:#14181F;
+  --fg-2:#39414E;
+  --mut:#6B7484;
+  --dim:#98A0AE;
+
+  --A:#B77B05;
+  --B:#1E7F9B;
+  --C:#1D5FCB;
+  --D:#1C8A5D;
+
+  --wash-1:rgba(29,95,203,.09);
+  --wash-2:rgba(91,69,196,.07);
+  --dots:rgba(0,0,0,.05);
+  --mark:rgba(29,95,203,.20);
+  --shadow:0 18px 48px rgba(0,0,0,.14);
+}
+
+/* 형광색 = text colour, not background. Screen-ID highlighter (FLIP-000) + companion-guide line: one fluorescent pair, readable on dark and light.
+   Not part of the sunyi-single-html palette; per Andrew (2026-12-16). Same values in sunyi-lab-guide. */
+:root{--flip-fg:#DFFF4F;--flip-bg:rgba(223,255,79,.12);--flip-line:rgba(223,255,79,.45);}
+html[data-theme="light"]{--flip-fg:#2A3600;--flip-bg:#E9FF45;--flip-line:#86B800;}
+@media print{html,html[data-theme="dark"],html[data-theme="light"]{--flip-fg:#2A3600;--flip-bg:#EEFF6A;}}
+
+
+*{margin:0;padding:0;box-sizing:border-box;}
+html,body{background:var(--page-bg);}
+body{font-family:var(--ko);color:var(--fg-2);-webkit-font-smoothing:antialiased;min-height:100vh;
+  background:radial-gradient(1100px 600px at 14% 2%,var(--wash-1),transparent 62%),radial-gradient(820px 480px at 94% 96%,var(--wash-2),transparent 60%),radial-gradient(circle,var(--dots) 1px,transparent 1px) 0 0/34px 34px,var(--page-bg);background-attachment:fixed;}
+button{font:inherit;cursor:pointer;}
+a{color:var(--C);text-decoration:none;border-bottom:1px solid var(--line);}
+:focus-visible{outline:2px solid var(--C);outline-offset:2px;}
+code{font-family:var(--mo);font-size:13px;background:var(--panel);border:1px solid var(--line);border-radius:3px;padding:1px 6px;color:var(--B);}
+
+/* ---------- shell header ---------- */
+.ct-top{max-width:1720px;margin:0 auto;padding:22px 28px 14px;display:flex;flex-wrap:wrap;align-items:flex-end;gap:12px 28px;border-bottom:1px solid var(--line);}
+.ct-top .brand{font-family:var(--mo);font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--mut);}
+.ct-top h1{font-family:var(--ko);font-weight:700;font-size:26px;line-height:1.2;letter-spacing:-.02em;color:var(--fg);margin-top:6px;}
+.ct-top h1 u{text-decoration:none;background:linear-gradient(transparent 70%,var(--mark) 70%);}
+.ct-top .meta{flex:1;min-width:280px;}
+.ct-top .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;}
+.chip{font-family:var(--mo);font-size:11.5px;letter-spacing:.04em;padding:3px 10px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--mut);}
+.chip.acc{border-color:var(--C);color:var(--C);}
+.chip.warn{border-color:var(--A);color:var(--A);}
+.ct-prog{min-width:260px;background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:10px 14px;}
+.ct-prog .row{display:flex;justify-content:space-between;align-items:center;font-family:var(--la);font-size:12px;}
+.ct-prog .row b{color:var(--fg);font-weight:800;}
+.ct-prog .row span{color:var(--mut);}
+.ct-prog .pct{border:1.5px solid var(--C);color:var(--C);border-radius:999px;padding:1px 8px;font-weight:800;font-size:11px;}
+.ct-prog .bar{height:4px;margin-top:9px;border-radius:2px;background:var(--line-soft);overflow:hidden;}
+.ct-prog .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--C),var(--B));transition:width .35s var(--ease);}
+
+/* ---------- layout ---------- */
+.ct-shell{max-width:1720px;margin:0 auto;padding:18px 28px 40px;display:flex;gap:22px;align-items:flex-start;}
+.guide{width:360px;flex:none;position:sticky;top:12px;display:flex;flex-direction:column;gap:12px;max-height:calc(100vh - 24px);overflow:auto;padding-right:2px;}
+.stage{flex:1;min-width:0;overflow-x:auto;padding-bottom:6px;}
+
+/* chapter list */
+.chapters{background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:8px;}
+.chapters .lbl{font-family:var(--mo);font-size:10.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--dim);padding:4px 8px 6px;}
+.chapters button{display:flex;width:100%;align-items:center;gap:10px;text-align:left;background:none;border:none;border-radius:4px;padding:7px 8px;color:var(--fg-2);font-size:13.5px;}
+.chapters button:hover{background:var(--doc-bg);color:var(--fg);}
+.chapters button.on{background:var(--doc-bg);color:var(--C);font-weight:700;box-shadow:inset 3px 0 0 var(--C);}
+.chapters .n{flex:none;width:22px;height:22px;border-radius:50%;border:1.5px solid var(--C);color:var(--C);display:inline-flex;align-items:center;justify-content:center;font-family:var(--la);font-weight:800;font-size:11px;}
+.chapters button.done .n{background:var(--D);border-color:var(--D);color:var(--doc-bg);}
+.chapters .c{margin-left:auto;font-family:var(--mo);font-size:11px;color:var(--mut);}
+
+/* step card */
+.card{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--A);border-radius:4px;padding:16px 18px;}
+.card.info{border-left-color:var(--C);}
+.card.quiz{border-left-color:var(--B);}
+.card .k{font-family:var(--mo);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--mut);display:flex;justify-content:space-between;gap:8px;}
+.card h2{font-family:var(--ko);font-weight:700;font-size:19px;letter-spacing:-.02em;color:var(--fg);margin-top:8px;line-height:1.35;}
+.card .body{margin-top:8px;font-size:15px;line-height:1.65;color:var(--fg-2);font-weight:300;}
+.card .body b{color:var(--fg);font-weight:600;}
+.card .body p+p{margin-top:8px;}
+.card .body ul{margin:8px 0 0 18px;}
+.card .body li{margin:4px 0;}
+.card.shake{animation:shake .35s;}
+@keyframes shake{0%,100%{transform:none}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.val-box{margin-top:12px;border:1px solid var(--line);border-radius:4px;background:var(--doc-bg);}
+.val-box .bar{display:flex;justify-content:space-between;align-items:center;padding:6px 8px 6px 12px;border-bottom:1px solid var(--line);font-family:var(--mo);font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--mut);}
+.val-box .bar button{padding:3px 9px;border:1px solid var(--line);border-radius:4px;background:var(--panel);color:var(--fg-2);font-family:var(--mo);font-size:11px;}
+.val-box pre{margin:0;padding:10px 12px;max-height:180px;overflow:auto;font-family:var(--mo);font-size:12.5px;line-height:1.55;color:var(--fg);white-space:pre-wrap;overflow-wrap:anywhere;}
+.cnote{margin-top:12px;padding:10px 12px;border-radius:4px;background:var(--doc-bg);border:1px solid var(--line);font-size:13.5px;line-height:1.6;color:var(--fg-2);font-weight:300;}
+.cnote b{color:var(--fg);font-weight:600;}
+.cnote .lb{display:block;font-family:var(--mo);font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--C);margin-bottom:3px;}
+.cnote.warn .lb{color:var(--A);}
+.quiz-opts{display:flex;flex-direction:column;gap:8px;margin-top:12px;}
+.quiz-opts button{text-align:left;padding:9px 12px;border:1px solid var(--line);border-radius:4px;background:var(--doc-bg);color:var(--fg);font-size:14px;line-height:1.45;}
+.quiz-opts button:hover{border-color:var(--C);}
+.quiz-opts button.ok{border-color:var(--D);color:var(--D);font-weight:700;}
+.quiz-opts button.no{border-color:var(--A);color:var(--A);}
+.qmsg{margin-top:10px;font-size:13.5px;line-height:1.6;color:var(--fg-2);}
+.qmsg.ok{color:var(--D);}
+.ctrl{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;}
+.ctrl button{padding:8px 12px;border:1px solid var(--line);border-radius:4px;background:var(--doc-bg);color:var(--fg-2);font-family:var(--mo);font-size:12px;letter-spacing:.04em;}
+.ctrl button:hover:not(:disabled){color:var(--C);border-color:var(--C);}
+.ctrl button.pri{background:var(--C);border-color:var(--C);color:var(--doc-bg);font-weight:700;}
+.ctrl button:disabled{opacity:.4;cursor:default;}
+.ctrl label{display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--mut);}
+.ctrl label input{accent-color:var(--D);}
+.sim{background:var(--panel);border:1px dashed var(--line);border-radius:4px;padding:10px 12px;font-size:12.5px;line-height:1.6;color:var(--mut);}
+.sim b{color:var(--fg-2);}
+.keys{font-size:12px;color:var(--dim);}
+kbd{font-family:var(--mo);font-size:11px;border:1px solid var(--line);border-bottom-width:2px;border-radius:3px;padding:0 5px;background:var(--panel);color:var(--fg);}
+
+/* ---------- browser frame ---------- */
+.browser{position:relative;min-width:1060px;border:1px solid var(--line);border-radius:8px;overflow:hidden;box-shadow:var(--shadow);background:var(--panel);}
+.bbar{display:flex;align-items:center;gap:12px;height:38px;padding:0 12px;border-bottom:1px solid var(--line);background:var(--doc-bg);}
+.bbar .dots{display:flex;gap:6px;}
+.bbar .dots i{width:10px;height:10px;border-radius:50%;background:var(--dim);opacity:.6;}
+.bbar .url{flex:1;max-width:760px;height:24px;border-radius:999px;background:var(--panel);border:1px solid var(--line);display:flex;align-items:center;padding:0 12px;font-family:var(--mo);font-size:11.5px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.bbar .simtag{margin-left:auto;font-family:var(--mo);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--A);border:1px solid var(--A);border-radius:999px;padding:2px 9px;white-space:nowrap;}
+.tip{position:absolute;z-index:60;max-width:300px;padding:7px 11px;border-radius:6px;background:var(--A);color:#14181F;font-family:var(--ko);font-size:13px;font-weight:700;line-height:1.4;box-shadow:0 6px 18px rgba(0,0,0,.3);pointer-events:none;opacity:0;transition:opacity .2s;}
+.tip.on{opacity:1;}
+.tip::before{content:"";position:absolute;left:16px;border:7px solid transparent;}
+.tip.below::before{top:-14px;border-bottom-color:var(--A);}
+.tip.above::before{bottom:-14px;border-top-color:var(--A);}
+
+/* ---------- screen ID (FLIP-000) + companion guide (always on the rail) ---------- */
+.flip{display:inline-block;margin-left:3px;padding:0 6px;border-radius:3px;background:var(--flip-bg);color:var(--flip-fg);font-family:var(--mo);font-weight:700;letter-spacing:.04em;text-transform:none;white-space:nowrap;}
+.rtop{display:flex;flex-direction:column;gap:10px;position:sticky;top:0;z-index:3;}
+.rtop.nog{display:contents;} /* legacy lab without a companion guide line: layout exactly as before 0.2.0 */
+.gref{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--flip-line);border-radius:4px;padding:8px 12px;font-size:12.5px;line-height:1.6;color:var(--fg-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.gref .lb{font-family:var(--mo);font-size:10.5px;letter-spacing:.12em;color:var(--mut);margin-right:4px;}
+.gref b{background:var(--flip-bg);color:var(--flip-fg);font-weight:700;padding:1px 5px;border-radius:3px;-webkit-box-decoration-break:clone;box-decoration-break:clone;}
+.gref a.glink{text-decoration:none;color:inherit;cursor:pointer;}
+.fpg.glink{text-decoration:none;cursor:pointer;}
+.gref a.glink:hover b,.fpg.glink:hover{text-decoration:underline;text-underline-offset:3px;}
+.gref a.glink:focus-visible,.fpg.glink:focus-visible{outline:2px solid var(--flip-fg);outline-offset:2px;border-radius:3px;}
+.gref code{font-size:11.5px;padding:0 5px;}
+.fpg{flex:0 1 auto;max-width:230px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:1px 6px;border-radius:3px;background:none;color:var(--flip-fg);font-weight:700;font-size:11.5px;}
+@media (max-width:1180px){.rtop{position:static;}}
+@media print{.flip,.gref b,.fpg{-webkit-print-color-adjust:exact;print-color-adjust:exact;}}
+
+/* ==== CT-KIT:BEGIN (lab UI kit) ==== */
+/* ============ SIMULATED MICROSOFT 365 ADMIN CENTER (Agent 365) - Fluent-style redraw, English UI ============ */
+.app{--m-bg:#FFFFFF;--m-bg2:#FAFAFA;--m-nav:#F0F0F0;--m-card:#FFFFFF;--m-line:#E0E0E0;--m-line2:#EDEBE9;--m-fg:#242424;--m-mut:#616161;--m-dim:#8A8886;
+  --m-brand:#0F6CBD;--m-brand2:#115EA3;--m-brandfg:#FFFFFF;--m-top:#2B2B2B;--m-topfg:#FFFFFF;--m-sel:#EBF3FC;--m-wash:#F3F6FB;
+  --m-ok:#107C10;--m-okbg:#DFF6DD;--m-warn:#BC4B09;--m-bad:#C50F1F;--m-badbg:#FDE7E9;--m-shadow:0 8px 28px rgba(0,0,0,.16);
+  position:relative;height:720px;display:flex;flex-direction:column;background:var(--m-bg);color:var(--m-fg);font-family:var(--la);font-size:12.5px;overflow:hidden;}
+html[data-theme="dark"] .app{--m-bg:#1F1F1F;--m-bg2:#1A1A1A;--m-nav:#262626;--m-card:#292929;--m-line:#3D3D3D;--m-line2:#333333;--m-fg:#F5F5F5;--m-mut:#ADADAD;--m-dim:#8A8A8A;
+  --m-brand:#479EF5;--m-brand2:#62ABF5;--m-brandfg:#0A0A0A;--m-top:#0F0F0F;--m-topfg:#FFFFFF;--m-sel:#1C2B3D;--m-wash:#212934;
+  --m-ok:#54B054;--m-okbg:#1B3A1B;--m-warn:#F7894A;--m-bad:#F1707B;--m-badbg:#3B1B1E;--m-shadow:0 8px 28px rgba(0,0,0,.5);}
+/* interaction block: every kit carries it (target outline + pulse, hint flash, typed value + placeholder) */
+.app button{color:inherit;}
+.app .val{white-space:pre-wrap;overflow-wrap:anywhere;}
+.app .ph{color:var(--m-mut);}
+.app .val:not(:empty)+.ph{display:none;}
+.app [data-hs]{cursor:pointer;}
+.app .hs{outline:2.5px solid var(--A);outline-offset:2px;animation:hspulse 1.4s infinite;}
+@keyframes hspulse{0%{box-shadow:0 0 0 0 rgba(242,177,56,.6)}70%{box-shadow:0 0 0 12px rgba(242,177,56,0)}100%{box-shadow:0 0 0 0 rgba(242,177,56,0)}}
+.app .flash{animation:flash .5s 2;}
+@keyframes flash{50%{outline-color:transparent}}
+/* frame */
+.m3{flex:1;min-height:0;display:flex;flex-direction:column;}
+.m3-top{height:44px;flex:none;display:flex;align-items:center;gap:14px;padding:0 14px;background:var(--m-top);color:var(--m-topfg);}
+.m3-waffle{width:15px;height:15px;flex:none;background:radial-gradient(circle,currentColor 1.5px,transparent 1.7px) 0 0/5px 5px;}
+.m3-brandt{font-weight:600;font-size:13.5px;white-space:nowrap;}
+.m3-search{margin:0 auto;width:330px;height:28px;border-radius:4px;background:#FFFFFF;color:#616161;display:flex;align-items:center;gap:8px;padding:0 10px;font-size:12px;}
+.m3-search i{width:11px;height:11px;border:1.6px solid #616161;border-radius:50%;flex:none;}
+.m3-tools{display:flex;align-items:center;gap:14px;font-size:12px;}
+.m3-cop{display:flex;align-items:center;gap:6px;}
+.m3-cop b{width:15px;height:15px;border-radius:4px;background:conic-gradient(#3AA0F3,#8D5CF6,#F05A9A,#F7B32B,#3AA0F3);}
+.m3-ico{width:14px;height:14px;border:1.5px solid rgba(255,255,255,.75);border-radius:3px;}
+.m3-ava{width:28px;height:28px;border-radius:50%;background:#8764B8;color:#FFFFFF;display:grid;place-items:center;font-weight:700;font-size:11.5px;}
+.m3-body{flex:1;min-height:0;display:flex;position:relative;}
+.m3-nav{width:178px;flex:none;padding:8px 6px;background:var(--m-nav);border-right:1px solid var(--m-line);overflow:hidden;}
+.m3-ham{width:16px;height:11px;margin:4px 8px 10px;border-top:1.6px solid var(--m-fg);border-bottom:1.6px solid var(--m-fg);position:relative;}
+.m3-ham:after{content:"";position:absolute;left:0;right:0;top:3.2px;border-top:1.6px solid var(--m-fg);}
+.m3-ni{display:flex;align-items:center;gap:9px;padding:6px 8px;border-radius:4px;margin-bottom:1px;white-space:nowrap;}
+.m3-ni .gi{width:13px;height:13px;border:1.5px solid var(--m-mut);border-radius:3px;flex:none;}
+.m3-ni .cv{margin-left:auto;width:6px;height:6px;border-right:1.5px solid var(--m-mut);border-bottom:1.5px solid var(--m-mut);transform:rotate(45deg);}
+.m3-ni.open .cv{transform:rotate(-135deg);}
+.m3-sub{padding:5px 8px 5px 30px;border-radius:4px;white-space:nowrap;position:relative;}
+.m3-sub.on{font-weight:700;background:var(--m-bg);}
+.m3-sub.on:before{content:"";position:absolute;left:22px;top:6px;bottom:6px;width:3px;border-radius:2px;background:var(--m-brand);}
+.m3-main{flex:1;min-width:0;position:relative;overflow:hidden;background:var(--m-bg2);}
+.m3-pg{padding:14px 26px 20px;}
+.m3-crumb{font-size:11.5px;color:var(--m-mut);margin-bottom:12px;}
+.m3-crumb b{font-weight:400;color:var(--m-fg);}
+.m3-h1{font-size:22px;font-weight:700;margin:0;display:flex;align-items:center;gap:10px;}
+.m3-badge{font-size:10.5px;font-weight:600;padding:2px 7px;border-radius:4px;background:var(--m-sel);color:var(--m-brand);}
+.m3-desc{color:var(--m-mut);margin:8px 0 12px;line-height:1.5;}
+.m3-desc a,.m3-link{color:var(--m-brand);text-decoration:underline;}
+/* home */
+.m3-hero{display:flex;gap:24px;align-items:center;background:linear-gradient(110deg,var(--m-wash),var(--m-bg2));border:1px solid var(--m-line2);border-radius:10px;padding:18px 22px;margin-bottom:16px;}
+.m3-hero h2{margin:0 0 6px;font-size:20px;}
+.m3-hero p{margin:0;color:var(--m-mut);max-width:420px;line-height:1.5;}
+.m3-art{margin-left:auto;width:240px;height:110px;border-radius:10px;background:radial-gradient(circle at 70% 40%,#C7D7FF,transparent 60%),linear-gradient(135deg,#4F6BED,#8D5CF6 55%,#C3E1FF);position:relative;}
+.m3-art:after{content:"";position:absolute;left:95px;top:28px;width:52px;height:52px;border-radius:14px;background:#FFFFFF;box-shadow:0 6px 18px rgba(0,0,0,.2);}
+.m3-glance{background:var(--m-card);border:1px solid var(--m-line2);border-radius:10px;padding:14px 18px;}
+.m3-glance h3{margin:0 0 12px;font-size:16px;}
+.m3-cards3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;}
+.m3-gc{border:1px solid var(--m-line);border-radius:8px;padding:12px;background:var(--m-card);display:flex;flex-direction:column;gap:10px;}
+.m3-gc h4{margin:0;font-size:12.5px;display:flex;align-items:center;gap:6px;}
+.m3-gc h4 i{width:13px;height:13px;border-radius:3px;background:linear-gradient(135deg,#4F6BED,#8D5CF6);}
+.m3-dn{display:flex;gap:12px;align-items:center;}
+.m3-donut{width:96px;height:96px;border-radius:50%;flex:none;display:grid;place-items:center;}
+.m3-donut span{width:70px;height:70px;border-radius:50%;background:var(--m-card);display:grid;place-items:center;text-align:center;font-size:9.5px;color:var(--m-mut);line-height:1.2;}
+.m3-donut span b{display:block;font-size:16px;color:var(--m-fg);}
+.m3-leg{font-size:10.5px;color:var(--m-mut);display:flex;flex-direction:column;gap:5px;}
+.m3-leg b{display:block;font-size:13px;color:var(--m-fg);}
+.m3-up{color:var(--m-ok);font-size:9.5px;background:var(--m-okbg);padding:1px 5px;border-radius:3px;margin-left:4px;font-weight:600;}
+.m3-dnn{color:var(--m-bad);font-size:9.5px;background:var(--m-badbg);padding:1px 5px;border-radius:3px;margin-left:4px;font-weight:600;}
+.m3-btn{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 12px;border-radius:4px;border:1px solid var(--m-line);background:var(--m-card);font-weight:600;font-size:12px;white-space:nowrap;align-self:flex-start;}
+.m3-btn.pri{background:var(--m-brand);border-color:var(--m-brand);color:var(--m-brandfg);}
+.m3-btn.dis{opacity:.45;}
+/* overview */
+.m3-ovwrap{position:absolute;inset:0;overflow:hidden;}
+.m3-ovin{transition:transform .45s ease;}
+.m3-ovin.down{transform:translateY(-292px);}
+.m3-sbar{position:absolute;right:3px;top:6px;bottom:6px;width:12px;border-radius:6px;background:transparent;z-index:3;}
+.m3-sbar i{position:absolute;left:3px;right:3px;top:4px;height:62%;border-radius:4px;background:#F5D28E;opacity:.9;transition:top .45s ease;}
+.m3-sbar.down i{top:36%;}
+.m3-kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:16px;}
+.m3-kpi{background:var(--m-card);border:1px solid var(--m-line2);border-radius:8px;padding:10px 14px;}
+.m3-kpi .t{display:flex;align-items:center;gap:6px;font-weight:600;}
+.m3-kpi .t i{width:13px;height:13px;border-radius:3px;background:linear-gradient(135deg,#4F6BED,#8D5CF6);}
+.m3-kpi .t .m3-btn{margin-left:auto;height:22px;font-size:11px;padding:0 8px;}
+.m3-kpi .n{font-size:22px;font-weight:700;margin:6px 0 2px;}
+.m3-kpi .s{font-size:10.5px;color:var(--m-mut);}
+.m3-sec{font-size:15px;font-weight:700;margin:4px 0 10px;}
+.m3-band{background:var(--m-wash);border-radius:8px;padding:10px;display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:18px;}
+.m3-ac{background:var(--m-card);border:1px solid var(--m-line2);border-radius:6px;padding:10px 12px;min-height:150px;}
+.m3-ac h5{margin:0 0 8px;font-size:11.5px;}
+.m3-bar{display:grid;grid-template-columns:84px 1fr 30px;align-items:center;gap:6px;font-size:10px;margin:3px 0;color:var(--m-mut);}
+.m3-bar i{display:block;height:5px;border-radius:2px;}
+.m3-bar b{font-weight:600;color:var(--m-fg);}
+.m3-sm{font-size:10px;color:var(--m-mut);font-weight:600;margin:6px 0 2px;}
+.m3-tl{display:flex;align-items:center;gap:7px;font-size:10.5px;margin:6px 0;}
+.m3-tl i{width:14px;height:14px;border-radius:4px;flex:none;}
+.m3-tl b{margin-left:auto;font-weight:400;color:var(--m-mut);}
+.m3-ta{background:var(--m-card);border:1px solid var(--m-line2);border-radius:6px;padding:10px 12px;}
+.m3-ta h5{margin:0 0 6px;font-size:11.5px;}
+.m3-ta .n{font-size:18px;font-weight:700;}
+.m3-ta .s{font-size:10px;color:var(--m-mut);margin:2px 0 8px;}
+/* all agents */
+.m3-tabs{display:flex;gap:18px;border-bottom:1px solid var(--m-line);margin:6px 0 14px;}
+.m3-tab{padding:6px 2px 8px;color:var(--m-fg);position:relative;}
+.m3-tab.on{font-weight:700;}
+.m3-tab.on:after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2.5px;border-radius:2px;background:var(--m-brand);}
+.m3-tiles{display:flex;gap:18px;margin-bottom:12px;}
+.m3-tile{padding:2px 14px 2px 8px;border-left:3px solid var(--m-line);min-width:96px;border-radius:2px;}
+.m3-tile .l{font-size:10.5px;color:var(--m-mut);}
+.m3-tile .n{font-size:20px;font-weight:700;color:var(--m-fg);}
+.m3-tile.first{border-left-color:var(--m-brand);}
+.m3-tile.first .n{color:var(--m-brand);}
+.m3-tile.on{border-left-color:#0F9AA8;background:var(--m-sel);}
+.m3-tile.on .n{color:#0F9AA8;}
+.m3-cmd{display:flex;align-items:center;gap:16px;border-top:1px solid var(--m-line);padding:8px 0;font-size:12px;}
+.m3-cmd .r{margin-left:auto;display:flex;align-items:center;gap:14px;color:var(--m-mut);}
+.m3-cmd .sb{width:150px;height:26px;border:1px solid var(--m-line);border-radius:4px;background:var(--m-card);display:flex;align-items:center;padding:0 8px;color:var(--m-mut);}
+.m3-fil{display:flex;align-items:center;gap:6px;margin:2px 0 8px;font-size:11.5px;color:var(--m-mut);}
+.m3-chip{padding:3px 10px;border-radius:12px;background:var(--m-line2);color:var(--m-fg);font-size:11px;}
+.m3-tbl{width:100%;border-collapse:collapse;font-size:11.5px;}
+.m3-tbl th{text-align:left;font-weight:600;color:var(--m-fg);padding:7px 6px;border-bottom:1px solid var(--m-line);font-size:10.5px;line-height:1.25;vertical-align:bottom;}
+.m3-tbl td{padding:6px 6px;border-bottom:1px solid var(--m-line2);white-space:nowrap;vertical-align:middle;}
+.m3-tbl tr.sel td{background:var(--m-sel);}
+.m3-cb{width:13px;height:13px;border:1.4px solid var(--m-mut);border-radius:3px;display:inline-block;vertical-align:middle;}
+.m3-cb.on{background:var(--m-brand);border-color:var(--m-brand);position:relative;}
+.m3-cb.on:after{content:"";position:absolute;left:3.5px;top:0.5px;width:3.5px;height:7px;border-right:1.8px solid #FFFFFF;border-bottom:1.8px solid #FFFFFF;transform:rotate(45deg);}
+.m3-nm{display:flex;align-items:center;gap:8px;}
+.m3-nm .ic{width:24px;height:24px;border-radius:6px;flex:none;display:grid;place-items:center;color:#FFFFFF;font-weight:800;font-size:12px;}
+.m3-nm b{display:block;font-weight:600;font-size:11.5px;}
+.m3-nm small{display:block;color:var(--m-mut);font-size:10px;}
+.m3-av{display:inline-flex;align-items:center;gap:5px;}
+.m3-av i{width:11px;height:11px;border-radius:50%;background:var(--m-ok);position:relative;flex:none;}
+.m3-av i:after{content:"";position:absolute;left:3.5px;top:1.5px;width:2.5px;height:5px;border-right:1.5px solid #FFFFFF;border-bottom:1.5px solid #FFFFFF;transform:rotate(45deg);}
+.m3-av.bl i{background:var(--m-bad);}
+.m3-av.bl i:after{left:2px;top:4.5px;width:7px;height:0;border-right:none;border-bottom:1.6px solid #FFFFFF;transform:none;}
+.m3-av.na i{background:transparent;border:1.4px solid var(--m-dim);}
+.m3-av.na i:after{display:none;}
+.m3-risk{color:var(--m-brand);text-decoration:underline;display:inline-flex;align-items:center;gap:4px;}
+.m3-risk:before{content:"";border-left:5px solid transparent;border-right:5px solid transparent;border-bottom:9px solid var(--m-warn);}
+.m3-banner{display:flex;align-items:center;gap:8px;padding:8px 12px;border-radius:4px;background:var(--m-okbg);border:1px solid rgba(16,124,16,.35);margin-bottom:10px;font-weight:600;}
+.m3-banner .x{margin-left:auto;font-weight:400;color:var(--m-mut);}
+.m3-okc{width:13px;height:13px;border-radius:50%;background:var(--m-ok);position:relative;flex:none;}
+.m3-okc:after{content:"";position:absolute;left:4.5px;top:2px;width:3px;height:6px;border-right:1.6px solid #FFFFFF;border-bottom:1.6px solid #FFFFFF;transform:rotate(45deg);}
+.m3-state{display:inline-flex;align-items:center;gap:6px;}
+.m3-state .dot{width:9px;height:9px;border-radius:50%;background:var(--m-brand);}
+.m3-toast{position:absolute;left:50%;transform:translateX(-50%);bottom:18px;padding:10px 16px;border-radius:6px;background:var(--m-fg);color:var(--m-bg);font-weight:600;box-shadow:var(--m-shadow);display:flex;align-items:center;gap:8px;z-index:9;}
+/* flyout */
+.m3-fly{position:absolute;top:0;right:0;bottom:0;width:540px;background:var(--m-card);border-left:1px solid var(--m-line);box-shadow:var(--m-shadow);display:flex;flex-direction:column;z-index:5;}
+.m3-fh{padding:10px 20px 0;}
+.m3-fico{display:flex;justify-content:flex-end;gap:16px;color:var(--m-mut);font-size:13px;}
+.m3-fico span{min-width:16px;text-align:center;}
+.m3-fid{display:flex;align-items:center;gap:12px;margin-top:4px;}
+.m3-fid .big{width:44px;height:44px;border-radius:10px;display:grid;place-items:center;font-weight:800;font-size:20px;color:#FFFFFF;flex:none;}
+.m3-fid h3{margin:0;font-size:16px;display:flex;align-items:center;gap:8px;}
+.m3-acts{display:flex;gap:14px;margin-top:4px;font-size:11.5px;color:var(--m-fg);}
+.m3-acts span{display:inline-flex;align-items:center;gap:4px;padding:2px 4px;border-radius:4px;}
+.m3-blk{display:inline-block;width:10px;height:10px;border:1.4px solid currentColor;border-radius:50%;position:relative;}
+.m3-blk:after{content:"";position:absolute;left:4px;top:-1px;height:10px;border-left:1.4px solid currentColor;transform:rotate(45deg);}
+.m3-pin{display:inline-block;width:8px;height:8px;border:1.4px solid var(--m-brand);border-radius:50% 50% 50% 0;transform:rotate(-45deg);}
+.m3-ftabs{display:flex;gap:16px;margin:14px 0 0;border-bottom:1px solid var(--m-line);font-size:11.5px;}
+.m3-ftabs span{padding:5px 2px 8px;position:relative;white-space:nowrap;}
+.m3-ftabs span.on{font-weight:700;}
+.m3-ftabs span.on:after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2.5px;border-radius:2px;background:var(--m-brand);}
+.m3-fb{flex:1;min-height:0;overflow:auto;padding:14px 20px 18px;font-size:11.5px;line-height:1.45;}
+.m3-fb h4{margin:0 0 6px;font-size:12.5px;}
+.m3-fb p{margin:0 0 10px;color:var(--m-fg);}
+.m3-grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px 16px;margin-top:6px;}
+.m3-grid3 .k{font-weight:600;}
+.m3-grid3 .v{color:var(--m-fg);margin-top:2px;}
+.m3-fsec{border-top:1px solid var(--m-line);padding:8px 0;margin-top:6px;}
+.m3-fsec .hd{display:flex;align-items:center;gap:6px;font-weight:600;}
+.m3-fsec .hd .m3-link{font-weight:400;}
+.m3-fsec .hd .cv{margin-left:auto;width:6px;height:6px;border-left:1.4px solid var(--m-mut);border-top:1.4px solid var(--m-mut);transform:rotate(45deg);}
+.m3-fsec.cl .hd .cv{transform:rotate(-135deg);}
+.m3-two{display:grid;grid-template-columns:1fr 150px;gap:6px 16px;margin-top:8px;}
+.m3-two .k{font-weight:600;}
+.m3-two .mut{color:var(--m-mut);}
+.m3-two .n{font-size:15px;font-weight:700;color:var(--m-brand);}
+.m3-chips{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 10px;}
+.m3-chips span{padding:2px 8px;border-radius:4px;background:var(--m-line2);font-size:10.5px;}
+.m3-cols2{display:grid;grid-template-columns:1fr 1fr;gap:10px 20px;}
+.m3-cols2 .mut{color:var(--m-mut);font-size:10.5px;margin-bottom:4px;}
+.m3-cols2 div div{margin:3px 0;}
+.m3-ok-bar{display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:4px;background:var(--m-okbg);border:1px solid rgba(16,124,16,.35);margin:8px 0;}
+.m3-info-bar{display:flex;align-items:center;gap:8px;padding:6px 6px 6px 10px;border-radius:4px;background:var(--m-line2);margin:8px 0;}
+.m3-info-bar .m3-btn{margin-left:auto;}
+.m3-pt{width:100%;border-collapse:collapse;font-size:10.5px;margin:4px 0 8px;}
+.m3-pt th{text-align:left;font-weight:400;color:var(--m-mut);padding:4px 4px;border-bottom:1px solid var(--m-line);}
+.m3-pt td{padding:4px 4px;border-bottom:1px solid var(--m-line2);}
+.m3-pt td:first-child{font-weight:600;}
+.m3-lvl{display:inline-flex;gap:1px;margin-right:5px;vertical-align:middle;}
+.m3-lvl i{width:5px;height:6px;background:var(--m-line);}
+.m3-lvl i.f{background:#4F6BED;}
+.m3-tg{display:inline-block;width:24px;height:12px;border-radius:7px;background:var(--m-brand);position:relative;vertical-align:middle;margin-right:4px;}
+.m3-tg:after{content:"";position:absolute;right:2px;top:2px;width:8px;height:8px;border-radius:50%;background:#FFFFFF;}
+.m3-rad{display:flex;align-items:center;gap:8px;margin:7px 0;}
+.m3-rad i{width:13px;height:13px;border-radius:50%;border:1.4px solid var(--m-mut);flex:none;position:relative;}
+.m3-rad.on i{border-color:var(--m-brand);}
+.m3-rad.on i:after{content:"";position:absolute;inset:2.5px;border-radius:50%;background:var(--m-brand);}
+.m3-inp{height:26px;border:1px solid var(--m-line);border-radius:4px;background:var(--m-card);display:flex;align-items:center;gap:6px;padding:0 6px;}
+.m3-pchip{display:inline-flex;align-items:center;gap:5px;padding:1px 6px 1px 2px;border-radius:12px;background:var(--m-line2);font-size:10.5px;}
+.m3-ini{width:18px;height:18px;border-radius:50%;display:inline-grid;place-items:center;color:#FFFFFF;font-weight:700;font-size:8.5px;flex:none;}
+.m3-ffoot{border-top:1px solid var(--m-line);padding:10px 20px;display:flex;gap:8px;}
+.m3-kpi4{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:10px 0 12px;}
+.m3-kpi4 .l{font-size:10.5px;color:var(--m-mut);}
+.m3-kpi4 .n{font-size:18px;font-weight:700;}
+.m3-kpi4 .n small{font-size:10px;font-weight:600;color:var(--m-ok);margin-left:3px;}
+.m3-kpi4 .n small.dn{color:var(--m-ok);}
+.m3-sel{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:12px;background:var(--m-line2);font-size:10.5px;}
+.m3-warnh{display:flex;align-items:center;gap:6px;font-weight:700;margin-bottom:4px;}
+.m3-warnh:before{content:"";border-left:6px solid transparent;border-right:6px solid transparent;border-bottom:10px solid var(--m-warn);}
+.m3-chk{display:flex;gap:6px;margin:4px 0;}
+.m3-chk:before{content:"";width:5px;height:9px;border-right:1.6px solid var(--m-ok);border-bottom:1.6px solid var(--m-ok);transform:rotate(45deg);margin:0 4px 0 2px;flex:none;}
+/* map */
+.m3-map{position:absolute;left:0;right:0;bottom:0;top:0;background:radial-gradient(circle,rgba(128,128,128,.22) 1px,transparent 1.2px) 0 0/14px 14px;overflow:hidden;border-top:1px solid var(--m-line);}
+.m3-cl{position:absolute;border-radius:50%;}
+.m3-cl .lb{position:absolute;left:50%;transform:translateX(-50%);bottom:-26px;font-size:9.5px;white-space:nowrap;text-align:center;color:var(--m-fg);}
+.m3-cl .lb small{display:block;color:var(--m-mut);}
+.m3-dt{position:absolute;width:5px;height:5px;border-radius:50%;background:rgba(110,110,110,.45);}
+.m3-rk{position:absolute;width:16px;height:16px;border-radius:50%;background:radial-gradient(circle,rgba(197,15,31,.75) 30%,rgba(197,15,31,.18) 60%,transparent 70%);}
+.m3-zc{position:absolute;left:18px;bottom:18px;background:var(--m-card);border:1px solid var(--m-line);border-radius:6px;box-shadow:0 2px 6px rgba(0,0,0,.12);display:flex;flex-direction:column;z-index:4;}
+.m3-zc span{width:30px;height:28px;display:grid;place-items:center;font-size:15px;color:var(--m-fg);}
+.m3-node{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:3px;font-size:9.5px;white-space:nowrap;color:var(--m-mut);}
+.m3-node i{width:20px;height:20px;border-radius:5px;display:block;opacity:.75;}
+.m3-node.hi{color:var(--m-fg);font-weight:700;}
+.m3-node.hi i{opacity:1;}
+.m3-node.risk i{box-shadow:0 0 0 8px rgba(197,15,31,.25),0 0 0 16px rgba(197,15,31,.10);}
+.m3-node.cur i{box-shadow:0 0 0 9px rgba(242,177,56,.35),0 0 0 18px rgba(242,177,56,.15);}
+.m3-lines{position:absolute;inset:0;pointer-events:none;}
+/* wizard */
+.m3-wz{position:absolute;top:0;bottom:0;left:56px;right:0;background:var(--m-card);border-left:1px solid var(--m-line);box-shadow:var(--m-shadow);display:flex;flex-direction:column;z-index:6;}
+.m3-wzc{padding:8px 18px;font-size:11.5px;color:var(--m-mut);border-bottom:1px solid var(--m-line2);}
+.m3-wzb{flex:1;min-height:0;display:flex;}
+.m3-rail{width:172px;flex:none;border-right:1px solid var(--m-line);padding:16px 14px;}
+.m3-rs{display:flex;align-items:center;gap:9px;margin-bottom:22px;position:relative;font-size:11.5px;}
+.m3-rs i{width:12px;height:12px;border-radius:50%;border:1.4px solid var(--m-dim);flex:none;background:var(--m-card);position:relative;z-index:1;}
+.m3-rs.cur{font-weight:700;}
+.m3-rs.cur i{border-color:var(--m-brand);background:var(--m-brand);}
+.m3-rs.done i{border-color:var(--m-brand);background:var(--m-brand);}
+.m3-rs.done i:after,.m3-rs.ok i:after{content:"";position:absolute;left:3.5px;top:1px;width:2.5px;height:5.5px;border-right:1.5px solid #FFFFFF;border-bottom:1.5px solid #FFFFFF;transform:rotate(45deg);}
+.m3-rs.ok i{border-color:var(--m-ok);background:var(--m-ok);}
+.m3-rs:not(:last-child):before{content:"";position:absolute;left:6px;top:13px;height:22px;border-left:1.5px solid var(--m-line);}
+.m3-rs.done:not(:last-child):before{border-left-color:var(--m-brand);}
+.m3-rs.ok:not(:last-child):before{border-left-color:var(--m-ok);}
+.m3-wzm{flex:1;min-width:0;overflow:auto;padding:18px 26px;font-size:11.5px;line-height:1.5;}
+.m3-wzm h2{margin:0 0 4px;font-size:20px;display:flex;align-items:center;gap:8px;}
+.m3-wzm .mut{color:var(--m-mut);}
+.m3-wzm .lbl{font-weight:600;margin:14px 0 4px;}
+.m3-agent{display:flex;align-items:center;gap:8px;font-weight:600;}
+.m3-agent .ic{width:22px;height:22px;border-radius:5px;background:#2B3A55;color:#FFFFFF;display:grid;place-items:center;font-weight:800;font-size:12px;}
+.m3-dd{width:300px;height:28px;border:1px solid var(--m-line);border-radius:4px;display:flex;align-items:center;justify-content:space-between;padding:0 10px;background:var(--m-card);position:relative;}
+.m3-dd:after{content:"";width:6px;height:6px;border-right:1.4px solid var(--m-mut);border-bottom:1.4px solid var(--m-mut);transform:rotate(45deg) translateY(-2px);}
+.m3-ddl{width:300px;border:1px solid var(--m-line);border-radius:4px;background:var(--m-card);box-shadow:var(--m-shadow);margin-top:2px;}
+.m3-ddl div{padding:7px 10px;}
+.m3-ddl div:hover{background:var(--m-sel);}
+.m3-wzf{border-top:1px solid var(--m-line);padding:10px 18px 10px 190px;display:flex;align-items:center;gap:8px;}
+.m3-wzf .rt{margin-left:auto;}
+.m3-ptbl{width:100%;max-width:640px;border-collapse:collapse;font-size:10.5px;margin:2px 0 10px;}
+.m3-ptbl th{text-align:left;font-weight:400;color:var(--m-mut);padding:5px 4px;border-bottom:1px solid var(--m-line);}
+.m3-ptbl td{padding:5px 4px;border-bottom:1px solid var(--m-line2);}
+.m3-ptbl td:first-child{font-weight:600;width:210px;}
+.m3-ptbl td.sub{font-weight:400;padding-left:4px;color:var(--m-fg);}
+.m3-gh{display:flex;align-items:center;font-weight:700;border-top:1px solid var(--m-line);padding-top:8px;margin-top:4px;max-width:640px;}
+.m3-gh:after{content:"";margin-left:auto;width:6px;height:6px;border-right:1.4px solid var(--m-mut);border-bottom:1.4px solid var(--m-mut);transform:rotate(45deg);}
+.m3-rv{margin:14px 0;}
+.m3-rv .k{font-weight:600;}
+.m3-done h2:before{content:"";width:18px;height:18px;border-radius:50%;background:var(--m-ok);display:inline-block;}
+.m3-fly.nar{width:460px;}
+.m3-fly.nar .m3-ftabs{gap:11px;}
+.m3-zc{top:12px;bottom:auto;}
+/* ==== CT-KIT:END ==== */
+
+.theme-toggle{position:fixed;top:16px;right:18px;z-index:1001;width:30px;height:30px;display:flex;align-items:center;justify-content:center;cursor:pointer;background:color-mix(in srgb,var(--doc-bg) 82%,transparent);border:1px solid var(--line);border-radius:999px;color:var(--mut);backdrop-filter:blur(8px);}
+.theme-toggle:hover{color:var(--fg);border-color:var(--fg-2);}
+.theme-toggle svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;}
+.theme-toggle .i-sun{display:none;}
+html[data-theme="light"] .theme-toggle .i-sun{display:block;}
+html[data-theme="light"] .theme-toggle .i-moon{display:none;}
+.foot{max-width:1720px;margin:0 auto;padding:10px 28px 30px;border-top:1px solid var(--line);font-family:var(--mo);font-size:10.5px;letter-spacing:.05em;color:var(--dim);display:flex;flex-wrap:wrap;gap:6px 14px;justify-content:space-between;}
+@media (max-width:1180px){.ct-shell{flex-direction:column;}.guide{position:static;width:100%;max-height:none;}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;}}
+@media print{.theme-toggle{display:none;}}
+
+/* ---------- focus mode: header hidden, demo fitted to the window, rail that folds away ---------- */
+.fbtn{align-self:flex-end;padding:9px 14px;border:1px solid var(--C);border-radius:4px;background:transparent;color:var(--C);font-family:var(--mo);font-size:12.5px;letter-spacing:.04em;font-weight:700;}
+.fbtn:hover,.fbtn.hot{background:var(--C);color:var(--doc-bg);}
+.fbtn kbd,.fbar kbd,.fpill kbd{margin-left:4px;font-size:10px;padding:0 4px;}
+.fbar,.fpill{display:none;}
+body.focus{overflow:hidden;--rail:330px;}
+@media (max-width:1300px){body.focus{--rail:300px;}}
+body.focus .ct-top,body.focus .foot,body.focus .chapters,body.focus .guide .sim,body.focus .guide .keys,body.focus .theme-toggle{display:none;}
+body.focus .ct-shell{position:fixed;inset:0;max-width:none;margin:0;padding:0;display:block;}
+body.focus .guide{position:fixed;top:0;left:0;bottom:0;width:var(--rail);max-height:none;padding:0 10px 14px;gap:10px;overflow:auto;background:var(--doc-bg);border-right:1px solid var(--line);z-index:30;}
+body.focus .rtop{background:var(--doc-bg);gap:8px;padding-bottom:2px;}
+body.focus .fbar{display:flex;align-items:center;gap:8px;padding:10px 0 8px;background:var(--doc-bg);border-bottom:1px solid var(--line);}
+body.focus .gref{padding:6px 10px;font-size:12px;}
+body.focus .rtop.nog .fbar{position:sticky;top:0;z-index:2;}
+.fbar .fp{flex:1;min-width:0;font-family:var(--mo);font-size:11px;letter-spacing:.06em;color:var(--mut);white-space:nowrap;}
+.fbar .fp .bar{display:block;height:3px;margin-top:6px;background:var(--line);border-radius:2px;overflow:hidden;}
+.fbar .fp .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--C),var(--B));transition:width .35s var(--ease);}
+.fbar .fb{flex:none;display:flex;gap:6px;}
+.fbar button,.fpill button{padding:5px 9px;border:1px solid var(--line);border-radius:4px;background:var(--panel);color:var(--fg-2);font-family:var(--mo);font-size:11.5px;}
+.fbar button:hover,.fpill button:hover:not(:disabled){color:var(--C);border-color:var(--C);}
+body.focus .card{padding:14px 15px;}
+body.focus .card h2{font-size:17.5px;}
+body.focus .card .body{font-size:14.5px;}
+body.focus .stage{position:fixed;top:0;right:0;bottom:0;left:var(--rail);overflow:hidden;padding:0;}
+body.focus .browser{position:absolute;top:8px;left:8px;min-width:0;transform-origin:0 0;box-shadow:none;}
+body.focus.fcollapsed .guide{display:none;}
+body.focus.fcollapsed .stage{left:0;}
+body.focus.fcollapsed .fpill{display:flex;}
+.fpill{position:fixed;top:12px;right:16px;z-index:70;align-items:center;gap:6px;max-width:min(620px,72vw);padding:4px 5px 4px 12px;border:1px solid var(--line);border-left:3px solid var(--A);border-radius:6px;background:var(--panel);box-shadow:var(--shadow);font-size:12.5px;color:var(--fg);}
+.fpill .t{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-family:var(--mo);}
+.fpill button{flex:none;border-radius:4px;}
+.fpill button.pri{background:var(--C);border-color:var(--C);color:var(--doc-bg);font-weight:700;}
+.fpill button:disabled{opacity:.4;cursor:default;}
+</style>
+</head>
+<body>
+<button class="theme-toggle" id="themeToggle" aria-label="Toggle dark / bright mode" title="Dark / Bright (T)">
+  <svg class="i-moon" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+  <svg class="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.5 1.5M17.6 17.6l1.5 1.5M19.1 4.9l-1.5 1.5M6.4 17.6l-1.5 1.5"/></svg>
+</button>
+<header class="ct-top">
+  <div class="meta">
+    <div class="brand">KR ATS * Agent 365 Onboarding</div>
+    <h1>Lab-A365-Agent-Onboarding <u>Click-through 랩</u></h1>
+    <div class="chips"><span class="chip acc">Microsoft 365 admin center</span><span class="chip acc">Agent 365</span><span class="chip warn">HTML 시뮬레이션</span></div>
+  </div>
+  <div class="ct-prog" aria-live="polite"><div class="row"><span><b id="pDone">0</b> / <span id="pAll">0</span> 장면</span><span class="pct" id="pPct">0%</span></div><div class="bar"><i id="pBar"></i></div></div>
+  <button type="button" class="fbtn" id="btnFocus" title="데모 화면을 창 크기에 맞추고 안내를 옆에 고정합니다 (F)">포커스 모드 <kbd>F</kbd></button>
+</header>
+<noscript><p class="sim">이 클릭스루는 JavaScript가 켜져 있어야 동작합니다.</p></noscript>
+<div class="ct-shell">
+  <aside class="guide" aria-label="진행 안내">
+    <div class="rtop">
+      <div class="fbar" id="fbar"><div class="fp"><span id="fpTxt"></span><span class="bar"><i id="fpBar"></i></span></div><div class="fb"><button type="button" id="btnFold" title="안내 접기 (C)">접기 <kbd>C</kbd></button><button type="button" id="btnFocusOff" title="포커스 모드 끄기 (F 또는 Esc)">끄기 <kbd>F</kbd></button></div></div>
+      <div class="gref" id="gref" title="Agent 365 에이전트 온보딩 랩"><span class="lb">랩가이드 :</span> <a class="glink" href="Lab-A365-Agent-Onboarding.html" target="_blank" rel="noopener" title="새 탭에서 열기: Agent 365 에이전트 온보딩 랩"><b>Lab-A365-Agent-Onboarding.html</b></a></div>
+    </div>
+    <div class="chapters" id="chapters"></div>
+    <div class="card" id="card" aria-live="polite">
+      <div class="k" id="stepK"></div>
+      <h2 id="stepTitle"></h2>
+      <div class="body" id="stepBody"></div>
+      <div id="stepVal"></div>
+      <div id="stepNote"></div>
+      <div id="stepQuiz"></div>
+      <div class="ctrl">
+        <button type="button" id="btnPrev">이전 (P)</button>
+        <button type="button" id="btnHint">힌트 (H)</button>
+        <button type="button" id="btnNext" class="pri">다음 (N)</button>
+      </div>
+      <div class="ctrl">
+        <label><input type="checkbox" id="autoPlay"> 자동 진행</label>
+        <label title="퀴즈 장면을 건너뜁니다"><input type="checkbox" id="noQuiz"> 퀴즈 끄기</label>
+        <button type="button" id="btnReset">처음부터</button>
+      </div>
+    </div>
+    <div class="sim"><b>시뮬레이션 안내</b> Microsoft 365 admin center의 Agent 365 화면을 HTML로 다시 그린 리허설용 시뮬레이션입니다. 아무것도 만들거나 바꾸지 않습니다. 흐름과 화면 구성은 demos.microsoft.com의 Microsoft 내부 데모 두 개(Introducing Microsoft Agent 365 - The Control Plane for your Agents, Agent 365 March Moment - DTC)를 따랐고 안내 문구는 새로 썼습니다. Zava * Mona Kane 같은 이름과 숫자는 데모의 가상 값입니다. 관리자 Lee Gu * 메일 주소 * 날짜 정렬 * 차단 뒤 숫자 * 지식 원본 * 새 레지스트리 행은 예시로 맞춘 값입니다. 실제 화면은 버전과 테넌트에 따라 다릅니다. 실제 포털 절차와 발표 포인트는 <code>Lab-A365-Agent-Onboarding.html</code>에 있습니다.</div>
+    <div class="keys"><kbd>H</kbd> 힌트 * <kbd>N</kbd> 다음 * <kbd>P</kbd> 이전 * <kbd>F</kbd> 포커스 모드 * <kbd>C</kbd> 안내 접기 * <kbd>T</kbd> 다크/ 라이트 * 주소 끝에 <code>#s31</code>을 붙이면 31번 장면부터 시작</div>
+  </aside>
+  <main class="stage">
+    <div class="browser" id="browser">
+      <div class="bbar"><span class="dots"><i></i><i></i><i></i></span><span class="url" id="url"></span><span class="simtag">Simulation</span></div>
+      <div class="app" id="app"></div>
+      <div class="tip" id="tip"></div>
+    </div>
+  </main>
+</div>
+<div class="fpill" id="fpill" aria-live="polite"><span class="t" id="fpTitle"></span><a class="fpg glink" id="fpGuide" href="Lab-A365-Agent-Onboarding.html" target="_blank" rel="noopener" title="새 탭에서 열기: Agent 365 에이전트 온보딩 랩">랩가이드 : Lab-A365-Agent-Onboarding.html</a><button type="button" id="pHint">힌트 <kbd>H</kbd></button><button type="button" id="pNext" class="pri">다음 <kbd>N</kbd></button><button type="button" id="pOpen" title="안내 펼치기 (C)">펼치기 <kbd>C</kbd></button></div>
+<footer class="foot"><span>KR ATS / Quick HoL / Lab-A365-Agent-Onboarding * Click-through</span><span>sunyi-click-through-demo v1.0.0 (2026-12-16)</span></footer>
+<script type="application/json" id="ctMeta">{"lang": "ko", "ui_lang": "en", "doc": "lab-a365-agent-onboarding-clickthrough@1.0", "title": "Lab-A365-Agent-Onboarding - Click-through 랩", "brand": "KR ATS * Agent 365 Onboarding", "h1": "Lab-A365-Agent-Onboarding", "h1_sub": "Click-through 랩", "chips": [["Microsoft 365 admin center", "acc"], ["Agent 365", "acc"], ["HTML 시뮬레이션", "warn"]], "sim_note": "<b>시뮬레이션 안내<\/b> Microsoft 365 admin center의 Agent 365 화면을 HTML로 다시 그린 리허설용 시뮬레이션입니다. 아무것도 만들거나 바꾸지 않습니다. 흐름과 화면 구성은 demos.microsoft.com의 Microsoft 내부 데모 두 개(Introducing Microsoft Agent 365 - The Control Plane for your Agents, Agent 365 March Moment - DTC)를 따랐고 안내 문구는 새로 썼습니다. Zava * Mona Kane 같은 이름과 숫자는 데모의 가상 값입니다. 관리자 Lee Gu * 메일 주소 * 날짜 정렬 * 차단 뒤 숫자 * 지식 원본 * 새 레지스트리 행은 예시로 맞춘 값입니다. 실제 화면은 버전과 테넌트에 따라 다릅니다. 실제 포털 절차와 발표 포인트는 <code>Lab-A365-Agent-Onboarding.html<\/code>에 있습니다.", "key_scene": 31, "foot_crumb": "KR ATS / Quick HoL / Lab-A365-Agent-Onboarding * Click-through", "guide_title": "Agent 365 에이전트 온보딩 랩", "guide_file": "Lab-A365-Agent-Onboarding.html"}</script>
+<script>
+
+/* sunyi-click-through-demo v0.1.0 - shared head (theme + scope). Do not edit per lab. */
+/* 1. Dark / Bright mode — top-right toggle, remembered, T shortcut (sunyi-single-html v1.2.0, unchanged) */
+(function theme(){
+  if (typeof document === 'undefined') return;
+  const root=document.documentElement, btn=document.getElementById('themeToggle');
+  const KEY='doc-theme';
+  let saved=null; try{saved=localStorage.getItem(KEY);}catch(e){}
+  if(!saved) saved='dark'; /* always dark on first load — never defer to system/browser preference */
+  root.setAttribute('data-theme',saved);
+  const set=t=>{root.setAttribute('data-theme',t);try{localStorage.setItem(KEY,t);}catch(e){}};
+  const flip=()=>set(root.getAttribute('data-theme')==='dark'?'light':'dark');
+  btn.addEventListener('click',flip);
+  addEventListener('keydown',e=>{
+    if((e.key==='t'||e.key==='T')&&!e.metaKey&&!e.ctrlKey&&!e.altKey&&!/^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName)) flip();
+  });
+})();
+
+(function(root){
+'use strict';
+/* ==== CT-LAB:BEGIN ==== */
+/* ---------- typed text: this lab types nothing (every step is a click); identifiers are the demo's fictional values ---------- */
+const V = {agent: 'Zava Fabric Supplier', risky: 'Comms agent', requested: 'Zava Procurement Agent', requester: 'Mona Kane', template: 'Agent Template - Access package enabled'};
+const GUIDE_FILE = 'Lab-A365-Agent-Onboarding.html';
+const esc = s => String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const hs = k => ' data-hs="' + k + '"';
+
+/* ---------- state: everything a screen shows; scenes change it in apply/after ---------- */
+function S0(){
+ return {page: 'home', ovDown: false, tab: 'registry', risk: false, fly: null, ftab: 'overview', blockPane: false, blocked: false,
+  toast: '', zoom: 0, mapSel: false, wiz: 0, spec: false, ddOpen: false, tpl: '', permOk: false, activated: false, banner: false};
+}
+
+/* ---------- data (demo's fictional tenant; a few numbers aligned across screens) ---------- */
+const AG = {
+ zfs: {n: 'Zava Fabric Supplier', s: 'Foundry', c: '#2E9E6B', l: 'Z', av: 'Some users', r: 0, u: '956', se: '3,600', ex: '2%', h: '3,598', d: 'Mar 1, 2026'},
+ fda: {n: 'Finance Data Analysis', s: 'Foundry', c: '#2F7FD1', l: 'F', av: 'All users', r: 0, u: '746', se: '2,945', ex: '12%', h: '3,598', d: 'Mar 1, 2026'},
+ zsa: {n: 'Zava Supplier Agent', s: 'Copilot Studio - Lite', c: '#5B6EE1', l: 'Z', av: 'Some users', r: 1, u: '104', se: '1,090', ex: '4%', h: '1,798', d: 'Mar 1, 2026'},
+ cba: {n: 'Customer Billing Agent', s: 'Copilot Studio - Full', c: '#3F9C78', l: 'C', av: 'Some users', r: 2, u: '1,203', se: '2,563', ex: '5%', h: '945', d: 'Mar 3, 2026'},
+ res: {n: 'Researcher', s: 'Microsoft', c: '#6D7CF0', l: 'R', av: 'Some users', r: 0, u: '15', se: '1,299', ex: '2%', h: '200', d: 'Mar 4, 2026'},
+ gen: {n: 'Genspark', s: 'Genspark', c: '#3A3A3A', l: 'G', av: 'Not activated', r: 0, u: '-', se: '-', ex: '-', h: '-', d: 'Mar 4, 2026'},
+ man: {n: 'Manus', s: 'Manus Inc.', c: '#5A5A5A', l: 'M', av: 'Some users', r: 0, u: '268', se: '1,410', ex: '3%', h: '512', d: 'Mar 7, 2026'},
+ n8n: {n: 'n8n', s: 'Published by your org', c: '#C2410C', l: 'n', av: 'All users', r: 0, u: '391', se: '3,295', ex: '2%', h: '963', d: 'Mar 7, 2026'},
+ com: {n: 'Comms agent', s: 'Shared by publisher', c: '#4C8DF0', l: 'C', av: 'All users', r: 2, u: '52', se: '1,235', ex: '17%', h: '328', d: 'Mar 3, 2026'},
+ lgd: {n: 'Learning guide', s: 'Published by your org', c: '#E8553E', l: 'L', av: 'All users', r: 1, u: '21', se: '967', ex: '13%', h: '3', d: 'Feb 26, 2026'},
+ zpa: {n: 'Zava Procurement Agent', s: 'Published by your org', c: '#22324F', l: 'Z', av: 'Some users', r: 0, u: '0', se: '0', ex: '-', h: '0', d: 'Mar 7, 2026'},
+ shd: {n: 'Support Help Desk', s: 'Shared by creator', c: '#D9822B', l: 'S', av: 'Some users', r: 1, u: '410', se: '2,563', ex: '5%', h: '945', d: 'Nov 15, 2025'},
+ zsp: {n: 'Zava support', s: 'Published by your org', c: '#22324F', l: 'Z', av: 'All users', r: 1, u: '75', se: '967', ex: '13%', h: '3', d: 'Nov 10, 2025'},
+ bzz: {n: 'AI Buzz', s: 'Shared by creator', c: '#3B82C4', l: 'A', av: 'All users', r: 0, u: '6,567', se: '2,574', ex: '8%', h: '545', d: 'Nov 06, 2025'}
+};
+const USERS = [['Colin Ballinger','User','colinb@zava.com','#5B6EE1'],['Daisy Richard','User','daisyr@zava.com','#C239B3'],['Katri Ahokas','User','katria@zava.com','#0F9AA8'],['Robin Counts','User','robinc@zava.com','#D9822B'],['Sales department','Group','sales_all@zava.com','#4F6BED'],['Samuel Weeks','User','samuelw@zava.com','#3F9C78'],['Wyatt Jacobs','User','wyattj@zava.com','#8764B8']];
+const APP_PERMS = [['Group.Read.All','Read all groups',2],['TeamsActivity.Send','Send a teamwork activity to any user',2],['RoleManagement.Read.Directory','Read all directory RBAC settings',1],['User.Read.All','Read all users\' full profiles',2],['Chat.ReadBasic.All','Get a list of all chats',3]];
+const DEL_PERMS = [['User.ReadBasic.All','Read all users\' basic profiles',3],['TeamsActivity.Send','Send a teamwork activity to any user',2]];
+
+/* ---------- small renderers ---------- */
+const ini = (t, c) => '<span class="m3-ini" style="background:' + c + '">' + esc(t) + '</span>';
+const icon = (a, big) => '<span class="' + (big ? 'big' : 'ic') + '" style="background:' + a.c + '">' + esc(a.l) + '</span>';
+function avail(t){
+ const cls = t === 'Blocked' ? ' bl' : (t === 'Not activated' || t === 'Not available') ? ' na' : '';
+ return '<span class="m3-av' + cls + '"><i></i>' + esc(t) + '</span>';
+}
+const risk = (n, id) => n ? '<span class="m3-risk"' + (id ? hs(id) : '') + '>' + n + (n > 1 ? ' alerts' : ' alert') + '</span>' : '0';
+const lvl = n => '<span class="m3-lvl">' + [1, 2, 3].map(i => '<i class="' + (i <= n ? 'f' : '') + '"></i>').join('') + '</span>' + ['', 'Low', 'Medium', 'High'][n];
+
+function topbar(){
+ return '<header class="m3-top"><span class="m3-waffle"></span><span class="m3-brandt">Microsoft 365 admin center</span>'
+  + '<span class="m3-search"><i></i>Search</span><span class="m3-tools"><span class="m3-cop"><b></b>Copilot</span><span class="m3-ico"></span><span class="m3-ico"></span><span class="m3-ico"></span><span>?</span><span class="m3-ava">LG</span></span></header>';
+}
+function nav(s){
+ const ni = (l, open, id) => '<div class="m3-ni' + (open ? ' open' : '') + '"' + (id ? hs(id) : '') + '><span class="gi"></span>' + l + (l === 'Home' || l === 'Show all' ? '' : '<span class="cv"></span>') + '</div>';
+ const sub = (l, on, id) => '<div class="m3-sub' + (on ? ' on' : '') + '"' + (id ? hs(id) : '') + '>' + l + '</div>';
+ let h = '<nav class="m3-nav"><div class="m3-ham"></div>' + ni('Home');
+ if(s.page === 'home') h += ni('Copilot', true) + sub('Overview', true) + sub('Search') + sub('Prompts') + sub('Connectors') + sub('Settings') + ni('Agents');
+ else h += ni('Copilot') + ni('Agents', true) + sub('Overview', s.page === 'overview') + sub('All agents', s.page === 'agents', s.page === 'overview' ? 'nav-all' : '') + sub('Tools') + sub('Settings');
+ return h + ni('Users') + ni('Roles') + ni('Billing') + ni('Support') + ni('Settings') + ni('Reports') + ni('Health') + ni('Show all') + '</nav>';
+}
+
+/* ---------- home ---------- */
+function donut(val, label, segs){
+ let acc = 0; const g = segs.map(([p, c]) => { const a = acc; acc += p; return c + ' ' + a + '% ' + acc + '%'; }).join(',');
+ return '<div class="m3-donut" style="background:conic-gradient(' + g + ')"><span><b>' + val + '</b>' + label + '</span></div>';
+}
+function home(){
+ return '<div class="m3-pg">'
+  + '<div class="m3-hero"><div><h2>Copilot and agents in one admin center</h2><p>Manage Copilot, agents, users and licenses from the place your IT team already works.</p></div><div class="m3-art"></div></div>'
+  + '<div class="m3-glance"><h3>Your organization at a glance</h3><div class="m3-cards3">'
+  + '<div class="m3-gc"><h4><i></i>Copilot - Adoption summary</h4><div class="m3-dn">' + donut('62,000', 'Active Copilot users', [[70, '#4F6BED'], [20, '#A855F7'], [10, '#D1D1D1']])
+  + '<div class="m3-leg"><div>Active Microsoft 365 Copilot users<b>43.4K<span class="m3-up">12% this week</span></b></div><div>Active Copilot Chat users<b>15.5K<span class="m3-up">8% this week</span></b></div><div>Users not using Copilot<b>4K</b></div></div></div><span class="m3-btn">View in Copilot overview</span></div>'
+  + '<div class="m3-gc"><h4><i></i>Agent 365 - Registry by publishers</h4><div class="m3-dn">' + donut('21,762', 'Total agents in your org', [[88, '#4F6BED'], [12, '#A855F7']])
+  + '<div class="m3-leg"><div>Your company<b>19K<span class="m3-up">20% this week</span></b></div><div>External<b>2.1K<span class="m3-up">8% this week</span></b></div></div></div><span class="m3-btn"' + hs('home-ov') + '>View in Agent 365 overview</span></div>'
+  + '<div class="m3-gc"><h4><i></i>Users - Licenses</h4><div class="m3-dn">' + donut('79,500', 'Total users', [[83, '#4F6BED'], [14, '#A855F7'], [3, '#D1D1D1']])
+  + '<div class="m3-leg"><div>Microsoft 365 licensed users<b>66K</b></div><div>Other licensed users<b>11.5K</b></div><div>Unlicensed users<b>2K</b></div></div></div><span class="m3-btn">View in Users</span></div>'
+  + '</div></div></div>';
+}
+
+/* ---------- Agent 365 overview ---------- */
+function bars(rows){ return rows.map(([l, w, c, v]) => '<div class="m3-bar"><span>' + l + '</span><i style="width:' + w + '%;background:' + c + '"></i><b>' + v + '</b></div>').join(''); }
+function ovLine(){
+ const p = [8, 12, 10, 14, 13, 11, 12, 16, 15, 20, 19, 24, 25, 27, 30];
+ const pts = p.map((v, i) => (8 + i * 13) + ',' + (78 - v * 2)).join(' ');
+ return '<svg viewBox="0 0 200 92" width="100%" height="104"><g stroke="rgba(128,128,128,.25)" stroke-width=".6"><line x1="8" y1="18" x2="196" y2="18"/><line x1="8" y1="38" x2="196" y2="38"/><line x1="8" y1="58" x2="196" y2="58"/><line x1="8" y1="78" x2="196" y2="78"/></g>'
+  + '<polyline fill="none" stroke="#4F6BED" stroke-width="1.6" points="' + pts + '"/><g font-size="6" fill="#8A8886"><text x="8" y="88">Feb 02</text><text x="56" y="88">Feb 09</text><text x="104" y="88">Feb 16</text><text x="150" y="88">Feb 23</text></g></svg>';
+}
+function taCard(t, n, d, sub, items, btn){
+ return '<div class="m3-ta"><h5>' + t + '</h5><div class="n">' + n + d + '</div><div class="s">' + sub + '</div>'
+  + items.map(([c, l, r]) => '<div class="m3-tl"><i style="background:' + c + '"></i>' + l + '<b>' + r + '</b></div>').join('') + '<span class="m3-btn" style="margin-top:6px">' + btn + '</span></div>';
+}
+function overview(s){
+ return '<div class="m3-ovwrap"><div class="m3-sbar' + (s.ovDown ? ' down' : '') + '"' + (s.ovDown ? '' : hs('ov-scroll')) + '><i></i></div><div class="m3-ovin' + (s.ovDown ? ' down' : '') + '"><div class="m3-pg">'
+  + '<div class="m3-crumb">Home &gt; <b>Agent 365 overview</b></div>'
+  + '<div style="display:flex;align-items:center"><h1 class="m3-h1">Agent 365 overview</h1><span style="margin-left:auto;font-size:11px;color:var(--m-mut)">Last updated: March 7, 2026 (Last 30 days)</span></div>'
+  + '<p class="m3-desc">Track agent usage across your org over the last 30 days. Adjust settings, manage access and help teams get more value while staying aligned with governance goals.</p>'
+  + '<div class="m3-kpis"><div class="m3-kpi"><div class="t"><i></i>Agent registry<span class="m3-btn">Explore all agents</span></div><div class="n">21,762 <span class="m3-up">28% this week</span></div><div class="s">Total agents in your org</div></div>'
+  + '<div class="m3-kpi"><div class="t"><i></i>Active users</div><div class="n">58,293 <span class="m3-up">12% this week</span></div><div class="s">Unique users interacting with agents</div></div>'
+  + '<div class="m3-kpi"><div class="t"><i></i>Time saved with agents</div><div class="n">45,208 <span class="m3-up">6% this week</span></div><div class="s">Hours saved by using agents</div></div></div>'
+  + '<div class="m3-sec">Agent analytics</div><div class="m3-band">'
+  + '<div class="m3-ac"><h5>Agent publishers</h5><div class="m3-sm">Created by your organization</div>' + bars([['Shared by publisher', 92, '#6D7CF0', '15.2K'], ['Used only by publisher', 46, '#6D7CF0', '7.3K'], ['Published by your org', 72, '#6D7CF0', '11.8K']])
+  + '<div class="m3-sm">Created by external partners</div>' + bars([['Microsoft', 4, '#A855F7', '154'], ['Workday', 2, '#A855F7', '14'], ['Other', 6, '#A855F7', '732']]) + '</div>'
+  + '<div class="m3-ac"><h5>Agent platforms</h5>' + bars([['Copilot Studio (lite)', 96, '#2E7D32', '10.6K'], ['Copilot Studio', 78, '#4C9BE8', '8.4K'], ['Microsoft Foundry', 18, '#C9A227', '1.9K'], ['Genspark', 8, '#E0408A', '523'], ['Zensai', 7, '#3949AB', '427'], ['Manus', 6, '#E65100', '382'], ['N8N', 2, '#455A64', '85'], ['Zendesk', 1, '#6D4C41', '46']]) + '</div>'
+  + '<div class="m3-ac"><h5>Active users over time</h5>' + ovLine() + '<div style="font-size:9.5px;color:var(--m-mut)"><span style="display:inline-block;width:8px;height:8px;background:#4F6BED;margin-right:4px"></span>Active users</div></div>'
+  + '<div class="m3-ac"><h5>Trending agents by active users</h5>' + [['#E0408A', 'Claims Processing Agent', '10,992'], ['#2F5FBF', 'Contract intelligence', '8,146'], ['#4C8DF0', 'Researcher', '7,392'], ['#3F9C78', 'Incident resolution', '6,100'], ['#5A5A5A', 'Manus', '583']].map(([c, l, v]) => '<div class="m3-tl"><i style="background:' + c + '"></i>' + l + '<b>' + v + '</b></div>').join('') + '</div>'
+  + '</div><div class="m3-sec">Top actions for you</div><div class="m3-band">'
+  + taCard('Pending requests for agents', '5', '<span class="m3-up">+2 this week</span>', 'Open requests to add specific agents', [['#5B6EE1', 'Staffing Genie Agent', '2 days old'], ['#E0408A', 'Product Backlog Agent', '2 days old'], ['#2F7FD1', 'Present IQ', '7 days old']], 'Manage requests')
+  + taCard('Agent risks', '4', '<span class="m3-dnn">+3 this week</span>', 'Agents with security alerts', [['#5B6EE1', 'Zava Supplier Agent', '1 alert'], ['#E8553E', 'Learning guide', '1 alert'], ['#4C8DF0', 'Comms Agent', '2 alerts']], 'Manage agent risks')
+  + taCard('Ownerless agents', '8', '<span class="m3-up">-4 this week</span>', 'Agents without a publisher or business owner', [['#8764B8', 'DataBridge', 'Mar 5, 2026'], ['#3B82C4', 'AI Buzz', 'Mar 4, 2026'], ['#2E9E6B', 'Quant Deck', 'Mar 3, 2026']], 'Assign owners')
+  + taCard('Agents with exceptions', '100', '<span class="m3-dnn">+3 this week</span>', 'Agents needing your input to complete tasks', [['#4F6BED', 'Insights hub', '65%'], ['#0F9AA8', 'PerfSync', '33%'], ['#C50F1F', 'Flow Builder', '22%']], 'View details')
+  + '</div></div></div></div>';
+}
+
+/* ---------- All agents: header, tiles, registry, requests, map ---------- */
+function agHead(s){
+ const tab = (k, l, id) => '<span class="m3-tab' + (s.tab === k ? ' on' : '') + '"' + (id ? hs(id) : '') + '>' + l + '</span>';
+ const canTab = !s.fly && !s.wiz && !s.blockPane;
+ return '<div class="m3-crumb">Home &gt; <b>All agents</b></div><h1 class="m3-h1">All agents <span class="m3-badge">Agent 365</span></h1>'
+  + '<p class="m3-desc">Monitor and manage agents powered by Microsoft Entra in your organization. <a>Manage in Entra ID</a> | <a>Learn more about managing agents</a></p>'
+  + '<div class="m3-tabs">' + tab('map', 'Map', canTab && s.tab === 'registry' && s.risk ? 'tab-map' : '') + tab('registry', 'Registry', canTab && s.tab === 'requests' && s.activated ? 'tab-reg' : '')
+  + tab('requests', 'Requests', canTab && s.tab === 'map' ? 'tab-req' : '') + tab('catalog', 'Catalog') + '</div>';
+}
+function tiles(s, id){
+ const atRisk = s.blocked ? 3 : 4, bl = s.blocked ? 24 : 23;
+ const t = (l, n, cls, hid) => '<div class="m3-tile' + cls + '"' + (hid ? hs(hid) : '') + '><div class="l">' + l + '</div><div class="n">' + n + '</div></div>';
+ return '<div class="m3-tiles">' + t('Total agents', '21,762', ' first') + t('Agents at risk', atRisk, s.risk ? ' on' : '', id) + t('Ownerless agents', '8', '') + t('Blocked agents', bl, '') + '</div>';
+}
+function rowsFor(s){
+ if(s.activated) return ['zpa', 'man', 'lgd', 'shd', 'res', 'zsp', 'com', 'bzz'];
+ if(s.risk) return s.blocked ? ['zsa', 'cba', 'lgd'] : ['zsa', 'cba', 'com', 'lgd'];
+ return ['zfs', 'fda', 'zsa', 'cba', 'res', 'gen', 'man', 'n8n'];
+}
+function registry(s){
+ const rows = rowsFor(s);
+ const sel = s.fly === 'zfs' ? 'zfs' : s.fly === 'comms' ? 'com' : '';
+ const canRow = !s.fly && !s.blockPane;
+ const body = rows.map(k => {
+  const a = AG[k]; const av = (k === 'com' && s.blocked) ? 'Blocked' : (k === 'man' && s.activated) ? 'Not available' : a.av;
+  const nmId = canRow && k === 'zfs' && !s.risk && s.ftab === 'overview' ? 'row-zfs' : '';
+  const rkId = canRow && k === 'com' && s.risk && !s.blocked ? 'row-comms' : '';
+  const blank = av === 'Blocked';
+  return '<tr class="' + (sel === k ? 'sel' : '') + '"><td><span class="m3-cb"></span></td><td><span class="m3-nm"' + (nmId ? hs(nmId) : '') + '>' + icon(a) + '<span><b>' + esc(a.n) + '</b><small>' + esc(a.s) + '</small></span></span></td>'
+   + '<td>' + avail(av) + '</td><td>' + (blank ? '-' : risk(a.r, rkId)) + '</td><td>' + (blank ? '-' : a.u) + '</td><td>' + (blank ? '-' : a.se) + '</td><td>' + (blank ? '-' : a.ex) + '</td><td>' + (blank ? '-' : a.h) + '</td><td>' + a.d + '</td></tr>';
+ }).join('');
+ const riskCol = s.activated ? 'Security alerts' : 'Risks';
+ return tiles(s, !s.risk && !s.fly && s.ftab === 'act-closed' ? 'tile-risk' : '')
+  + '<div class="m3-cmd"><span>&#10514; Upload agent</span><span>&#8614; Export to Excel</span><span>&#9906; Pin for users</span><span class="r"><span>' + (s.risk ? rows.length : '21,762') + ' items</span><span>&#9638; Choose columns</span><span class="sb">Search</span></span></div>'
+  + '<div class="m3-fil">Filters: <span class="m3-chip">Publisher</span><span class="m3-chip">Availability</span><span class="m3-chip">Channel</span><span class="m3-chip">Platform</span><span class="m3-chip">Acquired from</span></div>'
+  + '<table class="m3-tbl"><thead><tr><th><span class="m3-cb"></span></th><th>Name</th><th>Availability</th><th>' + riskCol + '</th><th>Active users (30 days)</th><th>Total sessions (30 days)</th><th>Exception rate (30 days)</th><th>Assisted hours (30 days)</th><th>Last updated &#8595;</th></tr></thead><tbody>' + body + '</tbody></table>';
+}
+function requests(s){
+ const canRow = !s.fly && !s.wiz;
+ const rows = [];
+ if(!s.activated) rows.push(['zpa', 'Allow activation', 'Mona Kane', 'Copilot', 'November 17, 2025']);
+ rows.push(['piq', 'Pending review', 'Edward Rutledge', 'Copilot, Outlook, Teams', 'October 17, 2025']);
+ const body = rows.map(([k, st, pub, sup, dt]) => {
+  const a = k === 'zpa' ? AG.zpa : {n: 'Present IQ', s: 'Published by your org', c: '#2F7FD1', l: 'P'};
+  const id = canRow && k === 'zpa' ? 'row-zpa' : '';
+  const stt = st === 'Allow activation' ? '<span class="m3-state">&#10514; ' + st + '</span>' : '<span class="m3-state"><span class="dot"></span>' + st + '</span>';
+  return '<tr class="' + (s.fly === 'zpa' && k === 'zpa' ? 'sel' : '') + '"><td><span class="m3-nm"' + (id ? hs(id) : '') + '>' + icon(a) + '<span><b>' + esc(a.n) + '</b><small>' + esc(a.s) + '</small></span></span></td><td>' + stt + '</td><td>' + pub + '</td><td>' + sup + '</td><td>' + dt + '</td></tr>';
+ }).join('');
+ return (s.banner ? '<div class="m3-banner"><span class="m3-okc"></span>Zava Procurement Agent activated<span class="x">&#10005;</span></div>' : '')
+  + '<div class="m3-cmd" style="border-top:1px solid var(--m-line)"><span class="r"><span>' + rows.length + ' item' + (rows.length > 1 ? 's' : '') + '</span><span class="sb">Search</span></span></div>'
+  + '<div class="m3-fil">Filters: <span class="m3-chip">Request &#9662;</span></div>'
+  + '<table class="m3-tbl"><thead><tr><th>Name</th><th>State</th><th>Publisher</th><th>Supported in</th><th>Date requested &#8595;</th></tr></thead><tbody>' + body + '</tbody></table>';
+}
+
+/* ---------- map ---------- */
+function rnd(seed){ let x = seed; return () => { x = (x * 9301 + 49297) % 233280; return x / 233280; }; }
+function cluster(x, y, d, col, fill, name, count, seed, risks){
+ const r = rnd(seed); let dots = '';
+ const n = Math.round(d * d / 900);
+ for(let i = 0; i < n; i++){ const a = r() * 6.283, rr = Math.sqrt(r()) * (d / 2 - 10); dots += '<span class="m3-dt" style="left:' + (d / 2 + Math.cos(a) * rr) + 'px;top:' + (d / 2 + Math.sin(a) * rr) + 'px"></span>'; }
+ (risks || []).forEach(([rx, ry]) => { dots += '<span class="m3-rk" style="left:' + rx * d + 'px;top:' + ry * d + 'px"></span>'; });
+ return '<div class="m3-cl" style="left:' + x + 'px;top:' + y + 'px;width:' + d + 'px;height:' + d + 'px;border:1.5px solid ' + col + ';background:' + fill + '">' + dots + (name ? '<span class="lb">' + name + '<small>' + count + '</small></span>' : '') + '</div>';
+}
+const MAPN = [
+ ['Logo publisher', 120, 26, '#9C6ADE'], ['Compliance Agent', 240, 26, '#7E9CF0'], ['Strategy Agent', 480, 26, '#8D5CF6'], ['IdeaSpark Agent', 640, 26, '#F7B32B'], ['QuickDraft Agent', 800, 26, '#9AA0A6'],
+ ['Content Creation Agent', 135, 84, '#C084FC'], ['Comms Agent', 330, 84, '#6D7CF0'], ['MarketPulse', 470, 84, '#8D5CF6'], ['Digital Marketing Agent', 620, 84, '#9AA0A6'], ['JumpStart Agent', 790, 84, '#9AA0A6'],
+ ['IT Agent', 105, 144, '#E879F9'], ['Quality Assurance Agent', 210, 144, '#D9367A'], ['Training Agent', 500, 144, '#9AA0A6'], ['LiteSync Agent', 660, 144, '#9AA0A6'], ['Briefing Agent', 820, 144, '#9AA0A6'],
+ ['Procurement Strategy Agent', 125, 204, '#2E7D32'], ['Innovation Agent', 520, 204, '#9AA0A6'], ['MiniPlanner Agent', 690, 204, '#9AA0A6'],
+ ['Learning guide', 250, 226, '#E8553E'], ['Distribution Agent', 362, 276, '#E65100'], ['Operations Agent', 560, 270, '#9AA0A6'], ['Figma Agent', 730, 270, '#9AA0A6'],
+ ['Customer Experience Agent', 140, 316, '#C084FC'], ['Compliance Agent ', 296, 330, '#4F6BED'], ['QuickAssist Agent', 600, 330, '#9AA0A6'], ['Outlook Agent', 780, 330, '#9AA0A6']
+];
+const MAPL = ['Quality Assurance Agent', 'Procurement Strategy Agent', 'Learning guide', 'Distribution Agent', 'Compliance Agent '];
+function map(s){
+ let h = '';
+ if(s.zoom === 0){
+  h = cluster(260, 0, 70, '#E8A0A0', 'rgba(232,160,160,.08)', '', '', 1) + cluster(330, 10, 130, '#D946A8', 'rgba(217,70,168,.07)', 'Microsoft Copilot Studio Legacy', '58 agents', 2)
+   + cluster(500, 6, 86, '#9C8FD8', 'rgba(156,143,216,.08)', 'Microsoft', '29 agents', 3) + cluster(196, 70, 110, '#7E9CF0', 'rgba(126,156,240,.08)', 'Azure AI Foundry', '34 agents', 4, [[.42, .6]])
+   + cluster(470, 108, 128, '#D946A8', 'rgba(217,70,168,.07)', 'Microsoft Copilot Studio', '40 agents', 5, [[.66, .42], [.3, .65]])
+   + cluster(308, 160, 118, '#E07A3F', 'rgba(224,122,63,.07)', 'Others', '44 agents', 6) + cluster(214, 200, 54, '#7FC4C4', 'rgba(127,196,196,.08)', 'External Partners', '12 agents', 7)
+   + cluster(436, 254, 60, '#D946A8', 'rgba(217,70,168,.07)', '', '', 8);
+  h = '<div style="position:absolute;left:0;top:14px;transform:scale(1.35);transform-origin:0 0">' + h + '</div>';
+ } else if(s.zoom === 1){
+  h = cluster(60, 30, 230, '#7E9CF0', 'rgba(126,156,240,.07)', 'Azure AI Foundry', '34 agents', 4, [[.46, .62]]) + cluster(330, -120, 230, '#D946A8', 'rgba(217,70,168,.07)', 'Microsoft Copilot Studio Legacy', '58 agents', 2)
+   + cluster(560, -80, 120, '#9C8FD8', 'rgba(156,143,216,.08)', 'Microsoft', '29 agents', 3) + cluster(500, 80, 240, '#D946A8', 'rgba(217,70,168,.07)', 'Microsoft Copilot Studio', '40 agents', 5, [[.58, .34], [.3, .64]])
+   + cluster(250, 220, 230, '#E07A3F', 'rgba(224,122,63,.07)', 'Others', '44 agents', 6) + cluster(80, 300, 110, '#7FC4C4', 'rgba(127,196,196,.08)', 'External Partners', '12 agents', 7);
+  h += '<div' + hs('map-area') + ' style="position:absolute;left:560px;top:150px;width:120px;height:92px;border-radius:8px"></div>';
+ } else {
+  let nodes = '';
+  MAPN.forEach(([n, x, y, c]) => {
+   const isC = n === 'Comms Agent', lit = s.mapSel && (isC || MAPL.indexOf(n) >= 0);
+   nodes += '<div class="m3-node' + (lit ? ' hi' : '') + (n === 'Learning guide' ? ' risk' : '') + (isC && s.mapSel ? ' cur' : '') + '" style="left:' + x + 'px;top:' + y + 'px"' + (isC && !s.mapSel ? hs('node-comms') : '') + '><i style="background:' + c + '"></i>' + esc(n.trim()) + '</div>';
+  });
+  let lines = '';
+  if(s.mapSel){ const c = MAPN.find(m => m[0] === 'Comms Agent'); MAPL.forEach(t => { const m = MAPN.find(q => q[0] === t); lines += '<line x1="' + c[1] + '" y1="' + c[2] + '" x2="' + m[1] + '" y2="' + m[2] + '" stroke="#C50F1F" stroke-width="1.6"/>'; }); }
+  h = '<div class="m3-cl" style="left:-40px;top:-300px;width:980px;height:980px;border:1.5px solid #D946A8;background:rgba(217,70,168,.06)"></div>'
+   + '<svg class="m3-lines" width="100%" height="100%">' + lines + '</svg>' + nodes
+   + '<div class="m3-node" style="left:450px;top:356px;color:var(--m-fg)">Microsoft Copilot Studio * 40 agents</div>';
+ }
+ const zc = '<div class="m3-zc"><span>&#8689;</span><span' + (s.zoom === 0 ? hs('map-zoom') : '') + '>+</span><span>&#8722;</span><span>&#10021;</span><span>&#9995;</span></div>';
+ return '<div style="position:relative;height:372px;margin:0 -26px"><div class="m3-map">' + h + '</div>' + zc + '</div>';
+}
+function mapHead(s){
+ return tiles(s, '') + '<div class="m3-fil">Filters: <span class="m3-chip">Publisher</span><span class="m3-chip">Availability</span><span class="m3-chip">Channel</span><span class="m3-chip">Platform</span><span class="m3-chip">Acquired from</span><span class="m3-chip">+ Add filter</span><span style="margin-left:auto;width:170px;height:26px;border:1px solid var(--m-line);border-radius:4px;display:flex;align-items:center;padding:0 8px;background:var(--m-card)">Search Agents</span></div>';
+}
+function agents(s){
+ const body = s.tab === 'map' ? mapHead(s) + map(s) : s.tab === 'requests' ? requests(s) : registry(s);
+ return '<div class="m3-pg">' + agHead(s) + body + '</div>';
+}
+
+/* ---------- detail flyouts ---------- */
+function flyHead(a, extra, tabs, cur, ids, actions){
+ return '<div class="m3-fh"><div class="m3-fico"><span>&#8593;</span><span>&#8595;</span><span>&#8635;</span><span' + (ids.x ? hs(ids.x) : '') + '>&#10005;</span></div>'
+  + '<div class="m3-fid">' + icon(a, true) + '<div><h3>' + esc(a.n) + extra + '</h3><div class="m3-acts">' + actions + '</div></div></div>'
+  + '<div class="m3-ftabs">' + tabs.map(([k, l]) => '<span class="' + (cur === k ? 'on' : '') + '"' + (ids[k] ? hs(ids[k]) : '') + '>' + l + '</span>').join('') + '</div></div>';
+}
+function permBlock(consent, banner){
+ const tbl = (title, rows) => '<table class="m3-pt"><tr><th>' + title + '</th><th>Details</th><th>Privilege level</th>' + (consent ? '<th>Consent</th>' : '') + '</tr>'
+  + rows.map(([p, d, l]) => '<tr><td>' + p + '</td><td>' + d + '</td><td>' + lvl(l) + '</td>' + (consent ? '<td><span class="m3-tg"></span>Granted</td>' : '') + '</tr>').join('') + '</table>';
+ return '<p>Review the permissions for this agent and accept them for your org. Permissions let the agent reach the info it needs and act without a user present or on a user\'s behalf. <span class="m3-link">Learn more about permissions and admin consent</span></p>'
+  + '<p>Visit the Defender for Cloud Apps portal for detailed risk and permission insights on apps that connect to Microsoft 365. <span class="m3-link">Go to portal</span></p>' + (banner || '')
+  + ['Groups and Teams', 'Applications', 'SharePoint sites'].map(t => '<div class="m3-fsec cl"><div class="hd">' + t + '<span class="cv"></span></div></div>').join('')
+  + '<div class="m3-fsec"><div class="hd">Microsoft Graph APIs<span class="cv"></span></div>' + tbl('Application permissions', APP_PERMS) + tbl('Delegated permissions', DEL_PERMS) + '</div>';
+}
+function dataTools(conn, tools, ks){
+ return '<h4>Capabilities</h4><p class="mut" style="color:var(--m-mut)">How this agent does specific tasks and reaches data sources to give accurate, contextual answers.</p><div class="m3-sm">Can read</div>'
+  + '<div class="m3-chips"><span>OneDrive files</span><span>SharePoint files</span><span>Teams messages</span><span>People</span><span>Public sites</span></div>'
+  + '<div class="m3-cols2"><div><div class="m3-sm">Computer use</div><div>None</div></div><div><div class="m3-sm">Graph connectors</div>' + conn.map(c => '<div>' + c + '</div>').join('') + '</div>'
+  + '<div><h4 style="margin-top:10px">Tools</h4><div class="mut">Processes that the agent uses to handle requests.</div>' + tools.map(c => '<div>' + c + '</div>').join('') + '</div>'
+  + '<div><h4 style="margin-top:10px">Knowledge sources</h4><div class="mut">Data that the agent uses to answer questions accurately.</div>' + ks.map(c => '<div>' + c + '</div>').join('') + '</div></div>';
+}
+function zfsBody(s){
+ const t = s.ftab;
+ if(t === 'overview') return '<h4>Description</h4><p>The Zava Fabric Supplier agent runs supplier conversations and purchasing workflows across Zava\'s fabric supply chain. It takes sourcing requests, checks supplier details, submits and tracks orders, and keeps procurement records in step with approved policies, so procurement, finance and suppliers work from the same data.</p>'
+  + '<h4 style="margin-top:14px">Details</h4><div class="m3-grid3"><div><div class="k">Availability</div><div class="v">' + avail('Some users') + '</div></div><div><div class="k">Risks</div><div class="v">0</div></div><div><div class="k">Publisher</div><div class="v">Published by your org</div></div>'
+  + '<div><div class="k">Platform</div><div class="v">Foundry</div></div><div><div class="k">Owner</div><div class="v">Wanda Howard</div></div><div><div class="k">Version</div><div class="v">1.0.0</div></div>'
+  + '<div><div class="k">Channel</div><div class="v">Microsoft 365 Copilot<br>Teams</div></div><div><div class="k">Last updated</div><div class="v">March 1, 2026</div></div></div>';
+ if(t === 'users') return '<p>Choose which users and groups can use this agent.</p><div class="m3-rad"><i></i>None</div><div class="m3-rad"><i></i>All users</div><div class="m3-rad on"><i></i>Specific users and groups</div><div class="m3-inp"></div>'
+  + '<div class="m3-sm" style="margin-top:8px">To be added</div><div class="m3-chips"><span class="m3-pchip">' + ini('MK', '#5B6EE1') + 'Mona Kane &#10005;</span><span class="m3-pchip">' + ini('CF', '#C239B3') + 'Cecil Folk &#10005;</span></div>'
+  + '<h4>Added users and groups</h4><table class="m3-pt"><tr><th>Available to</th><th>Type</th><th>Email</th><th></th></tr>' + USERS.map(([n, ty, m, c]) => '<tr><td><span class="m3-nm">' + ini(n.split(' ').map(w => w[0]).join('').slice(0, 2), c) + n + '</span></td><td style="font-weight:400">' + ty + '</td><td style="font-weight:400">' + m + '</td><td style="color:var(--m-brand)">&#10005;</td></tr>').join('') + '</table>'
+  + '<div style="display:flex;gap:8px"><span class="m3-btn dis">Save</span><span class="m3-btn dis">Cancel</span></div>';
+ if(t === 'sec') return '<h4>Enabled policies</h4>'
+  + '<div class="m3-fsec"><div class="hd">Microsoft Purview protections <span class="m3-link">Review in Purview</span><span class="cv"></span></div><div class="m3-two"><div><div class="k">Monitor agent activity</div><div>Interactions with this agent are monitored for security and observability.</div></div><div><div class="mut">Activities monitored</div><div class="n">356</div></div>'
+  + '<div><div class="k">Protect sensitive data</div><div>Protection for sensitive data helps prevent leaks and oversharing.</div></div><div><div class="mut">Sensitive interactions prevented</div><div class="n">84</div></div>'
+  + '<div><div class="k">Evaluate compliance gaps</div><div>An AI baseline assessment is available. <span class="m3-link">View AI baseline assessment</span></div></div><div></div></div></div>'
+  + '<div class="m3-fsec"><div class="hd">Microsoft Entra protections <span class="m3-link">Review in Entra</span><span class="cv"></span></div><div class="m3-two"><div><div class="k">Entra identity</div><div>An agent with an identity is governed by Microsoft Entra protections.</div></div><div><div class="k">Agent ID</div><div style="font-size:10px">3f42c9a2-7d8b-4b19-9f53-18f2d5e1c9a4</div></div></div></div>'
+  + '<div class="m3-fsec"><div class="hd">Microsoft Defender protections <span class="m3-link">Review in Defender</span><span class="cv"></span></div><div class="k" style="margin-top:6px;font-weight:600">Enable Microsoft Defender threat detection</div><div>This agent is protected by Microsoft Defender.</div></div>';
+ if(t === 'data') return dataTools(['Azure DevOps', 'Confluence Cloud', 'Jira Cloud', '<span class="m3-link">Show all (5)</span>'], ['Agent 365 Mail MCP Server', 'Agent 365 Calendar MCP Server', 'Agent 365 Tasks MCP Server', '<span class="m3-link">Show all (3)</span>'], ['http://salesplaybook.com', 'SalesGuidelines.docx', 'prospects-leads-2026.pdf', '<span class="m3-link">Show all (6)</span>']);
+ if(t === 'perm') return permBlock(true, '<div class="m3-ok-bar"><span class="m3-okc"></span>Lee Gu accepted permissions on February 24, 2026.</div>');
+ return '<div style="display:flex;align-items:center"><span class="m3-sel">Date range: Past 30 days &#9662;</span><span style="margin-left:auto;font-size:10px;color:var(--m-mut)">Updated March 01, 2026 (UTC)</span></div>'
+  + '<div class="m3-kpi4"><div><div class="l">Active users</div><div class="n">956<small>&#9650; 21.9%</small></div></div><div><div class="l">Sessions</div><div class="n">3,600<small>&#9650; 12.2%</small></div></div><div><div class="l">Exceptions</div><div class="n">75<small class="dn">&#9660; 21%</small></div></div><div><div class="l">Assisted hours</div><div class="n">3,598<small>&#9650; 12.2%</small></div></div></div>'
+  + '<h4>Active users over time</h4><svg viewBox="0 0 400 110" width="100%" height="110"><g stroke="rgba(128,128,128,.25)" stroke-width=".6"><line x1="20" y1="15" x2="395" y2="15"/><line x1="20" y1="45" x2="395" y2="45"/><line x1="20" y1="75" x2="395" y2="75"/><line x1="20" y1="100" x2="395" y2="100"/></g><polyline fill="none" stroke="#4F6BED" stroke-width="1.8" points="30,78 90,62 150,95 210,55 270,68 330,45 390,30"/></svg>'
+  + '<h4>Sessions over time</h4><svg viewBox="0 0 400 110" width="100%" height="110"><g stroke="rgba(128,128,128,.25)" stroke-width=".6"><line x1="20" y1="20" x2="395" y2="20"/><line x1="20" y1="60" x2="395" y2="60"/><line x1="20" y1="100" x2="395" y2="100"/></g>'
+  + [[40, 42, 4], [90, 52, 12], [140, 55, 14], [190, 60, 8], [240, 70, 12], [290, 74, 18], [340, 80, 28]].map(([x, a, b]) => '<rect x="' + x + '" y="' + (100 - a) + '" width="20" height="' + a + '" fill="#2A9D8F"/><rect x="' + x + '" y="' + (100 - a - b) + '" width="20" height="' + b + '" fill="#E0408A"/>').join('') + '</svg>'
+  + '<div style="font-size:9.5px;color:var(--m-mut)"><span style="display:inline-block;width:8px;height:8px;background:#2A9D8F;margin-right:4px"></span>Successful sessions <span style="display:inline-block;width:8px;height:8px;background:#E0408A;margin:0 4px 0 10px"></span>Exceptions</div>';
+}
+function zfsFly(s){
+ const tabs = [['overview', 'Overview'], ['users', 'Users'], ['data', 'Data &amp; tools'], ['sec', 'Security &amp; compliance'], ['perm', 'Permissions'], ['act', 'Activity']];
+ const ids = {users: s.ftab === 'overview' ? 'tab-users' : '', sec: s.ftab === 'users' ? 'tab-sec' : '', data: s.ftab === 'sec' ? 'tab-data' : '', perm: s.ftab === 'data' ? 'tab-perm' : '', act: s.ftab === 'perm' ? 'tab-act' : '', x: s.ftab === 'act' ? 'fly-x' : ''};
+ return '<aside class="m3-fly">' + flyHead(AG.zfs, ' <span class="m3-badge">Agent template</span>', tabs, s.ftab, ids, '<span><span class="m3-pin"></span>Pin for users</span><span><span class="m3-blk"></span>Block</span>') + '<div class="m3-fb" data-scroll="fly">' + zfsBody(s) + '</div></aside>';
+}
+function commsFly(s){
+ const tabs = [['overview', 'Overview'], ['data', 'Data &amp; tools'], ['sec', 'Security &amp; compliance'], ['perm', 'Permissions'], ['act', 'Activity']];
+ const body = '<div class="m3-warnh">High risks detected</div><p>High risks can signal a security threat to your organization. Risk signals are kept for 90 days. Ask your security admin to investigate or resolve them, or block this agent.</p>'
+  + '<table class="m3-pt"><tr><th>High risks</th><th>Source</th></tr><tr><td style="font-weight:400">The agent has abnormal sign-in frequency <span class="m3-link">View in Entra</span></td><td style="font-weight:400">Microsoft Entra</td></tr><tr><td style="font-weight:400">The agent was accessed by a risky user <span class="m3-link">View in Entra</span></td><td style="font-weight:400">Microsoft Entra</td></tr></table>'
+  + '<h4 style="margin-top:14px">Enabled policies</h4><div class="m3-fsec"><div class="hd">Microsoft Purview protections <span class="m3-link">Review in Purview</span><span class="cv"></span></div><div class="m3-two"><div><div class="k">Monitor agent activity</div><div>Interactions with this agent are monitored for security and observability.</div></div><div><div class="mut">Activities monitored</div><div class="n">356</div></div><div><div class="k">Protect sensitive data</div><div>Protection for sensitive data helps prevent leaks and oversharing.</div></div><div><div class="mut">Sensitive interactions prevented</div><div class="n">84</div></div></div></div>'
+  + '<div class="m3-fsec"><div class="hd">Microsoft Entra protections <span class="m3-link">Review in Entra</span><span class="cv"></span></div><div class="m3-two"><div><div class="k">Entra identity</div><div>An agent with an identity is governed by Microsoft Entra protections.</div></div><div><div class="k">Agent ID</div><div style="font-size:10px">7c19e4b0-2a6f-4d3e-8b51-0e9a4f6c2d17</div></div></div></div>';
+ return '<aside class="m3-fly">' + flyHead(AG.com, '', tabs, 'sec', {}, '<span' + (s.blockPane ? '' : hs('fly-block')) + '><span class="m3-blk"></span>Block</span>') + '<div class="m3-fb" data-scroll="fly">' + body + '</div></aside>';
+}
+function blockFly(){
+ return '<aside class="m3-fly"><div class="m3-fh"><div class="m3-fico"><span>&#8593;</span><span>&#8595;</span><span>&#8635;</span><span>&#10005;</span></div></div><div class="m3-fb"><h3 style="margin:4px 0 10px;font-size:16px">Block agent</h3>'
+  + '<p>If you block this agent, people in your organization can\'t install or use it. It\'s also removed for anyone who already installed it.</p><div class="m3-rad" style="margin-top:14px"><span class="m3-cb on"></span>Block agent</div></div>'
+  + '<div class="m3-ffoot"><span class="m3-btn pri"' + hs('blk-save') + '>Save</span><span class="m3-btn">Cancel</span></div></aside>';
+}
+function mapFly(){
+ const body = '<h4>Description</h4><p>Comms agent gives procurement teams quick insight into supplier relationships. It pulls key metrics, trends and risks into short summaries and charts, so people spot cost savings and supply chain issues without manual analysis.</p>'
+  + '<div class="m3-grid3" style="margin-top:12px"><div><div class="k">Availability</div><div class="v">' + avail('Blocked') + '</div></div><div><div class="k">Risks</div><div class="v"><span class="m3-risk">2</span> <span class="m3-link">See details</span></div></div><div><div class="k">Type</div><div class="v">Shared by publisher</div></div>'
+  + '<div><div class="k">Created by</div><div class="v">Jon Harrington</div></div><div><div class="k">Created in</div><div class="v">Azure AI Foundry</div></div><div><div class="k">Version</div><div class="v">1.0.0</div></div>'
+  + '<div><div class="k">Supported in</div><div class="v">Microsoft 365 Copilot<br>Teams</div></div><div><div class="k">Last updated</div><div class="v">Mar 3, 2026</div></div><div><div class="k">Connected agents</div><div class="v">5</div></div></div>';
+ const tabs = [['overview', 'Overview'], ['data', 'Data &amp; tools'], ['sec', 'Security &amp; compliance'], ['perm', 'Permissions'], ['act', 'Activity']];
+ return '<aside class="m3-fly nar">' + flyHead(AG.com, ' <span class="m3-badge" style="background:var(--m-badbg);color:var(--m-bad)">Blocked</span>', tabs, 'overview', {x: 'fly-x'}, '<span><span class="m3-pin"></span>Pin for users</span><span><span class="m3-blk"></span>Unblock</span>') + '<div class="m3-fb">' + body + '</div></aside>';
+}
+function zpaBody(s){
+ const t = s.ftab;
+ if(t === 'overview') return '<h4>Description</h4><p>Zava Procurement Agent helps procurement staff decide faster on supplier spend. Before a negotiation or a quarterly review it brings spend trends, anomalies and suggested talking points into one answer, with summaries and tables instead of spreadsheets.</p>'
+  + '<div class="m3-grid3" style="margin-top:12px"><div><div class="k">Availability</div><div class="v">Not available</div></div><div><div class="k">Publisher</div><div class="v">Mona Kane</div></div><div><div class="k">Deployment</div><div class="v">Not deployed</div></div>'
+  + '<div><div class="k">Agent Type</div><div class="v">Custom</div></div><div><div class="k">Created in</div><div class="v">Microsoft Foundry</div></div><div><div class="k">Version</div><div class="v">1.1.4</div></div>'
+  + '<div><div class="k">Supported in</div><div class="v">Copilot</div></div><div><div class="k">Last updated</div><div class="v">November 17, 2025</div></div><div><div class="k">Sensitivity</div><div class="v">None</div></div>'
+  + '<div><div class="k">Owner</div><div class="v">Mona Kane</div></div></div>';
+ if(t === 'data') return dataTools(['Azure DevOps', 'Confluence Cloud', 'Enterprise Websites', '<span class="m3-link">Show all (8)</span>'], ['Microsoft Teams MCP Server', 'Mail MCP Server', 'Calendar MCP Server', '<span class="m3-link">Show all (10)</span>'], ['https://procurement.zava.com', 'https://suppliers.zava.com', 'SupplierScorecards.pdf', '<span class="m3-link">Show all (8)</span>']);
+ if(t === 'sec') return '<h4>Your agents have built-in security</h4><p>Activating this agent turns on Agent 365 security defaults. Activated agents follow your organization\'s security settings.</p>'
+  + '<div class="m3-fsec"><div class="hd">Microsoft Purview protections <span class="m3-link">Review in Purview</span><span class="cv"></span></div><div class="m3-chk">Audit trails log all activities and provide clear observability.</div><div class="m3-chk">Continuous monitoring evaluates agents for compliance gaps and flags areas needing attention.</div><div class="m3-chk">Data security controls guard against sensitive data leaks and oversharing.</div></div>'
+  + '<div class="m3-fsec"><div class="hd">Microsoft Entra protections <span class="m3-link">Review in Entra</span><span class="cv"></span></div><div class="m3-chk">Each instance of this agent gets its own identity that you can manage in Entra ID.</div></div>'
+  + '<div class="m3-fsec"><div class="hd">Microsoft Defender protections <span class="m3-link">Review in Defender</span><span class="cv"></span></div><div class="m3-chk">This agent is protected by Microsoft Defender.</div></div>';
+ if(t === 'perm') return permBlock(false, '');
+ return '<p>Approving a user\'s request activates this agent for that user. Once activated, users can create instances of this agent.</p>'
+  + '<div class="m3-cmd" style="border-top:none"><span class="m3-btn"' + (s.wiz ? '' : hs('btn-approve')) + '>&#10003; Approve request and activate</span><span>&#10005; Reject request</span><span class="r">1 item</span></div>'
+  + '<table class="m3-pt"><tr><th><span class="m3-cb"></span></th><th>Request from</th><th>Date requested &#8595;</th></tr><tr><td style="width:20px"><span class="m3-cb on"></span></td><td><span class="m3-nm">' + ini('MK', '#5B6EE1') + '<span><b>Mona Kane</b><small>mona@zava.com</small></span></span></td><td style="font-weight:400">November 17, 2025</td></tr></table>';
+}
+function zpaFly(s){
+ const tabs = [['overview', 'Overview'], ['data', 'Data &amp; tools'], ['sec', 'Security &amp; compliance'], ['perm', 'Permissions'], ['req', 'Requests (1)']];
+ const ids = {data: s.ftab === 'overview' ? 'tab-data' : '', sec: s.ftab === 'data' ? 'tab-sec' : '', perm: s.ftab === 'sec' ? 'tab-perm' : '', req: s.ftab === 'perm' ? 'tab-req1' : ''};
+ return '<aside class="m3-fly">' + flyHead(AG.zpa, '', tabs, s.ftab, ids, '') + '<div class="m3-fb" data-scroll="fly">' + zpaBody(s) + '</div></aside>';
+}
+
+/* ---------- activation wizard ---------- */
+function wizard(s){
+ const steps = ['Select users', 'Apply policy template', 'Accept permissions', 'Review &amp; finish'];
+ const rail = steps.map((l, i) => { const n = i + 1; const c = s.wiz === 5 ? 'ok' : n < s.wiz ? 'done' : n === s.wiz ? 'cur' : ''; return '<div class="m3-rs ' + c + '"><i></i>' + l + '</div>'; }).join('');
+ let m = '', foot = '';
+ const agentChip = '<div class="m3-agent"><span class="ic">Z</span>Zava Procurement Agent</div>';
+ if(s.wiz === 1){
+  m = '<h2>Activate an agent</h2><div class="mut">Zava Procurement Agent</div><p style="margin-top:12px">Activate so people in your organization can create instances of this agent. They add instances from the Agent Store.</p>'
+   + '<div class="lbl">Agent</div><div class="mut">Activating the agent makes it available for installation to the users or groups you specify.</div><div style="margin:6px 0 4px">' + agentChip + '</div>'
+   + '<div class="lbl">Choose who can create instances of this agent *</div><div class="m3-rad"><i></i>All users</div><div class="m3-rad' + (s.spec ? ' on' : '') + '"' + (s.spec ? '' : hs('rad-spec')) + '><i></i>Specific users or groups</div>'
+   + (s.spec ? '<div class="m3-inp" style="width:330px;margin-left:21px"><span class="m3-pchip">' + ini('MK', '#5B6EE1') + 'Mona Kane &#10005;</span></div>' : '');
+  foot = '<span class="m3-btn' + (s.spec ? ' pri' : ' dis') + '"' + (s.spec ? hs('wz-next') : '') + '>Next</span>';
+ } else if(s.wiz === 2){
+  const pol = (rows) => '<table class="m3-ptbl"><tr><th>Policy name</th><th>Description</th></tr>' + rows.map(r => r[1] == null ? '<tr><td class="sub" colspan="2">' + r[0] + '</td></tr>' : '<tr><td>' + r[0] + ' <span style="color:var(--m-mut)">&#8942;</span></td><td>' + r[1] + '</td></tr>').join('') + '</table>';
+  m = '<h2>Apply policy template</h2><p>Choose a policy template to apply to this agent automatically. Microsoft policies are added by default. Admins add and edit custom policies. <span class="m3-link">Go to templates</span></p>'
+   + '<div class="lbl">Template *</div><div class="m3-dd"' + (!s.ddOpen && !s.tpl ? hs('tpl-dd') : '') + '><span' + (s.tpl ? '' : ' class="ph"') + '>' + (s.tpl ? esc(s.tpl) : 'Select a policy template') + '</span></div>'
+   + (s.ddOpen ? '<div class="m3-ddl"><div>Microsoft default template</div><div' + hs('tpl-opt') + '>' + esc(V.template) + '</div></div>' : '');
+  if(s.tpl) m += '<div class="m3-gh" style="margin-top:14px">Entra policies</div>' + pol([['Identity Protection', 'Detect agent identity threats by flagging anomalous activities involving agents.'], ['Network Visibility', 'Enable network visibility to agent access to external resources.'], ['Lifecycle management for agents', 'Govern Microsoft Entra Agent IDs at scale with lifecycle policies.'], ['Access package', 'Govern agents access rights through access packages.'], ['Access-package-1', null]])
+   + '<div class="m3-gh">Purview policies</div>' + pol([['Purview Audit Enabled', 'Audit trails log all activities and provide clear observability.'], ['Know Your Data Policy', 'Data security controls guard against sensitive data leaks and oversharing.'], ['Purview AI compliance assessment', 'Continuous monitoring evaluates agents for compliance gaps.']])
+   + '<div class="m3-gh">Sharepoint policies</div>' + pol([['Agent access insights', 'Insights on agents that access SharePoint and OneDrive sites.']]);
+  foot = '<span class="m3-btn' + (s.tpl ? ' pri' : ' dis') + '"' + (s.tpl ? hs('wz-next') : '') + '>Next</span>';
+ } else if(s.wiz === 3){
+  m = '<h2>Accept permissions</h2>' + permBlock(false, s.permOk ? '<div class="m3-ok-bar"><span class="m3-okc"></span>Permissions accepted on March 7, 2026.</div>' : '<div class="m3-info-bar">&#9432; You must confirm that you accept permissions.<span class="m3-btn pri"' + hs('perm-accept') + '>Accept permissions</span></div>');
+  foot = '<span class="m3-btn' + (s.permOk ? ' pri' : ' dis') + '"' + (s.permOk ? hs('wz-next') : '') + '>Next</span>';
+ } else if(s.wiz === 4){
+  m = '<h2>Review and finish</h2><div class="m3-rv"><div class="k">Agent</div>' + agentChip + '</div><div class="m3-rv"><div class="k">Choose who can create instances of this agent</div><div>Mona Kane</div><span class="m3-link">Edit</span></div>'
+   + '<div class="m3-rv"><div class="k">Template</div><div>' + esc(V.template) + '</div><span class="m3-link">Edit</span></div><div class="m3-rv"><div class="k">Permissions</div><div>Accepted</div><span class="m3-link">Edit</span></div>';
+  foot = '<span class="m3-btn">Back</span><span class="m3-btn pri"' + hs('wz-finish') + '>Finish</span>';
+ } else {
+  m = '<div class="m3-done"><h2>You activated Zava Procurement Agent</h2></div><p>Agent 365 licenses are assigned automatically to permitted users. You can create instances of this agent in the Agent Store. <span class="m3-link">View in store</span></p>';
+  foot = '<span class="m3-btn pri"' + hs('wz-close') + '>Close</span>';
+ }
+ return '<div class="m3-wz"><div class="m3-wzc">Agents &gt; <b style="color:var(--m-fg);font-weight:400">Activate an agent</b></div><div class="m3-wzb"><div class="m3-rail">' + rail + '</div><div class="m3-wzm" data-scroll="wiz">' + m + '</div></div>'
+  + '<div class="m3-wzf">' + foot + (s.wiz === 5 ? '' : '<span class="m3-btn rt">Cancel</span>') + '</div></div>';
+}
+
+/* ---------- render (pure) ---------- */
+function render(s){
+ let main = s.page === 'home' ? home() : s.page === 'overview' ? overview(s) : agents(s);
+ if(s.page === 'agents'){
+  if(s.blockPane) main += blockFly();
+  else if(s.fly === 'zfs') main += zfsFly(s);
+  else if(s.fly === 'comms') main += commsFly(s);
+  else if(s.fly === 'mapcomms') main += mapFly();
+  else if(s.fly === 'zpa') main += zpaFly(s);
+  if(s.wiz) main += wizard(s);
+  if(s.toast) main += '<div class="m3-toast"><span class="m3-okc"></span>' + esc(s.toast) + '</div>';
+ }
+ return '<div class="m3">' + topbar() + '<div class="m3-body">' + nav(s) + '<main class="m3-main">' + main + '</main></div></div>';
+}
+function urlFor(s){
+ if(s.page === 'home') return 'https://admin.microsoft.com/#/homepage';
+ if(s.page === 'overview') return 'https://admin.microsoft.com/#/agents/overview';
+ return 'https://admin.microsoft.com/#/agents/all/' + (s.wiz ? 'activate' : s.tab);
+}
+
+/* ---------- scenes ---------- */
+const CH = ['시작', '개요 * 인벤토리', '위험 에이전트 차단', '에이전트 맵', '요청 승인 * 활성화', '완료'];
+const ST = [];
+const add = o => { ST.push(o); return o; };
+const info = o => add(Object.assign({t: 'info'}, o));
+const click = o => add(Object.assign({t: 'click'}, o));
+const quiz = o => add(Object.assign({t: 'quiz'}, o));
+const F = n => 'FLIP-' + String(n).padStart(3, '0');
+
+/* 0 시작 */
+info({ch: 0, w: 'walk-01', f: F(1), title: 'Click-through 사용법',
+ body: '<p>Microsoft 365 admin center의 Agent 365 화면을 HTML로 다시 그린 리허설용 시뮬레이션입니다. 노란 테두리가 깜박이는 곳을 누르면 다음 장면으로 넘어갑니다.</p>'
+ + '<ul><li><kbd>H</kbd> 힌트: 누를 곳을 다시 깜박입니다.</li><li><kbd>N</kbd> 다음: 설명 장면은 넘기고 작업 장면은 대신 눌러 줍니다.</li><li><kbd>P</kbd> 이전: 앞 장면으로 돌아갑니다.</li>'
+ + '<li><kbd>F</kbd> 포커스 모드: 머리글을 숨기고 화면을 창 크기에 맞춥니다. <kbd>C</kbd>로 안내를 접으면 화면이 더 커집니다.</li><li><b>자동 진행</b>을 켜면 발표하듯 혼자 진행합니다. <b>퀴즈 끄기</b>를 켜면 장마다 있는 퀴즈를 건너뜁니다.</li></ul>',
+ note: {lb: '시뮬레이션 범위', html: '아무것도 만들거나 바꾸지 않습니다. Zava * Mona Kane 같은 이름과 숫자는 원본 데모의 가상 값이고 관리자 Lee Gu * 메일 주소 * 날짜 정렬 * 차단 뒤 숫자는 예시로 맞춘 값입니다.'}});
+info({ch: 0, w: 'walk-01', f: F(1), title: '데모의 목적',
+ body: '<p>IT 관리자 Lee Gu가 <b>Microsoft 365 admin center</b> 한곳에서 조직의 모든 에이전트를 보고 통제하고 새로 들입니다. Agent 365가 에이전트의 control plane이라는 점을 마지막 장면까지 한 줄로 보여 줍니다.</p>'
+ + '<p>흐름은 인벤토리 -&gt; 위험 에이전트 차단 -&gt; 에이전트 맵 -&gt; 요청 승인과 정책 템플릿 적용 -&gt; 레지스트리 반영 순서입니다.</p>',
+ note: {lb: '발표 포인트', html: '에이전트가 늘어날수록 IT는 기존 시스템을 흔들지 않고 한곳에서 관리할 방법이 필요합니다. 이 데모는 그 답을 이미 쓰던 관리 센터 안에서 보여 줍니다.'}});
+
+/* 1 개요 * 인벤토리 */
+click({ch: 1, w: 'walk-01', f: F(1), hs: 'home-ov', tip: 'View in Agent 365 overview', title: 'Agent 365 개요로 이동',
+ body: '홈의 <b>Agent 365 - Registry by publishers</b> 카드에서 <b>View in Agent 365 overview</b>를 누릅니다. 사용자를 관리하던 그 관리 센터에서 에이전트도 관리한다는 점을 먼저 짚습니다.',
+ apply: s => { s.page = 'overview'; }});
+info({ch: 1, w: 'walk-01', f: F(2), title: 'Agent 365 overview',
+ body: '<p>조직에서 돌아가는 모든 에이전트의 핵심 지표가 한 대시보드에 모입니다. Copilot Studio * Foundry 에이전트와 Agent 365 SDK로 연결한 파트너 에이전트도 여기 포함됩니다.</p><p>위쪽 카드는 <b>Agent registry</b> * <b>Active users</b> * <b>Time saved with agents</b> 요약입니다.</p>',
+ note: {lb: '숫자', html: '대시보드의 숫자는 데모 값입니다. 실제 통계처럼 인용하지 않습니다.'}});
+click({ch: 1, w: 'walk-01', f: F(2), hs: 'ov-scroll', tip: 'Scroll bar', title: '아래로 스크롤',
+ body: '오른쪽 스크롤 막대를 눌러 아래로 내립니다. <b>Agent analytics</b>는 보안 상태와 채택 * 운영 * 비즈니스 지표를, <b>Top actions for you</b>는 관리자가 처리할 일을 보여 줍니다.',
+ apply: s => { s.ovDown = true; }});
+click({ch: 1, w: 'walk-01', f: F(2), hs: 'nav-all', tip: 'All agents', title: 'All agents 열기',
+ body: '<b>Top actions for you</b>의 요청 * 위험 카드가 뒤에서 차례로 다룰 내용입니다. 이제 개별 에이전트를 보러 왼쪽 메뉴의 <b>All agents</b>를 누릅니다.',
+ apply: s => { s.page = 'agents'; s.tab = 'registry'; }});
+info({ch: 1, w: 'walk-02', f: F(3), title: '에이전트 레지스트리',
+ body: '<p>어디서 만들었고 어느 플랫폼에서 돌든 조직의 에이전트가 이 목록 하나에 모입니다. Foundry * Copilot Studio * Microsoft 365 Copilot 에이전트와 파트너 * 직접 등록한 에이전트가 함께 보입니다.</p><p>위의 타일은 전체 수와 <b>Agents at risk</b> * <b>Ownerless agents</b> * <b>Blocked agents</b>입니다.</p>',
+ note: {lb: '발표 포인트', html: 'Copilot Studio 에이전트는 만들 때 Microsoft Entra ID가 생깁니다. 사람에게 쓰던 ID 체계가 에이전트로 넓어진다고 설명합니다.'}});
+click({ch: 1, w: 'walk-02', f: F(3), hs: 'row-zfs', tip: 'Zava Fabric Supplier', title: '에이전트 하나 열기',
+ body: '새 에이전트를 볼 때 무엇을 확인하는지 한 에이전트로 보여 줍니다. <b>Zava Fabric Supplier</b>를 누릅니다.',
+ apply: s => { s.fly = 'zfs'; s.ftab = 'overview'; }});
+info({ch: 1, w: 'walk-03', f: F(4), title: 'Overview 탭',
+ body: '<p>사내에서 만들어 이미 운영 중인 에이전트입니다. 설명 * 게시자 * 플랫폼(Foundry) * 소유자 * 버전 * 채널을 한 창에서 봅니다.</p><p>이름 아래의 <b>Pin for users</b> * <b>Block</b>은 이 창에서 바로 실행하는 동작입니다.</p>'});
+click({ch: 1, w: 'walk-03', f: F(4), hs: 'tab-users', tip: 'Users', title: 'Users 탭',
+ body: '누가 이 에이전트를 쓰는지 보려고 <b>Users</b> 탭을 누릅니다.',
+ apply: s => { s.ftab = 'users'; }});
+click({ch: 1, w: 'walk-03', f: F(4), hs: 'tab-sec', tip: 'Security & compliance', title: 'Security & compliance 탭',
+ body: '<b>Specific users and groups</b>로 허용한 사용자와 그룹 목록이 보입니다. 다음은 보안입니다. <b>Security &amp; compliance</b>를 누릅니다.',
+ note: {lb: '현재 제품', html: 'Learn의 Users 탭은 Installed for(미리 설치)와 Available to(설치 가능)를 따로 정합니다.'},
+ apply: s => { s.ftab = 'sec'; }});
+click({ch: 1, w: 'walk-04', f: F(5), hs: 'tab-data', tip: 'Data & tools', title: 'Data & tools 탭',
+ body: 'Microsoft Purview * Microsoft Entra * Microsoft Defender 보호가 이미 켜져 있습니다. 에이전트 ID도 Entra가 관리합니다. 이어서 <b>Data &amp; tools</b>를 누릅니다.',
+ apply: s => { s.ftab = 'data'; }});
+click({ch: 1, w: 'walk-04', f: F(5), hs: 'tab-perm', tip: 'Permissions', title: 'Permissions 탭',
+ body: '에이전트가 읽을 수 있는 콘텐츠 * 지식 원본 * 도구가 보입니다. 빌더가 Copilot Studio나 Foundry에서 정한 값이고 IT는 빌드 방식을 바꾸지 않고 이 가시성을 얻습니다. <b>Permissions</b>를 누릅니다.',
+ apply: s => { s.ftab = 'perm'; }});
+click({ch: 1, w: 'walk-04', f: F(5), hs: 'tab-act', tip: 'Activity', title: 'Activity 탭',
+ body: 'Microsoft Graph의 application * delegated 권한과 수준이 보입니다. Data &amp; tools가 알 수 있는 것이라면 권한은 실행 시점에 실제로 할 수 있는 것입니다. <b>Activity</b>를 누릅니다.',
+ apply: s => { s.ftab = 'act'; }});
+info({ch: 1, w: 'walk-05', f: F(6), title: '활동 지표',
+ body: '<p><b>Active users</b> * <b>Sessions</b> * <b>Exceptions</b> * <b>Assisted hours</b>로 채택과 안정성을 봅니다. 사용자가 넓게 퍼져 있고 예외가 적으면 사람들이 이 에이전트에서 가치를 얻고 있다는 뜻입니다.</p>',
+ note: {lb: '현장 노트', warn: true, html: 'Learn은 Activity 지표가 현재 Agent Builder * SharePoint * Microsoft 365 Agents Toolkit 에이전트만 지원한다고 적습니다. Andrew의 실제 테넌트 랩(2026년 10월)에서도 Copilot Studio 에이전트는 지표가 나오지 않았습니다.'}});
+quiz({ch: 1, w: 'walk-05', f: F(6), title: '이해 확인 * 활동 지표',
+ q: 'Activity 탭의 지표를 바르게 읽은 것은 어느 것인가요?',
+ opts: ['Exceptions는 오류가 난 세션 수라서 안정성이 떨어지는 에이전트를 찾을 때 쓴다', 'Activity 탭은 어느 플랫폼에서 만든 에이전트든 같은 방식으로 지표를 보여 준다', 'Active users는 에이전트와 나눈 대화 횟수다'], ok: 0,
+ why: 'Exceptions는 오류가 난 세션 수입니다. 대화 횟수는 Sessions이고 Activity 지원 범위는 에이전트 유형에 따라 다릅니다.'});
+click({ch: 1, w: 'walk-05', f: F(6), hs: 'fly-x', tip: 'X to close', title: '상세 창 닫기',
+ body: '오른쪽 위 <b>X</b>를 눌러 레지스트리로 돌아갑니다.',
+ apply: s => { s.fly = null; s.ftab = 'act-closed'; }});
+
+/* 2 위험 에이전트 차단 */
+click({ch: 2, w: 'walk-06', f: F(7), hs: 'tile-risk', tip: 'Agents at risk', title: '위험 에이전트 모아 보기',
+ body: '이번에는 관리가 필요한 에이전트를 찾습니다. <b>Agents at risk</b> 타일을 누릅니다.',
+ apply: s => { s.risk = true; }});
+click({ch: 2, w: 'walk-06', f: F(7), hs: 'row-comms', tip: '2 alerts', title: 'Comms agent의 경고',
+ body: 'Microsoft Defender * Microsoft Entra * Microsoft Purview가 찾은 위험 신호로 관리자가 먼저 볼 에이전트를 골라 줍니다. <b>Comms agent</b> 행의 <b>2 alerts</b>를 누릅니다.',
+ apply: s => { s.fly = 'comms'; }});
+info({ch: 2, w: 'walk-06', f: F(7), title: 'Entra가 찾은 위험 두 건',
+ body: '<p>비정상적인 로그인 빈도와 위험한 사용자의 접근이 보입니다. 출처는 둘 다 Microsoft Entra입니다.</p><p>Entra는 에이전트 활동에서 위협이 될 로그인 패턴을 계속 지켜보고 CA (Conditional Access)로 위험한 에이전트의 민감 리소스 접근을 막을 수도 있습니다.</p>'});
+click({ch: 2, w: 'walk-06', f: F(7), hs: 'fly-block', tip: 'Block', title: '바로 차단',
+ body: '관리자는 피해가 생기기 전에 바로 막을 수 있습니다. 이름 아래의 <b>Block</b>을 누릅니다.',
+ apply: s => { s.blockPane = true; }});
+click({ch: 2, w: 'walk-06', f: F(8), hs: 'blk-save', tip: 'Save', title: '차단 저장',
+ body: '<b>Block agent</b>가 선택돼 있습니다. 막으면 구성원은 설치하거나 쓸 수 없고 이미 설치한 사람에게서도 빠집니다. <b>Save</b>를 누릅니다.',
+ apply: s => { s.blockPane = false; s.fly = null; s.blocked = true; s.toast = 'Comms agent was blocked'; },
+ note: {lb: '차단 범위', html: 'Learn 기준으로 SharePoint * Foundry 에이전트는 Microsoft Copilot Chat에서만 막힙니다. 연결된 서비스의 권한은 따로 정리합니다.'}});
+quiz({ch: 2, w: 'walk-06', f: F(8), title: '이해 확인 * 차단',
+ q: 'Comms agent를 막은 직후에 맞는 설명은 어느 것인가요?',
+ opts: ['에이전트와 기록이 영구히 삭제된다', '구성원은 설치하거나 쓸 수 없고 보안 팀은 조사를 이어 간다', '에이전트 ID와 모든 자격 증명이 자동으로 회수된다'], ok: 1,
+ why: 'Block은 사용과 설치를 막는 동작입니다. 삭제와 다르고 연결된 서비스 권한까지 반드시 회수하지는 않으므로 보안 팀이 조사와 후속 조치를 맡습니다.'});
+
+/* 3 에이전트 맵 */
+click({ch: 3, w: 'walk-07', f: F(9), hs: 'tab-map', tip: 'Map', title: '에이전트 맵',
+ body: '위험 목록이 3개로 줄고 <b>Blocked agents</b>가 24가 됐습니다. 이제 개별 상태를 넘어 에이전트들이 어떻게 엮여 있는지 봅니다. <b>Map</b> 탭을 누릅니다.',
+ apply: s => { s.toast = ''; s.tab = 'map'; s.risk = false; }});
+click({ch: 3, w: 'walk-07', f: F(9), hs: 'map-zoom', tip: '+', title: '확대',
+ body: '에이전트가 만든 플랫폼별 원으로 묶여 있고 붉은 점은 위험 신호가 있는 에이전트입니다. 왼쪽 아래 <b>+</b>를 눌러 확대합니다.',
+ apply: s => { s.zoom = 1; }});
+click({ch: 3, w: 'walk-07', f: F(9), hs: 'map-area', tip: 'Microsoft Copilot Studio', title: '클러스터 확대',
+ body: '<b>Microsoft Copilot Studio</b> 클러스터를 눌러 더 가까이 봅니다.',
+ apply: s => { s.zoom = 2; }});
+click({ch: 3, w: 'walk-07', f: F(10), hs: 'node-comms', tip: 'Comms Agent', title: 'Comms Agent의 연결',
+ body: '에이전트 이름이 보입니다. 방금 막은 <b>Comms Agent</b>를 눌러 어떤 에이전트와 이어져 있는지 봅니다.',
+ apply: s => { s.mapSel = true; s.fly = 'mapcomms'; }});
+info({ch: 3, w: 'walk-07', f: F(10), title: '연결과 상태',
+ body: '<p>Comms Agent에서 Quality Assurance Agent * Procurement Strategy Agent * Learning guide * Distribution Agent * Compliance Agent로 선이 이어집니다. 상세 창은 <b>Blocked</b> 상태를 보여 줍니다.</p><p>연결을 따라가면 성능 문제나 보안 빈틈을 찾을 수 있고 관리자가 직접 고치거나 맞는 팀에 넘깁니다.</p>'});
+quiz({ch: 3, w: 'walk-07', f: F(10), title: '이해 확인 * 맵',
+ q: 'Registry 목록 대신 Agent Map을 열 이유로 가장 알맞은 것은 어느 것인가요?',
+ opts: ['에이전트 이름을 바꾸려고', '플랫폼별 분포와 에이전트 사이의 연결을 보고 차단의 파급을 가늠하려고', '정책 템플릿을 새로 만들려고'], ok: 1,
+ why: 'Map은 플랫폼별 클러스터와 연결 관계를 보여 줍니다. 막은 에이전트에 기대던 에이전트를 찾을 때 씁니다.'});
+click({ch: 3, w: 'walk-07', f: F(10), hs: 'fly-x', tip: 'X to close', title: '상세 창 닫기',
+ body: '<b>X</b>를 눌러 맵으로 돌아갑니다.',
+ apply: s => { s.fly = null; s.mapSel = false; }});
+
+/* 4 요청 승인 * 활성화 */
+click({ch: 4, w: 'walk-08', f: F(11), hs: 'tab-req', tip: 'Requests', title: '요청 큐',
+ body: '관리자가 매일 하는 또 다른 일은 새 에이전트를 안전하게 들이는 것입니다. <b>Requests</b> 탭을 누릅니다.',
+ apply: s => { s.tab = 'requests'; s.zoom = 0; s.ftab = 'overview'; }});
+click({ch: 4, w: 'walk-08', f: F(11), hs: 'row-zpa', tip: 'Zava Procurement Agent', title: '요청된 에이전트',
+ body: '구성원이 직접 만들어 승인을 요청한 에이전트가 쌓여 있습니다. Mona Kane이 활성화를 요청한 <b>Zava Procurement Agent</b>를 누릅니다.',
+ note: {lb: '원본 데모 수정', html: '원본 노트는 이 에이전트를 Code Review Agent로 부르지만 화면 이름은 Zava Procurement Agent입니다. 화면 이름으로 말합니다.'},
+ apply: s => { s.fly = 'zpa'; s.ftab = 'overview'; }});
+click({ch: 4, w: 'walk-08', f: F(12), hs: 'tab-data', tip: 'Data & tools', title: '데이터와 도구 검토',
+ body: '아직 배포되지 않은 에이전트입니다(Not deployed). 승인하기 전에 무엇을 하는지 봅니다. <b>Data &amp; tools</b>를 누릅니다.',
+ apply: s => { s.ftab = 'data'; }});
+click({ch: 4, w: 'walk-08', f: F(12), hs: 'tab-sec', tip: 'Security & compliance', title: '기본 보호',
+ body: '읽을 데이터 * 쓰는 도구 * 지식 원본이 보입니다. <b>Security &amp; compliance</b>를 누릅니다.',
+ apply: s => { s.ftab = 'sec'; }});
+click({ch: 4, w: 'walk-08', f: F(12), hs: 'tab-perm', tip: 'Permissions', title: '요구 권한',
+ body: '활성화하면 Purview * Entra * Defender 보호가 기본으로 걸립니다. 인스턴스마다 Entra ID가 따로 생깁니다. <b>Permissions</b>를 누릅니다.',
+ apply: s => { s.ftab = 'perm'; }});
+click({ch: 4, w: 'walk-08', f: F(12), hs: 'tab-req1', tip: 'Requests (1)', title: '요청 확인',
+ body: '에이전트가 요구하는 Graph 권한을 확인했습니다. 이 검토가 곧 활성화 절차로 이어집니다. <b>Requests (1)</b>을 누릅니다.',
+ apply: s => { s.ftab = 'req'; }});
+click({ch: 4, w: 'walk-08', f: F(12), hs: 'btn-approve', tip: 'Approve request and activate', title: '승인과 활성화 시작',
+ body: 'Mona Kane의 요청이 선택돼 있습니다. 누가 쓸지 정하고 필요한 그룹에는 미리 설치해 스토어에서 찾아 헤매지 않게 할 수 있습니다. <b>Approve request and activate</b>를 누릅니다.',
+ apply: s => { s.wiz = 1; }});
+click({ch: 4, w: 'walk-09', f: F(13), hs: 'rad-spec', tip: 'Specific users or groups', title: '사용 대상',
+ body: '여기서 거버넌스가 실무에 맞고 규모를 감당하는 방식이 됩니다. <b>Specific users or groups</b>를 고릅니다.',
+ apply: s => { s.spec = true; }});
+click({ch: 4, w: 'walk-09', f: F(13), hs: 'wz-next', tip: 'Next', title: '다음 단계',
+ body: '요청자 <b>Mona Kane</b>이 대상에 들어갔습니다. <b>Next</b>를 누릅니다.',
+ apply: s => { s.wiz = 2; }});
+click({ch: 4, w: 'walk-10', f: F(14), hs: 'tpl-dd', tip: 'Template', title: '정책 템플릿',
+ body: '보안 팀이 조직 기준으로 미리 정의한 정책 템플릿을 씁니다. <b>Template</b> 드롭다운을 엽니다.',
+ apply: s => { s.ddOpen = true; }});
+click({ch: 4, w: 'walk-10', f: F(14), hs: 'tpl-opt', tip: 'Agent Template - Access package enabled', title: '템플릿 고르기',
+ body: '<b>Agent Template - Access package enabled</b>를 고릅니다. Entra에 이미 구성한 액세스 패키지를 담은 템플릿입니다.',
+ apply: s => { s.ddOpen = false; s.tpl = V.template; }});
+click({ch: 4, w: 'walk-10', f: F(14), hs: 'wz-next', tip: 'Next', title: '묶인 정책 확인',
+ body: '<b>Entra policies</b>에 Access package(Access-package-1)가 있고 Purview * SharePoint 정책도 함께 걸립니다. 사람에게 쓰던 ID * 접근 거버넌스 규칙이 그대로 에이전트에 적용됩니다. <b>Next</b>를 누릅니다.',
+ apply: s => { s.wiz = 3; }});
+click({ch: 4, w: 'walk-11', f: F(15), hs: 'perm-accept', tip: 'Accept permissions', title: '권한 수락',
+ body: '사용자를 대신해 에이전트가 행동할 권한을 검토합니다. 적절하다고 보고 <b>Accept permissions</b>를 누릅니다.',
+ apply: s => { s.permOk = true; }});
+click({ch: 4, w: 'walk-11', f: F(15), hs: 'wz-next', tip: 'Next', title: '검토 단계 이동',
+ body: '권한 수락이 기록됐습니다. <b>Next</b>를 누릅니다.',
+ apply: s => { s.wiz = 4; }});
+click({ch: 4, w: 'walk-11', f: F(16), hs: 'wz-finish', tip: 'Finish', title: '마지막 검토',
+ body: '대상 * 템플릿 * 권한을 한 번 더 봅니다. 고칠 곳은 <b>Edit</b>으로 돌아갈 수 있습니다. <b>Finish</b>를 누릅니다.',
+ apply: s => { s.wiz = 5; }});
+click({ch: 4, w: 'walk-11', f: F(16), hs: 'wz-close', tip: 'Close', title: '활성화 완료',
+ body: '몇 번의 클릭으로 에이전트가 선택한 사용자에게 활성화됐습니다. <b>Close</b>를 누릅니다.',
+ note: {lb: '현재 제품', html: 'Learn은 기본 템플릿이 라이선스를 자동 할당한다고 적습니다. 사용자 지정 템플릿의 자동 할당은 가이드에 [확인 필요]로 남겼습니다.'},
+ apply: s => { s.wiz = 0; s.fly = null; s.activated = true; s.banner = true; }});
+click({ch: 4, w: 'walk-12', f: F(17), hs: 'tab-reg', tip: 'Registry', title: '레지스트리 이동',
+ body: '<b>Zava Procurement Agent activated</b> 배너가 뜨고 요청 목록에서 빠졌습니다. <b>Registry</b> 탭을 누릅니다.',
+ apply: s => { s.tab = 'registry'; s.banner = false; }});
+info({ch: 4, w: 'walk-12', f: F(17), title: '레지스트리 반영',
+ body: '<p>Zava Procurement Agent가 <b>Some users</b>로 맨 위에 올라왔고 Comms agent는 <b>Blocked</b>로 남아 있습니다.</p><p>외부 게시자의 에이전트를 들일 때도 같은 거버넌스 * 같은 가시성 * 같은 통제가 적용된다는 말로 마무리합니다.</p>'});
+quiz({ch: 4, w: 'walk-12', f: F(17), title: '이해 확인 * 배포와 공유',
+ q: 'Mona Kane의 동료가 스토어에서 Zava Procurement Agent를 보는데 열면 쓸 수 없다고 합니다. 먼저 볼 곳은 어디인가요?',
+ opts: ['관리 센터에서 같은 요청을 다시 승인한다', '에이전트 자체의 공유 설정(예: Copilot Studio의 Share)에 그 사용자가 들어 있는지 본다', '정책 템플릿을 기본 템플릿으로 바꾼다'], ok: 1,
+ why: '승인 * 활성화는 배포를 정하고 실제 사용은 에이전트의 공유 설정이 정합니다. 승인이 공유 설정을 덮어쓰지 않는다는 점은 Andrew의 실제 테넌트 랩 결과입니다.'});
+
+/* 5 완료 */
+info({ch: 5, w: 'walk-12', f: F(17), title: '완료',
+ body: '<p>한 관리 센터에서 에이전트를 보고(개요 * 레지스트리 * 상세 탭), 통제하고(Comms agent 차단 * 맵), 들였습니다(Zava Procurement Agent 승인 * 정책 템플릿 * 활성화).</p><p>실제 포털 절차와 현재 제품과의 차이, 발표 포인트는 <code>' + GUIDE_FILE + '</code>에 있습니다.</p>'});
+/* ==== CT-LAB:END ==== */
+/* ==== sunyi-click-through-demo v1.0.0 - shared runtime. Do not edit per lab; a lab only supplies V, S0, render, urlFor, CH, ST, esc. ==== */
+/* ---------- export for tests / boot in browser ---------- */
+if (typeof document === 'undefined') { root.CT = {V, ST, S0, render, CH, urlFor}; return; }
+
+const $ = id => document.getElementById(id);
+const app = $('app'), tipEl = $('tip'), browser = $('browser');
+const KEY = document.documentElement.getAttribute('data-key') || document.documentElement.getAttribute('data-doc') || 'sunyi-click-through-demo';
+let state = S0(), idx = 0, busy = false, solved = false, timers = [], auto = false;
+const isAction = st => ['click','type','send','say'].indexOf(st.t) >= 0;
+/* screen ID(s) of a scene (field f: 'FLIP-001' or ['FLIP-003', 'FLIP-004']) - shown beside STEP n / total, matches the guide step title */
+const flipList = st => (st && st.f ? [].concat(st.f) : []).map(String);
+function later(fn, ms){ const id = setTimeout(() => { timers = timers.filter(x => x !== id); fn(); }, ms); timers.push(id); }
+function cancelTimers(){ timers.forEach(clearTimeout); timers = []; busy = false; }
+function save(){ try{ localStorage.setItem(KEY, String(idx)); }catch(e){} writeHash(); }
+/* scene + focus state in the address (#s12, #s12-f, #s12-fc): a reload of a downloaded copy resumes here without browser storage.
+   No '=' or '&': the OneDrive viewer reads those as its own parameters and fails to open the file. #s=12 is still read. */
+function hashStr(){ return '#s' + (idx + 1) + (focusOn ? (folded ? '-fc' : '-f') : ''); }
+/* pair deep link (1.0.0): the guide opens this demo at #FLIP-051 -> the first scene that carries that screen ID */
+function sceneFlips(st, i){ if(st && st.f != null) return [].concat(st.f).map(String); return typeof flipId === 'function' ? [flipId(i)] : []; }
+function sceneOfFlip(id){ for(let i = 0; i < ST.length; i++){ if(sceneFlips(ST[i], i).indexOf(id) >= 0) return i; } return -1; }
+function readHash(){
+ const h = location.hash || '', n = /^#s(\d+)(?:-(f)(c)?)?$/.exec(h);
+ const fm = /^#(FLIP-\d{3})$/i.exec(h); if(fm){ const s = sceneOfFlip(fm[1].toUpperCase()); if(s >= 0) return {s: s, hasF: false, f: false, c: false}; }
+ if(n) return {s: Math.max(0, parseInt(n[1], 10) - 1), hasF: true, f: !!n[2], c: !!n[3]};
+ const m = /[#&]s=(\d+)/.exec(h); return {s: m ? Math.max(0, parseInt(m[1], 10) - 1) : null, hasF: /[#&]f=/.test(h), f: /[#&]f=1/.test(h), c: /[#&]c=1/.test(h)};
+}
+function writeHash(){
+ const h = hashStr(); if(location.hash === h) return;
+ try { location.hash = h; } catch(e){}
+}
+function memo(){ const m = {}; app.querySelectorAll('[data-scroll]').forEach(el => { m[el.dataset.scroll] = el.scrollTop; }); return m; }
+function renderApp(){
+ const m = memo();
+ app.innerHTML = render(state);
+ app.querySelectorAll('[data-scroll]').forEach(el => { if(m[el.dataset.scroll] != null) el.scrollTop = m[el.dataset.scroll]; });
+ app.querySelectorAll('[data-stick]').forEach(el => { el.scrollTop = el.scrollHeight; });
+ $('url').textContent = urlFor(state);
+}
+function clearHot(){ app.querySelectorAll('.hs').forEach(e => e.classList.remove('hs','flash')); tipEl.className = 'tip'; }
+function ensureVisible(el){
+ let p = el.parentElement;
+ while(p && p !== app){
+  const cs = getComputedStyle(p);
+  if(/(auto|scroll)/.test(cs.overflowY) && p.scrollHeight > p.clientHeight){
+   const r = el.getBoundingClientRect(), pr = p.getBoundingClientRect();
+   const dt = (r.top - pr.top) / SC, db = (r.bottom - pr.bottom) / SC;
+   if(dt < 10) p.scrollTop -= (10 - dt);
+   else if(db > -10) p.scrollTop += Math.min(db + 10, dt - 10);
+  }
+  if(/(auto|scroll)/.test(cs.overflowX) && p.scrollWidth > p.clientWidth){
+   const r = el.getBoundingClientRect(), pr = p.getBoundingClientRect();
+   const dl = (r.left - pr.left) / SC, dr = (r.right - pr.right) / SC;
+   if(dl < 10) p.scrollLeft -= (10 - dl);
+   else if(dr > -10) p.scrollLeft += (dr + 10);
+  }
+  p = p.parentElement;
+ }
+}
+function target(){ const st = ST[idx]; return st && st.hs ? app.querySelector('[data-hs="' + st.hs + '"]') : null; }
+function positionTip(el, text){
+ tipEl.textContent = text || '';
+ tipEl.className = 'tip';
+ const br = browser.getBoundingClientRect(), r = el.getBoundingClientRect();
+ const bw = br.width / SC, bh = br.height / SC, rl = (r.left - br.left) / SC, rt = (r.top - br.top) / SC, rb = (r.bottom - br.top) / SC;
+ const tw = tipEl.offsetWidth, th = tipEl.offsetHeight;
+ let left = Math.max(8, Math.min(rl, bw - tw - 8));
+ let top = rb + 12, cls = 'below';
+ if(top + th > bh - 6){ top = rt - th - 12; cls = 'above'; }
+ tipEl.style.left = left + 'px'; tipEl.style.top = Math.max(4, top) + 'px';
+ tipEl.classList.add(cls, 'on');
+}
+function placeHotspot(){
+ clearHot();
+ const st = ST[idx]; if(!st || busy || !isAction(st)) return;
+ const t = target(); if(!t) return;
+ t.classList.add('hs'); ensureVisible(t); positionTip(t, st.tip);
+}
+function typeInto(h, text, done){
+ const t = app.querySelector('[data-hs="' + h + '"]');
+ const el = t && (t.classList.contains('val') ? t : t.querySelector('.val'));
+ if(!el){ done(); return; }
+ ensureVisible(t);
+ const n = text.length, step = Math.max(1, Math.ceil(n / 55)); let i = 0;
+ const sc = t.matches('[data-scroll]') ? t : (t.closest('[data-scroll]') || t);
+ const tick = () => { i = Math.min(n, i + step); el.textContent = text.slice(0, i); sc.scrollTop = sc.scrollHeight; if(i < n) later(tick, 16); else later(done, 220); };
+ tick();
+}
+function typeChain(list, done){ if(!list.length){ done(); return; } typeInto(list[0][0], list[0][1], () => typeChain(list.slice(1), done)); }
+function perform(){
+ const st = ST[idx]; if(!st || busy || !isAction(st)) return;
+ busy = true; clearHot(); $('btnNext').disabled = true; $('pNext').disabled = true;
+ if(st.pre){ st.pre(state); renderApp(); }
+ const run = () => {
+  if(st.apply) st.apply(state); renderApp();
+  if(st.after) later(() => { st.after(state); renderApp(); finish(); }, st.delay || 900); else finish();
+ };
+ if(st.t === 'type') typeChain(st.multi || [[st.hs, st.text]], run); else run();
+}
+function finish(){ busy = false; advance(); }
+/* 퀴즈 끄기: quiz scenes are skipped by N/ P/ auto/ links; the choice is kept per lab in localStorage[KEY + ':noquiz'] */
+let noQuiz = false; try { noQuiz = localStorage.getItem(KEY + ':noquiz') === '1'; } catch(e) {}
+const skipQ = i => noQuiz && ST[i] && ST[i].t === 'quiz';
+function fwdIdx(i){ let j = i; while(skipQ(j) && j < ST.length - 1) j++; if(skipQ(j)){ j = i; while(skipQ(j) && j > 0) j--; } return j; }
+function backIdx(i){ let j = i; while(skipQ(j) && j > 0) j--; return skipQ(j) ? fwdIdx(j) : j; }
+function advance(){ if(idx < ST.length - 1){ const j = fwdIdx(idx + 1); if(j > idx){ let sk = false; for(let k = idx + 1; k < j; k++){ const s = ST[k]; if(s.pre) s.pre(state); if(s.apply) s.apply(state); if(s.after) s.after(state); sk = true; } idx = j; if(sk) renderApp(); } } solved = false; save(); renderGuide(); placeHotspot(); scheduleAuto(); }
+function goTo(i, back){
+ cancelTimers(); i = Math.max(0, Math.min(i, ST.length - 1)); i = back ? backIdx(i) : fwdIdx(i);
+ state = S0();
+ for(let j = 0; j < i; j++){ const st = ST[j]; if(st.pre) st.pre(state); if(st.apply) st.apply(state); if(st.after) st.after(state); }
+ idx = i; solved = false; renderApp(); renderGuide(); placeHotspot(); save(); scheduleAuto();
+}
+function next(){
+ const st = ST[idx]; if(!st || busy) return;
+ if(isAction(st)) { perform(); return; }
+ if(st.t === 'quiz' && !solved) { $('card').classList.remove('shake'); void $('card').offsetWidth; $('card').classList.add('shake'); return; }
+ if(idx < ST.length - 1) advance();
+}
+function hint(){ const t = target(); if(!t) return; ensureVisible(t); t.classList.remove('flash'); void t.offsetWidth; t.classList.add('hs','flash'); positionTip(t, ST[idx].tip); }
+function miss(){ const c = $('card'); c.classList.remove('shake'); void c.offsetWidth; c.classList.add('shake'); hint(); }
+function choose(i){
+ const st = ST[idx]; if(!st || st.t !== 'quiz' || solved) return;
+ const btns = $('stepQuiz').querySelectorAll('button');
+ const msg = $('stepQuiz').querySelector('.qmsg');
+ if(i === st.ok){ solved = true; btns[i].classList.add('ok'); msg.className = 'qmsg ok'; msg.innerHTML = '맞습니다. ' + st.why; $('btnNext').disabled = false; scheduleAuto(); }
+ else { btns[i].classList.add('no'); msg.className = 'qmsg'; msg.textContent = '다시 골라 보세요.'; }
+}
+function scheduleAuto(){
+ if(!auto) return;
+ const st = ST[idx]; if(!st) return;
+ const wait = st.t === 'info' ? 2600 : st.t === 'quiz' ? (solved ? 2200 : 1500) : 1300;
+ later(() => {
+  if(!auto || busy) return;
+  const s2 = ST[idx]; if(s2 !== st) return;
+  if(st.t === 'quiz'){ if(!solved) choose(st.ok); else next(); }
+  else if(st.t === 'info'){ if(idx < ST.length - 1) next(); else { auto = false; $('autoPlay').checked = false; } }
+  else perform();
+ }, wait);
+}
+function chFirst(c){ for(let i = 0; i < ST.length; i++) if(ST[i].ch === c) return i; return 0; }
+function renderGuide(){
+ const st = ST[idx], total = ST.length;
+ $('pDone').textContent = idx; $('pAll').textContent = total;
+ const pct = Math.round(idx * 100 / (total - 1)); $('pPct').textContent = pct + '%'; $('pBar').style.width = pct + '%';
+ const counts = CH.map((_, c) => { let n = 0, d = 0; ST.forEach((x, i) => { if(x.ch === c){ n++; if(i < idx) d++; } }); return [d, n]; });
+ $('chapters').innerHTML = '<div class="lbl">Chapter</div>' + CH.map((t, c) => '<button type="button" data-ch="' + c + '" class="' + (st.ch === c ? 'on' : '') + (counts[c][0] === counts[c][1] && st.ch !== c && counts[c][1] ? ' done' : '') + '"><span class="n">' + c + '</span>' + t + '<span class="c">' + counts[c][0] + '/ ' + counts[c][1] + '</span></button>').join('');
+ const card = $('card'); card.className = 'card' + (st.t === 'info' ? ' info' : st.t === 'quiz' ? ' quiz' : '');
+ const inCh = ST.filter((x, i) => x.ch === st.ch && i <= idx).length, chN = counts[st.ch][1];
+ const fl = flipList(st), flTxt = fl.length ? ' (' + fl.join(', ') + ')' : '';
+ $('stepK').innerHTML = '<span>STEP ' + (idx + 1) + ' / ' + total + (fl.length ? ' <span class="flip">' + esc(flTxt.trim()) + '</span>' : '') + '</span><span>' + CH[st.ch] + ' * ' + inCh + '/ ' + chN + '</span>';
+ $('stepTitle').textContent = st.title;
+ $('stepBody').innerHTML = st.t === 'quiz' ? '<p>' + st.q + '</p>' : st.body;
+ let val = '';
+ const vals = st.values || (st.text && (st.t === 'type' || st.t === 'say') ? [[st.vlabel || '입력 값', st.text]] : null);
+ if(vals) val = vals.map(v => '<div class="val-box"><div class="bar"><span>' + esc(v[0]) + '</span><button type="button" data-copy>복사</button></div><pre>' + esc(v[1]) + '</pre></div>').join('');
+ $('stepVal').innerHTML = val;
+ $('stepNote').innerHTML = st.note ? '<div class="cnote' + (st.note.warn ? ' warn' : '') + '"><span class="lb">' + st.note.lb + '</span>' + st.note.html + '</div>' : '';
+ $('stepQuiz').innerHTML = st.t === 'quiz' ? '<div class="quiz-opts">' + st.opts.map((o, i) => '<button type="button" data-opt="' + i + '">' + esc(o) + '</button>').join('') + '</div><div class="qmsg"></div>' : '';
+ const nb = $('btnNext');
+ nb.textContent = '다음 (N)';
+ nb.disabled = busy || (st.t === 'quiz' && !solved) || (st.t === 'info' && idx === total - 1);
+ $('btnPrev').disabled = idx === 0;
+ $('btnHint').disabled = !isAction(st);
+ $('fpTxt').textContent = CH[st.ch] + ' * ' + pct + '%'; $('fpBar').style.width = pct + '%';
+ $('fpTitle').textContent = 'STEP ' + (idx + 1) + ' / ' + total + flTxt + ' * ' + st.title;
+ const pn = $('pNext'); pn.innerHTML = '다음 <kbd>N</kbd>'; pn.disabled = nb.disabled;
+ $('pHint').disabled = !isAction(st);
+ if(focusOn && folded && st.t === 'quiz' && !solved){ folded = false; refold = true; refit(); writeHash(); }
+ else if(refold && st.t !== 'quiz'){ refold = false; if(focusOn){ folded = true; refit(); writeHash(); } }
+}
+/* ---------- focus mode: header hidden, demo screen fitted to the window, instructions in a rail that folds away ---------- */
+let focusOn = false, folded = false, refold = false, SC = 1;
+const FIT = {minW: 1060, maxW: 1500, minH: 560, maxH: 760, maxS: 1.8, pad: 8};
+const stageEl = document.querySelector('.stage'), bbarEl = browser.querySelector('.bbar');
+function fit(){
+ document.body.classList.toggle('focus', focusOn);
+ document.body.classList.toggle('fcollapsed', focusOn && folded);
+ if(!focusOn){ browser.style.width = ''; browser.style.height = ''; browser.style.transform = ''; app.style.height = ''; SC = 1;
+  const b = browser.getBoundingClientRect(); $('btnFocus').classList.toggle('hot', stageEl.scrollWidth > stageEl.clientWidth + 2 || b.top + scrollY + b.height > innerHeight); return; }
+ const aw = stageEl.clientWidth - 2 * FIT.pad, ah = stageEl.clientHeight - 2 * FIT.pad;
+ const need = Math.max(aw / FIT.maxW, ah / FIT.maxH), room = Math.min(aw / FIT.minW, ah / FIT.minH);
+ let s = (need <= 1 && room >= 1) ? 1 : need > 1 ? Math.min(need, room, FIT.maxS) : room;
+ s = Math.max(.5, Math.round(s * 1000) / 1000); SC = s;
+ browser.style.width = Math.floor(aw / s) + 'px'; browser.style.height = Math.floor(ah / s) + 'px';
+ browser.style.transform = s === 1 ? '' : 'scale(' + s + ')';
+ app.style.height = (browser.clientHeight - bbarEl.offsetHeight) + 'px';
+}
+function refit(){ fit(); const t = target(); if(t && t.classList.contains('hs')){ ensureVisible(t); positionTip(t, ST[idx].tip); } }
+function setFocus(on){ focusOn = !!on; if(!focusOn){ folded = false; refold = false; } refit(); writeHash(); }
+function setFold(on){ folded = !!on && focusOn; refold = false; refit(); writeHash(); }
+$('btnFocus').addEventListener('click', () => setFocus(true));
+$('btnFocusOff').addEventListener('click', () => setFocus(false));
+$('btnFold').addEventListener('click', () => setFold(true));
+$('pOpen').addEventListener('click', () => setFold(false));
+$('pHint').addEventListener('click', hint);
+$('pNext').addEventListener('click', next);
+/* events */
+app.addEventListener('click', e => {
+ const st = ST[idx]; if(!st || busy) return;
+ if(!isAction(st)){ const c = $('card'); c.classList.remove('shake'); void c.offsetWidth; c.classList.add('shake'); return; }
+ const t = e.target.closest('[data-hs]');
+ if(t && t.dataset.hs === st.hs){ e.preventDefault(); perform(); } else miss();
+});
+$('chapters').addEventListener('click', e => { const b = e.target.closest('button[data-ch]'); if(b) goTo(chFirst(+b.dataset.ch)); });
+$('stepQuiz').addEventListener('click', e => { const b = e.target.closest('button[data-opt]'); if(b) choose(+b.dataset.opt); });
+$('stepVal').addEventListener('click', async e => {
+ const b = e.target.closest('button[data-copy]'); if(!b) return;
+ const pre = b.closest('.val-box').querySelector('pre'), orig = b.textContent;
+ try { if(!navigator.clipboard || !isSecureContext) throw new Error('x'); await navigator.clipboard.writeText(pre.textContent); b.textContent = '복사됨'; }
+ catch(err){ const r = document.createRange(); r.selectNodeContents(pre); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); b.textContent = 'Ctrl+C'; }
+ setTimeout(() => { b.textContent = orig; }, 1600);
+});
+$('btnNext').addEventListener('click', next);
+$('btnPrev').addEventListener('click', () => goTo(idx - 1, true));
+/* pair deep link (1.0.0): every guide link (rail + folded bar) opens the guide at the current screen, #FLIP-051 -> that figure,
+   else its step; one named tab per pair is reused, so the next click moves the same guide tab */
+document.querySelectorAll('a.glink').forEach(a => {
+ const base = (a.getAttribute('href') || '').split('#')[0]; if(!base) return;
+ a.setAttribute('target', 'sunyi-pair:' + base); a.removeAttribute('rel');
+ const upd = () => { const st = ST[idx]; if(!st) return; const ids = sceneFlips(st, idx);
+  const w = Array.isArray(st.w) ? st.w[0] : st.w || (typeof st.g === 'number' && st.g > 0 ? 'walk-' + String(st.g).padStart(2, '0') : '');
+  const frag = ids[0] || w; a.setAttribute('href', base + (frag ? '#' + frag : '')); };
+ ['mouseenter', 'focus', 'click'].forEach(ev => a.addEventListener(ev, upd));
+});
+$('noQuiz').checked = noQuiz;
+$('noQuiz').addEventListener('change', e => { noQuiz = e.target.checked; try { localStorage.setItem(KEY + ':noquiz', noQuiz ? '1' : '0'); } catch(err) {} e.target.blur(); if(skipQ(idx)) goTo(idx); else renderGuide(); });
+$('btnHint').addEventListener('click', hint);
+$('btnReset').addEventListener('click', () => { auto = false; $('autoPlay').checked = false; goTo(0); });
+$('autoPlay').addEventListener('change', e => { auto = e.target.checked; if(auto) scheduleAuto(); });
+addEventListener('keydown', e => {
+ if(e.metaKey || e.ctrlKey || e.altKey || /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName)) return;
+ if(e.key === 'h' || e.key === 'H') hint();
+ else if(e.key === 'n' || e.key === 'N') next();
+ else if((e.key === 'p' || e.key === 'P') && idx > 0) goTo(idx - 1, true);
+ else if(e.key === 'f' || e.key === 'F') setFocus(!focusOn);
+ else if((e.key === 'c' || e.key === 'C') && focusOn) setFold(!folded);
+ else if(e.key === 'Escape' && focusOn) setFocus(false);
+});
+addEventListener('resize', refit);
+addEventListener('hashchange', () => {
+ const q = readHash();
+ if(q.hasF && (q.f !== focusOn || (q.f && q.c !== folded))){ focusOn = q.f; folded = q.f && q.c; refit(); }
+ if(q.s != null && q.s !== idx){ auto = false; $('autoPlay').checked = false; goTo(q.s); }
+});
+let saved = 0; try { saved = parseInt(localStorage.getItem(KEY) || '0', 10) || 0; } catch(e) {}
+const q0 = readHash(); if(q0.s != null) saved = q0.s;
+focusOn = q0.f; folded = q0.f && q0.c; fit();
+goTo(saved);
+})(typeof globalThis !== 'undefined' ? globalThis : this);
+</script>
+</body>
+</html>
