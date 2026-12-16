@@ -1,0 +1,1210 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="dark" data-doc="lab-a365-finops-bizvalue-clickthrough@1.0">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="generator" content="sunyi-click-through-demo 1.1.0">
+<title>Lab-A365-FinOps-BizValue - Click-through 랩</title>
+<style>
+
+
+/* ===========================================================
+   1. THEME TOKENS — DARK (default) + BRIGHT
+      Copied from sunyi-single-html v1.2.0 — the palette derives from it; keep in sync, never fork.
+   =========================================================== */
+:root{
+  --page-bg:#05070A;
+  --doc-bg:#0E1116;
+  --panel:#161C25;
+  --line:#242C39;
+  --line-soft:#1C232E;
+
+  --fg:#F1ECE3;
+  --fg-2:#C6CDD8;
+  --mut:#8B95A6;
+  --dim:#5F6879;
+
+  --A:#F2B138;
+  --B:#7BD3E8;
+  --C:#4C8DF0;
+  --D:#46C08D;
+
+  --wash-1:rgba(76,169,240,.13);
+  --wash-2:rgba(169,139,240,.09);
+  --dots:rgba(255,255,255,.05);
+  --mark:rgba(76,169,240,.32);
+  --shadow:0 18px 48px rgba(0,0,0,.45);
+
+  /* MANDATORY FONT — Microsoft GothicNeo everywhere */
+  --ko:'Microsoft GothicNeo','MS Gothic Neo','Apple SD Gothic Neo','Malgun Gothic',sans-serif;
+  --la:'Microsoft GothicNeo','MS Gothic Neo','Apple SD Gothic Neo','Segoe UI',sans-serif;
+  --mo:'Microsoft GothicNeo','MS Gothic Neo','Apple SD Gothic Neo','Segoe UI',sans-serif;
+  --ease:cubic-bezier(.2,.7,.2,1);
+}
+html[data-theme="light"]{
+  --page-bg:#E7E4DD;
+  --doc-bg:#FBFAF7;
+  --panel:#FFFFFF;
+  --line:#D8D3C9;
+  --line-soft:#E6E2D9;
+
+  --fg:#14181F;
+  --fg-2:#39414E;
+  --mut:#6B7484;
+  --dim:#98A0AE;
+
+  --A:#B77B05;
+  --B:#1E7F9B;
+  --C:#1D5FCB;
+  --D:#1C8A5D;
+
+  --wash-1:rgba(29,95,203,.09);
+  --wash-2:rgba(91,69,196,.07);
+  --dots:rgba(0,0,0,.05);
+  --mark:rgba(29,95,203,.20);
+  --shadow:0 18px 48px rgba(0,0,0,.14);
+}
+
+/* 형광색 = text colour, not background. Screen-ID highlighter (FLIP-000) + companion-guide line: one fluorescent pair, readable on dark and light.
+   Not part of the sunyi-single-html palette; per Andrew (2026-12-16). Same values in sunyi-lab-guide. */
+:root{--flip-fg:#DFFF4F;--flip-bg:rgba(223,255,79,.12);--flip-line:rgba(223,255,79,.45);}
+html[data-theme="light"]{--flip-fg:#2A3600;--flip-bg:#E9FF45;--flip-line:#86B800;}
+@media print{html,html[data-theme="dark"],html[data-theme="light"]{--flip-fg:#2A3600;--flip-bg:#EEFF6A;}}
+
+
+*{margin:0;padding:0;box-sizing:border-box;}
+html,body{background:var(--page-bg);}
+body{font-family:var(--ko);color:var(--fg-2);-webkit-font-smoothing:antialiased;min-height:100vh;
+  background:radial-gradient(1100px 600px at 14% 2%,var(--wash-1),transparent 62%),radial-gradient(820px 480px at 94% 96%,var(--wash-2),transparent 60%),radial-gradient(circle,var(--dots) 1px,transparent 1px) 0 0/34px 34px,var(--page-bg);background-attachment:fixed;}
+button{font:inherit;cursor:pointer;}
+a{color:var(--C);text-decoration:none;border-bottom:1px solid var(--line);}
+:focus-visible{outline:2px solid var(--C);outline-offset:2px;}
+code{font-family:var(--mo);font-size:13px;background:var(--panel);border:1px solid var(--line);border-radius:3px;padding:1px 6px;color:var(--B);}
+
+/* ---------- shell header ---------- */
+.ct-top{max-width:1720px;margin:0 auto;padding:22px 28px 14px;display:flex;flex-wrap:wrap;align-items:flex-end;gap:12px 28px;border-bottom:1px solid var(--line);}
+.ct-top .brand{font-family:var(--mo);font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--mut);}
+.ct-top h1{font-family:var(--ko);font-weight:700;font-size:26px;line-height:1.2;letter-spacing:-.02em;color:var(--fg);margin-top:6px;}
+.ct-top h1 u{text-decoration:none;background:linear-gradient(transparent 70%,var(--mark) 70%);}
+.ct-top .meta{flex:1;min-width:280px;}
+.ct-top .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;}
+.chip{font-family:var(--mo);font-size:11.5px;letter-spacing:.04em;padding:3px 10px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--mut);}
+.chip.acc{border-color:var(--C);color:var(--C);}
+.chip.warn{border-color:var(--A);color:var(--A);}
+.ct-prog{min-width:260px;background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:10px 14px;}
+.ct-prog .row{display:flex;justify-content:space-between;align-items:center;font-family:var(--la);font-size:12px;}
+.ct-prog .row b{color:var(--fg);font-weight:800;}
+.ct-prog .row span{color:var(--mut);}
+.ct-prog .pct{border:1.5px solid var(--C);color:var(--C);border-radius:999px;padding:1px 8px;font-weight:800;font-size:11px;}
+.ct-prog .bar{height:4px;margin-top:9px;border-radius:2px;background:var(--line-soft);overflow:hidden;}
+.ct-prog .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--C),var(--B));transition:width .35s var(--ease);}
+
+/* ---------- layout ---------- */
+.ct-shell{max-width:1720px;margin:0 auto;padding:18px 28px 40px;display:flex;gap:22px;align-items:flex-start;}
+.guide{width:360px;flex:none;position:sticky;top:12px;display:flex;flex-direction:column;gap:12px;max-height:calc(100vh - 24px);overflow:auto;padding-right:2px;}
+.stage{flex:1;min-width:0;overflow-x:auto;padding-bottom:6px;}
+
+/* chapter list */
+.chapters{background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:8px;}
+.chapters .lbl{font-family:var(--mo);font-size:10.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--dim);padding:4px 8px 6px;}
+.chapters button{display:flex;width:100%;align-items:center;gap:10px;text-align:left;background:none;border:none;border-radius:4px;padding:7px 8px;color:var(--fg-2);font-size:13.5px;}
+.chapters button:hover{background:var(--doc-bg);color:var(--fg);}
+.chapters button.on{background:var(--doc-bg);color:var(--C);font-weight:700;box-shadow:inset 3px 0 0 var(--C);}
+.chapters .n{flex:none;width:22px;height:22px;border-radius:50%;border:1.5px solid var(--C);color:var(--C);display:inline-flex;align-items:center;justify-content:center;font-family:var(--la);font-weight:800;font-size:11px;}
+.chapters button.done .n{background:var(--D);border-color:var(--D);color:var(--doc-bg);}
+.chapters .c{margin-left:auto;font-family:var(--mo);font-size:11px;color:var(--mut);}
+
+/* step card */
+.card{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--A);border-radius:4px;padding:16px 18px;}
+.card.info{border-left-color:var(--C);}
+.card.quiz{border-left-color:var(--B);}
+.card .k{font-family:var(--mo);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--mut);display:flex;justify-content:space-between;gap:8px;}
+.card h2{font-family:var(--ko);font-weight:700;font-size:19px;letter-spacing:-.02em;color:var(--fg);margin-top:8px;line-height:1.35;}
+.card .body{margin-top:8px;font-size:15px;line-height:1.65;color:var(--fg-2);font-weight:300;}
+.card .body b{color:var(--fg);font-weight:600;}
+.card .body p+p{margin-top:8px;}
+.card .body ul{margin:8px 0 0 18px;}
+.card .body li{margin:4px 0;}
+.card.shake{animation:shake .35s;}
+@keyframes shake{0%,100%{transform:none}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.val-box{margin-top:12px;border:1px solid var(--line);border-radius:4px;background:var(--doc-bg);}
+.val-box .bar{display:flex;justify-content:space-between;align-items:center;padding:6px 8px 6px 12px;border-bottom:1px solid var(--line);font-family:var(--mo);font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--mut);}
+.val-box .bar button{padding:3px 9px;border:1px solid var(--line);border-radius:4px;background:var(--panel);color:var(--fg-2);font-family:var(--mo);font-size:11px;}
+.val-box pre{margin:0;padding:10px 12px;max-height:180px;overflow:auto;font-family:var(--mo);font-size:12.5px;line-height:1.55;color:var(--fg);white-space:pre-wrap;overflow-wrap:anywhere;}
+.cnote{margin-top:12px;padding:10px 12px;border-radius:4px;background:var(--doc-bg);border:1px solid var(--line);font-size:13.5px;line-height:1.6;color:var(--fg-2);font-weight:300;}
+.cnote b{color:var(--fg);font-weight:600;}
+.cnote .lb{display:block;font-family:var(--mo);font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--C);margin-bottom:3px;}
+.cnote.warn .lb{color:var(--A);}
+.quiz-opts{display:flex;flex-direction:column;gap:8px;margin-top:12px;}
+.quiz-opts button{text-align:left;padding:9px 12px;border:1px solid var(--line);border-radius:4px;background:var(--doc-bg);color:var(--fg);font-size:14px;line-height:1.45;}
+.quiz-opts button:hover{border-color:var(--C);}
+.quiz-opts button.ok{border-color:var(--D);color:var(--D);font-weight:700;}
+.quiz-opts button.no{border-color:var(--A);color:var(--A);}
+.qmsg{margin-top:10px;font-size:13.5px;line-height:1.6;color:var(--fg-2);}
+.qmsg.ok{color:var(--D);}
+.ctrl{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;}
+.ctrl button{padding:8px 12px;border:1px solid var(--line);border-radius:4px;background:var(--doc-bg);color:var(--fg-2);font-family:var(--mo);font-size:12px;letter-spacing:.04em;}
+.ctrl button:hover:not(:disabled){color:var(--C);border-color:var(--C);}
+.ctrl button.pri{background:var(--C);border-color:var(--C);color:var(--doc-bg);font-weight:700;}
+.ctrl button:disabled{opacity:.4;cursor:default;}
+.ctrl label{display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--mut);}
+.ctrl label input{accent-color:var(--D);}
+.sim{background:var(--panel);border:1px dashed var(--line);border-radius:4px;padding:10px 12px;font-size:12.5px;line-height:1.6;color:var(--mut);}
+.sim b{color:var(--fg-2);}
+.keys{font-size:12px;color:var(--dim);}
+kbd{font-family:var(--mo);font-size:11px;border:1px solid var(--line);border-bottom-width:2px;border-radius:3px;padding:0 5px;background:var(--panel);color:var(--fg);}
+
+/* ---------- browser frame ---------- */
+.browser{position:relative;min-width:1060px;border:1px solid var(--line);border-radius:8px;overflow:hidden;box-shadow:var(--shadow);background:var(--panel);}
+.bbar{display:flex;align-items:center;gap:12px;height:38px;padding:0 12px;border-bottom:1px solid var(--line);background:var(--doc-bg);}
+.bbar .dots{display:flex;gap:6px;}
+.bbar .dots i{width:10px;height:10px;border-radius:50%;background:var(--dim);opacity:.6;}
+.bbar .url{flex:1;max-width:760px;height:24px;border-radius:999px;background:var(--panel);border:1px solid var(--line);display:flex;align-items:center;padding:0 12px;font-family:var(--mo);font-size:11.5px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.bbar .simtag{margin-left:auto;font-family:var(--mo);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--A);border:1px solid var(--A);border-radius:999px;padding:2px 9px;white-space:nowrap;}
+.tip{position:absolute;z-index:60;max-width:300px;padding:7px 11px;border-radius:6px;background:var(--A);color:#14181F;font-family:var(--ko);font-size:13px;font-weight:700;line-height:1.4;box-shadow:0 6px 18px rgba(0,0,0,.3);pointer-events:none;opacity:0;transition:opacity .2s;}
+.tip.on{opacity:1;}
+.tip::before{content:"";position:absolute;left:16px;border:7px solid transparent;}
+.tip.below::before{top:-14px;border-bottom-color:var(--A);}
+.tip.above::before{bottom:-14px;border-top-color:var(--A);}
+
+/* ---------- screen ID (FLIP-000) + companion guide (always on the rail) ---------- */
+.flip{display:inline-block;margin-left:3px;padding:0 6px;border-radius:3px;background:var(--flip-bg);color:var(--flip-fg);font-family:var(--mo);font-weight:700;letter-spacing:.04em;text-transform:none;white-space:nowrap;}
+.rtop{display:flex;flex-direction:column;gap:10px;position:sticky;top:0;z-index:3;}
+.rtop.nog{display:contents;} /* legacy lab without a companion guide line: layout exactly as before 0.2.0 */
+.gref{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--flip-line);border-radius:4px;padding:8px 12px;font-size:12.5px;line-height:1.6;color:var(--fg-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.gref .lb{font-family:var(--mo);font-size:10.5px;letter-spacing:.12em;color:var(--mut);margin-right:4px;}
+.gref b{background:var(--flip-bg);color:var(--flip-fg);font-weight:700;padding:1px 5px;border-radius:3px;-webkit-box-decoration-break:clone;box-decoration-break:clone;}
+.gref a.glink{text-decoration:none;color:inherit;cursor:pointer;}
+.fpg.glink{text-decoration:none;cursor:pointer;}
+.gref a.glink:hover b,.fpg.glink:hover{text-decoration:underline;text-underline-offset:3px;}
+.gref a.glink:focus-visible,.fpg.glink:focus-visible{outline:2px solid var(--flip-fg);outline-offset:2px;border-radius:3px;}
+.gref code{font-size:11.5px;padding:0 5px;}
+.fpg{flex:0 1 auto;max-width:230px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:1px 6px;border-radius:3px;background:none;color:var(--flip-fg);font-weight:700;font-size:11.5px;}
+@media (max-width:1180px){.rtop{position:static;}}
+@media print{.flip,.gref b,.fpg{-webkit-print-color-adjust:exact;print-color-adjust:exact;}}
+
+/* ==== CT-KIT:BEGIN (lab UI kit) ==== */
+/* ============ SIMULATED PRODUCTS: Copilot Cowork (cw-), Microsoft 365 admin center (ad-), Agent 365 Business Analytics (ba-) ============ */
+.app{--bg:#FFFFFF;--bg2:#F5F5F5;--bg3:#FAFAFA;--line:#E0E0E0;--fg:#242424;--mut:#616161;--brand:#0F6CBD;--brandfg:#FFFFFF;--top:#0F6CBD;--topfg:#FFFFFF;
+  --ok:#107C10;--warn:#BC4B09;--cw:#7B4FD6;--ba:#0B6A5A;--sel:#EBF3FC;--chart1:#0F6CBD;--chart2:#7B4FD6;--chart3:#13A10E;--chart4:#E3008C;--chart5:#CA5010;
+  position:relative;height:720px;display:flex;flex-direction:column;background:var(--bg);color:var(--fg);font-family:var(--ko);font-size:13px;overflow:hidden;}
+html[data-theme="dark"] .app{--bg:#1F1F1F;--bg2:#292929;--bg3:#242424;--line:#3D3D3D;--fg:#F5F5F5;--mut:#ADADAD;--brand:#479EF5;--brandfg:#0A0A0A;--top:#0A2E4F;--topfg:#FFFFFF;
+  --ok:#54B054;--warn:#F1A36B;--cw:#A98BEF;--ba:#4FC3AE;--sel:#1C3550;--chart1:#479EF5;--chart2:#A98BEF;--chart3:#54B054;--chart4:#EE5FB7;--chart5:#F1A36B;}
+/* interaction block: every kit carries it (target outline + pulse, hint flash, typed value + placeholder) */
+.app button{color:inherit;}
+.app .val{white-space:pre-wrap;overflow-wrap:anywhere;}
+.app .ph{color:var(--mut);}
+.app .val:not(:empty)+.ph{display:none;}
+.app [data-hs]{cursor:pointer;}
+.app .hs{outline:2.5px solid var(--A);outline-offset:2px;animation:hspulse 1.4s infinite;}
+@keyframes hspulse{0%{box-shadow:0 0 0 0 rgba(242,177,56,.6)}70%{box-shadow:0 0 0 12px rgba(242,177,56,0)}100%{box-shadow:0 0 0 0 rgba(242,177,56,0)}}
+.app .flash{animation:flash .5s 2;}
+@keyframes flash{50%{outline-color:transparent}}
+/* shared bits */
+.x-btn{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 14px;border-radius:4px;border:1px solid var(--line);background:var(--bg);font-weight:600;white-space:nowrap;}
+.x-btn.pri{background:var(--brand);border-color:var(--brand);color:var(--brandfg);}
+.x-btn.sm{height:26px;padding:0 10px;font-size:12px;}
+.x-in{min-height:32px;border:1px solid var(--line);border-radius:4px;padding:6px 10px;display:flex;align-items:center;gap:6px;background:var(--bg);}
+.x-in .pre{color:var(--mut);}
+.x-dd{min-height:32px;border:1px solid var(--line);border-radius:4px;padding:6px 10px;display:flex;align-items:center;justify-content:space-between;gap:8px;background:var(--bg);}
+.x-dd::after{content:"";width:7px;height:7px;border-right:1.5px solid var(--mut);border-bottom:1.5px solid var(--mut);transform:rotate(45deg) translate(-2px,-2px);}
+.x-list{border:1px solid var(--line);border-radius:6px;background:var(--bg);box-shadow:0 8px 24px rgba(0,0,0,.16);padding:4px;margin-top:4px;}
+.x-li{padding:7px 10px;border-radius:4px;display:flex;align-items:center;gap:8px;}
+.x-li.on{background:var(--sel);font-weight:600;}
+.x-li small{color:var(--mut);margin-left:auto;}
+.x-tg{display:inline-block;width:36px;height:20px;border-radius:10px;border:1px solid var(--mut);position:relative;flex:none;vertical-align:middle;}
+.x-tg::after{content:"";position:absolute;top:3px;left:3px;width:12px;height:12px;border-radius:50%;background:var(--mut);transition:left .15s;}
+.x-tg.on{background:var(--brand);border-color:var(--brand);}
+.x-tg.on::after{left:19px;background:var(--brandfg);}
+.x-rd{display:inline-block;width:16px;height:16px;border-radius:50%;border:1.5px solid var(--mut);flex:none;position:relative;vertical-align:middle;}
+.x-rd.on{border-color:var(--brand);}
+.x-rd.on::after{content:"";position:absolute;inset:3px;border-radius:50%;background:var(--brand);}
+.x-ck{display:inline-block;width:16px;height:16px;border-radius:3px;border:1.5px solid var(--mut);flex:none;position:relative;vertical-align:middle;}
+.x-ck.on{background:var(--brand);border-color:var(--brand);}
+.x-ck.on::after{content:"";position:absolute;left:4px;top:1px;width:4px;height:8px;border:solid var(--brandfg);border-width:0 2px 2px 0;transform:rotate(45deg);}
+.x-row{display:flex;align-items:center;gap:10px;}
+.x-chip{display:inline-flex;align-items:center;gap:6px;padding:2px 10px;border-radius:12px;background:var(--bg2);border:1px solid var(--line);font-size:12px;font-weight:600;}
+.x-tbl{width:100%;border-collapse:collapse;}
+.x-tbl th,.x-tbl td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap;}
+.x-tbl th{color:var(--mut);font-weight:600;font-size:12px;}
+.x-tbl tr.hi td{background:var(--sel);}
+.x-tbl td.n,.x-tbl th.n{text-align:right;}
+.x-bar{height:6px;border-radius:3px;background:var(--bg2);overflow:hidden;min-width:60px;}
+.x-bar i{display:block;height:100%;background:var(--brand);}
+.x-toast{position:absolute;right:20px;bottom:20px;padding:10px 14px;border-radius:6px;background:var(--fg);color:var(--bg);font-weight:600;box-shadow:0 6px 18px rgba(0,0,0,.25);z-index:30;}
+.x-mut{color:var(--mut);}
+.x-busy{color:var(--mut);display:flex;align-items:center;gap:8px;}
+.x-busy::before{content:"";width:14px;height:14px;border-radius:50%;border:2px solid var(--line);border-top-color:var(--brand);animation:xspin .8s linear infinite;}
+@keyframes xspin{to{transform:rotate(360deg)}}
+.x-sh{height:14px;border-radius:4px;background:linear-gradient(90deg,var(--bg2),var(--bg3),var(--bg2));margin:10px 0;}
+/* ---------- Copilot Cowork ---------- */
+.cw{flex:1;min-height:0;display:flex;flex-direction:column;position:relative;}
+.cw-top{height:46px;flex:none;display:flex;align-items:center;gap:12px;padding:0 16px;border-bottom:1px solid var(--line);background:var(--bg3);}
+.cw-logo{width:22px;height:22px;border-radius:6px;background:conic-gradient(from 200deg,#0F6CBD,#7B4FD6,#E3008C,#F7B500,#13A10E,#0F6CBD);flex:none;}
+.cw-sp{flex:1;}
+.cw-meter{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--cw) calc(var(--p)*1%),var(--line) 0);}
+.cw-meter::after{content:"";width:22px;height:22px;border-radius:50%;background:var(--bg3);}
+.cw-ava{width:30px;height:30px;border-radius:50%;background:#C239B3;color:#FFFFFF;display:grid;place-items:center;font-weight:700;font-size:12px;}
+.cw-body{flex:1;min-height:0;display:flex;}
+.cw-rail{width:64px;flex:none;border-right:1px solid var(--line);background:var(--bg3);display:flex;flex-direction:column;align-items:center;padding-top:10px;gap:4px;}
+.cw-ri{width:52px;padding:7px 0;border-radius:6px;text-align:center;font-size:11px;color:var(--mut);}
+.cw-ri b{display:block;width:20px;height:20px;margin:0 auto 3px;border-radius:5px;background:var(--line);}
+.cw-ri.on{background:var(--bg);color:var(--fg);font-weight:700;box-shadow:inset 3px 0 0 var(--cw);}
+.cw-ri.on b{background:var(--cw);}
+.cw-main{flex:1;min-width:0;display:flex;flex-direction:column;}
+.cw-head{height:44px;flex:none;display:flex;align-items:center;gap:10px;padding:0 24px;font-weight:700;font-size:15px;}
+.cw-conv{flex:1;min-height:0;overflow:auto;padding:6px 24px 16px;display:flex;flex-direction:column;gap:12px;}
+.cw-u{align-self:flex-end;max-width:70%;background:var(--sel);border-radius:12px 12px 2px 12px;padding:9px 13px;}
+.cw-u small{display:block;color:var(--mut);font-size:11px;margin-bottom:3px;}
+.cw-a{max-width:82%;background:var(--bg2);border-radius:12px 12px 12px 2px;padding:12px 15px;}
+.cw-a ul{margin:6px 0 0;padding-left:0;list-style:none;}
+.cw-a li{display:flex;gap:8px;align-items:center;padding:3px 0;}
+.cw-a li i{font-style:normal;color:var(--ok);font-weight:800;}
+.cw-a li em{font-style:normal;margin-left:auto;font-size:11px;color:var(--mut);}
+.cw-foot{margin-top:8px;font-size:11.5px;color:var(--mut);}
+.cw-cost{max-width:560px;border:1px solid var(--line);border-radius:10px;padding:14px 16px;background:var(--bg);}
+.cw-cost .big{font-size:26px;font-weight:800;}
+.cw-cost .big small{font-size:14px;color:var(--mut);font-weight:600;margin-left:8px;}
+.cw-cost .row2{display:flex;justify-content:space-between;align-items:center;margin-top:10px;gap:12px;}
+.cw-comp{flex:none;padding:10px 24px 16px;position:relative;}
+.cw-cbox{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:10px;padding:8px 10px 8px 14px;background:var(--bg);}
+.cw-in{flex:1;min-height:24px;display:flex;align-items:center;}
+.cw-send{width:32px;height:32px;border-radius:8px;background:var(--cw);color:#FFFFFF;display:grid;place-items:center;font-weight:800;}
+.cw-slash{position:absolute;left:24px;bottom:66px;width:380px;}
+.cw-slash .x-li b{font-family:var(--mo);}
+.cw-ov{position:absolute;inset:0;background:rgba(0,0,0,.32);display:flex;justify-content:center;align-items:flex-start;padding-top:40px;z-index:20;}
+.cw-usage{width:720px;max-height:620px;overflow:auto;background:var(--bg);border-radius:10px;box-shadow:0 18px 48px rgba(0,0,0,.3);padding:18px 22px;}
+.cw-uh{display:flex;align-items:center;justify-content:space-between;}
+.cw-uh b{font-size:17px;}
+.cw-x{width:28px;height:28px;border-radius:4px;display:grid;place-items:center;font-weight:700;}
+.cw-kpi{display:flex;gap:12px;margin:12px 0;}
+.cw-kpi div{flex:1;border:1px solid var(--line);border-radius:8px;padding:10px 12px;}
+.cw-kpi b{display:block;font-size:19px;}
+.cw-kpi span{font-size:11.5px;color:var(--mut);}
+.cw-chips{display:flex;gap:6px;margin:6px 0 10px;}
+.cw-chips .x-chip.on{background:var(--sel);border-color:var(--brand);}
+.cw-chart{height:120px;display:flex;align-items:flex-end;gap:7px;padding:8px 4px;border-bottom:1px solid var(--line);}
+.cw-chart div{flex:1;display:flex;flex-direction:column-reverse;gap:1px;}
+.cw-chart i{display:block;border-radius:2px 2px 0 0;}
+.cw-leg{display:flex;gap:14px;font-size:11.5px;color:var(--mut);margin:6px 0 10px;}
+.cw-leg i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px;vertical-align:middle;}
+.cw-tip{position:absolute;right:56px;top:50px;width:250px;padding:10px 12px;border-radius:6px;background:var(--fg);color:var(--bg);font-size:12px;z-index:25;box-shadow:0 6px 18px rgba(0,0,0,.25);}
+.cw-fly{position:absolute;right:16px;top:52px;width:300px;padding:16px;border-radius:10px;background:var(--bg);border:1px solid var(--line);box-shadow:0 12px 32px rgba(0,0,0,.22);z-index:25;}
+.cw-fly .ring{width:84px;height:84px;border-radius:50%;margin:4px auto 10px;display:grid;place-items:center;background:conic-gradient(var(--cw) calc(var(--p)*1%),var(--line) 0);}
+.cw-fly .ring span{width:66px;height:66px;border-radius:50%;background:var(--bg);display:grid;place-items:center;font-weight:800;font-size:16px;}
+.cw-fly a{color:var(--brand);font-weight:600;}
+/* ---------- Microsoft 365 admin center ---------- */
+.ad{flex:1;min-height:0;display:flex;flex-direction:column;}
+.ad-top{height:44px;flex:none;display:flex;align-items:center;gap:12px;padding:0 14px;background:var(--top);color:var(--topfg);}
+.ad-waffle{width:16px;height:16px;flex:none;background:radial-gradient(circle,currentColor 1.6px,transparent 1.8px) 0 0/5.33px 5.33px;}
+.ad-search{margin:0 auto;width:360px;height:28px;border-radius:4px;background:rgba(255,255,255,.16);display:flex;align-items:center;padding:0 10px;color:rgba(255,255,255,.8);font-size:12px;}
+.ad-ava{width:28px;height:28px;border-radius:50%;background:#C239B3;color:#FFFFFF;display:grid;place-items:center;font-weight:700;font-size:12px;}
+.ad-body{flex:1;min-height:0;display:flex;position:relative;}
+.ad-nav{width:196px;flex:none;padding:10px 8px;background:var(--bg2);border-right:1px solid var(--line);overflow:hidden;}
+.ad-ni{padding:7px 12px;border-radius:4px;margin-bottom:1px;white-space:nowrap;}
+.ad-ni.sub{padding-left:26px;}
+.ad-ni.grp{font-weight:700;}
+.ad-ni.on{background:var(--bg);font-weight:700;box-shadow:inset 3px 0 0 var(--brand);}
+.ad-main{flex:1;min-width:0;padding:16px 24px;overflow:auto;position:relative;}
+.ad-crumb{font-size:12px;color:var(--mut);}
+.ad-h1{font-size:22px;font-weight:700;margin:2px 0 10px;}
+.ad-tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:14px;}
+.ad-tab{padding:8px 12px;font-weight:600;color:var(--mut);border-bottom:2px solid transparent;margin-bottom:-1px;}
+.ad-tab.on{color:var(--fg);border-bottom-color:var(--brand);}
+.ad-cards{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:14px;}
+.ad-card{border:1px solid var(--line);border-radius:8px;padding:12px 14px;background:var(--bg);}
+.ad-card.on{border-color:var(--brand);box-shadow:inset 0 0 0 1px var(--brand);}
+.ad-card .t{font-size:12px;color:var(--mut);font-weight:600;}
+.ad-card b{display:block;font-size:20px;margin-top:4px;}
+.ad-card span{font-size:11.5px;color:var(--mut);}
+.ad-sec{font-weight:700;margin:4px 0 8px;}
+.ad-trend{height:150px;border:1px solid var(--line);border-radius:8px;padding:10px 14px;display:flex;align-items:flex-end;gap:5px;}
+.ad-trend i{flex:1;background:var(--chart1);opacity:.75;border-radius:2px 2px 0 0;}
+.ad-cmd{display:flex;gap:2px;margin-bottom:10px;align-items:center;position:relative;}
+.ad-cmd .split{padding:0 9px;margin-left:1px;}
+.ad-menu{position:absolute;left:0;top:34px;width:220px;z-index:10;}
+.ad-sub{display:flex;gap:16px;margin-bottom:10px;font-weight:600;}
+.ad-sub span{padding-bottom:4px;color:var(--mut);}
+.ad-sub span.on{color:var(--fg);border-bottom:2px solid var(--brand);}
+.ad-tag{display:inline-block;font-size:11px;padding:1px 7px;border-radius:9px;background:var(--bg2);border:1px solid var(--line);color:var(--mut);margin-left:6px;font-weight:600;}
+.ad-new td:first-child{font-weight:700;}
+/* user panel */
+.ad-panel{position:absolute;top:0;right:0;bottom:0;width:600px;background:var(--bg);border-left:1px solid var(--line);box-shadow:-8px 0 24px rgba(0,0,0,.14);display:flex;flex-direction:column;z-index:15;}
+.ad-ph{display:flex;align-items:center;justify-content:space-between;padding:14px 20px 4px;}
+.ad-ph b{font-size:18px;}
+.ad-ptabs{display:flex;gap:4px;padding:0 20px;border-bottom:1px solid var(--line);}
+.ad-pbody{flex:1;min-height:0;overflow:auto;padding:14px 20px;}
+.ad-kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:12px;}
+.ad-kpis div{border:1px solid var(--line);border-radius:8px;padding:9px 11px;}
+.ad-kpis b{display:block;font-size:18px;}
+.ad-kpis span{font-size:11px;color:var(--mut);}
+.ad-svg{width:100%;height:170px;border:1px solid var(--line);border-radius:8px;display:block;}
+.ad-svg .gl{stroke:var(--line);stroke-width:1;}
+.ad-svg .a{stroke:var(--chart1);stroke-width:2.5;fill:none;}
+.ad-svg .p{stroke:var(--chart1);stroke-width:2;fill:none;stroke-dasharray:5 4;opacity:.8;}
+.ad-svg .l{stroke:var(--warn);stroke-width:1.5;fill:none;stroke-dasharray:2 3;}
+.ad-svg .m1{stroke:var(--chart1);stroke-width:2;fill:none;}.ad-svg .m2{stroke:var(--chart2);stroke-width:2;fill:none;}.ad-svg .m3{stroke:var(--chart3);stroke-width:2;fill:none;}.ad-svg .m4{stroke:var(--chart4);stroke-width:2;fill:none;}.ad-svg .m5{stroke:var(--chart5);stroke-width:2;fill:none;}
+.ad-svg text{fill:var(--mut);font-size:10px;font-family:var(--ko);}
+.ad-leg{display:flex;gap:14px;font-size:11.5px;color:var(--mut);margin:6px 0 12px;flex-wrap:wrap;}
+.ad-leg i{display:inline-block;width:14px;height:3px;margin-right:5px;vertical-align:middle;}
+/* wizard */
+.ad-wiz{position:absolute;inset:0;background:var(--bg);display:flex;z-index:12;}
+.ad-wsteps{width:230px;flex:none;border-right:1px solid var(--line);padding:18px 14px;background:var(--bg3);}
+.ad-wsteps h4{margin:0 0 14px;font-size:14px;}
+.ad-ws{display:flex;gap:10px;align-items:center;padding:7px 4px;color:var(--mut);}
+.ad-ws i{width:20px;height:20px;border-radius:50%;border:1.5px solid var(--line);display:grid;place-items:center;font-style:normal;font-size:11px;font-weight:700;flex:none;}
+.ad-ws.on{color:var(--fg);font-weight:700;}
+.ad-ws.on i{border-color:var(--brand);color:var(--brand);}
+.ad-ws.done i{background:var(--brand);border-color:var(--brand);color:var(--brandfg);}
+.ad-wmain{flex:1;min-width:0;display:flex;flex-direction:column;}
+.ad-wbody{flex:1;min-height:0;overflow:auto;padding:20px 28px;}
+.ad-wbody h3{margin:0 0 4px;font-size:19px;}
+.ad-wbody .lead{color:var(--mut);margin:0 0 14px;}
+.ad-f{margin-bottom:14px;max-width:560px;}
+.ad-f label,.ad-f .lb{display:block;font-weight:600;font-size:12.5px;margin-bottom:5px;}
+.ad-opt{display:flex;gap:10px;align-items:flex-start;padding:8px 0;}
+.ad-opt div small{display:block;color:var(--mut);font-size:11.5px;margin-top:2px;}
+.ad-ind{margin-left:26px;}
+.ad-wfoot{flex:none;border-top:1px solid var(--line);padding:12px 28px;display:flex;gap:8px;}
+.ad-sum{max-width:620px;border:1px solid var(--line);border-radius:8px;}
+.ad-sum div{display:flex;padding:8px 12px;border-bottom:1px solid var(--line);gap:12px;}
+.ad-sum div:last-child{border-bottom:0;}
+.ad-sum dt,.ad-sum span.k{width:210px;flex:none;color:var(--mut);}
+/* ---------- Agent 365 Business Analytics ---------- */
+.ba{flex:1;min-height:0;display:flex;flex-direction:column;}
+.ba-top{height:46px;flex:none;display:flex;align-items:center;gap:10px;padding:0 16px;background:var(--bg3);border-bottom:1px solid var(--line);}
+.ba-logo{width:22px;height:22px;border-radius:5px;background:linear-gradient(135deg,var(--ba),#2F7FE0);flex:none;}
+.ba-badge{font-size:10.5px;font-weight:700;padding:1px 7px;border-radius:9px;border:1px solid var(--ba);color:var(--ba);}
+.ba-body{flex:1;min-height:0;display:flex;}
+.ba-nav{width:200px;flex:none;padding:10px 8px;border-right:1px solid var(--line);background:var(--bg3);}
+.ba-ni{padding:7px 12px;border-radius:4px;margin-bottom:1px;white-space:nowrap;}
+.ba-ni.on{background:var(--bg);font-weight:700;box-shadow:inset 3px 0 0 var(--ba);}
+.ba-ni.grp{font-size:11px;color:var(--mut);font-weight:700;margin-top:8px;}
+.ba-main{flex:1;min-width:0;overflow:auto;padding:14px 24px 30px;position:relative;}
+.ba-filters{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap;}
+.ba-h1{font-size:21px;font-weight:700;margin:0 0 10px;}
+.ba-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:14px;}
+.ba-card{border:1px solid var(--line);border-radius:8px;padding:12px 14px;}
+.ba-card .t{font-size:12px;color:var(--mut);font-weight:600;display:flex;align-items:center;gap:6px;}
+.ba-card b{display:block;font-size:22px;margin-top:4px;}
+.ba-card span{font-size:11.5px;color:var(--mut);}
+.ba-i{width:15px;height:15px;border-radius:50%;border:1.3px solid var(--mut);display:inline-grid;place-items:center;font-size:9.5px;font-style:normal;font-weight:800;}
+.ba-tipbox{margin-top:6px;padding:7px 9px;border-radius:5px;background:var(--fg);color:var(--bg);font-size:11.5px;}
+.ba-tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:12px;}
+.ba-tab{padding:7px 12px;font-weight:600;color:var(--mut);border-bottom:2px solid transparent;margin-bottom:-1px;}
+.ba-tab.on{color:var(--fg);border-bottom-color:var(--ba);}
+.ba-box{border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin-bottom:14px;position:relative;}
+.ba-boxh{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;gap:10px;}
+.ba-boxh b{font-size:14px;}
+.ba-drill{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;}
+.ba-col .h{font-size:11px;font-weight:700;color:var(--mut);text-transform:uppercase;margin-bottom:6px;}
+.ba-it{padding:6px 8px;border-radius:5px;margin-bottom:4px;border:1px solid var(--line);font-size:12px;}
+.ba-it.on{border-color:var(--ba);background:var(--sel);font-weight:700;}
+.ba-it span{float:right;color:var(--mut);font-weight:600;}
+.ba-sort{position:absolute;right:14px;top:44px;width:200px;z-index:8;}
+.ba-sort .sep{height:1px;background:var(--line);margin:4px 0;}
+.ba-qs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;}
+.ba-q{padding:5px 11px;border-radius:14px;border:1px solid var(--line);font-size:12px;font-weight:600;}
+.ba-q.on{border-color:var(--ba);background:var(--sel);}
+.ba-grid td.c{text-align:center;font-weight:600;}
+.ba-ov{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;}
+.ba-hl{border:1px solid var(--line);border-radius:8px;padding:12px 14px;}
+.ba-hl ul{margin:6px 0 0;padding-left:20px;}
+.ba-hl li{margin:4px 0;}
+/* ==== CT-KIT:END ==== */
+
+.theme-toggle{position:fixed;top:16px;right:18px;z-index:1001;width:30px;height:30px;display:flex;align-items:center;justify-content:center;cursor:pointer;background:color-mix(in srgb,var(--doc-bg) 82%,transparent);border:1px solid var(--line);border-radius:999px;color:var(--mut);backdrop-filter:blur(8px);}
+.theme-toggle:hover{color:var(--fg);border-color:var(--fg-2);}
+.theme-toggle svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;}
+.theme-toggle .i-sun{display:none;}
+html[data-theme="light"] .theme-toggle .i-sun{display:block;}
+html[data-theme="light"] .theme-toggle .i-moon{display:none;}
+.foot{max-width:1720px;margin:0 auto;padding:10px 28px 30px;border-top:1px solid var(--line);font-family:var(--mo);font-size:10.5px;letter-spacing:.05em;color:var(--dim);display:flex;flex-wrap:wrap;gap:6px 14px;justify-content:space-between;}
+@media (max-width:1180px){.ct-shell{flex-direction:column;}.guide{position:static;width:100%;max-height:none;}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;}}
+@media print{.theme-toggle{display:none;}}
+
+/* ---------- focus mode: header hidden, demo fitted to the window, rail that folds away ---------- */
+.fbtn{align-self:flex-end;padding:9px 14px;border:1px solid var(--C);border-radius:4px;background:transparent;color:var(--C);font-family:var(--mo);font-size:12.5px;letter-spacing:.04em;font-weight:700;}
+.fbtn:hover,.fbtn.hot{background:var(--C);color:var(--doc-bg);}
+.fbtn kbd,.fbar kbd,.fpill kbd{margin-left:4px;font-size:10px;padding:0 4px;}
+.fbar,.fpill{display:none;}
+body.focus{overflow:hidden;--rail:330px;}
+@media (max-width:1300px){body.focus{--rail:300px;}}
+body.focus .ct-top,body.focus .foot,body.focus .chapters,body.focus .guide .sim,body.focus .guide .keys,body.focus .theme-toggle{display:none;}
+body.focus .ct-shell{position:fixed;inset:0;max-width:none;margin:0;padding:0;display:block;}
+body.focus .guide{position:fixed;top:0;left:0;bottom:0;width:var(--rail);max-height:none;padding:0 10px 14px;gap:10px;overflow:auto;background:var(--doc-bg);border-right:1px solid var(--line);z-index:30;}
+body.focus .rtop{background:var(--doc-bg);gap:8px;padding-bottom:2px;}
+body.focus .fbar{display:flex;align-items:center;gap:8px;padding:10px 0 8px;background:var(--doc-bg);border-bottom:1px solid var(--line);}
+body.focus .gref{padding:6px 10px;font-size:12px;}
+body.focus .rtop.nog .fbar{position:sticky;top:0;z-index:2;}
+.fbar .fp{flex:1;min-width:0;font-family:var(--mo);font-size:11px;letter-spacing:.06em;color:var(--mut);white-space:nowrap;}
+.fbar .fp .bar{display:block;height:3px;margin-top:6px;background:var(--line);border-radius:2px;overflow:hidden;}
+.fbar .fp .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--C),var(--B));transition:width .35s var(--ease);}
+.fbar .fb{flex:none;display:flex;gap:6px;}
+.fbar button,.fpill button{padding:5px 9px;border:1px solid var(--line);border-radius:4px;background:var(--panel);color:var(--fg-2);font-family:var(--mo);font-size:11.5px;}
+.fbar button:hover,.fpill button:hover:not(:disabled){color:var(--C);border-color:var(--C);}
+body.focus .card{padding:14px 15px;}
+body.focus .card h2{font-size:17.5px;}
+body.focus .card .body{font-size:14.5px;}
+body.focus .stage{position:fixed;top:0;right:0;bottom:0;left:var(--rail);overflow:hidden;padding:0;}
+body.focus .browser{position:absolute;top:8px;left:8px;min-width:0;transform-origin:0 0;box-shadow:none;}
+body.focus.fcollapsed .guide{display:none;}
+body.focus.fcollapsed .stage{left:0;}
+body.focus.fcollapsed .fpill{display:flex;}
+.fpill{position:fixed;top:12px;right:16px;z-index:70;align-items:center;gap:6px;max-width:min(620px,72vw);padding:4px 5px 4px 12px;border:1px solid var(--line);border-left:3px solid var(--A);border-radius:6px;background:var(--panel);box-shadow:var(--shadow);font-size:12.5px;color:var(--fg);}
+.fpill .t{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-family:var(--mo);}
+.fpill button{flex:none;border-radius:4px;}
+.fpill button.pri{background:var(--C);border-color:var(--C);color:var(--doc-bg);font-weight:700;}
+.fpill button:disabled{opacity:.4;cursor:default;}
+</style>
+</head>
+<body>
+<button class="theme-toggle" id="themeToggle" aria-label="Toggle dark / bright mode" title="Dark / Bright (T)">
+  <svg class="i-moon" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+  <svg class="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.5 1.5M17.6 17.6l1.5 1.5M19.1 4.9l-1.5 1.5M6.4 17.6l-1.5 1.5"/></svg>
+</button>
+<header class="ct-top">
+  <div class="meta">
+    <div class="brand">KR ATS * Agent 365 FinOps</div>
+    <h1>Lab-A365-FinOps-BizValue <u>Click-through 랩</u></h1>
+    <div class="chips"><span class="chip acc">Copilot Cowork</span><span class="chip acc">Cost management</span><span class="chip acc">Business Analytics (Frontier)</span><span class="chip warn">HTML 시뮬레이션</span></div>
+  </div>
+  <div class="ct-prog" aria-live="polite"><div class="row"><span><b id="pDone">0</b> / <span id="pAll">0</span> 장면</span><span class="pct" id="pPct">0%</span></div><div class="bar"><i id="pBar"></i></div></div>
+  <button type="button" class="fbtn" id="btnFocus" title="데모 화면을 창 크기에 맞추고 안내를 옆에 고정합니다 (F)">포커스 모드 <kbd>F</kbd></button>
+</header>
+<noscript><p class="sim">이 클릭스루는 JavaScript가 켜져 있어야 동작합니다.</p></noscript>
+<div class="ct-shell">
+  <aside class="guide" aria-label="진행 안내">
+    <div class="rtop">
+      <div class="fbar" id="fbar"><div class="fp"><span id="fpTxt"></span><span class="bar"><i id="fpBar"></i></span></div><div class="fb"><button type="button" id="btnFold" title="안내 접기 (C)">접기 <kbd>C</kbd></button><button type="button" id="btnFocusOff" title="포커스 모드 끄기 (F 또는 Esc)">끄기 <kbd>F</kbd></button></div></div>
+      <div class="gref" id="gref" title="Agent 365 FinOps 비즈니스 가치 랩"><span class="lb">랩가이드 :</span> <a class="glink" href="Lab-A365-FinOps-BizValue.html" target="_blank" rel="noopener" title="새 탭에서 열기: Agent 365 FinOps 비즈니스 가치 랩"><b>Lab-A365-FinOps-BizValue.html</b></a></div>
+    </div>
+    <div class="chapters" id="chapters"></div>
+    <div class="card" id="card" aria-live="polite">
+      <div class="k" id="stepK"></div>
+      <h2 id="stepTitle"></h2>
+      <div class="body" id="stepBody"></div>
+      <div id="stepVal"></div>
+      <div id="stepNote"></div>
+      <div id="stepQuiz"></div>
+      <div class="ctrl">
+        <button type="button" id="btnPrev">이전 (P)</button>
+        <button type="button" id="btnHint">힌트 (H)</button>
+        <button type="button" id="btnNext" class="pri">다음 (N)</button>
+      </div>
+      <div class="ctrl">
+        <label><input type="checkbox" id="autoPlay"> 자동 진행</label>
+        <label title="퀴즈 장면을 건너뜁니다"><input type="checkbox" id="noQuiz"> 퀴즈 끄기</label>
+        <button type="button" id="btnReset">처음부터</button>
+      </div>
+    </div>
+    <div class="sim"><b>시뮬레이션 안내</b> Microsoft 데모 카탈로그 'Agent 365 Business Value: FinOps for End User, IT, Business Leaders' (2026-12 갱신, 사내 클릭스루 데모)의 흐름을 따라 화면을 HTML (HyperText Markup Language)로 다시 그렸습니다. 입력값은 그 데모의 원문이고 사람/ 회사/ 구독 이름과 일부 수치는 예시입니다. 아무것도 만들거나 바꾸지 않으며 실제 화면은 버전과 테넌트에 따라 다릅니다. 개념과 단계별 체크리스트는 <code>Lab-A365-FinOps-BizValue.html</code>에 있습니다.</div>
+    <div class="keys"><kbd>H</kbd> 힌트 * <kbd>N</kbd> 다음 * <kbd>P</kbd> 이전 * <kbd>F</kbd> 포커스 모드 * <kbd>C</kbd> 안내 접기 * <kbd>T</kbd> 다크/ 라이트 * 주소 끝에 <code>#s33</code>을 붙이면 33번 장면부터 시작</div>
+  </aside>
+  <main class="stage">
+    <div class="browser" id="browser">
+      <div class="bbar"><span class="dots"><i></i><i></i><i></i></span><span class="url" id="url"></span><span class="simtag">Simulation</span></div>
+      <div class="app" id="app"></div>
+      <div class="tip" id="tip"></div>
+    </div>
+  </main>
+</div>
+<div class="fpill" id="fpill" aria-live="polite"><span class="t" id="fpTitle"></span><a class="fpg glink" id="fpGuide" href="Lab-A365-FinOps-BizValue.html" target="_blank" rel="noopener" title="새 탭에서 열기: Agent 365 FinOps 비즈니스 가치 랩">랩가이드 : Lab-A365-FinOps-BizValue.html</a><button type="button" id="pHint">힌트 <kbd>H</kbd></button><button type="button" id="pNext" class="pri">다음 <kbd>N</kbd></button><button type="button" id="pOpen" title="안내 펼치기 (C)">펼치기 <kbd>C</kbd></button></div>
+<footer class="foot"><span>KR ATS / Agent 365 FinOps / Lab-A365-FinOps-BizValue * Click-through</span><span>sunyi-click-through-demo v1.1.0 (2026-12-16)</span></footer>
+<script type="application/json" id="ctMeta">{"lang": "ko", "ui_lang": "en", "doc": "lab-a365-finops-bizvalue-clickthrough@1.0", "title": "Lab-A365-FinOps-BizValue - Click-through 랩", "brand": "KR ATS * Agent 365 FinOps", "h1": "Lab-A365-FinOps-BizValue", "h1_sub": "Click-through 랩", "chips": [["Copilot Cowork", "acc"], ["Cost management", "acc"], ["Business Analytics (Frontier)", "acc"], ["HTML 시뮬레이션", "warn"]], "sim_note": "<b>시뮬레이션 안내<\/b> Microsoft 데모 카탈로그 'Agent 365 Business Value: FinOps for End User, IT, Business Leaders' (2026-12 갱신, 사내 클릭스루 데모)의 흐름을 따라 화면을 HTML (HyperText Markup Language)로 다시 그렸습니다. 입력값은 그 데모의 원문이고 사람/ 회사/ 구독 이름과 일부 수치는 예시입니다. 아무것도 만들거나 바꾸지 않으며 실제 화면은 버전과 테넌트에 따라 다릅니다. 개념과 단계별 체크리스트는 <code>Lab-A365-FinOps-BizValue.html<\/code>에 있습니다.", "key_scene": 33, "foot_crumb": "KR ATS / Agent 365 FinOps / Lab-A365-FinOps-BizValue * Click-through", "guide_title": "Agent 365 FinOps 비즈니스 가치 랩", "guide_file": "Lab-A365-FinOps-BizValue.html"}</script>
+<script>
+
+/* sunyi-click-through-demo v0.1.0 - shared head (theme + scope). Do not edit per lab. */
+/* 1. Dark / Bright mode — top-right toggle, remembered, T shortcut (sunyi-single-html v1.2.0, unchanged) */
+(function theme(){
+  if (typeof document === 'undefined') return;
+  const root=document.documentElement, btn=document.getElementById('themeToggle');
+  const KEY='doc-theme';
+  let saved=null; try{saved=localStorage.getItem(KEY);}catch(e){}
+  if(!saved) saved='dark'; /* always dark on first load — never defer to system/browser preference */
+  root.setAttribute('data-theme',saved);
+  const set=t=>{root.setAttribute('data-theme',t);try{localStorage.setItem(KEY,t);}catch(e){}};
+  const flip=()=>set(root.getAttribute('data-theme')==='dark'?'light':'dark');
+  btn.addEventListener('click',flip);
+  addEventListener('keydown',e=>{
+    if((e.key==='t'||e.key==='T')&&!e.metaKey&&!e.ctrlKey&&!e.altKey&&!/^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName)) flip();
+  });
+})();
+
+(function(root){
+'use strict';
+/* ==== CT-LAB:BEGIN ==== */
+/* ---------- typed text: verbatim from the source demo (Microsoft catalog 4061-7730), kept in ONE place ---------- */
+const V = {cost: '/cost', policyName: 'Finance All Spend', limitOrg: '200000', limitUser: '200', alertOrg: '160,000', alertUser: '160', groupName: 'Research'};
+const GUIDE_FILE = 'Lab-A365-FinOps-BizValue.html';
+const esc = s => String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const hs = k => ' data-hs="' + k + '"';
+const tg = on => '<span class="x-tg' + (on ? ' on' : '') + '"></span>';
+const rd = on => '<span class="x-rd' + (on ? ' on' : '') + '"></span>';
+const ck = on => '<span class="x-ck' + (on ? ' on' : '') + '"></span>';
+const money = v => { const n = String(v).replace(/[^0-9]/g, ''); return n ? '$' + Number(n).toLocaleString('en-US') : ''; };
+
+/* ---------- state ---------- */
+function S0(){ return {
+ app: 'cowork',
+ /* Cowork */
+ composer: '', slash: false, costAsked: false, costBusy: false, costShown: false, usage: false, meterTip: false, meterFly: false,
+ /* admin center */
+ adLoad: true, tab: 'overview', cview: 'summary', panel: '', cfg: false, addMenu: false, toast: '', wiz: null,
+ p: {name: '', scope: '', who: 'all', grpOpen: false, groups: [], svc: {cowork: true, workiq: true, code: false, autopilot: false, cmr: false},
+     limOrg: false, limUser: false, alerts: false, limOrgV: '', limUserV: '', alOrgV: '', alUserV: '', pplOpen: false, recips: [], model: '', tplOpen: false, tpl: '', billChange: false, bill: '', subOpen: false, sub: ''},
+ g: {name: '', searchOpen: false, pick: '', roleOpen: false, role: '', delegates: [], tpl: ''},
+ policies: [
+  {name: 'Default spending policy', scope: 'All users', del: '-', lim: '$50,000', spend: '$31,240'},
+  {name: 'AR Cowork pilot', scope: 'SG-Finance-AR', del: '-', lim: '$5,000', spend: '$2,180'}],
+ /* Business Analytics */
+ baPage: 'overview', vtip: false, sortOpen: false, sortBy: 'Sessions', cmp: 'groups'
+}; }
+
+/* ======================= Copilot Cowork ======================= */
+const PCT = 51;
+function cwConv(s){
+ let h = '<div class="cw-u"><small>Earlier request (summary)</small>Update the overdue accounts in Dynamics 365, email each account owner, draft a memo for our CFO, and book the FP&amp;A review.</div>'
+  + '<div class="cw-a"><b>Done. Here is what I completed:</b><ul>'
+  + '<li><i>&#10003;</i>Updated 14 overdue account records<em>Dynamics 365</em></li>'
+  + '<li><i>&#10003;</i>Emailed every account owner<em>Outlook</em></li>'
+  + '<li><i>&#10003;</i>Drafted a memo to the CFO<em>Word</em></li>'
+  + '<li><i>&#10003;</i>Booked the FP&amp;A review<em>Teams · Calendar</em></li></ul>'
+  + '<div class="cw-foot">Grounded with Work IQ · Model: Auto</div></div>';
+ if(s.costAsked) h += '<div class="cw-u">' + esc(V.cost) + '</div>';
+ if(s.costBusy) h += '<div class="cw-a"><span class="x-busy">Calculating credits...</span></div>';
+ if(s.costShown) h += '<div class="cw-cost"><div class="x-mut">Credits used by this task</div><div class="big">590 credits<small>about $5.90</small></div>'
+  + '<div class="row2"><span class="x-mut">This month: 4,860 of 9,500 credits used · 4,640 left</span><span class="x-btn sm"' + hs('view-usage') + '>View usage</span></div></div>';
+ return h;
+}
+function cwUsage(){
+ const days = [[180,40,0],[220,0,60],[160,90,0],[260,30,40],[120,0,0],[300,60,90],[240,40,0],[280,90,40],[210,0,60],[330,80,0],[190,50,30],[250,0,70],[310,60,40],[590,0,0]];
+ const bars = days.map(d => '<div>' + d.map((v, i) => '<i style="height:' + Math.round(v / 6) + 'px;background:var(--chart' + (i === 0 ? 2 : i === 1 ? 1 : 3) + ')"></i>').join('') + '</div>').join('');
+ return '<div class="cw-ov"><div class="cw-usage"><div class="cw-uh"><b>Usage</b><span class="cw-x"' + hs('usage-close') + '>&#10005;</span></div>'
+  + '<div class="cw-kpi"><div><b>4,860</b><span>Credits used this month</span></div><div><b>9,500</b><span>Monthly limit</span></div><div><b>4,640</b><span>Credits left · resets on the 1st</span></div></div>'
+  + '<div class="cw-chips"><span class="x-chip on">All</span><span class="x-chip">Cowork</span><span class="x-chip">Code</span><span class="x-chip">Autopilot</span><span class="x-chip">Chat</span></div>'
+  + '<div class="cw-chart">' + bars + '</div>'
+  + '<div class="cw-leg"><span><i style="background:var(--chart2)"></i>Cowork</span><span><i style="background:var(--chart1)"></i>Code</span><span><i style="background:var(--chart3)"></i>Autopilot</span><span>Last 14 days</span></div>'
+  + '<table class="x-tbl"><thead><tr><th>Product</th><th class="n">Credits</th><th class="n">Sessions</th></tr></thead><tbody>'
+  + '<tr><td>Cowork</td><td class="n">3,690</td><td class="n">61</td></tr><tr><td>Code</td><td class="n">640</td><td class="n">12</td></tr><tr><td>Autopilot</td><td class="n">530</td><td class="n">10</td></tr></tbody></table>'
+  + '</div></div>';
+}
+function cowork(s){
+ return '<div class="cw"><header class="cw-top"><span class="cw-logo"></span><b>Microsoft 365 Copilot</b><span class="cw-sp"></span>'
+  + '<span class="cw-meter" style="--p:' + PCT + '"' + hs('meter') + '></span><span class="cw-ava">MP</span></header>'
+  + '<div class="cw-body"><nav class="cw-rail"><div class="cw-ri"><b></b>Chat</div><div class="cw-ri on"><b></b>Cowork</div><div class="cw-ri"><b></b>Agents</div><div class="cw-ri"><b></b>Apps</div></nav>'
+  + '<div class="cw-main"><div class="cw-head">Cowork <span class="x-chip">Auto</span></div>'
+  + '<div class="cw-conv" data-scroll="cw" data-stick>' + cwConv(s) + '</div>'
+  + '<div class="cw-comp">' + (s.slash ? '<div class="cw-slash x-list"><div class="x-li x-mut">Commands</div><div class="x-li"' + hs('slash-cost') + '><b>/cost</b><span class="x-mut">See credits used in this session</span></div></div>' : '')
+  + '<div class="cw-cbox"><div class="cw-in"' + hs('composer') + '><span class="val">' + esc(s.composer) + '</span><span class="ph">Message Cowork</span></div><span class="cw-send"' + hs('send') + '>&#10148;</span></div></div>'
+  + '</div></div>'
+  + (s.usage ? cwUsage() : '')
+  + (s.meterTip ? '<div class="cw-tip">Usage this month: 4,860 credits<br>Credits left: 4,640 of 9,500</div>' : '')
+  + (s.meterFly ? '<div class="cw-fly"' + hs('fly') + ' style="--p:' + PCT + '"><b>Monthly usage</b><div class="ring"><span>' + PCT + '%</span></div><div class="x-mut">4,860 of 9,500 credits used<br>4,640 credits left · resets on the 1st</div><p><a>View usage</a></p></div>' : '')
+  + '</div>';
+}
+
+/* ======================= Microsoft 365 admin center ======================= */
+function adNav(){
+ return '<nav class="ad-nav"><div class="ad-ni">Home</div><div class="ad-ni">Users</div><div class="ad-ni">Teams &amp; groups</div><div class="ad-ni">Billing</div>'
+  + '<div class="ad-ni grp">Copilot</div><div class="ad-ni sub">Overview</div><div class="ad-ni sub">Settings</div><div class="ad-ni sub on">Cost management</div><div class="ad-ni sub">Agents</div>'
+  + '<div class="ad-ni">Reports</div><div class="ad-ni">Settings</div></nav>';
+}
+const USERS = [
+ ['Mina Park', 'AR Cowork pilot', 49, 95], ['Daniel Cho', 'Default spending policy', 61, 100], ['Hana Yoon', 'Default spending policy', 38, 100],
+ ['Leo Kang', 'AR Cowork pilot', 22, 95], ['Grace Lim', 'Default spending policy', 17, 100], ['Owen Seo', 'Default spending policy', 9, 100]];
+function adConsumption(s){
+ const card = (t, v, sub, id, on) => '<div class="ad-card' + (on ? ' on' : '') + '"' + (id ? hs(id) : '') + '><div class="t">' + t + '</div><b>' + v + '</b><span>' + sub + '</span></div>';
+ let h = '<div class="ad-cards">' + card('Policies', '2', 'Spending policies', '', false) + card('Users &amp; groups', '1,240', 'Users with spend this month', 'card-users', s.cview === 'users')
+  + card('Services and agents', '5', 'Services with spend', '', false) + card('Use cases', '312', 'Identified use cases', '', false) + '</div>';
+ if(s.cview === 'users'){
+  h += '<div class="ad-sec">Users and groups</div><table class="x-tbl"><thead><tr><th>Name</th><th>Spending policy</th><th class="n">Cost (month to date)</th><th class="n">Limit</th><th>% of limit</th></tr></thead><tbody>'
+   + USERS.map(u => '<tr' + (u[0] === 'Mina Park' ? hs('row-mina') : '') + '><td>' + u[0] + '</td><td>' + u[1] + '</td><td class="n">$' + u[2] + '</td><td class="n">$' + u[3] + '</td><td><div class="x-bar"><i style="width:' + Math.round(u[2] / u[3] * 100) + '%"></i></div></td></tr>').join('')
+   + '</tbody></table>';
+ } else {
+  const t = [30,34,28,40,44,39,47,52,49,55,58,61,57,63,66,70,64,72,75,78];
+  h += '<div class="ad-sec">Copilot Credit consumption, this month</div><div class="ad-trend">' + t.map(v => '<i style="height:' + v * 1.6 + 'px"></i>').join('') + '</div>';
+ }
+ return h;
+}
+function adPanel(s){
+ const tabs = ['Overall', 'Services', 'Models', 'Use cases'].map(t => '<span class="ad-tab' + ((s.panel === 'models' ? 'Models' : 'Overall') === t ? ' on' : '') + '"' + (t === 'Models' ? hs('ptab-models') : '') + '>' + t + '</span>').join('');
+ let body = '<div class="ad-kpis"><div><b>$49</b><span>Month-to-date spend</span></div><div><b>51%</b><span>of $95 limit</span></div><div><b>$98</b><span>Forecast</span></div><div><b>83</b><span>Sessions</span></div></div>';
+ if(s.panel === 'models'){
+  body += '<svg class="ad-svg" viewBox="0 0 560 170" preserveAspectRatio="none"><line class="gl" x1="30" y1="140" x2="550" y2="140"/><line class="gl" x1="30" y1="90" x2="550" y2="90"/><line class="gl" x1="30" y1="40" x2="550" y2="40"/>'
+   + '<polyline class="m1" points="30,135 110,120 190,112 270,96 350,90 430,74 510,62"/><polyline class="m2" points="30,138 110,128 190,118 270,110 350,98 430,92 510,84"/>'
+   + '<polyline class="m3" points="30,138 110,132 190,126 270,118 350,114 430,104 510,100"/><polyline class="m4" points="30,139 110,136 190,132 270,128 350,124 430,120 510,116"/>'
+   + '<polyline class="m5" points="30,140 110,138 190,136 270,134 350,132 430,130 510,128"/><text x="32" y="160">Dec 1</text><text x="500" y="160">Dec 16</text></svg>'
+   + '<div class="ad-leg"><span><i style="background:var(--chart1)"></i>GPT-4.1</span><span><i style="background:var(--chart2)"></i>Claude Opus</span><span><i style="background:var(--chart3)"></i>GPT Astra</span><span><i style="background:var(--chart4)"></i>GPT Sol</span><span><i style="background:var(--chart5)"></i>Claude Sonnet</span></div>'
+   + '<table class="x-tbl"><thead><tr><th>Model</th><th class="n">Sessions</th><th class="n">Cost</th></tr></thead><tbody>'
+   + [['GPT-4.1', 27, 19], ['Claude Opus', 21, 13], ['GPT Astra', 17, 9], ['GPT Sol', 12, 4], ['Claude Sonnet', 6, 4]].map(m => '<tr><td>' + m[0] + '</td><td class="n">' + m[1] + '</td><td class="n">$' + m[2] + '</td></tr>').join('')
+   + '</tbody></table><p class="x-mut">Policy user limit: $95.00</p>';
+ } else {
+  body += '<svg class="ad-svg" viewBox="0 0 560 170" preserveAspectRatio="none"><line class="gl" x1="30" y1="140" x2="550" y2="140"/><line class="gl" x1="30" y1="90" x2="550" y2="90"/>'
+   + '<polyline class="l" points="30,46 550,46"/><polyline class="a" points="30,138 80,132 130,126 180,121 230,112 280,104 300,99"/><polyline class="p" points="300,99 360,86 420,74 480,60 550,44"/>'
+   + '<text x="34" y="40">Limit $95</text><text x="32" y="160">Dec 1</text><text x="290" y="160">Today</text><text x="505" y="160">Dec 31</text></svg>'
+   + '<div class="ad-leg"><span><i style="background:var(--chart1)"></i>Actual</span><span><i style="background:var(--chart1);opacity:.5"></i>Projected</span><span><i style="background:var(--warn)"></i>Limit</span></div>'
+   + '<table class="x-tbl"><tbody><tr><td>Spending policy</td><td>AR Cowork pilot</td></tr><tr><td>Top service</td><td>Cowork</td></tr><tr><td>Model selection</td><td>Auto</td></tr></tbody></table>';
+ }
+ return '<aside class="ad-panel"><div class="ad-ph"><b>Mina Park</b><span class="cw-x"' + hs('panel-close') + '>&#10005;</span></div><div class="ad-ptabs">' + tabs + '</div><div class="ad-pbody" data-scroll="panel">' + body + '</div></aside>';
+}
+function adConfig(s){
+ const rows = s.policies.map(p => '<tr class="' + (p.isNew ? 'ad-new hi' : '') + '"' + (p.group ? hs('row-research') : '') + '><td>' + esc(p.name) + (p.group ? '<span class="ad-tag">Policy group</span>' : '') + '</td><td>' + esc(p.scope) + '</td><td>' + esc(p.del) + '</td><td class="n">' + esc(p.lim) + '</td><td class="n">' + esc(p.spend) + '</td></tr>').join('');
+ return '<div class="ad-sub"><span class="on">Spending policies</span><span>Model templates</span></div>'
+  + '<div class="ad-cmd"><span class="x-btn pri"' + hs('add-policy') + '>+ Add spending policy</span><span class="x-btn pri split"' + hs('add-arrow') + '>&#9662;</span><span class="x-btn" style="margin-left:8px">Refresh</span>'
+  + (s.addMenu ? '<div class="ad-menu x-list"><div class="x-li">Add spending policy</div><div class="x-li"' + hs('add-group') + '>Add policy group</div></div>' : '') + '</div>'
+  + '<table class="x-tbl"><thead><tr><th>Name</th><th>Scope</th><th>Delegates</th><th class="n">Monthly limit</th><th class="n">Spend this month</th></tr></thead><tbody>' + rows + '</tbody></table>';
+}
+/* ---- wizards ---- */
+const PSTEPS = ['Policy scope', 'Agents and services', 'Limits and alerts', 'Model template', 'Billing method', 'Review and add policy'];
+const GSTEPS = ['Delegates', 'Limits and billing method', 'Agents and services', 'Model templates', 'Review and add policy group'];
+const GROUPS = ['SG-Finance-AR', 'SG-Finance-All', 'SG-Research', 'SG-Sales'];
+const PEOPLE = [['Sora Choi', 'Finance controller'], ['Alex Kim', 'IT admin'], ['Mina Park', 'Accounts Receivable lead']];
+const SVCS = [['cowork', 'Cowork'], ['workiq', 'Work IQ API'], ['code', 'Code'], ['autopilot', 'Autopilot'], ['cmr', 'Copilot Managed Runtime']];
+function wPolicy(s, n){
+ const p = s.p;
+ if(n === 0) return '<h3>Policy scope</h3><p class="lead">Choose who this policy covers.</p>'
+  + '<div class="ad-f"><label>Policy name</label><div class="x-in"' + hs('f-name') + '><span class="val">' + esc(p.name) + '</span><span class="ph">Enter a policy name</span></div></div>'
+  + '<div class="ad-f"><span class="lb">Policy scope</span>'
+  + '<div class="ad-opt"' + hs('scope-identity') + '>' + rd(p.scope === 'identity') + '<div>Identity<small>Apply to users and groups</small></div></div>'
+  + (p.scope === 'identity' ? '<div class="ad-ind"><div class="ad-opt">' + rd(p.who === 'all') + '<div>All users</div></div>'
+    + '<div class="ad-opt"' + hs('who-specific') + '>' + rd(p.who === 'specific') + '<div>Specific groups<small>Select security groups</small></div></div>'
+    + (p.who === 'specific' ? '<div class="ad-f" style="margin-left:26px"><div class="x-dd"' + hs('grp-dd') + '><span>' + (p.groups.length ? p.groups.map(g => '<span class="x-chip">' + g + '</span>').join(' ') : '<span class="x-mut">Users and groups</span>') + '</span></div>'
+      + (p.grpOpen ? '<div class="x-list">' + GROUPS.map(g => '<div class="x-li"' + (g === 'SG-Finance-All' ? hs('grp-fin') : '') + '>' + g + '<small>Security group</small></div>').join('') + '</div>' : '') + '</div>' : '') + '</div>' : '')
+  + '<div class="ad-opt">' + rd(p.scope === 'resources') + '<div>Resources<small>Apply to agents or environments</small></div></div></div>';
+ if(n === 1) return '<h3>Agents and services</h3><p class="lead">Select the agents and services people in this policy can use.</p>'
+  + '<div class="ad-f x-row">' + tg(true) + '<b>Auto-apply new services</b></div>'
+  + SVCS.map(([k, l]) => '<div class="ad-opt"' + (k === 'autopilot' ? hs('svc-autopilot') : '') + '>' + ck(p.svc[k]) + '<div>' + l + '</div></div>').join('');
+ if(n === 2){
+  const ppl = '<div class="x-in"' + hs('ppl') + '>' + (p.recips.length ? p.recips.map(r => '<span class="x-chip">' + r + '</span>').join(' ') : '<span class="x-mut">Search people</span>') + '</div>'
+   + (p.pplOpen ? '<div class="x-list">' + PEOPLE.map(([nm, rl]) => '<div class="x-li"' + (nm === 'Sora Choi' ? hs('ppl-sora') : '') + '>' + nm + '<small>' + rl + '</small></div>').join('') + '</div>' : '');
+  return '<h3>Limits and alerts</h3><p class="lead">Set how much this policy can spend each month.</p>'
+   + '<div class="ad-opt"' + hs('lim-org') + '>' + tg(p.limOrg) + '<div><b>Limit monthly spending</b><small>Cap the total for everyone in this policy</small></div></div>'
+   + (p.limOrg ? '<div class="ad-f ad-ind"><label>Monthly spending limit</label><div class="x-in"' + hs('f-limorg') + '><span class="pre">$</span><span class="val">' + esc(p.limOrgV) + '</span><span class="ph">Enter amount</span></div></div>' : '')
+   + '<div class="ad-opt"' + hs('lim-user') + '>' + tg(p.limUser) + '<div><b>Limit monthly spending per user</b><small>Keep one person from using the whole budget</small></div></div>'
+   + (p.limUser ? '<div class="ad-f ad-ind"><label>Set the monthly spend limit for each user</label><div class="x-in"' + hs('f-limuser') + '><span class="pre">$</span><span class="val">' + esc(p.limUserV) + '</span><span class="ph">Enter amount</span></div></div>' : '')
+   + '<div class="ad-opt"' + hs('alerts') + '>' + tg(p.alerts) + '<div><b>Define alerts</b><small>Email people when spending reaches a threshold</small></div></div>'
+   + (p.alerts ? '<div class="ad-ind"><div class="ad-f"><label>Send email to the following users</label>' + ppl + '</div>'
+     + '<div class="ad-f"><label>Alert when monthly spending reaches</label><div class="x-in"' + hs('f-alorg') + '><span class="pre">$</span><span class="val">' + esc(p.alOrgV) + '</span><span class="ph">Enter amount</span></div></div>'
+     + '<div class="ad-f"><label>Alert when a user\'s monthly spending reaches</label><div class="x-in"' + hs('f-aluser') + '><span class="pre">$</span><span class="val">' + esc(p.alUserV) + '</span><span class="ph">10</span></div></div></div>' : '');
+ }
+ if(n === 3) return '<h3>Model template</h3><p class="lead">Choose which models Cowork can use for people in this policy.</p>'
+  + '<div class="ad-opt">' + rd(p.model === 'auto') + '<div>Apply model selection automatically<small>Microsoft picks the best available model for each request</small></div></div>'
+  + '<div class="ad-opt"' + hs('model-custom') + '>' + rd(p.model === 'custom') + '<div>Customize model selection<small>Apply a reusable model template</small></div></div>'
+  + (p.model === 'custom' ? '<div class="ad-f ad-ind"><div class="x-dd"' + hs('tpl-dd') + '><span>' + (p.tpl ? esc(p.tpl) : '<span class="x-mut">Select a model template</span>') + '</span></div>'
+    + (p.tplOpen ? '<div class="x-list"><div class="x-li">Balanced (default)</div><div class="x-li"' + hs('tpl-core') + '>Core productivity</div><div class="x-li x-mut">+ Create new model template</div></div>' : '') + '</div>' : '');
+ if(n === 4) return '<h3>Billing method</h3><p class="lead">Choose who pays for the credits this policy uses.</p>'
+  + '<div class="ad-sum" style="margin-bottom:14px"><div><span class="k">Current billing method</span><span>' + (p.bill === 'payg' ? 'Pay-as-you-go' : 'Organization default') + '</span><span style="margin-left:auto" class="x-btn sm"' + hs('bill-change') + '>Change</span></div></div>'
+  + (p.billChange ? '<div class="ad-opt">' + rd(p.bill === '') + '<div>Use organization default</div></div>'
+    + '<div class="ad-opt"' + hs('bill-payg') + '>' + rd(p.bill === 'payg') + '<div>Use Pay-as-you-go<small>Bill an Azure subscription for this policy</small></div></div>'
+    + (p.bill === 'payg' ? '<div class="ad-f ad-ind"><label>Select your subscription</label><div class="x-dd"' + hs('sub-dd') + '><span>' + (p.sub ? esc(p.sub) : '<span class="x-mut">Select a subscription</span>') + '</span></div>'
+      + (p.subOpen ? '<div class="x-list"><div class="x-li"' + hs('sub-prod') + '>Contoso-Production</div><div class="x-li">Contoso-Dev</div><div class="x-li x-mut">Create new</div></div>' : '')
+      + '<p><a style="color:var(--brand);font-weight:600">Show Advanced billing settings</a></p></div>' : '') : '');
+ return '<h3>Review and add policy</h3><p class="lead">Check the settings before you create the policy.</p><div class="ad-sum">'
+  + [['Policy name', p.name], ['Scope', 'Identity: ' + p.groups.join(', ')], ['Agents and services', SVCS.filter(([k]) => p.svc[k]).map(x => x[1]).join(', ')], ['Auto-apply new services', 'On'],
+     ['Monthly spending limit', money(V.limitOrg)], ['Per-user monthly limit', money(V.limitUser)], ['Alerts', money(V.alertOrg) + ' · ' + money(V.alertUser) + ' per user · ' + p.recips.join(', ')],
+     ['Model template', p.tpl], ['Billing method', 'Pay-as-you-go · ' + p.sub]].map(r => '<div><span class="k">' + r[0] + '</span><span>' + esc(r[1]) + '</span></div>').join('') + '</div>';
+}
+function wGroup(s, n){
+ const g = s.g;
+ if(n === 0) return '<h3>Delegates</h3><p class="lead">Name the policy group and choose who can access and manage it.</p>'
+  + '<div class="ad-f"><label>Policy group name</label><div class="x-in"' + hs('g-name') + '><span class="val">' + esc(g.name) + '</span><span class="ph">Enter a name</span></div></div>'
+  + '<div class="ad-f" style="max-width:640px"><span class="lb">Delegates</span><div class="x-row"><div style="flex:1;position:relative"><div class="x-in"' + hs('g-search') + '>' + (g.pick ? esc(g.pick) : '<span class="x-mut">Search users</span>') + '</div>'
+  + (g.searchOpen ? '<div class="x-list">' + [['Alex Kim', 'IT admin'], ['Hana Yoon', 'Research scientist'], ['Jamie Lee', 'R&amp;D Operations lead'], ['Leo Kang', 'Lab manager']].map(([nm, rl]) => '<div class="x-li"' + (nm === 'Jamie Lee' ? hs('g-jamie') : '') + '>' + nm + '<small>' + rl + '</small></div>').join('') + '</div>' : '') + '</div>'
+  + '<div style="width:200px;position:relative"><div class="x-dd"' + hs('g-role') + '><span>' + (g.role ? g.role : '<span class="x-mut">Select role</span>') + '</span></div>'
+  + (g.roleOpen ? '<div class="x-list"><div class="x-li"' + hs('g-delegator') + '>Delegator</div><div class="x-li">Writer</div><div class="x-li">Reader</div></div>' : '') + '</div>'
+  + '<span class="x-btn"' + hs('g-add') + '>Add</span></div></div>'
+  + '<table class="x-tbl" style="max-width:640px"><thead><tr><th>Name</th><th>Role</th></tr></thead><tbody>' + (g.delegates.length ? g.delegates.map(d => '<tr class="hi"><td>' + d[0] + '</td><td>' + d[1] + '</td></tr>').join('') : '<tr><td colspan="2" class="x-mut">No delegates added</td></tr>') + '</tbody></table>';
+ if(n === 1) return '<h3>Limits and billing method</h3><p class="lead">Set the guardrails the delegates work within.</p>'
+  + '<div class="ad-opt">' + tg(false) + '<div><b>Limit monthly spending</b><small>Not set</small></div></div>'
+  + '<div class="ad-sum"><div><span class="k">Billing method</span><span>Organization default</span></div></div>';
+ if(n === 2) return '<h3>Agents and services</h3><p class="lead">Choose which agents this policy group can use.</p>'
+  + '<div class="ad-opt">' + rd(true) + '<div>Allow all agents</div></div><div class="ad-opt">' + rd(false) + '<div>Allow specific agents</div></div>';
+ if(n === 3) return '<h3>Model templates</h3><p class="lead">Choose the model template for this policy group.</p>'
+  + '<div class="ad-opt"' + hs('g-balanced') + '>' + rd(g.tpl === 'Balanced (default)') + '<div>Balanced (default)</div></div><div class="ad-opt">' + rd(false) + '<div>Core productivity</div></div>';
+ return '<h3>Review and add policy group</h3><p class="lead">Check the settings before you add the group.</p><div class="ad-sum">'
+  + [['Policy group name', g.name], ['Delegates', g.delegates.map(d => d[0] + ' (' + d[1] + ')').join(', ')], ['Monthly spending limit', 'Not set'], ['Agents and services', 'All agents'], ['Model template', g.tpl]]
+    .map(r => '<div><span class="k">' + r[0] + '</span><span>' + esc(r[1]) + '</span></div>').join('') + '</div>';
+}
+function wizard(s){
+ const W = s.wiz, pol = W.kind === 'policy', steps = pol ? PSTEPS : GSTEPS, last = W.step === steps.length - 1;
+ const rail = steps.map((t, i) => '<div class="ad-ws' + (i === W.step ? ' on' : i < W.step ? ' done' : '') + '"><i>' + (i < W.step ? '&#10003;' : i + 1) + '</i>' + t + '</div>').join('');
+ const fin = pol ? '<span class="x-btn pri"' + hs('w-create') + '>Create spending policy</span>' : '<span class="x-btn pri"' + hs('w-addgroup') + '>Add group</span>';
+ return '<div class="ad-wiz"><div class="ad-wsteps"><h4>' + (pol ? 'Add spending policy' : 'Add policy group') + '</h4>' + rail + '</div><div class="ad-wmain"><div class="ad-wbody" data-scroll="wiz">'
+  + (pol ? wPolicy(s, W.step) : wGroup(s, W.step)) + '</div><div class="ad-wfoot">' + (last ? fin : '<span class="x-btn pri"' + hs('w-next') + '>Next</span>') + (W.step > 0 ? '<span class="x-btn">Back</span>' : '') + '<span class="x-btn">Cancel</span></div></div></div>';
+}
+function admin(s){
+ const tab = (k, l) => '<span class="ad-tab' + (s.tab === k ? ' on' : '') + '"' + hs('tab-' + k) + '>' + l + '</span>';
+ let main = '<div class="ad-crumb">Copilot / Cost management</div><div class="ad-h1">Cost management</div><div class="ad-tabs">' + tab('overview', 'Overview') + tab('consumption', 'Consumption') + tab('configuration', 'Configuration') + '</div>';
+ if(s.adLoad) main += '<div class="x-busy">Loading...</div><div class="x-sh" style="width:60%"></div><div class="x-sh" style="width:85%"></div><div class="x-sh" style="width:40%"></div>';
+ else if(s.tab === 'consumption') main += adConsumption(s);
+ else if(s.tab === 'configuration') main += adConfig(s);
+ return '<div class="ad"><header class="ad-top"><span class="ad-waffle"></span><b>Microsoft 365 admin center</b><span class="ad-search">Search</span><span class="ad-ava">AK</span></header>'
+  + '<div class="ad-body">' + adNav() + '<main class="ad-main" data-scroll="admin">' + main + '</main>'
+  + (s.panel ? adPanel(s) : '') + (s.wiz ? wizard(s) : '') + (s.toast ? '<div class="x-toast">' + esc(s.toast) + '</div>' : '') + '</div></div>';
+}
+
+/* ======================= Agent 365 Business Analytics ======================= */
+const DOMAINS = [['Research and Discovery', '7.8K', '$3.1K'], ['Data and Analytics', '0.9K', '$0.7K'], ['Writing and Communication', '0.6K', '$0.5K'], ['Project Management', '0.3K', '$0.4K']];
+const heat = v => '<td class="c" style="background:rgba(11,106,90,' + (0.08 + v * 0.62).toFixed(2) + ')">' + (v >= 0.995 ? '7.8K' : v >= .1 ? (v * 7.8).toFixed(1) + 'K' : Math.round(v * 7800)) + '</td>';
+function baCompare(s){
+ const q = (k, l, id) => '<span class="ba-q' + (s.cmp === k ? ' on' : '') + '"' + (id ? hs(id) : '') + '>' + l + '</span>';
+ let cols, data;
+ if(s.cmp === 'models'){ cols = ['GPT-4.1', 'Claude Opus', 'GPT Astra', 'GPT Sol']; data = [[.42, .31, .18, .09], [.05, .03, .02, .01], [.03, .02, .02, .01], [.02, .01, .01, .01]]; }
+ else if(s.cmp === 'services'){ cols = ['Cowork']; data = [[1], [.12], [.08], [.04]]; }
+ else if(s.cmp === 'top'){ cols = ['Top 1%', 'Top 5%', 'Top 25%', 'Top 50%', 'All users']; data = [[.09, .26, .62, .84, 1], [.01, .03, .07, .1, .12], [.01, .02, .05, .07, .08], [.004, .01, .02, .03, .04]]; }
+ else { cols = ['Lab Science', 'Clinical Data', 'R&amp;D Programs']; data = [[.48, .33, .19], [.05, .04, .03], [.03, .03, .02], [.02, .01, .01]]; }
+ return '<div class="ba-box"><div class="ba-boxh"><b>Explore use cases by user, group, model, and service</b></div><div class="ba-qs">'
+  + q('groups', 'Which groups use AI for which use cases?') + q('models', 'Which models power which use cases?', 'q-models') + q('services', 'Which services drive which use cases?', 'q-services') + q('top', 'How do the top 1% of users use AI?', 'q-top')
+  + '</div><table class="x-tbl ba-grid"><thead><tr><th>Domain (sessions)</th>' + cols.map(c => '<th class="c" style="text-align:center">' + c + '</th>').join('') + '</tr></thead><tbody>'
+  + DOMAINS.map((d, i) => '<tr><td>' + d[0] + '</td>' + data[i].map(heat).join('') + '</tr>').join('') + '</tbody></table></div>';
+}
+function baUseCases(s){
+ const byVal = s.sortBy === 'AI value';
+ const dom = (byVal ? DOMAINS.slice().sort((a, b) => parseFloat(b[2].slice(1)) - parseFloat(a[2].slice(1))) : DOMAINS);
+ const col = (h, items) => '<div class="ba-col"><div class="h">' + h + '</div>' + items.map((it, i) => '<div class="ba-it' + (i === 0 ? ' on' : '') + '">' + it[0] + '<span>' + it[1] + '</span></div>').join('') + '</div>';
+ return '<div class="ba-h1">Use cases</div><div class="ba-tabs"><span class="ba-tab on">Copilot Cowork</span><span class="ba-tab">Agents</span></div>'
+  + '<div class="ba-cards"><div class="ba-card"><div class="t">Sessions with identified use cases</div><b>9.6K</b><span>Last 28 days</span></div>'
+  + '<div class="ba-card"><div class="t">Cost of sessions with identified use cases</div><b>$1.8K</b><span>Copilot Credits</span></div>'
+  + '<div class="ba-card"><div class="t">AI value of identified use cases <i class="ba-i"' + hs('vtip') + '>i</i></div><b>$4.7K</b><span>About 65 assisted hours</span>'
+  + (s.vtip ? '<div class="ba-tipbox">Estimated value of the time a person would have needed to do the work Cowork completed.</div>' : '') + '</div></div>'
+  + '<div class="ba-box"><div class="ba-boxh"><b>Use case summary</b><span class="x-dd" style="min-width:210px"' + hs('sort') + '><span>Sort by: ' + s.sortBy + ', High to low</span></span></div>'
+  + (s.sortOpen ? '<div class="ba-sort x-list">' + ['Cost', 'Sessions', 'Active users', 'AI value', 'Assisted hours'].map(o => '<div class="x-li' + (s.sortBy === o ? ' on' : '') + '"' + (o === 'AI value' ? hs('sort-value') : '') + '>' + o + '</div>').join('') + '<div class="sep"></div><div class="x-li on">High to low</div><div class="x-li">Low to high</div></div>' : '')
+  + '<div class="ba-drill">' + col('Domain', dom.map(d => [d[0], byVal ? d[2] : d[1]]))
+  + col('Category', byVal ? [['Research methods', '$2.4K'], ['Literature review', '$0.5K'], ['Lab operations', '$0.2K']] : [['Research methods', '5.9K'], ['Literature review', '1.2K'], ['Lab operations', '0.7K']])
+  + col('Subcategory', byVal ? [['Hypothesis testing', '$1.6K'], ['Experiment design', '$0.8K']] : [['Hypothesis testing', '3.8K'], ['Experiment design', '2.1K']])
+  + col('Use case', byVal ? [['Statistical analysis plans', '$1.1K'], ['Power calculations', '$0.5K']] : [['Statistical analysis plans', '2.6K'], ['Power calculations', '1.2K']]) + '</div></div>'
+  + baCompare(s);
+}
+function baOverview(){
+ return '<div class="ba-h1">Overview</div><div class="ba-cards"><div class="ba-card"><div class="t">AI users</div><b>148</b><span>of 212 people in R&amp;D Operations</span></div>'
+  + '<div class="ba-card"><div class="t">Cost vs. monthly budget</div><b>$6,420</b><span>of $10,000 budget · 64%</span><div class="x-bar" style="margin-top:8px"><i style="width:64%"></i></div></div>'
+  + '<div class="ba-card"><div class="t">Sessions</div><b>11.2K</b><span>Last 28 days</span></div></div>'
+  + '<div class="ba-ov"><div class="ba-hl" style="grid-column:span 2"><b>Impact highlights</b><ul><li>Cowork use cases created about $4.7K in AI value</li><li>Research and Discovery leads usage</li><li>Spend is on track for the monthly budget</li></ul></div>'
+  + '<div class="ba-hl"><b>Needs attention</b><ul><li>2 users above 80% of their limit</li></ul></div></div>';
+}
+function ba(s){
+ const ni = (k, l, id) => '<div class="ba-ni' + (s.baPage === k ? ' on' : '') + '"' + (id ? hs(id) : '') + '>' + l + '</div>';
+ return '<div class="ba"><header class="ba-top"><span class="ba-logo"></span><b>Agent 365 Business Analytics</b><span class="ba-badge">Frontier</span><span class="cw-sp"></span><span class="ad-ava">JL</span></header>'
+  + '<div class="ba-body"><nav class="ba-nav">' + ni('overview', 'Overview', 'nav-overview') + ni('usecases', 'Use cases', 'nav-usecases') + ni('cost', 'Cost &amp; forecast') + ni('users', 'Users &amp; groups')
+  + '<div class="ba-ni grp">SERVICES</div>' + ni('mc', 'Microsoft Copilot') + ni('gh', 'GitHub Copilot') + ni('ag', 'Agents') + '</nav>'
+  + '<main class="ba-main" data-scroll="ba"><div class="ba-filters"><span class="x-chip">Time period: Last 28 days</span><span class="x-chip">Manager hierarchy: Jamie Lee</span><span class="x-chip">Organization: R&amp;D Operations</span><span class="x-chip">Job function: All</span></div>'
+  + (s.baPage === 'usecases' ? baUseCases(s) : baOverview()) + '</main></div></div>';
+}
+
+function render(s){ return s.app === 'cowork' ? cowork(s) : s.app === 'admin' ? admin(s) : ba(s); }
+function urlFor(s){
+ if(s.app === 'cowork') return 'https://m365.cloud.microsoft  |  Copilot · Cowork';
+ if(s.app === 'admin') return 'https://admin.microsoft.com  |  Copilot > Cost management';
+ return 'https://aka.ms/A365Analytics  |  Agent 365 Business Analytics';
+}
+
+/* ---------- scenes ---------- */
+const CH = ['시작', '사용자 * Cowork 크레딧', 'IT * 컨섬션 모니터링', 'IT * 지출 정책 만들기', 'IT * 정책 그룹 위임', 'CFO * 사용 사례와 AI 가치', '완료'];
+const ST = [];
+const add = o => { ST.push(o); return o; };
+const info = o => add(Object.assign({t: 'info'}, o));
+const click = o => add(Object.assign({t: 'click'}, o));
+const type = o => add(Object.assign({t: 'type'}, o));
+const quiz = o => add(Object.assign({t: 'quiz'}, o));
+const F = n => 'FLIP-' + String(n).padStart(3, '0');
+const W = n => 'walk-' + String(n).padStart(2, '0');
+const nextStep = s => { s.wiz.step++; s.p.grpOpen = s.p.pplOpen = s.p.tplOpen = s.p.subOpen = false; };
+
+info({ch: 0, w: W(1), f: F(1), title: 'Click-through 사용법',
+ body: '<p>Copilot Cowork와 Microsoft 365 admin center, Agent 365 Business Analytics 화면을 HTML로 다시 그린 시뮬레이션입니다. 노란 테두리가 깜박이는 곳을 누르면 다음 장면으로 넘어갑니다.</p>'
+ + '<ul><li><kbd>H</kbd> 힌트: 누를 곳을 다시 깜박입니다.</li><li><kbd>N</kbd> 다음: 정보 장면은 넘기고 작업 장면은 대신 눌러 줍니다.</li><li><kbd>P</kbd> 이전: 앞 장면으로 돌아갑니다.</li><li><kbd>F</kbd> 포커스 모드: 머리글을 숨기고 데모 화면을 창 크기에 맞춥니다. <kbd>C</kbd>로 안내를 접으면 화면이 더 커집니다.</li><li><b>자동 진행</b>을 켜면 발표용으로 혼자 진행합니다.</li></ul>'
+ + '<p>사용자 Mina Park -> IT (Information Technology) 관리자 Alex Kim -> 사업부 리더 Jamie Lee 순서로 세 사람의 화면을 따라갑니다.</p>',
+ note: {lb: '시뮬레이션 범위', html: '아무것도 만들거나 바꾸지 않습니다. 사람/ 회사/ 구독 이름과 일부 수치는 예시입니다. 590 credits와 $49/ $95/ $98, 한도와 알림 값, 7.8K sessions, 약 $1,800/ $4,700/ 65시간은 데모 원문 값입니다.'}});
+
+/* ---- Ch1: end user ---- */
+info({ch: 1, w: W(1), f: F(1), title: '끝난 Cowork 작업',
+ body: '<p>매출채권 리드 Mina Park이 프롬프트 하나로 맡긴 작업이 끝났습니다. Cowork는 Dynamics 갱신과 어카운트 담당자 메일을 처리했습니다. CFO (Chief Financial Officer) 메모와 FP&amp;A (Financial Planning &amp; Analysis) 리뷰 일정도 끝냈습니다.</p><p>Work IQ가 회사 데이터로 근거를 잡고 <b>Auto</b>가 단계마다 정확도/ 속도/ 비용에 맞는 모델을 골랐습니다.</p>',
+ note: {lb: '예시 값', html: '요청 요약과 작업 목록 문구는 데모 내레이션을 바탕으로 다시 쓴 예시입니다.'}});
+click({ch: 1, w: W(1), f: F(1), hs: 'composer', tip: 'Message Cowork', title: '입력란 선택', body: '<p><b>Message Cowork</b> 입력란을 누릅니다. 슬래시 명령 목록이 열립니다.</p>', apply: s => { s.slash = true; }});
+click({ch: 1, w: W(1), f: F(1), hs: 'slash-cost', tip: '/cost', title: '/cost 명령', body: '<p>목록에서 <b>/cost</b>를 고릅니다. CFO가 가장 궁금해하는 질문은 이 작업이 얼마였는지입니다.</p>', apply: s => { s.slash = false; s.composer = V.cost; }});
+click({ch: 1, w: W(1), f: F(1), hs: 'send', tip: 'Send', title: '명령 보내기', body: '<p><b>Send</b>를 누릅니다.</p>',
+ apply: s => { s.composer = ''; s.costAsked = true; s.costBusy = true; }, delay: 900, after: s => { s.costBusy = false; s.costShown = true; }});
+info({ch: 1, w: W(1), f: F(1), title: '작업 비용 결과',
+ body: '<p>이번 작업은 <b>590 credits</b>로 약 $5.90입니다. Dynamics/ Outlook/ Word/ Teams/ 일정에 걸친 여러 단계 작업의 비용을 끝나자마자 압니다.</p>',
+ note: {lb: '알아 둘 점', html: '<code>/cost</code>는 크레딧을 쓰지 않습니다. 대략적인 추정치이고 청구 기록이 아닙니다 (Learn 기준).'}});
+quiz({ch: 1, w: W(1), f: F(1), title: '/cost 확인', q: 'Cowork에서 <code>/cost</code>를 실행하면 무엇을 볼 수 있나요?',
+ opts: ['조직 전체의 이번 달 청구서', '지금 세션 작업에 쓴 대략적인 크레딧과 남은 크레딧', '다른 사용자의 사용량 순위'], ok: 1,
+ why: '<code>/cost</code>는 지금 세션의 대략적인 크레딧과 내 사용량/ 잔여량을 보여 줍니다. 청구서나 다른 사람의 데이터는 보여 주지 않습니다.'});
+click({ch: 1, w: W(2), f: F(2), hs: 'view-usage', tip: 'View usage', title: '사용량 보기', body: '<p>결과 카드의 <b>View usage</b>를 누릅니다.</p>', apply: s => { s.usage = true; }});
+click({ch: 1, w: W(2), f: F(2), hs: 'usage-close', tip: 'Close (X)', title: '제품별 * 일별 사용량',
+ body: '<p>사용자는 Cowork/ Code/ Autopilot 같은 제품별로 날마다 얼마나 썼는지 봅니다. 확인했으면 <b>Close (X)</b>를 누릅니다.</p>',
+ note: {lb: '예시 값', html: '패널의 크레딧 수는 IT 패널의 $49/ $95를 1 크레딧 = $0.01로 바꾼 예시입니다.'}, apply: s => { s.usage = false; }});
+click({ch: 1, w: W(2), f: F(3), hs: 'meter', tip: 'usage meter', title: '사용량 미터', body: '<p>오른쪽 위 <b>usage meter</b>에 마우스를 올립니다. 명령 없이도 사용량과 남은 크레딧이 뜹니다.</p>', apply: s => { s.meterTip = true; }});
+click({ch: 1, w: W(2), f: F(3), hs: 'meter', tip: 'usage meter', title: '미터 요약 창', body: '<p><b>usage meter</b>를 누르면 이번 달 요약 창이 열립니다.</p>', apply: s => { s.meterTip = false; s.meterFly = true; }});
+click({ch: 1, w: W(2), f: F(3), hs: 'fly', tip: '화면 아무 곳', title: 'IT가 보는 전체 그림',
+ body: '<p>지금까지는 작업 하나에서 Auto가 한 일입니다. IT는 한 달 내내 모든 작업/ 모델/ 사용자를 봅니다. 화면을 누르면 관리자 화면으로 넘어갑니다.</p>',
+ note: {lb: '알아 둘 점', html: '월 한도는 매월 1일 00:00 UTC (Coordinated Universal Time)에 초기화되고 남은 크레딧은 이월되지 않습니다 (Learn 기준).'}, apply: s => { s.meterFly = false; s.app = 'admin'; }});
+
+/* ---- Ch2: IT monitoring ---- */
+info({ch: 2, w: W(3), f: F(4), title: 'Cost management 열기',
+ body: '<p>IT 관리자 Alex Kim이 Microsoft 365 admin center에서 <b>Copilot</b> -> <b>Cost management</b>를 엽니다. Agent 365는 조직 전체의 AI (Artificial Intelligence) 컨섬션을 보여 줘서 투자가 어디로 가는지 알려 줍니다.</p>'});
+click({ch: 2, w: W(3), f: F(4), hs: 'tab-consumption', tip: 'Consumption', title: 'Consumption 탭', body: '<p><b>Consumption</b> 탭을 누릅니다.</p>', apply: s => { s.adLoad = false; s.tab = 'consumption'; }});
+info({ch: 2, w: W(3), f: F(4), title: '요약 카드 4개',
+ body: '<p><b>Policies</b>와 <b>Users &amp; groups</b>, <b>Services and agents</b>, <b>Use cases</b> 카드가 보입니다. 아래쪽은 이번 달 크레딧 추이입니다.</p>', note: {lb: '예시 값', html: '카드의 숫자와 추이 그래프는 예시입니다.'}});
+click({ch: 2, w: W(4), f: F(5), hs: 'card-users', tip: 'Users & groups', title: 'Users & groups', body: '<p><b>Users &amp; groups</b> 카드를 누릅니다. 사용자마다 비용과 한도가 나옵니다.</p>', apply: s => { s.cview = 'users'; }});
+click({ch: 2, w: W(4), f: F(5), hs: 'row-mina', tip: 'Mina Park', title: '사용자 선택', body: '<p>매출채권 리드 <b>Mina Park</b>을 누릅니다.</p>', apply: s => { s.panel = 'overall'; }});
+info({ch: 2, w: W(4), f: F(6), title: '사용자 패널',
+ body: '<p>이번 달 지출은 $49로 $95 한도의 51%입니다. 예측은 $98이고 세션은 83개입니다. 그래프는 실제/ 예상/ 한도 선을 그립니다.</p><p>Mina Park이 Copilot에서 본 숫자와 같은 데이터입니다. IT는 여기에 모델 정보까지 봅니다.</p>'});
+click({ch: 2, w: W(4), f: F(7), hs: 'ptab-models', tip: 'Models', title: 'Models 탭', body: '<p>그래프 위로 마우스를 옮기면 날짜별 사용량이 보입니다. <b>Models</b> 탭을 누릅니다.</p>', apply: s => { s.panel = 'models'; }});
+info({ch: 2, w: W(4), f: F(7), title: '모델별 컨섬션',
+ body: '<p>Auto가 뒤에서 어떤 모델을 썼는지 봅니다. GPT-4.1이 27 sessions/ $19로 가장 많고 Claude Opus가 21/ $13으로 뒤를 잇습니다. IT는 이 정보로 계속 최적화합니다.</p>',
+ note: {lb: '데모 포인트', html: 'Cost management는 Code와 Autopilot, Copilot Studio 에이전트, Work IQ API (Application Programming Interface) 지출도 한 대시보드에 모읍니다.'}});
+quiz({ch: 2, w: W(4), f: F(7), title: '사용자 패널 확인', q: 'IT 관리자가 사용자 패널의 <b>Models</b> 탭에서 얻는 정보는 무엇인가요?',
+ opts: ['사용자가 쓴 프롬프트 원문', 'Auto가 고른 모델별 세션 수와 비용', '사용자의 Azure 구독 잔액'], ok: 1,
+ why: 'Models 탭은 모델별 세션과 비용을 보여 줍니다. 관리자는 이 값을 보고 모델 템플릿을 조정합니다.'});
+click({ch: 2, w: W(4), f: F(7), hs: 'panel-close', tip: 'Close (X)', title: '패널 닫기', body: '<p>Auto는 프리미엄 모델을 꼭 필요한 순간에만 씁니다. 그래서 컨섬션이 무겁지 않습니다. <b>Close (X)</b>를 누릅니다.</p>', apply: s => { s.panel = ''; }});
+
+/* ---- Ch3: spending policy ---- */
+click({ch: 3, w: W(5), f: F(8), hs: 'tab-configuration', tip: 'Configuration', title: 'Configuration 탭',
+ body: '<p>매출채권 팀에서 효과를 본 설정을 Finance 조직 전체로 넓힙니다. <b>Configuration</b>을 누릅니다.</p>', apply: s => { s.tab = 'configuration'; s.cview = 'summary'; }});
+click({ch: 3, w: W(5), f: F(8), hs: 'add-policy', tip: 'Add spending policy', title: '지출 정책 추가',
+ body: '<p><b>Spending policies</b> 목록에 정책별 범위/ 위임자/ 한도/ 이번 달 지출이 보입니다. <b>+ Add spending policy</b>를 누릅니다.</p>', apply: s => { s.wiz = {kind: 'policy', step: 0}; }});
+type({ch: 3, w: W(5), f: F(9), hs: 'f-name', text: V.policyName, vlabel: '정책 이름 * 데모 원문 값', tip: 'Policy name', title: '정책 이름',
+ body: '<p>매출채권/ Treasury/ FP&amp;A/ Accounting을 아우르는 Finance 전체 정책입니다. <b>Policy name</b> 칸을 누릅니다.</p>', apply: s => { s.p.name = V.policyName; }});
+click({ch: 3, w: W(5), f: F(9), hs: 'scope-identity', tip: 'Identity', title: 'Identity 범위', body: '<p>사람 기준으로 적용하려고 <b>Identity</b>를 고릅니다. 기본값은 <b>All users</b>입니다.</p>', apply: s => { s.p.scope = 'identity'; }});
+click({ch: 3, w: W(5), f: F(9), hs: 'who-specific', tip: 'Specific groups', title: '특정 그룹', body: '<p><b>Specific groups</b>를 고릅니다.</p>', apply: s => { s.p.who = 'specific'; }});
+click({ch: 3, w: W(5), f: F(9), hs: 'grp-dd', tip: 'Users and groups', title: '그룹 목록', body: '<p><b>Users and groups</b> 칸을 누릅니다.</p>', apply: s => { s.p.grpOpen = true; }});
+click({ch: 3, w: W(5), f: F(9), hs: 'grp-fin', tip: 'SG-Finance-All', title: '대상 그룹', body: '<p><b>SG-Finance-All</b>을 고릅니다.</p>', note: {lb: '알아 둘 점', html: '특정 사용자는 보안 그룹으로만 지정할 수 있습니다 (Learn 기준).'}, apply: s => { s.p.grpOpen = false; s.p.groups = ['SG-Finance-All']; }});
+click({ch: 3, w: W(5), f: F(9), hs: 'w-next', tip: 'Next', title: '범위 다음', body: '<p>이름과 그룹이 들어갔으면 <b>Next</b>를 누릅니다.</p>', apply: nextStep});
+click({ch: 3, w: W(6), f: F(10), hs: 'svc-autopilot', tip: 'Autopilot', title: 'Autopilot 허용', body: '<p><b>Autopilot</b>을 체크합니다.</p>', apply: s => { s.p.svc.autopilot = true; }});
+info({ch: 3, w: W(6), f: F(10), title: '허용 목록',
+ body: '<p>정책 하나에 Cowork와 Work IQ API 같은 PAYG (Pay-As-You-Go) Copilot 서비스를 함께 담습니다. 목록에 없는 서비스는 쓸 수 없습니다. 이 목록이 허용 목록입니다.</p>', note: {lb: '알아 둘 점', html: '<b>Auto-apply new services</b>는 기본으로 켜져 있어 새 서비스가 자동으로 붙습니다 (Learn 기준).'}});
+click({ch: 3, w: W(6), f: F(10), hs: 'w-next', tip: 'Next', title: '서비스 다음', body: '<p><b>Next</b>를 누릅니다.</p>', apply: nextStep});
+click({ch: 3, w: W(7), f: F(11), hs: 'lim-org', tip: 'Limit monthly spending', title: '조직 월 한도', body: '<p>Finance 조직 전체가 AI에 쓸 금액을 정합니다. <b>Limit monthly spending</b>을 켭니다.</p>', apply: s => { s.p.limOrg = true; }});
+type({ch: 3, w: W(7), f: F(11), hs: 'f-limorg', text: V.limitOrg, vlabel: '월 한도 * 데모 원문 값', tip: 'Monthly spending limit', title: '월 한도 값', body: '<p><b>Monthly spending limit</b> 칸을 누릅니다.</p>', apply: s => { s.p.limOrgV = V.limitOrg; }});
+click({ch: 3, w: W(7), f: F(11), hs: 'lim-user', tip: 'Limit monthly spending per user', title: '사용자별 한도', body: '<p>한 사람이 부서 예산을 다 쓰지 못하게 <b>Limit monthly spending per user</b>를 켭니다.</p>', apply: s => { s.p.limUser = true; }});
+type({ch: 3, w: W(7), f: F(11), hs: 'f-limuser', text: V.limitUser, vlabel: '사용자별 한도 * 데모 원문 값', tip: 'Set the monthly spend limit for each user', title: '사용자별 한도 값', body: '<p><b>Set the monthly spend limit for each user</b> 칸을 누릅니다.</p>',
+ note: {lb: '단위 확인', html: '데모는 달러로 보여 줍니다. Learn은 크레딧 단위로 설명하고 사용자당 월 2,000 크레딧 이상을 권장합니다. [확인 필요]'}, apply: s => { s.p.limUserV = V.limitUser; }});
+click({ch: 3, w: W(7), f: F(11), hs: 'alerts', tip: 'Define alerts', title: '알림 켜기', body: '<p>한도가 강제되므로 80% 지점에 알림을 겁니다. 아래로 내려 <b>Define alerts</b>를 켭니다.</p>', apply: s => { s.p.alerts = true; }});
+click({ch: 3, w: W(7), f: F(12), hs: 'ppl', tip: 'Send email to the following users', title: '알림 수신자', body: '<p><b>Send email to the following users</b> 칸을 누릅니다.</p>', apply: s => { s.p.pplOpen = true; }});
+click({ch: 3, w: W(7), f: F(12), hs: 'ppl-sora', tip: 'Sora Choi', title: '수신자 선택', body: '<p><b>Sora Choi</b>를 고릅니다.</p>', apply: s => { s.p.pplOpen = false; s.p.recips = ['Sora Choi']; }});
+type({ch: 3, w: W(7), f: F(12), hs: 'f-alorg', text: V.alertOrg, vlabel: '조직 알림 임계값 * 데모 원문 값', tip: 'Alert when monthly spending reaches', title: '조직 알림 값', body: '<p><b>Alert when monthly spending reaches</b> 칸을 누릅니다. 월 한도의 80%입니다.</p>', apply: s => { s.p.alOrgV = V.alertOrg; }});
+type({ch: 3, w: W(7), f: F(12), hs: 'f-aluser', text: V.alertUser, vlabel: '사용자 알림 임계값 * 데모 원문 값', tip: "Alert when a user's monthly spending reaches", title: '사용자 알림 값', body: '<p><b>Alert when a user\'s monthly spending reaches</b> 칸을 누릅니다. 기본값 10을 사용자 한도의 80%로 바꿉니다.</p>', apply: s => { s.p.alUserV = V.alertUser; }});
+quiz({ch: 3, w: W(7), f: F(12), title: '한도 확인', q: '<b>Limit monthly spending per user</b>를 켜는 이유는 무엇인가요?',
+ opts: ['정책 전체 한도를 없애려고', '한 사용자가 부서 예산을 혼자 다 쓰지 못하게 하려고', '사용자에게 크레딧을 미리 나눠 주려고'], ok: 1,
+ why: '사용자별 한도는 한 사람이 정책 예산을 다 쓰는 일을 막습니다. 지출 정책은 한도를 거는 장치이고 크레딧을 미리 나눠 주지 않습니다.'});
+click({ch: 3, w: W(7), f: F(12), hs: 'w-next', tip: 'Next', title: '한도 다음', body: '<p>한도 두 개와 알림 두 개가 채워졌습니다. <b>Next</b>를 누릅니다.</p>', apply: nextStep});
+click({ch: 3, w: W(8), f: F(13), hs: 'model-custom', tip: 'Customize model selection', title: '모델 직접 지정',
+ body: '<p>매출채권 팀에서 잘 맞은 템플릿을 넓게 적용합니다. 인사이트가 쌓이면 팀 단위로든 템플릿 전체로든 다시 조정합니다. <b>Customize model selection</b>을 고릅니다.</p>', apply: s => { s.p.model = 'custom'; }});
+click({ch: 3, w: W(8), f: F(13), hs: 'tpl-dd', tip: 'Select a model template', title: '템플릿 목록', body: '<p><b>Select a model template</b>를 누릅니다.</p>', apply: s => { s.p.tplOpen = true; }});
+click({ch: 3, w: W(8), f: F(13), hs: 'tpl-core', tip: 'Core productivity', title: '템플릿 선택', body: '<p><b>Core productivity</b>를 고릅니다.</p>', apply: s => { s.p.tplOpen = false; s.p.tpl = 'Core productivity'; }});
+click({ch: 3, w: W(8), f: F(13), hs: 'w-next', tip: 'Next', title: '모델 다음', body: '<p><b>Next</b>를 누릅니다.</p>',
+ note: {lb: '데모 포인트', html: '같은 설정을 Microsoft Graph의 cost management API로 스크립트에서 만들 수 있습니다.'}, apply: nextStep});
+click({ch: 3, w: W(9), f: F(14), hs: 'bill-change', tip: 'Change', title: '청구 방법 변경', body: '<p>이 정책 비용을 누가 낼지 정합니다. <b>Change</b>를 누릅니다.</p>', apply: s => { s.p.billChange = true; }});
+click({ch: 3, w: W(9), f: F(14), hs: 'bill-payg', tip: 'Use Pay-as-you-go', title: 'PAYG 선택', body: '<p>Finance 비용 센터의 Azure 구독으로 청구하려고 <b>Use Pay-as-you-go</b>를 고릅니다.</p>', apply: s => { s.p.bill = 'payg'; }});
+click({ch: 3, w: W(9), f: F(14), hs: 'sub-dd', tip: 'Select your subscription', title: '구독 목록', body: '<p><b>Select your subscription</b>을 누릅니다.</p>', apply: s => { s.p.subOpen = true; }});
+click({ch: 3, w: W(9), f: F(14), hs: 'sub-prod', tip: 'Contoso-Production', title: '구독 선택',
+ body: '<p><b>Contoso-Production</b>을 고릅니다. Finance는 자기 클라우드 비용과 같은 보고서에서 AI 비용을 보고 월말 정산이 줄어듭니다.</p>', apply: s => { s.p.subOpen = false; s.p.sub = 'Contoso-Production'; }});
+click({ch: 3, w: W(9), f: F(14), hs: 'w-next', tip: 'Next', title: '청구 다음', body: '<p><b>Next</b>를 누릅니다.</p>',
+ note: {lb: '프리뷰', html: '상세 비용/ 사용량 데이터용 Fabric 커넥터는 Frontier 퍼블릭 프리뷰로 나올 예정입니다 (데모 내레이션 기준).'}, apply: nextStep});
+click({ch: 3, w: W(10), f: F(15), hs: 'w-create', tip: 'Create spending policy', title: '정책 만들기',
+ body: '<p>검토 화면의 값을 앞 단계와 맞춰 본 뒤 <b>Create spending policy</b>를 누릅니다.</p>', note: {lb: '실제 테넌트', warn: true, html: '정책은 만든 즉시 범위의 사용자에게 적용됩니다.'},
+ apply: s => { s.wiz = null; s.policies.push({name: V.policyName, scope: 'SG-Finance-All', del: '-', lim: money(V.limitOrg), spend: '$0', isNew: true}); s.toast = 'Spending policy created'; }});
+info({ch: 3, w: W(10), f: F(16), title: '정책 생성 결과', body: '<p><b>Spending policies</b> 목록에 Finance All Spend가 추가되었습니다. 범위는 SG-Finance-All이고 월 한도는 $200,000입니다.</p>'});
+
+/* ---- Ch4: delegation ---- */
+info({ch: 4, w: W(11), f: F(17), title: '예산 위임',
+ body: '<p>보통은 Global administrator나 Billing administrator가 정책을 만듭니다. 사용량과 가치를 가장 잘 아는 쪽은 사업부라서 이제 위임합니다.</p><p>연구 조직에 별도 AI 예산을 줘 보겠습니다.</p>'});
+click({ch: 4, w: W(11), f: F(17), hs: 'add-arrow', tip: 'Add spending policy (arrow)', title: '추가 메뉴', body: '<p><b>+ Add spending policy</b> 옆 화살표를 누릅니다.</p>', apply: s => { s.toast = ''; s.addMenu = true; s.policies.forEach(x => { x.isNew = false; }); }});
+click({ch: 4, w: W(11), f: F(17), hs: 'add-group', tip: 'Add policy group', title: '정책 그룹 추가', body: '<p><b>Add policy group</b>을 고릅니다.</p>', apply: s => { s.addMenu = false; s.wiz = {kind: 'group', step: 0}; }});
+type({ch: 4, w: W(11), f: F(17), hs: 'g-name', text: V.groupName, vlabel: '정책 그룹 이름 * 데모 원문 값', tip: 'Policy group name', title: '그룹 이름', body: '<p><b>Policy group name</b> 칸을 누릅니다.</p>', apply: s => { s.g.name = V.groupName; }});
+click({ch: 4, w: W(11), f: F(17), hs: 'g-search', tip: 'Search users', title: '위임자 찾기', body: '<p>R&amp;D 리더에게 예산을 맡기고 그가 일할 가드레일을 정합니다. <b>Search users</b>를 누릅니다.</p>', apply: s => { s.g.searchOpen = true; }});
+click({ch: 4, w: W(11), f: F(17), hs: 'g-jamie', tip: 'Jamie Lee', title: '위임자 선택', body: '<p><b>Jamie Lee</b>를 고릅니다.</p>', apply: s => { s.g.searchOpen = false; s.g.pick = 'Jamie Lee'; }});
+click({ch: 4, w: W(11), f: F(17), hs: 'g-role', tip: 'Select role', title: '역할 목록', body: '<p><b>Select role</b>을 누릅니다.</p>', apply: s => { s.g.roleOpen = true; }});
+click({ch: 4, w: W(11), f: F(17), hs: 'g-delegator', tip: 'Delegator', title: 'Delegator 역할', body: '<p><b>Delegator</b>를 고릅니다.</p>', note: {lb: '역할', html: 'Mechanics 영상은 Delegator/ Writer/ Reader 역할을 소개합니다.'}, apply: s => { s.g.roleOpen = false; s.g.role = 'Delegator'; }});
+click({ch: 4, w: W(11), f: F(17), hs: 'g-add', tip: 'Add', title: '위임자 추가', body: '<p><b>Add</b>를 누릅니다.</p>', apply: s => { s.g.delegates = [['Jamie Lee', 'Delegator']]; s.g.pick = ''; s.g.role = ''; }});
+quiz({ch: 4, w: W(11), f: F(17), title: '위임 확인', q: '정책 그룹에서 Jamie Lee에게 <b>Delegator</b> 역할을 준 뜻은 무엇인가요?',
+ opts: ['Jamie Lee가 테넌트 전체 청구 방법을 바꾼다', 'Jamie Lee가 관리자가 정한 가드레일 안에서 팀 예산을 관리한다', 'Jamie Lee가 다른 부서 정책을 지운다'], ok: 1,
+ why: '관리자는 가드레일을 정하고 사업부 리더는 그 안에서 팀 예산을 꾸립니다.'});
+click({ch: 4, w: W(11), f: F(17), hs: 'w-next', tip: 'Next', title: '위임자 다음', body: '<p>Research와 Jamie Lee (Delegator)가 들어갔습니다. <b>Next</b>를 누릅니다.</p>', apply: s => { s.wiz.step++; }});
+click({ch: 4, w: W(12), f: F(18), hs: 'w-next', tip: 'Next', title: '한도 * 청구 단계', body: '<p>데모는 이 단계 값을 그대로 둡니다. <b>Next</b>를 누릅니다.</p>', apply: s => { s.wiz.step++; }});
+click({ch: 4, w: W(12), f: F(18), hs: 'w-next', tip: 'Next', title: '에이전트 단계', body: '<p>모든 에이전트를 허용하는 기본값을 둡니다. <b>Next</b>를 누릅니다.</p>', apply: s => { s.wiz.step++; }});
+click({ch: 4, w: W(12), f: F(18), hs: 'g-balanced', tip: 'Balanced (default)', title: '기본 템플릿', body: '<p><b>Balanced (default)</b>를 고릅니다.</p>', apply: s => { s.g.tpl = 'Balanced (default)'; }});
+click({ch: 4, w: W(12), f: F(18), hs: 'w-next', tip: 'Next', title: '모델 다음', body: '<p><b>Next</b>를 누릅니다.</p>', apply: s => { s.wiz.step++; }});
+click({ch: 4, w: W(12), f: F(18), hs: 'w-addgroup', tip: 'Add group', title: '그룹 추가',
+ body: '<p>Research와 Jamie Lee (Delegator)를 확인하고 <b>Add group</b>을 누릅니다.</p>',
+ apply: s => { s.wiz = null; s.policies.push({name: V.groupName, scope: 'Policy group', del: 'Jamie Lee (Delegator)', lim: 'Not set', spend: '$0', group: true, isNew: true}); s.toast = 'Policy group added'; }});
+click({ch: 4, w: W(12), f: F(19), hs: 'row-research', tip: 'Research', title: '위임 결과',
+ body: '<p>목록에 Research 정책 그룹이 생겼습니다. 이제 Jamie Lee가 이 그룹 안에서 팀 AI 예산을 꾸립니다. Research 행을 누르면 리더의 화면으로 넘어갑니다.</p>',
+ apply: s => { s.toast = ''; s.app = 'ba'; }});
+
+/* ---- Ch5: CFO ---- */
+info({ch: 5, w: W(13), f: F(20), title: 'Business Analytics 개요',
+ body: '<p>Jamie Lee가 사업 리더용 앱 Agent 365 Business Analytics를 엽니다. 화면은 R&amp;D Operations 범위로 좁혀져 있고 제품/ 지출 같은 여러 기준으로 사용량을 봅니다.</p>', note: {lb: '예시 값', html: 'Overview 카드의 숫자는 예시입니다. Business Analytics는 Frontier 프리뷰입니다.'}});
+click({ch: 5, w: W(14), f: F(21), hs: 'nav-usecases', tip: 'Use cases', title: '사용 사례 페이지', body: '<p>리더는 AI가 실제로 어디에 쓰이는지 가장 궁금해합니다. <b>Use cases</b>를 누릅니다.</p>', apply: s => { s.baPage = 'usecases'; }});
+click({ch: 5, w: W(14), f: F(21), hs: 'vtip', tip: 'AI value of identified use cases', title: 'AI 가치 정보 팁',
+ body: '<p>R&amp;D답게 Research and Discovery 사용이 많습니다. Hypothesis testing 아래 Statistical analysis plans까지 내려가 봅니다. <b>AI value of identified use cases</b> 정보 팁에 마우스를 올립니다.</p>', apply: s => { s.vtip = true; }});
+click({ch: 5, w: W(14), f: F(21), hs: 'sort', tip: 'Sort by', title: '정렬 메뉴', body: '<p><b>Sort by</b>를 누릅니다. 지금 기준은 Sessions, High to low입니다.</p>', apply: s => { s.vtip = false; s.sortOpen = true; }});
+info({ch: 5, w: W(14), f: F(21), title: '비용 대비 가치',
+ body: '<p>크레딧 약 $1,800으로 약 $4,700의 가치를 만들었고 연구원을 약 65시간 도왔습니다.</p><p>계산은 비슷한 작업에 보통 걸리는 시간에서 출발합니다. 이 기준값은 회사 숫자로 조정할 수 있습니다. AI가 성공적으로 끝낸 작업만 셉니다.</p>',
+ note: {lb: '계산식', html: 'AI value = AI assisted hours × 시간당 단가입니다. 실현된 절감액이 아닌 추정치입니다 (Learn 기준). 카테고리 이름과 칸의 숫자는 예시입니다.'}});
+click({ch: 5, w: W(14), f: F(21), hs: 'sort-value', tip: 'AI value', title: 'AI 가치 순 정렬', body: '<p><b>AI value</b>를 고릅니다. 어디에 다음 투자를 할지 보입니다.</p>', apply: s => { s.sortOpen = false; s.sortBy = 'AI value'; }});
+quiz({ch: 5, w: W(14), f: F(21), title: 'AI 가치 확인', q: 'Business Analytics의 <b>AI value</b>는 어떻게 계산되나요?',
+ opts: ['Copilot 라이선스 수 × 단가', 'AI assisted hours × 시간당 단가 (성공한 작업 기준)', '세션 수 × 크레딧 단가'], ok: 1,
+ why: '사람이 같은 일을 할 때 걸릴 시간을 추정해 시간당 단가를 곱합니다. 관리자가 기준 시간과 단가를 조정할 수 있습니다.'});
+click({ch: 5, w: W(15), f: F(22), hs: 'q-models', tip: 'Which models power which use cases?', title: '모델 비교', body: '<p>아래로 내려 <b>Which models power which use cases?</b>를 누릅니다.</p>', apply: s => { s.cmp = 'models'; }});
+click({ch: 5, w: W(15), f: F(22), hs: 'q-services', tip: 'Which services drive which use cases?', title: '서비스 비교', body: '<p>모델마다 어디서 비용값을 하는지 봤습니다. <b>Which services drive which use cases?</b>를 누릅니다.</p>', apply: s => { s.cmp = 'services'; }});
+click({ch: 5, w: W(15), f: F(22), hs: 'q-top', tip: 'How do the top 1% of users use AI?', title: '상위 사용자 비교', body: '<p>서비스 열은 Cowork 하나이고 Research and Discovery가 7.8K sessions입니다. <b>How do the top 1% of users use AI?</b>를 누릅니다.</p>', apply: s => { s.cmp = 'top'; }});
+click({ch: 5, w: W(15), f: F(23), hs: 'nav-overview', tip: 'Overview', title: 'Overview로 복귀', body: '<p>상위 1%/ 5%/ 전체 사용자를 비교하면 잘 쓰는 사람의 방식을 다른 팀원에게 퍼뜨릴 수 있습니다. <b>Overview</b>를 누릅니다.</p>', apply: s => { s.baPage = 'overview'; }});
+
+info({ch: 6, w: W(15), f: F(23), title: '완료',
+ body: '<p>한 시스템에서 세 사람이 각자 AI 지출을 봤습니다. 사용자는 작업 비용을 봤고 IT는 조직 정책을 만들고 위임했습니다. 리더는 사용 사례별 가치를 비교했습니다.</p><p>개념과 단계별 체크리스트는 <code>' + GUIDE_FILE + '</code>에 있습니다.</p>'});
+/* ==== CT-LAB:END ==== */
+/* ==== sunyi-click-through-demo v1.0.0 - shared runtime. Do not edit per lab; a lab only supplies V, S0, render, urlFor, CH, ST, esc. ==== */
+/* ---------- export for tests / boot in browser ---------- */
+if (typeof document === 'undefined') { root.CT = {V, ST, S0, render, CH, urlFor}; return; }
+
+const $ = id => document.getElementById(id);
+const app = $('app'), tipEl = $('tip'), browser = $('browser');
+const KEY = document.documentElement.getAttribute('data-key') || document.documentElement.getAttribute('data-doc') || 'sunyi-click-through-demo';
+let state = S0(), idx = 0, busy = false, solved = false, timers = [], auto = false;
+const isAction = st => ['click','type','send','say'].indexOf(st.t) >= 0;
+/* screen ID(s) of a scene (field f: 'FLIP-001' or ['FLIP-003', 'FLIP-004']) - shown beside STEP n / total, matches the guide step title */
+const flipList = st => (st && st.f ? [].concat(st.f) : []).map(String);
+function later(fn, ms){ const id = setTimeout(() => { timers = timers.filter(x => x !== id); fn(); }, ms); timers.push(id); }
+function cancelTimers(){ timers.forEach(clearTimeout); timers = []; busy = false; }
+function save(){ try{ localStorage.setItem(KEY, String(idx)); }catch(e){} writeHash(); }
+/* scene + focus state in the address (#s12, #s12-f, #s12-fc): a reload of a downloaded copy resumes here without browser storage.
+   No '=' or '&': the OneDrive viewer reads those as its own parameters and fails to open the file. #s=12 is still read. */
+function hashStr(){ return '#s' + (idx + 1) + (focusOn ? (folded ? '-fc' : '-f') : ''); }
+/* pair deep link (1.0.0): the guide opens this demo at #FLIP-051 -> the first scene that carries that screen ID */
+function sceneFlips(st, i){ if(st && st.f != null) return [].concat(st.f).map(String); return typeof flipId === 'function' ? [flipId(i)] : []; }
+function sceneOfFlip(id){ for(let i = 0; i < ST.length; i++){ if(sceneFlips(ST[i], i).indexOf(id) >= 0) return i; } return -1; }
+function readHash(){
+ const h = location.hash || '', n = /^#s(\d+)(?:-(f)(c)?)?$/.exec(h);
+ const fm = /^#(FLIP-\d{3})$/i.exec(h); if(fm){ const s = sceneOfFlip(fm[1].toUpperCase()); if(s >= 0) return {s: s, hasF: false, f: false, c: false}; }
+ if(n) return {s: Math.max(0, parseInt(n[1], 10) - 1), hasF: true, f: !!n[2], c: !!n[3]};
+ const m = /[#&]s=(\d+)/.exec(h); return {s: m ? Math.max(0, parseInt(m[1], 10) - 1) : null, hasF: /[#&]f=/.test(h), f: /[#&]f=1/.test(h), c: /[#&]c=1/.test(h)};
+}
+function writeHash(){
+ const h = hashStr(); if(location.hash === h) return;
+ try { location.hash = h; } catch(e){}
+}
+function memo(){ const m = {}; app.querySelectorAll('[data-scroll]').forEach(el => { m[el.dataset.scroll] = el.scrollTop; }); return m; }
+function renderApp(){
+ const m = memo();
+ app.innerHTML = render(state);
+ app.querySelectorAll('[data-scroll]').forEach(el => { if(m[el.dataset.scroll] != null) el.scrollTop = m[el.dataset.scroll]; });
+ app.querySelectorAll('[data-stick]').forEach(el => { el.scrollTop = el.scrollHeight; });
+ $('url').textContent = urlFor(state);
+}
+function clearHot(){ app.querySelectorAll('.hs').forEach(e => e.classList.remove('hs','flash')); tipEl.className = 'tip'; }
+function ensureVisible(el){
+ let p = el.parentElement;
+ while(p && p !== app){
+  const cs = getComputedStyle(p);
+  if(/(auto|scroll)/.test(cs.overflowY) && p.scrollHeight > p.clientHeight){
+   const r = el.getBoundingClientRect(), pr = p.getBoundingClientRect();
+   const dt = (r.top - pr.top) / SC, db = (r.bottom - pr.bottom) / SC;
+   if(dt < 10) p.scrollTop -= (10 - dt);
+   else if(db > -10) p.scrollTop += Math.min(db + 10, dt - 10);
+  }
+  if(/(auto|scroll)/.test(cs.overflowX) && p.scrollWidth > p.clientWidth){
+   const r = el.getBoundingClientRect(), pr = p.getBoundingClientRect();
+   const dl = (r.left - pr.left) / SC, dr = (r.right - pr.right) / SC;
+   if(dl < 10) p.scrollLeft -= (10 - dl);
+   else if(dr > -10) p.scrollLeft += (dr + 10);
+  }
+  p = p.parentElement;
+ }
+}
+function target(){ const st = ST[idx]; return st && st.hs ? app.querySelector('[data-hs="' + st.hs + '"]') : null; }
+function positionTip(el, text){
+ tipEl.textContent = text || '';
+ tipEl.className = 'tip';
+ const br = browser.getBoundingClientRect(), r = el.getBoundingClientRect();
+ const bw = br.width / SC, bh = br.height / SC, rl = (r.left - br.left) / SC, rt = (r.top - br.top) / SC, rb = (r.bottom - br.top) / SC;
+ const tw = tipEl.offsetWidth, th = tipEl.offsetHeight;
+ let left = Math.max(8, Math.min(rl, bw - tw - 8));
+ let top = rb + 12, cls = 'below';
+ if(top + th > bh - 6){ top = rt - th - 12; cls = 'above'; }
+ tipEl.style.left = left + 'px'; tipEl.style.top = Math.max(4, top) + 'px';
+ tipEl.classList.add(cls, 'on');
+}
+function placeHotspot(){
+ clearHot();
+ const st = ST[idx]; if(!st || busy || !isAction(st)) return;
+ const t = target(); if(!t) return;
+ t.classList.add('hs'); ensureVisible(t); positionTip(t, st.tip);
+}
+function typeInto(h, text, done){
+ const t = app.querySelector('[data-hs="' + h + '"]');
+ const el = t && (t.classList.contains('val') ? t : t.querySelector('.val'));
+ if(!el){ done(); return; }
+ ensureVisible(t);
+ const n = text.length, step = Math.max(1, Math.ceil(n / 55)); let i = 0;
+ const sc = t.matches('[data-scroll]') ? t : (t.closest('[data-scroll]') || t);
+ const tick = () => { i = Math.min(n, i + step); el.textContent = text.slice(0, i); sc.scrollTop = sc.scrollHeight; if(i < n) later(tick, 16); else later(done, 220); };
+ tick();
+}
+function typeChain(list, done){ if(!list.length){ done(); return; } typeInto(list[0][0], list[0][1], () => typeChain(list.slice(1), done)); }
+function perform(){
+ const st = ST[idx]; if(!st || busy || !isAction(st)) return;
+ busy = true; clearHot(); $('btnNext').disabled = true; $('pNext').disabled = true;
+ if(st.pre){ st.pre(state); renderApp(); }
+ const run = () => {
+  if(st.apply) st.apply(state); renderApp();
+  if(st.after) later(() => { st.after(state); renderApp(); finish(); }, st.delay || 900); else finish();
+ };
+ if(st.t === 'type') typeChain(st.multi || [[st.hs, st.text]], run); else run();
+}
+function finish(){ busy = false; advance(); }
+/* 퀴즈 끄기: quiz scenes are skipped by N/ P/ auto/ links; the choice is kept per lab in localStorage[KEY + ':noquiz'] */
+let noQuiz = false; try { noQuiz = localStorage.getItem(KEY + ':noquiz') === '1'; } catch(e) {}
+const skipQ = i => noQuiz && ST[i] && ST[i].t === 'quiz';
+function fwdIdx(i){ let j = i; while(skipQ(j) && j < ST.length - 1) j++; if(skipQ(j)){ j = i; while(skipQ(j) && j > 0) j--; } return j; }
+function backIdx(i){ let j = i; while(skipQ(j) && j > 0) j--; return skipQ(j) ? fwdIdx(j) : j; }
+function advance(){ if(idx < ST.length - 1){ const j = fwdIdx(idx + 1); if(j > idx){ let sk = false; for(let k = idx + 1; k < j; k++){ const s = ST[k]; if(s.pre) s.pre(state); if(s.apply) s.apply(state); if(s.after) s.after(state); sk = true; } idx = j; if(sk) renderApp(); } } solved = false; save(); renderGuide(); placeHotspot(); scheduleAuto(); }
+function goTo(i, back){
+ cancelTimers(); i = Math.max(0, Math.min(i, ST.length - 1)); i = back ? backIdx(i) : fwdIdx(i);
+ state = S0();
+ for(let j = 0; j < i; j++){ const st = ST[j]; if(st.pre) st.pre(state); if(st.apply) st.apply(state); if(st.after) st.after(state); }
+ idx = i; solved = false; renderApp(); renderGuide(); placeHotspot(); save(); scheduleAuto();
+}
+function next(){
+ const st = ST[idx]; if(!st || busy) return;
+ if(isAction(st)) { perform(); return; }
+ if(st.t === 'quiz' && !solved) { $('card').classList.remove('shake'); void $('card').offsetWidth; $('card').classList.add('shake'); return; }
+ if(idx < ST.length - 1) advance();
+}
+function hint(){ const t = target(); if(!t) return; ensureVisible(t); t.classList.remove('flash'); void t.offsetWidth; t.classList.add('hs','flash'); positionTip(t, ST[idx].tip); }
+function miss(){ const c = $('card'); c.classList.remove('shake'); void c.offsetWidth; c.classList.add('shake'); hint(); }
+function choose(i){
+ const st = ST[idx]; if(!st || st.t !== 'quiz' || solved) return;
+ const btns = $('stepQuiz').querySelectorAll('button');
+ const msg = $('stepQuiz').querySelector('.qmsg');
+ if(i === st.ok){ solved = true; btns[i].classList.add('ok'); msg.className = 'qmsg ok'; msg.innerHTML = '맞습니다. ' + st.why; $('btnNext').disabled = false; scheduleAuto(); }
+ else { btns[i].classList.add('no'); msg.className = 'qmsg'; msg.textContent = '다시 골라 보세요.'; }
+}
+function scheduleAuto(){
+ if(!auto) return;
+ const st = ST[idx]; if(!st) return;
+ const wait = st.t === 'info' ? 2600 : st.t === 'quiz' ? (solved ? 2200 : 1500) : 1300;
+ later(() => {
+  if(!auto || busy) return;
+  const s2 = ST[idx]; if(s2 !== st) return;
+  if(st.t === 'quiz'){ if(!solved) choose(st.ok); else next(); }
+  else if(st.t === 'info'){ if(idx < ST.length - 1) next(); else { auto = false; $('autoPlay').checked = false; } }
+  else perform();
+ }, wait);
+}
+function chFirst(c){ for(let i = 0; i < ST.length; i++) if(ST[i].ch === c) return i; return 0; }
+function renderGuide(){
+ const st = ST[idx], total = ST.length;
+ $('pDone').textContent = idx; $('pAll').textContent = total;
+ const pct = Math.round(idx * 100 / (total - 1)); $('pPct').textContent = pct + '%'; $('pBar').style.width = pct + '%';
+ const counts = CH.map((_, c) => { let n = 0, d = 0; ST.forEach((x, i) => { if(x.ch === c){ n++; if(i < idx) d++; } }); return [d, n]; });
+ $('chapters').innerHTML = '<div class="lbl">Chapter</div>' + CH.map((t, c) => '<button type="button" data-ch="' + c + '" class="' + (st.ch === c ? 'on' : '') + (counts[c][0] === counts[c][1] && st.ch !== c && counts[c][1] ? ' done' : '') + '"><span class="n">' + c + '</span>' + t + '<span class="c">' + counts[c][0] + '/ ' + counts[c][1] + '</span></button>').join('');
+ const card = $('card'); card.className = 'card' + (st.t === 'info' ? ' info' : st.t === 'quiz' ? ' quiz' : '');
+ const inCh = ST.filter((x, i) => x.ch === st.ch && i <= idx).length, chN = counts[st.ch][1];
+ const fl = flipList(st), flTxt = fl.length ? ' (' + fl.join(', ') + ')' : '';
+ $('stepK').innerHTML = '<span>STEP ' + (idx + 1) + ' / ' + total + (fl.length ? ' <span class="flip">' + esc(flTxt.trim()) + '</span>' : '') + '</span><span>' + CH[st.ch] + ' * ' + inCh + '/ ' + chN + '</span>';
+ $('stepTitle').textContent = st.title;
+ $('stepBody').innerHTML = st.t === 'quiz' ? '<p>' + st.q + '</p>' : st.body;
+ let val = '';
+ const vals = st.values || (st.text && (st.t === 'type' || st.t === 'say') ? [[st.vlabel || '입력 값', st.text]] : null);
+ if(vals) val = vals.map(v => '<div class="val-box"><div class="bar"><span>' + esc(v[0]) + '</span><button type="button" data-copy>복사</button></div><pre>' + esc(v[1]) + '</pre></div>').join('');
+ $('stepVal').innerHTML = val;
+ $('stepNote').innerHTML = st.note ? '<div class="cnote' + (st.note.warn ? ' warn' : '') + '"><span class="lb">' + st.note.lb + '</span>' + st.note.html + '</div>' : '';
+ $('stepQuiz').innerHTML = st.t === 'quiz' ? '<div class="quiz-opts">' + st.opts.map((o, i) => '<button type="button" data-opt="' + i + '">' + esc(o) + '</button>').join('') + '</div><div class="qmsg"></div>' : '';
+ const nb = $('btnNext');
+ nb.textContent = '다음 (N)';
+ nb.disabled = busy || (st.t === 'quiz' && !solved) || (st.t === 'info' && idx === total - 1);
+ $('btnPrev').disabled = idx === 0;
+ $('btnHint').disabled = !isAction(st);
+ $('fpTxt').textContent = CH[st.ch] + ' * ' + pct + '%'; $('fpBar').style.width = pct + '%';
+ $('fpTitle').textContent = 'STEP ' + (idx + 1) + ' / ' + total + flTxt + ' * ' + st.title;
+ const pn = $('pNext'); pn.innerHTML = '다음 <kbd>N</kbd>'; pn.disabled = nb.disabled;
+ $('pHint').disabled = !isAction(st);
+ if(focusOn && folded && st.t === 'quiz' && !solved){ folded = false; refold = true; refit(); writeHash(); }
+ else if(refold && st.t !== 'quiz'){ refold = false; if(focusOn){ folded = true; refit(); writeHash(); } }
+}
+/* ---------- focus mode: header hidden, demo screen fitted to the window, instructions in a rail that folds away ---------- */
+let focusOn = false, folded = false, refold = false, SC = 1;
+const FIT = {minW: 1060, maxW: 1500, minH: 560, maxH: 760, maxS: 1.8, pad: 8};
+const stageEl = document.querySelector('.stage'), bbarEl = browser.querySelector('.bbar');
+function fit(){
+ document.body.classList.toggle('focus', focusOn);
+ document.body.classList.toggle('fcollapsed', focusOn && folded);
+ if(!focusOn){ browser.style.width = ''; browser.style.height = ''; browser.style.transform = ''; app.style.height = ''; SC = 1;
+  const b = browser.getBoundingClientRect(); $('btnFocus').classList.toggle('hot', stageEl.scrollWidth > stageEl.clientWidth + 2 || b.top + scrollY + b.height > innerHeight); return; }
+ const aw = stageEl.clientWidth - 2 * FIT.pad, ah = stageEl.clientHeight - 2 * FIT.pad;
+ const need = Math.max(aw / FIT.maxW, ah / FIT.maxH), room = Math.min(aw / FIT.minW, ah / FIT.minH);
+ let s = (need <= 1 && room >= 1) ? 1 : need > 1 ? Math.min(need, room, FIT.maxS) : room;
+ s = Math.max(.5, Math.round(s * 1000) / 1000); SC = s;
+ browser.style.width = Math.floor(aw / s) + 'px'; browser.style.height = Math.floor(ah / s) + 'px';
+ browser.style.transform = s === 1 ? '' : 'scale(' + s + ')';
+ app.style.height = (browser.clientHeight - bbarEl.offsetHeight) + 'px';
+}
+function refit(){ fit(); const t = target(); if(t && t.classList.contains('hs')){ ensureVisible(t); positionTip(t, ST[idx].tip); } }
+function setFocus(on){ focusOn = !!on; if(!focusOn){ folded = false; refold = false; } refit(); writeHash(); }
+function setFold(on){ folded = !!on && focusOn; refold = false; refit(); writeHash(); }
+$('btnFocus').addEventListener('click', () => setFocus(true));
+$('btnFocusOff').addEventListener('click', () => setFocus(false));
+$('btnFold').addEventListener('click', () => setFold(true));
+$('pOpen').addEventListener('click', () => setFold(false));
+$('pHint').addEventListener('click', hint);
+$('pNext').addEventListener('click', next);
+/* events */
+app.addEventListener('click', e => {
+ const st = ST[idx]; if(!st || busy) return;
+ if(!isAction(st)){ const c = $('card'); c.classList.remove('shake'); void c.offsetWidth; c.classList.add('shake'); return; }
+ const t = e.target.closest('[data-hs]');
+ if(t && t.dataset.hs === st.hs){ e.preventDefault(); perform(); } else miss();
+});
+$('chapters').addEventListener('click', e => { const b = e.target.closest('button[data-ch]'); if(b) goTo(chFirst(+b.dataset.ch)); });
+$('stepQuiz').addEventListener('click', e => { const b = e.target.closest('button[data-opt]'); if(b) choose(+b.dataset.opt); });
+$('stepVal').addEventListener('click', async e => {
+ const b = e.target.closest('button[data-copy]'); if(!b) return;
+ const pre = b.closest('.val-box').querySelector('pre'), orig = b.textContent;
+ try { if(!navigator.clipboard || !isSecureContext) throw new Error('x'); await navigator.clipboard.writeText(pre.textContent); b.textContent = '복사됨'; }
+ catch(err){ const r = document.createRange(); r.selectNodeContents(pre); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); b.textContent = 'Ctrl+C'; }
+ setTimeout(() => { b.textContent = orig; }, 1600);
+});
+$('btnNext').addEventListener('click', next);
+$('btnPrev').addEventListener('click', () => goTo(idx - 1, true));
+/* pair deep link (1.0.0): every guide link (rail + folded bar) opens the guide at the current screen, #FLIP-051 -> that figure,
+   else its step; one named tab per pair is reused, so the next click moves the same guide tab */
+document.querySelectorAll('a.glink').forEach(a => {
+ const base = (a.getAttribute('href') || '').split('#')[0]; if(!base) return;
+ a.setAttribute('target', 'sunyi-pair:' + base); a.removeAttribute('rel');
+ const upd = () => { const st = ST[idx]; if(!st) return; const ids = sceneFlips(st, idx);
+  const w = Array.isArray(st.w) ? st.w[0] : st.w || (typeof st.g === 'number' && st.g > 0 ? 'walk-' + String(st.g).padStart(2, '0') : '');
+  const frag = ids[0] || w; a.setAttribute('href', base + (frag ? '#' + frag : '')); };
+ ['mouseenter', 'focus', 'click'].forEach(ev => a.addEventListener(ev, upd));
+});
+$('noQuiz').checked = noQuiz;
+$('noQuiz').addEventListener('change', e => { noQuiz = e.target.checked; try { localStorage.setItem(KEY + ':noquiz', noQuiz ? '1' : '0'); } catch(err) {} e.target.blur(); if(skipQ(idx)) goTo(idx); else renderGuide(); });
+$('btnHint').addEventListener('click', hint);
+$('btnReset').addEventListener('click', () => { auto = false; $('autoPlay').checked = false; goTo(0); });
+$('autoPlay').addEventListener('change', e => { auto = e.target.checked; if(auto) scheduleAuto(); });
+addEventListener('keydown', e => {
+ if(e.metaKey || e.ctrlKey || e.altKey || /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName)) return;
+ if(e.key === 'h' || e.key === 'H') hint();
+ else if(e.key === 'n' || e.key === 'N') next();
+ else if((e.key === 'p' || e.key === 'P') && idx > 0) goTo(idx - 1, true);
+ else if(e.key === 'f' || e.key === 'F') setFocus(!focusOn);
+ else if((e.key === 'c' || e.key === 'C') && focusOn) setFold(!folded);
+ else if(e.key === 'Escape' && focusOn) setFocus(false);
+});
+addEventListener('resize', refit);
+addEventListener('hashchange', () => {
+ const q = readHash();
+ if(q.hasF && (q.f !== focusOn || (q.f && q.c !== folded))){ focusOn = q.f; folded = q.f && q.c; refit(); }
+ if(q.s != null && q.s !== idx){ auto = false; $('autoPlay').checked = false; goTo(q.s); }
+});
+let saved = 0; try { saved = parseInt(localStorage.getItem(KEY) || '0', 10) || 0; } catch(e) {}
+const q0 = readHash(); if(q0.s != null) saved = q0.s;
+focusOn = q0.f; folded = q0.f && q0.c; fit();
+goTo(saved);
+})(typeof globalThis !== 'undefined' ? globalThis : this);
+</script>
+</body>
+</html>

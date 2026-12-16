@@ -1,0 +1,1251 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="dark" data-doc="lab-a365-brk344-access-clickthrough@1.0">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="generator" content="sunyi-click-through-demo 1.1.0">
+<title>Lab-A365-BRK344-Access - Click-through 랩</title>
+<style>
+
+
+/* ===========================================================
+   1. THEME TOKENS — DARK (default) + BRIGHT
+      Copied from sunyi-single-html v1.2.0 — the palette derives from it; keep in sync, never fork.
+   =========================================================== */
+:root{
+  --page-bg:#05070A;
+  --doc-bg:#0E1116;
+  --panel:#161C25;
+  --line:#242C39;
+  --line-soft:#1C232E;
+
+  --fg:#F1ECE3;
+  --fg-2:#C6CDD8;
+  --mut:#8B95A6;
+  --dim:#5F6879;
+
+  --A:#F2B138;
+  --B:#7BD3E8;
+  --C:#4C8DF0;
+  --D:#46C08D;
+
+  --wash-1:rgba(76,169,240,.13);
+  --wash-2:rgba(169,139,240,.09);
+  --dots:rgba(255,255,255,.05);
+  --mark:rgba(76,169,240,.32);
+  --shadow:0 18px 48px rgba(0,0,0,.45);
+
+  /* MANDATORY FONT — Microsoft GothicNeo everywhere */
+  --ko:'Microsoft GothicNeo','MS Gothic Neo','Apple SD Gothic Neo','Malgun Gothic',sans-serif;
+  --la:'Microsoft GothicNeo','MS Gothic Neo','Apple SD Gothic Neo','Segoe UI',sans-serif;
+  --mo:'Microsoft GothicNeo','MS Gothic Neo','Apple SD Gothic Neo','Segoe UI',sans-serif;
+  --ease:cubic-bezier(.2,.7,.2,1);
+}
+html[data-theme="light"]{
+  --page-bg:#E7E4DD;
+  --doc-bg:#FBFAF7;
+  --panel:#FFFFFF;
+  --line:#D8D3C9;
+  --line-soft:#E6E2D9;
+
+  --fg:#14181F;
+  --fg-2:#39414E;
+  --mut:#6B7484;
+  --dim:#98A0AE;
+
+  --A:#B77B05;
+  --B:#1E7F9B;
+  --C:#1D5FCB;
+  --D:#1C8A5D;
+
+  --wash-1:rgba(29,95,203,.09);
+  --wash-2:rgba(91,69,196,.07);
+  --dots:rgba(0,0,0,.05);
+  --mark:rgba(29,95,203,.20);
+  --shadow:0 18px 48px rgba(0,0,0,.14);
+}
+
+/* 형광색 = text colour, not background. Screen-ID highlighter (FLIP-000) + companion-guide line: one fluorescent pair, readable on dark and light.
+   Not part of the sunyi-single-html palette; per Andrew (2026-12-16). Same values in sunyi-lab-guide. */
+:root{--flip-fg:#DFFF4F;--flip-bg:rgba(223,255,79,.12);--flip-line:rgba(223,255,79,.45);}
+html[data-theme="light"]{--flip-fg:#2A3600;--flip-bg:#E9FF45;--flip-line:#86B800;}
+@media print{html,html[data-theme="dark"],html[data-theme="light"]{--flip-fg:#2A3600;--flip-bg:#EEFF6A;}}
+
+
+*{margin:0;padding:0;box-sizing:border-box;}
+html,body{background:var(--page-bg);}
+body{font-family:var(--ko);color:var(--fg-2);-webkit-font-smoothing:antialiased;min-height:100vh;
+  background:radial-gradient(1100px 600px at 14% 2%,var(--wash-1),transparent 62%),radial-gradient(820px 480px at 94% 96%,var(--wash-2),transparent 60%),radial-gradient(circle,var(--dots) 1px,transparent 1px) 0 0/34px 34px,var(--page-bg);background-attachment:fixed;}
+button{font:inherit;cursor:pointer;}
+a{color:var(--C);text-decoration:none;border-bottom:1px solid var(--line);}
+:focus-visible{outline:2px solid var(--C);outline-offset:2px;}
+code{font-family:var(--mo);font-size:13px;background:var(--panel);border:1px solid var(--line);border-radius:3px;padding:1px 6px;color:var(--B);}
+
+/* ---------- shell header ---------- */
+.ct-top{max-width:1720px;margin:0 auto;padding:22px 28px 14px;display:flex;flex-wrap:wrap;align-items:flex-end;gap:12px 28px;border-bottom:1px solid var(--line);}
+.ct-top .brand{font-family:var(--mo);font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--mut);}
+.ct-top h1{font-family:var(--ko);font-weight:700;font-size:26px;line-height:1.2;letter-spacing:-.02em;color:var(--fg);margin-top:6px;}
+.ct-top h1 u{text-decoration:none;background:linear-gradient(transparent 70%,var(--mark) 70%);}
+.ct-top .meta{flex:1;min-width:280px;}
+.ct-top .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;}
+.chip{font-family:var(--mo);font-size:11.5px;letter-spacing:.04em;padding:3px 10px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--mut);}
+.chip.acc{border-color:var(--C);color:var(--C);}
+.chip.warn{border-color:var(--A);color:var(--A);}
+.ct-prog{min-width:260px;background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:10px 14px;}
+.ct-prog .row{display:flex;justify-content:space-between;align-items:center;font-family:var(--la);font-size:12px;}
+.ct-prog .row b{color:var(--fg);font-weight:800;}
+.ct-prog .row span{color:var(--mut);}
+.ct-prog .pct{border:1.5px solid var(--C);color:var(--C);border-radius:999px;padding:1px 8px;font-weight:800;font-size:11px;}
+.ct-prog .bar{height:4px;margin-top:9px;border-radius:2px;background:var(--line-soft);overflow:hidden;}
+.ct-prog .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--C),var(--B));transition:width .35s var(--ease);}
+
+/* ---------- layout ---------- */
+.ct-shell{max-width:1720px;margin:0 auto;padding:18px 28px 40px;display:flex;gap:22px;align-items:flex-start;}
+.guide{width:360px;flex:none;position:sticky;top:12px;display:flex;flex-direction:column;gap:12px;max-height:calc(100vh - 24px);overflow:auto;padding-right:2px;}
+.stage{flex:1;min-width:0;overflow-x:auto;padding-bottom:6px;}
+
+/* chapter list */
+.chapters{background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:8px;}
+.chapters .lbl{font-family:var(--mo);font-size:10.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--dim);padding:4px 8px 6px;}
+.chapters button{display:flex;width:100%;align-items:center;gap:10px;text-align:left;background:none;border:none;border-radius:4px;padding:7px 8px;color:var(--fg-2);font-size:13.5px;}
+.chapters button:hover{background:var(--doc-bg);color:var(--fg);}
+.chapters button.on{background:var(--doc-bg);color:var(--C);font-weight:700;box-shadow:inset 3px 0 0 var(--C);}
+.chapters .n{flex:none;width:22px;height:22px;border-radius:50%;border:1.5px solid var(--C);color:var(--C);display:inline-flex;align-items:center;justify-content:center;font-family:var(--la);font-weight:800;font-size:11px;}
+.chapters button.done .n{background:var(--D);border-color:var(--D);color:var(--doc-bg);}
+.chapters .c{margin-left:auto;font-family:var(--mo);font-size:11px;color:var(--mut);}
+
+/* step card */
+.card{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--A);border-radius:4px;padding:16px 18px;}
+.card.info{border-left-color:var(--C);}
+.card.quiz{border-left-color:var(--B);}
+.card .k{font-family:var(--mo);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--mut);display:flex;justify-content:space-between;gap:8px;}
+.card h2{font-family:var(--ko);font-weight:700;font-size:19px;letter-spacing:-.02em;color:var(--fg);margin-top:8px;line-height:1.35;}
+.card .body{margin-top:8px;font-size:15px;line-height:1.65;color:var(--fg-2);font-weight:300;}
+.card .body b{color:var(--fg);font-weight:600;}
+.card .body p+p{margin-top:8px;}
+.card .body ul{margin:8px 0 0 18px;}
+.card .body li{margin:4px 0;}
+.card.shake{animation:shake .35s;}
+@keyframes shake{0%,100%{transform:none}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.val-box{margin-top:12px;border:1px solid var(--line);border-radius:4px;background:var(--doc-bg);}
+.val-box .bar{display:flex;justify-content:space-between;align-items:center;padding:6px 8px 6px 12px;border-bottom:1px solid var(--line);font-family:var(--mo);font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--mut);}
+.val-box .bar button{padding:3px 9px;border:1px solid var(--line);border-radius:4px;background:var(--panel);color:var(--fg-2);font-family:var(--mo);font-size:11px;}
+.val-box pre{margin:0;padding:10px 12px;max-height:180px;overflow:auto;font-family:var(--mo);font-size:12.5px;line-height:1.55;color:var(--fg);white-space:pre-wrap;overflow-wrap:anywhere;}
+.cnote{margin-top:12px;padding:10px 12px;border-radius:4px;background:var(--doc-bg);border:1px solid var(--line);font-size:13.5px;line-height:1.6;color:var(--fg-2);font-weight:300;}
+.cnote b{color:var(--fg);font-weight:600;}
+.cnote .lb{display:block;font-family:var(--mo);font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--C);margin-bottom:3px;}
+.cnote.warn .lb{color:var(--A);}
+.quiz-opts{display:flex;flex-direction:column;gap:8px;margin-top:12px;}
+.quiz-opts button{text-align:left;padding:9px 12px;border:1px solid var(--line);border-radius:4px;background:var(--doc-bg);color:var(--fg);font-size:14px;line-height:1.45;}
+.quiz-opts button:hover{border-color:var(--C);}
+.quiz-opts button.ok{border-color:var(--D);color:var(--D);font-weight:700;}
+.quiz-opts button.no{border-color:var(--A);color:var(--A);}
+.qmsg{margin-top:10px;font-size:13.5px;line-height:1.6;color:var(--fg-2);}
+.qmsg.ok{color:var(--D);}
+.ctrl{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;}
+.ctrl button{padding:8px 12px;border:1px solid var(--line);border-radius:4px;background:var(--doc-bg);color:var(--fg-2);font-family:var(--mo);font-size:12px;letter-spacing:.04em;}
+.ctrl button:hover:not(:disabled){color:var(--C);border-color:var(--C);}
+.ctrl button.pri{background:var(--C);border-color:var(--C);color:var(--doc-bg);font-weight:700;}
+.ctrl button:disabled{opacity:.4;cursor:default;}
+.ctrl label{display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--mut);}
+.ctrl label input{accent-color:var(--D);}
+.sim{background:var(--panel);border:1px dashed var(--line);border-radius:4px;padding:10px 12px;font-size:12.5px;line-height:1.6;color:var(--mut);}
+.sim b{color:var(--fg-2);}
+.keys{font-size:12px;color:var(--dim);}
+kbd{font-family:var(--mo);font-size:11px;border:1px solid var(--line);border-bottom-width:2px;border-radius:3px;padding:0 5px;background:var(--panel);color:var(--fg);}
+
+/* ---------- browser frame ---------- */
+.browser{position:relative;min-width:1060px;border:1px solid var(--line);border-radius:8px;overflow:hidden;box-shadow:var(--shadow);background:var(--panel);}
+.bbar{display:flex;align-items:center;gap:12px;height:38px;padding:0 12px;border-bottom:1px solid var(--line);background:var(--doc-bg);}
+.bbar .dots{display:flex;gap:6px;}
+.bbar .dots i{width:10px;height:10px;border-radius:50%;background:var(--dim);opacity:.6;}
+.bbar .url{flex:1;max-width:760px;height:24px;border-radius:999px;background:var(--panel);border:1px solid var(--line);display:flex;align-items:center;padding:0 12px;font-family:var(--mo);font-size:11.5px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.bbar .simtag{margin-left:auto;font-family:var(--mo);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--A);border:1px solid var(--A);border-radius:999px;padding:2px 9px;white-space:nowrap;}
+.tip{position:absolute;z-index:60;max-width:300px;padding:7px 11px;border-radius:6px;background:var(--A);color:#14181F;font-family:var(--ko);font-size:13px;font-weight:700;line-height:1.4;box-shadow:0 6px 18px rgba(0,0,0,.3);pointer-events:none;opacity:0;transition:opacity .2s;}
+.tip.on{opacity:1;}
+.tip::before{content:"";position:absolute;left:16px;border:7px solid transparent;}
+.tip.below::before{top:-14px;border-bottom-color:var(--A);}
+.tip.above::before{bottom:-14px;border-top-color:var(--A);}
+
+/* ---------- screen ID (FLIP-000) + companion guide (always on the rail) ---------- */
+.flip{display:inline-block;margin-left:3px;padding:0 6px;border-radius:3px;background:var(--flip-bg);color:var(--flip-fg);font-family:var(--mo);font-weight:700;letter-spacing:.04em;text-transform:none;white-space:nowrap;}
+.rtop{display:flex;flex-direction:column;gap:10px;position:sticky;top:0;z-index:3;}
+.rtop.nog{display:contents;} /* legacy lab without a companion guide line: layout exactly as before 0.2.0 */
+.gref{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--flip-line);border-radius:4px;padding:8px 12px;font-size:12.5px;line-height:1.6;color:var(--fg-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.gref .lb{font-family:var(--mo);font-size:10.5px;letter-spacing:.12em;color:var(--mut);margin-right:4px;}
+.gref b{background:var(--flip-bg);color:var(--flip-fg);font-weight:700;padding:1px 5px;border-radius:3px;-webkit-box-decoration-break:clone;box-decoration-break:clone;}
+.gref a.glink{text-decoration:none;color:inherit;cursor:pointer;}
+.fpg.glink{text-decoration:none;cursor:pointer;}
+.gref a.glink:hover b,.fpg.glink:hover{text-decoration:underline;text-underline-offset:3px;}
+.gref a.glink:focus-visible,.fpg.glink:focus-visible{outline:2px solid var(--flip-fg);outline-offset:2px;border-radius:3px;}
+.gref code{font-size:11.5px;padding:0 5px;}
+.fpg{flex:0 1 auto;max-width:230px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:1px 6px;border-radius:3px;background:none;color:var(--flip-fg);font-weight:700;font-size:11.5px;}
+@media (max-width:1180px){.rtop{position:static;}}
+@media print{.flip,.gref b,.fpg{-webkit-print-color-adjust:exact;print-color-adjust:exact;}}
+
+/* ==== CT-KIT:BEGIN (lab UI kit) ==== */
+/* ============ SIMULATED PORTALS: Microsoft 365 admin center, Microsoft Entra admin center, My Access, Claude (redrawn, illustrative) ============ */
+.app{--gx-bg:#FFFFFF;--gx-bg2:#F5F5F5;--gx-bg3:#FAFAFA;--gx-line:#E0E0E0;--gx-fg:#242424;--gx-mut:#616161;--gx-brand:#0F6CBD;--gx-brandfg:#FFFFFF;--gx-top:#0F6CBD;--gx-topfg:#FFFFFF;
+  --gx-sel:#EBF3FC;--gx-ok:#107C10;--gx-okbg:rgba(16,124,16,.12);--gx-warn:#8A5300;--gx-warnbg:rgba(255,185,0,.2);--gx-bad:#C50F1F;--gx-badbg:rgba(197,15,31,.1);
+  --gx-prof:#E8E8E8;--gx-cl:#F7F5F0;--gx-clu:#ECE7DD;
+  position:relative;height:720px;display:flex;flex-direction:column;background:var(--gx-bg);color:var(--gx-fg);font-family:var(--ko);font-size:13px;overflow:hidden;}
+html[data-theme="dark"] .app{--gx-bg:#1F1F1F;--gx-bg2:#292929;--gx-bg3:#242424;--gx-line:#3D3D3D;--gx-fg:#F5F5F5;--gx-mut:#ADADAD;--gx-brand:#479EF5;--gx-brandfg:#0A0A0A;--gx-top:#0A2E4F;--gx-topfg:#FFFFFF;
+  --gx-sel:#1B3550;--gx-ok:#54B054;--gx-okbg:rgba(84,176,84,.16);--gx-warn:#F2C661;--gx-warnbg:rgba(242,198,97,.16);--gx-bad:#F1707B;--gx-badbg:rgba(241,112,123,.16);
+  --gx-prof:#141414;--gx-cl:#262624;--gx-clu:#3A3833;}
+/* interaction block: every kit carries it (target outline + pulse, hint flash, typed value + placeholder) */
+.app button{color:inherit;}
+.app .val{white-space:pre-wrap;overflow-wrap:anywhere;}
+.app .ph{color:var(--gx-mut);}
+.app .val:not(:empty)+.ph{display:none;}
+.app [data-hs]{cursor:pointer;}
+.app .hs{outline:2.5px solid var(--A);outline-offset:2px;animation:hspulse 1.4s infinite;}
+@keyframes hspulse{0%{box-shadow:0 0 0 0 rgba(242,177,56,.6)}70%{box-shadow:0 0 0 12px rgba(242,177,56,0)}100%{box-shadow:0 0 0 0 rgba(242,177,56,0)}}
+.app .flash{animation:flash .5s 2;}
+@keyframes flash{50%{outline-color:transparent}}
+/* frame */
+.gx{flex:1;min-height:0;display:flex;flex-direction:column;}
+.gx-prof{height:34px;flex:none;display:flex;align-items:center;gap:6px;padding:0 10px;background:var(--gx-prof);border-bottom:1px solid var(--gx-line);font-size:11.5px;}
+.gx-prof-l{color:var(--gx-mut);font-weight:700;margin-right:4px;letter-spacing:.02em;}
+.gx-chip{display:inline-flex;align-items:center;gap:5px;height:24px;padding:0 10px;border-radius:12px;border:1px solid var(--gx-line);background:var(--gx-bg);color:var(--gx-mut);white-space:nowrap;}
+.gx-chip b{color:var(--gx-fg);font-weight:700;}
+.gx-chip.on{border-color:var(--gx-brand);box-shadow:inset 0 0 0 1px var(--gx-brand);color:var(--gx-fg);}
+.gx-app{flex:1;min-height:0;display:flex;flex-direction:column;}
+.gx-top{height:44px;flex:none;display:flex;align-items:center;gap:12px;padding:0 14px;background:var(--gx-top);color:var(--gx-topfg);}
+.gx-top b{font-size:14px;}
+.gx-top.ma{background:var(--gx-bg);color:var(--gx-fg);border-bottom:1px solid var(--gx-line);}
+.gx-top.ma .gx-search{background:var(--gx-bg2);color:var(--gx-mut);}
+.gx-top.cl{background:var(--gx-cl);color:var(--gx-fg);border-bottom:1px solid var(--gx-line);}
+.gx-waffle{width:16px;height:16px;flex:none;background:radial-gradient(circle,currentColor 1.6px,transparent 1.8px) 0 0/5.33px 5.33px;}
+.gx-search{margin:0 auto;width:380px;height:28px;border-radius:4px;background:rgba(255,255,255,.16);display:flex;align-items:center;padding:0 10px;color:rgba(255,255,255,.82);font-size:12px;}
+.gx-ava{width:28px;height:28px;border-radius:50%;color:#FFFFFF;display:grid;place-items:center;font-weight:700;font-size:11px;flex:none;}
+.gx-body{flex:1;min-height:0;display:flex;position:relative;}
+.gx-nav{width:228px;flex:none;padding:10px 8px;background:var(--gx-bg2);border-right:1px solid var(--gx-line);overflow:hidden;}
+.gx-nav.ma{width:190px;}
+.gx-ni{padding:7px 10px;border-radius:4px;margin-bottom:1px;white-space:nowrap;}
+.gx-ni.ind{padding-left:22px;}
+.gx-ni.grp{font-weight:700;margin-top:6px;}
+.gx-ni.on{background:var(--gx-bg);font-weight:700;box-shadow:inset 3px 0 0 var(--gx-brand);}
+.gx-main{flex:1;min-width:0;padding:16px 24px;overflow:auto;position:relative;}
+.gx-crumb{font-size:11.5px;color:var(--gx-mut);margin-bottom:4px;}
+.gx-h{font-size:20px;font-weight:700;margin:0 0 12px;}
+.gx-sub{font-weight:400;color:var(--gx-mut);}
+.gx-mut{color:var(--gx-mut);margin:4px 0 12px;}
+.gx-small{font-size:11.5px;}
+.gx-tabs{display:flex;gap:4px;border-bottom:1px solid var(--gx-line);margin-bottom:14px;}
+.gx-tab{padding:8px 12px;color:var(--gx-mut);border-bottom:2px solid transparent;margin-bottom:-1px;}
+.gx-tab.on{color:var(--gx-fg);font-weight:700;border-bottom-color:var(--gx-brand);}
+.gx-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:14px;}
+.gx-cards.two{grid-template-columns:1fr 1fr;}
+.gx-card{border:1px solid var(--gx-line);border-radius:8px;padding:12px 14px;background:var(--gx-bg);}
+.gx-card b{font-size:14px;}
+.gx-card p{margin:6px 0 10px;color:var(--gx-mut);}
+.gx-cmd{display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap;}
+.gx-btn{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 12px;border-radius:4px;border:1px solid var(--gx-line);background:var(--gx-bg);font-weight:600;white-space:nowrap;}
+.gx-btn.pri{background:var(--gx-brand);border-color:var(--gx-brand);color:var(--gx-brandfg);}
+.gx-btn.sm{height:26px;padding:0 10px;font-size:12px;}
+.gx-btn.dis{opacity:.5;}
+.gx-tbl{width:100%;border-collapse:collapse;}
+.gx-tbl th,.gx-tbl td{text-align:left;padding:8px 9px;border-bottom:1px solid var(--gx-line);vertical-align:middle;}
+.gx-tbl th{color:var(--gx-mut);font-weight:600;font-size:12px;}
+.gx-tbl tr.sel td{background:var(--gx-sel);}
+.gx-tbl tr.hot td{background:var(--gx-okbg);}
+.gx-tbl a,.gx-link{color:var(--gx-brand);text-decoration:none;font-weight:600;}
+.gx-link.on{text-decoration:underline;}
+.gx-st{display:inline-block;padding:2px 8px;border-radius:10px;font-size:11.5px;font-weight:700;background:var(--gx-bg2);color:var(--gx-mut);white-space:nowrap;}
+.gx-st.ok{background:var(--gx-okbg);color:var(--gx-ok);}
+.gx-st.warn{background:var(--gx-warnbg);color:var(--gx-warn);}
+.gx-st.bad{background:var(--gx-badbg);color:var(--gx-bad);}
+.gx-busy{margin:8px 0;color:var(--gx-mut);}
+.gx-busy::before{content:'';display:inline-block;width:10px;height:10px;margin-right:8px;border:2px solid var(--gx-brand);border-right-color:transparent;border-radius:50%;animation:gxspin .8s linear infinite;vertical-align:-1px;}
+@keyframes gxspin{to{transform:rotate(360deg)}}
+.gx-toast{position:absolute;left:50%;transform:translateX(-50%);top:14px;padding:9px 14px;border-radius:6px;background:var(--gx-fg);color:var(--gx-bg);font-weight:600;box-shadow:0 6px 18px rgba(0,0,0,.25);z-index:5;}
+.gx-banner{margin-top:14px;padding:10px 12px;border-radius:6px;border:1px solid var(--gx-line);}
+.gx-banner.ok{background:var(--gx-okbg);border-color:transparent;}
+.gx-blade{display:flex;gap:18px;min-height:0;}
+.gx-bm{width:168px;flex:none;border-right:1px solid var(--gx-line);padding-right:8px;}
+.gx-bmi{padding:7px 10px;border-radius:4px;white-space:nowrap;}
+.gx-bmi.on{background:var(--gx-sel);font-weight:700;}
+.gx-bc{flex:1;min-width:0;}
+.gx-bc h4,.gx-panel h4{margin:16px 0 8px;font-size:13px;}
+.gx-kvs{display:grid;grid-template-columns:1fr 1fr;gap:4px 24px;}
+.gx-kv{display:flex;gap:10px;padding:6px 0;border-bottom:1px solid var(--gx-line);}
+.gx-kv>span{width:150px;flex:none;color:var(--gx-mut);}
+.gx-kv b{font-weight:600;min-width:0;overflow-wrap:anywhere;}
+.gx-panel{position:absolute;top:0;right:0;bottom:0;width:430px;background:var(--gx-bg);border-left:1px solid var(--gx-line);box-shadow:-8px 0 24px rgba(0,0,0,.14);padding:16px 20px;display:flex;flex-direction:column;gap:2px;overflow:auto;z-index:3;}
+.gx-panel h3{margin:0 0 2px;font-size:17px;}
+.gx-pol{display:flex;justify-content:space-between;gap:10px;padding:8px 10px;border:1px solid var(--gx-line);border-radius:6px;margin-bottom:6px;}
+.gx-pol em{color:var(--gx-mut);font-style:normal;}
+.gx-pol.hot{border-color:var(--gx-ok);background:var(--gx-okbg);}
+.gx-list{margin:0;padding-left:18px;color:var(--gx-mut);}
+.gx-list li{margin:3px 0;}
+.gx-sub-box{margin:6px 0 4px;padding:10px 12px;border-radius:6px;background:var(--gx-bg2);}
+.gx-sub-box p{margin:4px 0 0;color:var(--gx-mut);}
+.gx-rule{padding:9px 11px;border:1px solid var(--gx-line);border-radius:6px;margin-bottom:8px;}
+.gx-rule p{margin:4px 0 0;color:var(--gx-mut);}
+.gx-tag{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:9px;background:var(--gx-warnbg);color:var(--gx-warn);font-size:11px;font-weight:700;}
+.gx-filters{display:flex;gap:6px;margin-bottom:10px;}
+.gx-pill{padding:3px 10px;border-radius:12px;background:var(--gx-bg2);font-size:12px;}
+.gx-find{padding:9px 11px;border-radius:6px;border:1px solid var(--gx-line);margin-bottom:8px;}
+.gx-find p{margin:4px 0 0;color:var(--gx-mut);}
+.gx-find.bad{border-color:var(--gx-bad);background:var(--gx-badbg);}
+.gx-find.warn{border-color:var(--gx-warn);background:var(--gx-warnbg);}
+.gx-panel.det{padding-right:34px;overflow:hidden;}
+.gx-pscroll{flex:1;min-height:0;overflow:hidden;}
+.gx-pscroll p{margin:4px 0 10px;}
+.gx-sbar{position:absolute;right:8px;top:56px;bottom:70px;width:14px;border-radius:7px;background:var(--gx-bg2);}
+.gx-sbar i{position:absolute;left:2px;right:2px;top:4px;height:42%;border-radius:5px;background:var(--gx-mut);opacity:.7;}
+.gx-sbar.down i{top:auto;bottom:4px;}
+.gx-tl{margin:0 0 10px;padding-left:18px;}
+.gx-tl li{margin:6px 0;}
+.gx-tl li.ok{color:var(--gx-ok);font-weight:600;}
+.gx-pfoot{margin-top:auto;padding-top:12px;display:flex;gap:8px;}
+.gx-lb{display:block;font-weight:600;font-size:12px;margin:14px 0 6px;}
+.gx-in{min-height:32px;border:1px solid var(--gx-line);border-radius:4px;padding:6px 10px;display:flex;align-items:flex-start;}
+.gx-in.area{min-height:64px;}
+.gx-radio{display:flex;align-items:center;gap:8px;padding:8px 10px;border:1px solid var(--gx-line);border-radius:6px;margin-bottom:6px;}
+.gx-radio i{width:14px;height:14px;border-radius:50%;border:1.5px solid var(--gx-mut);flex:none;}
+.gx-radio.on{border-color:var(--gx-brand);}
+.gx-radio.on i{border:4px solid var(--gx-brand);}
+.gx-pick{margin:4px 0 0 22px;}
+.gx-person{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:6px;border:1px solid var(--gx-line);margin-bottom:6px;}
+.gx-person span:nth-child(2){flex:1;display:flex;flex-direction:column;}
+.gx-person em{font-style:normal;color:var(--gx-mut);font-size:12px;}
+.gx-person.on{border-color:var(--gx-brand);background:var(--gx-sel);}
+.gx-av{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:#8764B8;color:#FFFFFF;font-size:11px;font-weight:700;flex:none;}
+.gx-av.ag{background:#0F7B6C;border-radius:8px;}
+.gx-tog{display:flex;align-items:center;gap:10px;margin:12px 0 4px;}
+.gx-tog i{width:36px;height:20px;border-radius:10px;border:1.5px solid var(--gx-mut);position:relative;flex:none;}
+.gx-tog i::after{content:'';position:absolute;top:3px;left:3px;width:11px;height:11px;border-radius:50%;background:var(--gx-mut);}
+.gx-tog.on i{background:var(--gx-brand);border-color:var(--gx-brand);}
+.gx-tog.on i::after{left:19px;background:var(--gx-brandfg);}
+.gx-dates{display:flex;gap:12px;margin:8px 0;}
+.gx-dates div{flex:1;border:1px solid var(--gx-line);border-radius:4px;padding:6px 10px;}
+.gx-dates label{display:block;font-size:11px;color:var(--gx-mut);}
+/* icons */
+.gx-ico{display:inline-block;width:14px;height:14px;margin-right:6px;vertical-align:-2px;border-radius:3px;background:var(--gx-mut);opacity:.75;flex:none;}
+.gx-ico.ok{background:var(--gx-ok);border-radius:50%;opacity:1;}
+.gx-ico.blk{background:var(--gx-bad);border-radius:50%;opacity:1;}
+.gx-ico.lock{border-radius:3px 3px 4px 4px;width:11px;height:12px;}
+.gx-ico.doc{background:var(--gx-brand);opacity:.8;}
+.gx-ico.refresh{border-radius:50%;background:transparent;border:2px solid var(--gx-mut);border-right-color:transparent;width:12px;height:12px;}
+.gx-ico.plug{background:var(--gx-ok);border-radius:50%;width:9px;height:9px;}
+.gx-ico.chk{background:transparent;border:1.5px solid var(--gx-mut);width:15px;height:15px;opacity:1;margin:0;}
+.gx-ico.chk.on{background:var(--gx-brand);border-color:var(--gx-brand);}
+/* Claude */
+.gx-body.cl{background:var(--gx-cl);}
+.cl-conn{margin-left:auto;display:inline-flex;align-items:center;font-size:12px;color:var(--gx-mut);}
+.cl-main{flex:1;min-width:0;display:flex;flex-direction:column;}
+.cl-msgs{flex:1;min-height:0;overflow:auto;padding:18px 0;}
+.cl-msgs>*{max-width:720px;margin-left:auto;margin-right:auto;}
+.cl-hello{text-align:center;margin-top:120px;}
+.cl-hello b{font-size:24px;font-weight:600;}
+.cl-hello p{color:var(--gx-mut);}
+.cl-ur{display:flex;justify-content:flex-end;margin-bottom:14px;}
+.cl-u{background:var(--gx-clu);border-radius:12px;padding:10px 14px;max-width:520px;}
+.cl-b{padding:0 4px;margin-bottom:14px;line-height:1.55;}
+.cl-b p{margin:4px 0 8px;}
+.cl-tool{border:1px solid var(--gx-line);border-radius:10px;background:var(--gx-bg);overflow:hidden;}
+.cl-tool.bad{border-color:var(--gx-bad);}
+.cl-th{display:flex;align-items:center;gap:8px;padding:9px 12px;}
+.cl-th span{color:var(--gx-mut);font-size:12px;}
+.cl-th em{margin-left:auto;font-style:normal;font-weight:600;color:var(--gx-brand);}
+.cl-tb{padding:2px 12px 10px 34px;border-top:1px solid var(--gx-line);}
+.cl-perm{border:1px solid var(--gx-line);border-radius:10px;background:var(--gx-bg);padding:12px 14px;margin-bottom:14px;}
+.cl-perm p{margin:4px 0 10px;color:var(--gx-mut);}
+.cl-pb{display:flex;gap:8px;}
+.cl-dp{border:1px solid var(--gx-brand);border-radius:10px;background:var(--gx-bg);padding:10px 14px;margin-bottom:8px;}
+.cl-dp.ok{border-color:var(--gx-ok);}
+.cl-dp.bad{border-color:var(--gx-bad);background:var(--gx-badbg);}
+.cl-dpl{display:block;font-size:11px;color:var(--gx-mut);font-weight:700;margin-bottom:2px;}
+.cl-art{display:flex;align-items:center;gap:6px;padding:10px 12px;border:1px solid var(--gx-line);border-radius:10px;background:var(--gx-bg);width:fit-content;}
+.cl-art span{display:flex;flex-direction:column;}
+.cl-art em{font-style:normal;color:var(--gx-mut);font-size:12px;}
+.cl-inrow{flex:none;display:flex;align-items:flex-end;gap:8px;width:720px;max-width:calc(100% - 40px);margin:0 auto 18px;padding:8px 8px 8px 14px;border:1px solid var(--gx-line);border-radius:14px;background:var(--gx-bg);}
+.cl-in{flex:1;min-height:40px;display:flex;align-items:center;}
+.cl-send{width:34px;height:34px;border-radius:8px;background:#C96442;color:#FFFFFF;display:grid;place-items:center;font-weight:700;flex:none;}
+.cl-artp{width:420px;flex:none;border-left:1px solid var(--gx-line);background:var(--gx-bg);padding:16px 18px;overflow:auto;}
+.cl-artp h3{margin:0 0 10px;font-size:16px;}
+.cl-dash b{display:block;margin-bottom:8px;}
+.cl-bars{display:flex;align-items:flex-end;gap:22px;height:150px;padding:0 20px;border-bottom:1px solid var(--gx-line);}
+.cl-bars i{flex:1;background:var(--gx-brand);border-radius:4px 4px 0 0;opacity:.85;}
+.cl-bl{display:flex;justify-content:space-around;color:var(--gx-mut);font-size:12px;margin:4px 0 12px;}
+/* ==== CT-KIT:END ==== */
+
+.theme-toggle{position:fixed;top:16px;right:18px;z-index:1001;width:30px;height:30px;display:flex;align-items:center;justify-content:center;cursor:pointer;background:color-mix(in srgb,var(--doc-bg) 82%,transparent);border:1px solid var(--line);border-radius:999px;color:var(--mut);backdrop-filter:blur(8px);}
+.theme-toggle:hover{color:var(--fg);border-color:var(--fg-2);}
+.theme-toggle svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;}
+.theme-toggle .i-sun{display:none;}
+html[data-theme="light"] .theme-toggle .i-sun{display:block;}
+html[data-theme="light"] .theme-toggle .i-moon{display:none;}
+.foot{max-width:1720px;margin:0 auto;padding:10px 28px 30px;border-top:1px solid var(--line);font-family:var(--mo);font-size:10.5px;letter-spacing:.05em;color:var(--dim);display:flex;flex-wrap:wrap;gap:6px 14px;justify-content:space-between;}
+@media (max-width:1180px){.ct-shell{flex-direction:column;}.guide{position:static;width:100%;max-height:none;}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;}}
+@media print{.theme-toggle{display:none;}}
+
+/* ---------- focus mode: header hidden, demo fitted to the window, rail that folds away ---------- */
+.fbtn{align-self:flex-end;padding:9px 14px;border:1px solid var(--C);border-radius:4px;background:transparent;color:var(--C);font-family:var(--mo);font-size:12.5px;letter-spacing:.04em;font-weight:700;}
+.fbtn:hover,.fbtn.hot{background:var(--C);color:var(--doc-bg);}
+.fbtn kbd,.fbar kbd,.fpill kbd{margin-left:4px;font-size:10px;padding:0 4px;}
+.fbar,.fpill{display:none;}
+body.focus{overflow:hidden;--rail:330px;}
+@media (max-width:1300px){body.focus{--rail:300px;}}
+body.focus .ct-top,body.focus .foot,body.focus .chapters,body.focus .guide .sim,body.focus .guide .keys,body.focus .theme-toggle{display:none;}
+body.focus .ct-shell{position:fixed;inset:0;max-width:none;margin:0;padding:0;display:block;}
+body.focus .guide{position:fixed;top:0;left:0;bottom:0;width:var(--rail);max-height:none;padding:0 10px 14px;gap:10px;overflow:auto;background:var(--doc-bg);border-right:1px solid var(--line);z-index:30;}
+body.focus .rtop{background:var(--doc-bg);gap:8px;padding-bottom:2px;}
+body.focus .fbar{display:flex;align-items:center;gap:8px;padding:10px 0 8px;background:var(--doc-bg);border-bottom:1px solid var(--line);}
+body.focus .gref{padding:6px 10px;font-size:12px;}
+body.focus .rtop.nog .fbar{position:sticky;top:0;z-index:2;}
+.fbar .fp{flex:1;min-width:0;font-family:var(--mo);font-size:11px;letter-spacing:.06em;color:var(--mut);white-space:nowrap;}
+.fbar .fp .bar{display:block;height:3px;margin-top:6px;background:var(--line);border-radius:2px;overflow:hidden;}
+.fbar .fp .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--C),var(--B));transition:width .35s var(--ease);}
+.fbar .fb{flex:none;display:flex;gap:6px;}
+.fbar button,.fpill button{padding:5px 9px;border:1px solid var(--line);border-radius:4px;background:var(--panel);color:var(--fg-2);font-family:var(--mo);font-size:11.5px;}
+.fbar button:hover,.fpill button:hover:not(:disabled){color:var(--C);border-color:var(--C);}
+body.focus .card{padding:14px 15px;}
+body.focus .card h2{font-size:17.5px;}
+body.focus .card .body{font-size:14.5px;}
+body.focus .stage{position:fixed;top:0;right:0;bottom:0;left:var(--rail);overflow:hidden;padding:0;}
+body.focus .browser{position:absolute;top:8px;left:8px;min-width:0;transform-origin:0 0;box-shadow:none;}
+body.focus.fcollapsed .guide{display:none;}
+body.focus.fcollapsed .stage{left:0;}
+body.focus.fcollapsed .fpill{display:flex;}
+.fpill{position:fixed;top:12px;right:16px;z-index:70;align-items:center;gap:6px;max-width:min(620px,72vw);padding:4px 5px 4px 12px;border:1px solid var(--line);border-left:3px solid var(--A);border-radius:6px;background:var(--panel);box-shadow:var(--shadow);font-size:12.5px;color:var(--fg);}
+.fpill .t{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-family:var(--mo);}
+.fpill button{flex:none;border-radius:4px;}
+.fpill button.pri{background:var(--C);border-color:var(--C);color:var(--doc-bg);font-weight:700;}
+.fpill button:disabled{opacity:.4;cursor:default;}
+</style>
+</head>
+<body>
+<button class="theme-toggle" id="themeToggle" aria-label="Toggle dark / bright mode" title="Dark / Bright (T)">
+  <svg class="i-moon" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+  <svg class="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.5 1.5M17.6 17.6l1.5 1.5M19.1 4.9l-1.5 1.5M6.4 17.6l-1.5 1.5"/></svg>
+</button>
+<header class="ct-top">
+  <div class="meta">
+    <div class="brand">KR ATS * Agent 365 Governance</div>
+    <h1>Lab-A365-BRK344-Access <u>Click-through 랩</u></h1>
+    <div class="chips"><span class="chip acc">Access packages</span><span class="chip acc">Dynamic Permissions (preview)</span><span class="chip warn">HTML 시뮬레이션</span></div>
+  </div>
+  <div class="ct-prog" aria-live="polite"><div class="row"><span><b id="pDone">0</b> / <span id="pAll">0</span> 장면</span><span class="pct" id="pPct">0%</span></div><div class="bar"><i id="pBar"></i></div></div>
+  <button type="button" class="fbtn" id="btnFocus" title="데모 화면을 창 크기에 맞추고 안내를 옆에 고정합니다 (F)">포커스 모드 <kbd>F</kbd></button>
+</header>
+<noscript><p class="sim">이 클릭스루는 JavaScript가 켜져 있어야 동작합니다.</p></noscript>
+<div class="ct-shell">
+  <aside class="guide" aria-label="진행 안내">
+    <div class="rtop">
+      <div class="fbar" id="fbar"><div class="fp"><span id="fpTxt"></span><span class="bar"><i id="fpBar"></i></span></div><div class="fb"><button type="button" id="btnFold" title="안내 접기 (C)">접기 <kbd>C</kbd></button><button type="button" id="btnFocusOff" title="포커스 모드 끄기 (F 또는 Esc)">끄기 <kbd>F</kbd></button></div></div>
+      <div class="gref" id="gref" title="Lab-A365-BRK344-Access"><span class="lb">랩가이드 :</span> <a class="glink" href="Lab-A365-BRK344-Access.html" target="_blank" rel="noopener" title="새 탭에서 열기: Lab-A365-BRK344-Access"><b>Lab-A365-BRK344-Access.html</b></a></div>
+    </div>
+    <div class="chapters" id="chapters"></div>
+    <div class="card" id="card" aria-live="polite">
+      <div class="k" id="stepK"></div>
+      <h2 id="stepTitle"></h2>
+      <div class="body" id="stepBody"></div>
+      <div id="stepVal"></div>
+      <div id="stepNote"></div>
+      <div id="stepQuiz"></div>
+      <div class="ctrl">
+        <button type="button" id="btnPrev">이전 (P)</button>
+        <button type="button" id="btnHint">힌트 (H)</button>
+        <button type="button" id="btnNext" class="pri">다음 (N)</button>
+      </div>
+      <div class="ctrl">
+        <label><input type="checkbox" id="autoPlay"> 자동 진행</label>
+        <label title="퀴즈 장면을 건너뜁니다"><input type="checkbox" id="noQuiz"> 퀴즈 끄기</label>
+        <button type="button" id="btnReset">처음부터</button>
+      </div>
+    </div>
+    <div class="sim"><b>시뮬레이션 안내</b> Microsoft 데모 카탈로그 'BRK344 – Govern Agents Access' (Ignite 2026, 사내 클릭스루 데모)의 흐름을 따라 Microsoft 365 admin center * Entra admin center * My Access * Claude 화면을 HTML로 다시 그렸습니다. 아무것도 만들거나 바꾸지 않습니다. 테넌트 * 인물 * 에이전트 사용자 * 패키지 이름과 날짜 * Snowflake 역할 * 입력 문구 * 결과는 예시 값입니다. 원본 데모는 입력 문구를 보여 주지 않습니다. 정책 값 (단일 단계 승인, 8시간 만료)과 UI 라벨은 원본을 따릅니다. 개념과 단계별 체크리스트는 <code>Lab-A365-BRK344-Access.html</code>에 있습니다.</div>
+    <div class="keys"><kbd>H</kbd> 힌트 * <kbd>N</kbd> 다음 * <kbd>P</kbd> 이전 * <kbd>F</kbd> 포커스 모드 * <kbd>C</kbd> 안내 접기 * <kbd>T</kbd> 다크/ 라이트 * 주소 끝에 <code>#s32</code>을 붙이면 32번 장면부터 시작</div>
+  </aside>
+  <main class="stage">
+    <div class="browser" id="browser">
+      <div class="bbar"><span class="dots"><i></i><i></i><i></i></span><span class="url" id="url"></span><span class="simtag">Simulation</span></div>
+      <div class="app" id="app"></div>
+      <div class="tip" id="tip"></div>
+    </div>
+  </main>
+</div>
+<div class="fpill" id="fpill" aria-live="polite"><span class="t" id="fpTitle"></span><a class="fpg glink" id="fpGuide" href="Lab-A365-BRK344-Access.html" target="_blank" rel="noopener" title="새 탭에서 열기: Lab-A365-BRK344-Access">랩가이드 : Lab-A365-BRK344-Access.html</a><button type="button" id="pHint">힌트 <kbd>H</kbd></button><button type="button" id="pNext" class="pri">다음 <kbd>N</kbd></button><button type="button" id="pOpen" title="안내 펼치기 (C)">펼치기 <kbd>C</kbd></button></div>
+<footer class="foot"><span>KR ATS / Quick HoL / Lab-A365-BRK344-Access * Click-through</span><span>sunyi-click-through-demo v1.1.0 (2026-12-16)</span></footer>
+<script type="application/json" id="ctMeta">{"lang": "ko", "ui_lang": "en", "doc": "lab-a365-brk344-access-clickthrough@1.0", "title": "Lab-A365-BRK344-Access - Click-through 랩", "brand": "KR ATS * Agent 365 Governance", "h1": "Lab-A365-BRK344-Access", "h1_sub": "Click-through 랩", "chips": [["Access packages", "acc"], ["Dynamic Permissions (preview)", "acc"], ["HTML 시뮬레이션", "warn"]], "sim_note": "<b>시뮬레이션 안내<\/b> Microsoft 데모 카탈로그 'BRK344 – Govern Agents Access' (Ignite 2026, 사내 클릭스루 데모)의 흐름을 따라 Microsoft 365 admin center * Entra admin center * My Access * Claude 화면을 HTML로 다시 그렸습니다. 아무것도 만들거나 바꾸지 않습니다. 테넌트 * 인물 * 에이전트 사용자 * 패키지 이름과 날짜 * Snowflake 역할 * 입력 문구 * 결과는 예시 값입니다. 원본 데모는 입력 문구를 보여 주지 않습니다. 정책 값 (단일 단계 승인, 8시간 만료)과 UI 라벨은 원본을 따릅니다. 개념과 단계별 체크리스트는 <code>Lab-A365-BRK344-Access.html<\/code>에 있습니다.", "key_scene": 32, "foot_crumb": "KR ATS / Quick HoL / Lab-A365-BRK344-Access * Click-through", "guide_title": "Lab-A365-BRK344-Access", "guide_file": "Lab-A365-BRK344-Access.html"}</script>
+<script>
+
+/* sunyi-click-through-demo v0.1.0 - shared head (theme + scope). Do not edit per lab. */
+/* 1. Dark / Bright mode — top-right toggle, remembered, T shortcut (sunyi-single-html v1.2.0, unchanged) */
+(function theme(){
+  if (typeof document === 'undefined') return;
+  const root=document.documentElement, btn=document.getElementById('themeToggle');
+  const KEY='doc-theme';
+  let saved=null; try{saved=localStorage.getItem(KEY);}catch(e){}
+  if(!saved) saved='dark'; /* always dark on first load — never defer to system/browser preference */
+  root.setAttribute('data-theme',saved);
+  const set=t=>{root.setAttribute('data-theme',t);try{localStorage.setItem(KEY,t);}catch(e){}};
+  const flip=()=>set(root.getAttribute('data-theme')==='dark'?'light':'dark');
+  btn.addEventListener('click',flip);
+  addEventListener('keydown',e=>{
+    if((e.key==='t'||e.key==='T')&&!e.metaKey&&!e.ctrlKey&&!e.altKey&&!/^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName)) flip();
+  });
+})();
+
+(function(root){
+'use strict';
+/* ==== CT-LAB:BEGIN ==== */
+/* ---------- typed text: the source demo shows no typed wording, so every value here is illustrative (labelled 예시 on the card) ---------- */
+const V = {
+ justification: 'Month-end reconciliation of Contoso vendor invoices',
+ prompt1: 'Build a revenue dashboard for this quarter using the approved CRM data in Snowflake.',
+ confirm1: 'Yes, request the recommended role for this task.',
+ prompt2: 'Now add payroll cost by department to the dashboard.',
+ confirm2: 'Yes, request that role.'
+};
+const GUIDE_FILE = 'Lab-A365-BRK344-Access.html';
+const esc = s => String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const hs = k => ' data-hs="' + k + '"';
+
+const AGENT = 'Invoice Reconciler - Finance';
+const PKG = 'Finance Invoice Reconciliation';
+const SF = 'Contoso - Snowflake for Microsoft Entra ID';
+const TPL = 'Finance AI teammates';
+
+/* ---------- state ---------- */
+function S0(){ return {
+ app: 'mac', macTab: 'general', tplPanel: false,
+ en: 'em', apTab: 'overview', polPanel: false, polScope: false, asg: 'none', asgBusy: false, asgPanel: false,
+ dpView: 'overview', dpSel: false, dpPanel: false, dpChk: false, det: '', detScroll: false,
+ ma: 'packages', req: 0, reqWho: '', reqPick: false, period: false, just: '', reqBusy: false, submitted: false,
+ apvPanel: false, apvStep: 0, approved: false, apvBusy: false, toast: '',
+ cl: [], clIn: '', clBusy: false, clExpanded: false, clArtifact: false
+}; }
+
+/* ---------- shared chrome ---------- */
+const PROFILES = [['mac', 'bm-mac', 'M365 admin center', 'Alex Kim'], ['entra', 'bm-entra', 'Entra admin center', 'Alex Kim'],
+ ['mina', 'bm-mina', 'My Access', 'Mina Park'], ['jamie', 'bm-jamie', 'My Access', 'Jamie Lee'], ['claude', 'bm-claude', 'Claude', 'Mina Park']];
+function profileBar(s){
+ return '<div class="gx-prof"><span class="gx-prof-l">Demo profiles</span>' + PROFILES.map(([k, h, l, who]) =>
+  '<span class="gx-chip' + (s.app === k ? ' on' : '') + '"' + hs(h) + '><b>' + l + '</b> ' + who + '</span>').join('') + '</div>';
+}
+const ico = (c) => '<span class="gx-ico ' + c + '"></span>';
+function topbar(name, initials, color){
+ return '<header class="gx-top"><span class="gx-waffle"></span><b>' + name + '</b><span class="gx-search">Search resources, services, and docs</span>'
+  + '<span class="gx-ava" style="background:' + color + '">' + initials + '</span></header>';
+}
+function tbl(head, rows){
+ return '<table class="gx-tbl"><thead><tr>' + head.map(h => '<th>' + h + '</th>').join('') + '</tr></thead><tbody>' + rows.join('') + '</tbody></table>';
+}
+const st = (t, c) => '<span class="gx-st ' + (c || '') + '">' + esc(t) + '</span>';
+const toast = s => s.toast ? '<div class="gx-toast">' + esc(s.toast) + '</div>' : '';
+
+/* ---------- Microsoft 365 admin center ---------- */
+function mac(s){
+ const nav = ['Home', 'Users', 'Teams &amp; groups', 'Billing', 'Agents', '&nbsp;&nbsp;Overview', '&nbsp;&nbsp;All agents', '&nbsp;&nbsp;Settings', 'Settings', 'Health'];
+ const navH = '<nav class="gx-nav">' + nav.map(n => '<div class="gx-ni' + (n.indexOf('Settings') > 0 && n.indexOf('&nbsp;') === 0 ? ' on' : '') + (n === 'Agents' ? ' grp' : '') + '">' + n + '</div>').join('') + '</nav>';
+ const tabs = [['general', 'Agent and plugin access'], ['rules', 'Agent management rules'], ['tpl', 'Templates'], ['sharing', 'Sharing']];
+ let main = '<div class="gx-crumb">Home &gt; Agents &gt; Settings</div><h2 class="gx-h">Agent settings</h2>'
+  + '<div class="gx-tabs">' + tabs.map(([k, l]) => '<span class="gx-tab' + (s.macTab === k ? ' on' : '') + '"' + (k === 'tpl' ? hs('mac-tab-tpl') : '') + '>' + l + '</span>').join('') + '</div>';
+ if(s.macTab !== 'tpl'){
+  main += '<p class="gx-mut">Control which agents and plugins people can use, set rules, and choose the policy templates applied when agents are activated.</p>'
+   + '<div class="gx-cards"><div class="gx-card"><b>Agent and plugin access</b><p>Allowed: Microsoft and approved organization agents</p></div>'
+   + '<div class="gx-card"><b>Templates</b><p>3 templates (2 default, 1 custom)</p></div><div class="gx-card"><b>Sharing</b><p>Specific users and groups</p></div></div>';
+ } else {
+  main += '<div class="gx-cmd"><span class="gx-btn">+ Add a new template</span><span class="gx-btn">Refresh</span></div>'
+   + tbl(['Template', 'Type', 'Applies to', 'Last modified'], [
+    '<tr><td>' + ico('lock') + 'Default policy template for all agents except AI teammates</td><td>Default</td><td>Agents</td><td>Microsoft</td></tr>',
+    '<tr><td>' + ico('lock') + 'Default policy template for AI teammates in Frontier</td><td>Default</td><td>AI teammates</td><td>Microsoft</td></tr>',
+    '<tr class="' + (s.tplPanel ? 'sel' : '') + '"' + hs('mac-tpl-fin') + '><td>' + ico('doc') + '<a>' + TPL + '</a></td><td>Custom</td><td>AI teammates</td><td>Dec 15, 2026</td></tr>']);
+ }
+ let panel = '';
+ if(s.tplPanel){
+  const dflt = ['Purview audit enabled', 'Detect sensitive information (DSPM) in AI interaction', 'Identity protection', 'Lifecycle management for agents', 'AI real time protection and investigation', 'Advanced hunting'];
+  panel = '<aside class="gx-panel"><h3>' + TPL + '</h3><p class="gx-mut">Custom template - Finance digital teammates</p>'
+   + '<div class="gx-kv"><span>Applies to agents with their own access</span><b>Yes</b></div>'
+   + '<h4>Custom policies</h4>'
+   + '<div class="gx-pol"><span>Conditional access</span><em>None selected</em></div>'
+   + '<div class="gx-pol hot"><span>Access packages</span><b>' + ico('ok') + PKG + '</b></div>'
+   + '<div class="gx-pol"><span>Custom security attribute</span><em>None selected</em></div>'
+   + '<h4>Default policies ' + ico('lock') + '</h4><ul class="gx-list">' + dflt.map(d => '<li>' + d + '</li>').join('') + '</ul>'
+   + '<p class="gx-mut gx-small">Applied when an admin activates an agent and selects this template.</p></aside>';
+ }
+ return topbar('Microsoft 365 admin center', 'AK', '#5B5FC7') + '<div class="gx-body">' + navH + '<main class="gx-main" data-scroll="mac">' + main + '</main>' + panel + '</div>';
+}
+
+/* ---------- Microsoft Entra admin center ---------- */
+function enNav(s){
+ const on = k => (k === 'ap' && ['ap-list', 'ap', 'em'].indexOf(s.en) >= 0 && s.en !== 'em') || (k === 'em' && s.en === 'em') || (k === 'dp' && s.en === 'dp') || (k === 'au' && s.en === 'au');
+ const it = (k, l, h, ind) => '<div class="gx-ni' + (on(k) ? ' on' : '') + (ind ? ' ind' : '') + '"' + (h ? hs(h) : '') + '>' + l + '</div>';
+ return '<nav class="gx-nav">' + it('home', 'Home') + it('id', 'Entra ID') + it('agent', 'Agent ID') + it('au', '&nbsp;&nbsp;Agent users', '', true) + it('prot', 'ID Protection')
+  + '<div class="gx-ni grp">ID Governance</div>' + it('dash', 'Dashboard', '', true) + it('em', 'Entitlement management', '', true)
+  + it('ap', 'Access packages', 'en-nav-ap', true) + it('dp', 'Dynamic permissions (preview)', 'en-nav-dp', true) + it('lcw', 'Lifecycle workflows', '', true) + '</nav>';
+}
+function apRowsList(){
+ return tbl(['Name', 'Catalog', 'Who can request', 'Assignments'], [
+  '<tr' + hs('ap-row-fin') + '><td><a>' + PKG + '</a></td><td>Finance agents</td><td>All agent users (Preview)</td><td>3</td></tr>',
+  '<tr><td><a>Marketing Campaign Tools</a></td><td>Marketing</td><td>Members</td><td>12</td></tr>',
+  '<tr><td><a>Helpdesk Agent Graph Access</a></td><td>IT agents</td><td>All agents</td><td>4</td></tr>']);
+}
+function apBlade(s){
+ const menu = [['overview', 'Overview'], ['roles', 'Resource roles'], ['pol', 'Policies', 'ap-menu-pol'], ['asg', 'Assignments', 'ap-menu-asg'], ['req', 'Requests'], ['sod', 'Separation of duties']];
+ const bm = '<div class="gx-bm">' + menu.map(([k, l, h]) => '<div class="gx-bmi' + (s.apTab === k ? ' on' : '') + '"' + (h ? hs(h) : '') + '>' + l + '</div>').join('') + '</div>';
+ let c = '';
+ if(s.apTab === 'overview'){
+  c = '<div class="gx-kvs"><div class="gx-kv"><span>Name</span><b>' + PKG + '</b></div><div class="gx-kv"><span>Description</span><b>Agent users reconcile finance invoices</b></div>'
+   + '<div class="gx-kv"><span>Catalog</span><b>Finance agents</b></div><div class="gx-kv"><span>Resource roles</span><b>1 (group Finance-Invoice-Processors)</b></div>'
+   + '<div class="gx-kv"><span>Policies</span><b>1</b></div><div class="gx-kv"><span>Hidden</span><b>No</b></div></div>';
+ } else if(s.apTab === 'pol'){
+  c = '<div class="gx-cmd"><span class="gx-btn">+ Add policy</span><span class="gx-btn">Refresh</span></div>'
+   + tbl(['Policy', 'Who can get access', 'Approval', 'Expiration'], ['<tr class="' + (s.polPanel ? 'sel' : '') + '"' + hs('ap-pol-initial') + '><td><a>Initial Policy</a></td><td>All agent users (Preview)</td><td>Single stage</td><td>8 hours</td></tr>']);
+ } else if(s.apTab === 'asg'){
+  const state = s.asg === 'delivered' ? st('Delivered', 'ok') : st('Delivering', 'warn');
+  c = '<div class="gx-cmd"><span class="gx-btn">+ New assignment</span><span class="gx-btn"' + hs('asg-refresh') + '>' + ico('refresh') + 'Refresh</span><span class="gx-btn">Remove</span></div>'
+   + (s.asgBusy ? '<div class="gx-busy">Refreshing...</div>' : '')
+   + tbl(['Name', 'Type', 'State', 'Policy', 'Start', 'End'], [
+    '<tr class="' + (s.asgPanel ? 'sel' : '') + '"' + hs('asg-row') + '><td><a>' + AGENT + '</a></td><td>Agent user (Preview)</td><td>' + state + '</td><td>Initial Policy</td><td>Dec 16, 2026 9:00 AM</td><td>Dec 16, 2026 5:00 PM</td></tr>',
+    '<tr><td><a>Expense Checker - Finance</a></td><td>Agent user (Preview)</td><td>' + st('Expired', 'mut') + '</td><td>Initial Policy</td><td>Dec 15, 2026 9:00 AM</td><td>Dec 15, 2026 5:00 PM</td></tr>']);
+ }
+ const title = {overview: 'Overview', pol: 'Policies', asg: 'Assignments'}[s.apTab] || '';
+ return '<div class="gx-crumb">Home &gt; ID Governance &gt; Access packages</div><h2 class="gx-h">' + PKG + ' <span class="gx-sub">| ' + title + '</span></h2>'
+  + '<div class="gx-blade">' + bm + '<div class="gx-bc">' + c + '</div></div>';
+}
+function polPanel(s){
+ if(!s.polPanel) return '';
+ return '<aside class="gx-panel"><h3>Initial Policy</h3><p class="gx-mut">Policy summary</p>'
+  + '<div class="gx-kv"><span>Who can get access</span><b><a class="gx-link' + (s.polScope ? ' on' : '') + '"' + hs('pol-allagents') + '>All agent users (Preview)</a></b></div>'
+  + (s.polScope ? '<div class="gx-sub-box"><b>Requests</b><p>For users, agent users (preview), service principals, and agent identities in your directory</p><p>Scope: <b>All agent users (Preview)</b></p><p>Requests for an agent user: its manager or sponsor (on behalf)</p></div>' : '')
+  + '<div class="gx-kv"><span>Approval</span><b>Required, single stage (Jamie Lee)</b></div>'
+  + '<div class="gx-kv"><span>Requestor can set a specific period</span><b>Yes</b></div>'
+  + '<div class="gx-kv"><span>Assignment expiration</span><b>After 8 hours</b></div>'
+  + '<div class="gx-kv"><span>Extension</span><b>Not allowed</b></div></aside>';
+}
+function asgPanel(s){
+ if(!s.asgPanel) return '';
+ return '<aside class="gx-panel"><h3>Assignment details</h3>'
+  + '<div class="gx-kv"><span>Agent user</span><b><a class="gx-link"' + hs('asg-agent-link') + '>' + AGENT + '</a></b></div>'
+  + '<div class="gx-kv"><span>Access package</span><b>' + PKG + '</b></div><div class="gx-kv"><span>Policy</span><b>Initial Policy</b></div>'
+  + '<div class="gx-kv"><span>State</span><b>' + st('Delivered', 'ok') + '</b></div>'
+  + '<div class="gx-kv"><span>Start</span><b>Dec 16, 2026 9:00 AM</b></div><div class="gx-kv"><span>Expires</span><b>Dec 16, 2026 5:00 PM</b></div>'
+  + '<div class="gx-kv"><span>Requested by</span><b>Mina Park (on behalf)</b></div><div class="gx-kv"><span>Approved by</span><b>Jamie Lee</b></div>'
+  + '<h4>Resource roles</h4>' + tbl(['Resource', 'Role', 'Status'], ['<tr><td>Finance-Invoice-Processors (Group)</td><td>Member</td><td>' + st('Delivered', 'ok') + '</td></tr>']) + '</aside>';
+}
+function agentUser(){
+ const bm = '<div class="gx-bm">' + ['Overview', 'Access packages', 'Groups', 'Sponsors', 'Audit logs'].map(l => '<div class="gx-bmi' + (l === 'Access packages' ? ' on' : '') + '">' + l + '</div>').join('') + '</div>';
+ const c = '<div class="gx-kvs"><div class="gx-kv"><span>Type</span><b>Agent user (Preview)</b></div><div class="gx-kv"><span>Parent agent identity</span><b>Invoice Reconciler</b></div>'
+  + '<div class="gx-kv"><span>Manager</span><b>Mina Park</b></div><div class="gx-kv"><span>Sponsor</span><b>Mina Park</b></div></div>'
+  + '<h4>Assigned access packages</h4>' + tbl(['Access package', 'State', 'Policy', 'Expires'], ['<tr class="hot"><td>' + ico('ok') + PKG + '</td><td>' + st('Delivered', 'ok') + '</td><td>Initial Policy</td><td>Dec 16, 2026 5:00 PM</td></tr>'])
+  + '<h4>Group memberships from access packages</h4>' + tbl(['Group', 'Granted by'], ['<tr><td>Finance-Invoice-Processors</td><td>' + PKG + '</td></tr>']);
+ return '<div class="gx-crumb">Home &gt; Agent ID &gt; Agent users</div><h2 class="gx-h">' + AGENT + ' <span class="gx-sub">| Access packages</span></h2>'
+  + '<div class="gx-blade">' + bm + '<div class="gx-bc">' + c + '</div></div>';
+}
+function dpPage(s){
+ const menu = ['Overview', 'Resources', 'Detections', 'Settings'];
+ const cur = s.dpView === 'overview' ? 'Overview' : s.dpView === 'detect' ? 'Detections' : 'Resources';
+ const bm = '<div class="gx-bm">' + menu.map(l => '<div class="gx-bmi' + (l === cur ? ' on' : '') + '">' + l + '</div>').join('') + '</div>';
+ let c = '', title = 'Dynamic permissions (preview)';
+ if(s.dpView === 'overview'){
+  c = '<p class="gx-mut">Keep agent permissions in business applications at least privilege: assign task-scoped access based on intent, and detect and remediate excessive access.</p>'
+   + '<div class="gx-cards two"><div class="gx-card"><b>Permission assignment</b><p>Assign the least-privileged role an agent needs for the task at hand, for a limited time, within admin policy.</p>'
+   + '<span class="gx-btn pri"' + hs('dp-cfg-assign') + '>Configure applications</span></div>'
+   + '<div class="gx-card"><b>Permission remediation</b><p>Find agents with critical privileges or separation-of-duties conflicts and remediate them automatically.</p>'
+   + '<span class="gx-btn pri"' + hs('dp-cfg-remed') + '>Configure applications</span></div></div>'
+   + '<div class="gx-cards"><div class="gx-card"><b>1</b><p>Application connected</p></div><div class="gx-card"><b>4</b><p>Agents with detections</p></div><div class="gx-card"><b>1</b><p>Remediated</p></div></div>';
+ } else if(s.dpView === 'assign'){
+  title = 'Configure applications <span class="gx-sub">| Permission assignment</span>';
+  c = tbl(['', 'Application', 'Catalog', 'Discovery connection', 'Permission assignment'], [
+   '<tr class="' + (s.dpSel ? 'sel' : '') + '"' + hs('dp-row-sf') + '><td>' + ico(s.dpSel ? 'chk on' : 'chk') + '</td><td><a>' + SF + '</a></td><td>Finance agents</td><td>' + st('Connected', 'ok') + '</td>'
+    + '<td><span class="gx-btn sm"' + hs('dp-configured') + '>' + ico('ok') + 'Configured</span></td></tr>',
+   '<tr><td>' + ico('chk') + '</td><td><a>Contoso - ServiceNow</a></td><td>IT agents</td><td>' + st('Not supported in preview', 'mut') + '</td><td>-</td></tr>']);
+ } else if(s.dpView === 'remed'){
+  title = 'Configure applications <span class="gx-sub">| Permission remediation</span>';
+  c = '<div class="gx-cmd"><span class="gx-btn' + (s.dpChk ? '' : ' dis') + '">Configure permission remediation</span><span class="gx-btn">Refresh</span></div>'
+   + tbl(['', 'Application', 'Discovery connection', 'Permission remediation', 'Last discovery', 'Detections'], [
+   '<tr class="' + (s.dpChk ? 'sel' : '') + '"><td><span' + hs('dp-chk-sf') + '>' + ico(s.dpChk ? 'chk on' : 'chk') + '</span></td><td><a' + hs('dp-name-sf') + '>' + SF + '</a></td><td>' + st('Connected', 'ok') + '</td><td>' + st('Enabled', 'ok') + '</td><td>Dec 16, 2026 6:00 AM</td><td>4</td></tr>',
+   '<tr><td>' + ico('chk') + '</td><td><a>Contoso - ServiceNow</a></td><td>' + st('Not supported in preview', 'mut') + '</td><td>-</td><td>-</td><td>-</td></tr>']);
+ } else if(s.dpView === 'detect'){
+  title = SF + ' <span class="gx-sub">| Detections</span>';
+  c = '<div class="gx-filters"><span class="gx-pill">Catalog: Finance agents</span><span class="gx-pill">Identity type: SERVICE_AGENT</span><span class="gx-pill">Status: All</span></div>'
+   + tbl(['Agent identity', 'Privilege level', 'SoD conflicts', 'Planned action', 'Remediation status'], [
+   '<tr class="' + (s.det === 'build' ? 'sel' : '') + '"><td><a' + hs('det-build') + '>Build Optimization Agent</a></td><td>' + st('Critical', 'bad') + '</td><td>0</td><td>Remove role</td><td>' + st('Remediated', 'ok') + '</td></tr>',
+   '<tr><td><a>Forecast Sync Agent</a></td><td>' + st('High', 'warn') + '</td><td>0</td><td>Review</td><td>' + st('Reporting', 'mut') + '</td></tr>',
+   '<tr><td><a>Data Export Agent</a></td><td>' + st('Medium', 'mut') + '</td><td>1</td><td>Remove role</td><td>' + st('Planned', 'warn') + '</td></tr>',
+   '<tr class="' + (s.det === 'campaign' ? 'sel' : '') + '"><td><a' + hs('det-campaign') + '>Campaign Budget Agent</a></td><td>' + st('Critical', 'bad') + '</td><td>1</td><td>Remove role</td><td>' + st('Planned', 'warn') + '</td></tr>']);
+ }
+ return '<div class="gx-crumb">Home &gt; ID Governance &gt; Dynamic permissions (preview)</div><h2 class="gx-h">' + title + '</h2>'
+  + '<div class="gx-blade">' + bm + '<div class="gx-bc">' + c + '</div></div>';
+}
+function dpPanel(s){
+ if(!s.dpPanel) return '';
+ return '<aside class="gx-panel"><h3>Permission assignment policy</h3><p class="gx-mut">' + SF + ' <span class="gx-tag">Example settings</span></p>'
+  + '<div class="gx-rule"><b>Boundary</b><p>An agent can receive only roles that the person it assists already holds.</p></div>'
+  + '<div class="gx-rule"><b>Assign without approval</b><p>Low and Medium privilege roles</p></div>'
+  + '<div class="gx-rule"><b>Assignment duration</b><p>Up to 2 hours; removed when the task completes</p></div>'
+  + '<div class="gx-rule"><b>Requires approval</b><p>High privilege roles</p></div>'
+  + '<div class="gx-rule"><b>Never assign</b><p>Critical privilege roles</p></div></aside>';
+}
+function detPanel(s){
+ if(!s.det) return '';
+ const camp = s.det === 'campaign';
+ const name = camp ? 'Campaign Budget Agent' : 'Build Optimization Agent';
+ let top = '<div class="gx-kv"><span>Application</span><b>' + SF + '</b></div><div class="gx-kv"><span>Identity type</span><b>SERVICE_AGENT</b></div>';
+ let body;
+ if(camp){
+  body = !s.detScroll
+   ? top + '<h4>Findings</h4><div class="gx-find bad"><b>Critical privilege</b><p>Role ACCOUNTADMIN</p></div><div class="gx-find warn"><b>Separation of duties conflict</b><p>BUDGET_APPROVER + BUDGET_SUBMITTER</p></div>'
+   : '<h4>Risk context</h4><p>ACCOUNTADMIN can grant access and change security controls in the account. Holding both budget roles lets one agent submit and approve the same budget.</p>'
+    + '<h4>Recommended remediation</h4><div class="gx-find"><b>Remove role ACCOUNTADMIN</b><p>Remove BUDGET_APPROVER to resolve the conflict</p></div>'
+    + '<p class="gx-mut">Review or run these actions in Snowflake before auto-remediation starts.</p>'
+    + '<div class="gx-kv"><span>Remediation status</span><b>' + st('Planned', 'warn') + '</b></div><div class="gx-kv"><span>Auto-remediation</span><b>After the remediation window: Dec 23, 2026</b></div>';
+ } else {
+  body = !s.detScroll
+   ? top + '<h4>Findings</h4><div class="gx-find bad"><b>Critical privilege</b><p>Role SECURITYADMIN</p></div><div class="gx-kv"><span>Remediation status</span><b>' + st('Remediated', 'ok') + '</b></div>'
+   : '<h4>Remediation history</h4><ol class="gx-tl"><li><b>Dec 5, 2026</b> Detected: critical role SECURITYADMIN</li><li><b>Dec 5, 2026</b> Recommended: remove role SECURITYADMIN</li>'
+    + '<li><b>Dec 12, 2026</b> Remediation window ended</li><li class="ok"><b>Dec 12, 2026</b> Role SECURITYADMIN removed automatically</li></ol>'
+    + '<div class="gx-kv"><span>Remediation status</span><b>' + st('Remediated', 'ok') + '</b></div>';
+ }
+ return '<aside class="gx-panel det"><h3>' + name + '</h3><div class="gx-pscroll">' + body + '</div>'
+  + '<div class="gx-sbar' + (s.detScroll ? ' down' : '') + '"' + hs('det-scroll') + '><i></i></div>'
+  + '<div class="gx-pfoot"><span class="gx-btn"' + hs('det-close') + '>Close</span></div></aside>';
+}
+function entra(s){
+ let main = '';
+ if(s.en === 'em') main = '<div class="gx-crumb">Home &gt; ID Governance</div><h2 class="gx-h">Entitlement management <span class="gx-sub">| Overview</span></h2>'
+  + '<div class="gx-cards"><div class="gx-card"><b>3</b><p>Access packages</p></div><div class="gx-card"><b>19</b><p>Active assignments</p></div><div class="gx-card"><b>2</b><p>Catalogs for agents</p></div></div>'
+  + '<p class="gx-mut">Access packages govern access for users, agent users (preview), service principals, and agent identities.</p>';
+ else if(s.en === 'ap-list') main = '<div class="gx-crumb">Home &gt; ID Governance &gt; Entitlement management</div><h2 class="gx-h">Access packages</h2>'
+  + '<div class="gx-cmd"><span class="gx-btn">+ New access package</span><span class="gx-btn">Refresh</span></div>' + apRowsList();
+ else if(s.en === 'ap') main = apBlade(s);
+ else if(s.en === 'au') main = agentUser();
+ else if(s.en === 'dp') main = dpPage(s);
+ const panel = s.en === 'ap' ? (s.apTab === 'pol' ? polPanel(s) : s.apTab === 'asg' ? asgPanel(s) : '') : s.en === 'dp' ? (dpPanel(s) + detPanel(s)) : '';
+ return topbar('Microsoft Entra admin center', 'AK', '#5B5FC7') + '<div class="gx-body">' + enNav(s) + '<main class="gx-main" data-scroll="entra">' + main + '</main>' + panel + toast(s) + '</div>';
+}
+
+/* ---------- My Access ---------- */
+function myAccess(s){
+ const jamie = s.app === 'jamie';
+ const page = jamie ? 'approvals' : 'packages';
+ const nav = '<nav class="gx-nav ma">' + [['packages', 'Access packages'], ['history', 'Request history'], ['approvals', 'Approvals'], ['reviews', 'Access reviews']].map(([k, l]) =>
+  '<div class="gx-ni' + (page === k ? ' on' : '') + '">' + l + '</div>').join('') + '</nav>';
+ let main = '', panel = '';
+ if(!jamie){
+  main = '<h2 class="gx-h">Access packages</h2><div class="gx-tabs"><span class="gx-tab on">Available</span><span class="gx-tab">Active</span><span class="gx-tab">Expired</span></div>'
+   + tbl(['Name', 'Description', ''], [
+    '<tr><td><b>' + PKG + '</b></td><td>Agent users reconcile finance invoices</td><td><span class="gx-btn pri sm"' + hs('ma-req-fin') + '>Request</span></td></tr>',
+    '<tr><td><b>Marketing Campaign Tools</b></td><td>Campaign planning apps</td><td><span class="gx-btn sm">Request</span></td></tr>',
+    '<tr><td><b>Travel Booking</b></td><td>Corporate travel portal</td><td><span class="gx-btn sm">Request</span></td></tr>'])
+   + (s.submitted ? '<div class="gx-banner ok">' + ico('ok') + 'Request submitted. ' + PKG + ' for ' + AGENT + ' is <b>Pending approval</b>.</div>' : '');
+  if(s.req === 1){
+   const opt = (k, l, h) => '<div class="gx-radio' + (s.reqWho === k ? ' on' : '') + '"' + (h ? hs(h) : '') + '><i></i>' + l + '</div>';
+   panel = '<aside class="gx-panel"><h3>Request access</h3><p class="gx-mut">' + PKG + '</p><h4>Who is this request for?</h4>'
+    + opt('me', 'Myself') + opt('direct', 'Direct reports', 'ma-direct') + opt('any', 'Anyone in your organization')
+    + (s.reqWho === 'direct' ? '<div class="gx-pick">'
+     + '<div class="gx-person' + (s.reqPick ? ' on' : '') + '"' + hs('ma-pick-agent') + '><span class="gx-av ag">IR</span><span><b>' + AGENT + '</b><em>Agent user - AI teammate</em></span>' + (s.reqPick ? ico('ok') : '') + '</div>'
+     + '<div class="gx-person"><span class="gx-av">JC</span><span><b>Jordan Choi</b><em>Finance analyst</em></span></div></div>' : '')
+    + '<div class="gx-pfoot"><span class="gx-btn pri' + (s.reqPick ? '' : ' dis') + '"' + hs('ma-continue') + '>Continue</span><span class="gx-btn">Cancel</span></div></aside>';
+  } else if(s.req === 2){
+   panel = '<aside class="gx-panel"><h3>Request access</h3><p class="gx-mut">' + PKG + ' - for ' + AGENT + '</p>'
+    + '<div class="gx-tog' + (s.period ? ' on' : '') + '"' + hs('ma-period') + '><i></i><span>Request for specific period?</span></div>'
+    + (s.period ? '<div class="gx-dates"><div><label>Start</label><span>Dec 16, 2026 9:00 AM</span></div><div><label>End</label><span>Dec 16, 2026 5:00 PM</span></div></div>' : '')
+    + '<label class="gx-lb">Business justification</label><div class="gx-in area"' + hs('ma-just') + '><span class="val">' + esc(s.just) + '</span><span class="ph">Why does this agent need access?</span></div>'
+    + (s.reqBusy ? '<div class="gx-busy">Submitting...</div>' : '')
+    + '<div class="gx-pfoot"><span class="gx-btn pri"' + hs('ma-submit') + '>Submit request</span><span class="gx-btn">Back</span></div></aside>';
+  }
+ } else {
+  const state = s.approved ? st('Approved', 'ok') : st('Pending', 'warn');
+  main = '<h2 class="gx-h">Approvals</h2><div class="gx-tabs"><span class="gx-tab on">Pending</span><span class="gx-tab">History</span></div>'
+   + tbl(['Access package', 'Requested for', 'Requested by', 'Submitted', 'Status'], ['<tr class="' + (s.apvPanel ? 'sel' : '') + '"' + hs('ap-row') + '><td><a>' + PKG + '</a></td><td>' + AGENT + '</td><td>Mina Park</td><td>Dec 16, 2026</td><td>' + state + '</td></tr>']);
+  if(s.apvPanel){
+   panel = '<aside class="gx-panel"><h3>Request details</h3>'
+    + '<div class="gx-kv"><span>Requested for</span><b>' + AGENT + ' (Agent user)</b></div><div class="gx-kv"><span>Requested by</span><b>Mina Park</b></div>'
+    + '<div class="gx-kv"><span>Period</span><b>Dec 16, 2026 9:00 AM - 5:00 PM</b></div><div class="gx-kv"><span>Business justification</span><b>' + esc(V.justification) + '</b></div>'
+    + (s.apvStep >= 1 ? '<label class="gx-lb">Reason (optional)</label><div class="gx-in area"><span class="ph">Add a reason</span></div>' : '')
+    + (s.apvBusy ? '<div class="gx-busy">Submitting...</div>' : '')
+    + '<div class="gx-pfoot">' + (s.apvStep >= 1 ? '<span class="gx-btn pri"' + hs('apv-submit') + '>Submit</span>' : '<span class="gx-btn pri"' + hs('apv-approve') + '>Approve</span><span class="gx-btn">Deny</span>') + '</div></aside>';
+  }
+ }
+ const who = jamie ? ['JL', '#0F7B6C'] : ['MP', '#C239B3'];
+ return '<header class="gx-top ma"><b>My Access</b><span class="gx-search">Search</span><span class="gx-ava" style="background:' + who[1] + '">' + who[0] + '</span></header>'
+  + '<div class="gx-body">' + nav + '<main class="gx-main" data-scroll="ma">' + main + '</main>' + panel + toast(s) + '</div>';
+}
+
+/* ---------- Claude (assistant with Snowflake MCP) ---------- */
+const DASH = '<div class="cl-dash"><b>Revenue by month (CRM_PROD)</b><div class="cl-bars"><i style="height:48%"></i><i style="height:62%"></i><i style="height:80%"></i></div>'
+ + '<div class="cl-bl"><span>Oct</span><span>Nov</span><span>Dec</span></div><table class="gx-tbl"><thead><tr><th>Region</th><th>Revenue</th><th>QoQ</th></tr></thead>'
+ + '<tbody><tr><td>APAC</td><td>$4.1M</td><td>+6%</td></tr><tr><td>EMEA</td><td>$3.7M</td><td>+3%</td></tr><tr><td>Americas</td><td>$4.6M</td><td>+5%</td></tr></tbody></table></div>';
+function clMsg(k, s){
+ switch(k){
+  case 'u1': return '<div class="cl-ur"><div class="cl-u">' + esc(V.prompt1) + '</div></div>';
+  case 'u2': return '<div class="cl-ur"><div class="cl-u">' + esc(V.confirm1) + '</div></div>';
+  case 'u3': return '<div class="cl-ur"><div class="cl-u">' + esc(V.prompt2) + '</div></div>';
+  case 'u4': return '<div class="cl-ur"><div class="cl-u">' + esc(V.confirm2) + '</div></div>';
+  case 'b1': return '<div class="cl-b"><p>I will query the approved CRM data in Snowflake through the Snowflake MCP connector.</p>'
+   + '<div class="cl-tool bad"><div class="cl-th"' + hs('cl-expand') + '>' + ico('blk') + '<b>Revenue data request blocked</b><span>snowflake: query_revenue</span><em>' + (s.clExpanded ? 'Collapse' : 'Expand') + '</em></div>'
+   + (s.clExpanded ? '<div class="cl-tb"><p>Microsoft Entra checked access for the <b>agent assisting Mina Park</b>, not for her own account.</p><p>Missing: read access to the CRM revenue tables in Snowflake.</p></div>' : '') + '</div></div>';
+  case 'perm': return '<div class="cl-perm"><b>Snowflake MCP wants to request access for this task</b><p>Microsoft Entra Dynamic Permissions will find the least-privileged access.</p>'
+   + '<div class="cl-pb"><span class="gx-btn pri"' + hs('cl-allow') + '>Allow once</span><span class="gx-btn">Always allow</span><span class="gx-btn">Deny</span></div></div>';
+  case 'b2': return '<div class="cl-b"><div class="cl-dp"><span class="cl-dpl">Microsoft Entra Dynamic Permissions</span><b>Least-privileged access for this task</b>'
+   + '<div class="gx-kv"><span>Role</span><b>CRM_REVENUE_READER (Low)</b></div><div class="gx-kv"><span>Resource</span><b>Database CRM_PROD</b></div><div class="gx-kv"><span>Duration</span><b>This task only</b></div></div><p>Reply to confirm the role.</p></div>';
+  case 'wait': return '<div class="cl-b"><div class="gx-busy">Evaluating policy...</div></div>';
+  case 'b3': return '<div class="cl-b"><div class="cl-dp ok"><span class="cl-dpl">Microsoft Entra Dynamic Permissions</span><b>' + ico('ok') + 'Assigned without approval</b>'
+   + '<div class="gx-kv"><span>Role</span><b>CRM_REVENUE_READER</b></div><div class="gx-kv"><span>Expires</span><b>In 2 hours or when the task completes</b></div></div>'
+   + '<p>Access delivered. I queried CRM_PROD and built the dashboard.</p><div class="cl-art"' + hs('cl-artifact') + '>' + ico('doc') + '<span><b>Revenue dashboard</b><em>Interactive artifact - Click to open</em></span></div></div>';
+  case 'b4': return '<div class="cl-b"><div class="cl-dp"><span class="cl-dpl">Microsoft Entra Dynamic Permissions</span><b>Additional access needed</b>'
+   + '<div class="gx-kv"><span>Role</span><b>HR_PAYROLL_ANALYST (High)</b></div><div class="gx-kv"><span>Resource</span><b>Database HR_PROD</b></div></div><p>Reply to request this role.</p></div>';
+  case 'b5': return '<div class="cl-b"><div class="cl-dp bad"><span class="cl-dpl">Microsoft Entra Dynamic Permissions</span><b>' + ico('blk') + 'Access request denied</b>'
+   + '<p>Mina Park does not hold access to HR_PROD, so the agent assisting her cannot receive it.</p></div><p>I cannot add payroll cost to the dashboard.</p></div>';
+ }
+ return '';
+}
+function claude(s){
+ const msgs = s.cl.map(k => clMsg(k, s)).join('');
+ const empty = !s.cl.length ? '<div class="cl-hello"><b>Good evening, Mina</b><p>Connected: Snowflake MCP</p></div>' : '';
+ const ph = s.cl.length ? 'Write a message' : 'Message';
+ return '<header class="gx-top cl"><b>Claude</b><span class="cl-conn">' + ico('plug') + 'Snowflake MCP</span><span class="gx-ava" style="background:#C239B3">MP</span></header>'
+  + '<div class="gx-body cl"><main class="cl-main"><div class="cl-msgs" data-scroll="cl" data-stick>' + empty + msgs + (s.clBusy ? '<div class="cl-b"><div class="gx-busy">Working...</div></div>' : '') + '</div>'
+  + '<div class="cl-inrow"><div class="cl-in"' + hs('cl-input') + '><span class="val">' + esc(s.clIn) + '</span><span class="ph">' + ph + '</span></div>'
+  + '<span class="cl-send"' + hs('cl-send') + '>&#8593;</span></div></main>'
+  + (s.clArtifact ? '<aside class="cl-artp"><h3>Revenue dashboard</h3>' + DASH + '<p class="gx-mut gx-small">Access for this task expires when the task completes.</p></aside>' : '') + '</div>';
+}
+
+/* ---------- render ---------- */
+function render(s){
+ let inner = s.app === 'mac' ? mac(s) : s.app === 'entra' ? entra(s) : s.app === 'claude' ? claude(s) : myAccess(s);
+ return '<div class="gx">' + profileBar(s) + '<div class="gx-app">' + inner + '</div></div>';
+}
+function urlFor(s){
+ return s.app === 'mac' ? 'https://admin.microsoft.com' : s.app === 'entra' ? 'https://entra.microsoft.com' : s.app === 'claude' ? 'https://claude.ai' : 'https://myaccess.microsoft.com';
+}
+
+/* ---------- scenes ---------- */
+const CH = ['시작', '정책 템플릿', '액세스 패키지 정책', '대리 요청 * 승인', '할당 적용 확인', 'Dynamic Permissions 설정', '의도 기반 권한 요청', '고권한 탐지 * 자동 교정', '완료'];
+const ST = [];
+const add = o => { ST.push(o); return o; };
+const info = o => add(Object.assign({t: 'info'}, o));
+const click = o => add(Object.assign({t: 'click'}, o));
+const type = o => add(Object.assign({t: 'type'}, o));
+const send = o => add(Object.assign({t: 'send'}, o));
+const quiz = o => add(Object.assign({t: 'quiz'}, o));
+const F = n => 'FLIP-' + String(n).padStart(3, '0');
+const EX = '예시 값 * 원본 데모는 문구를 보여 주지 않음';
+
+/* 0 시작 */
+info({ch: 0, w: 'walk-01', f: F(1), title: 'Click-through 사용법',
+ body: '<p>에이전트 접근 거버넌스 데모를 HTML로 다시 그린 시뮬레이션입니다. 노란 테두리가 깜박이는 곳을 누르면 다음 장면으로 넘어갑니다.</p>'
+ + '<ul><li><kbd>H</kbd> 힌트: 누를 곳을 다시 깜박입니다.</li><li><kbd>N</kbd> 다음: 정보 장면은 넘기고 작업 장면은 대신 눌러 줍니다.</li><li><kbd>P</kbd> 이전: 앞 장면으로 돌아갑니다.</li>'
+ + '<li><kbd>F</kbd> 포커스 모드: 머리글을 숨기고 화면을 창 크기에 맞춥니다. <kbd>C</kbd>로 안내를 접으면 화면이 더 커집니다.</li><li><b>자동 진행</b>을 켜면 발표용으로 혼자 진행합니다.</li></ul>'
+ + '<p>화면 위쪽 <b>Demo profiles</b> 줄은 역할별 브라우저 창입니다. 관리자 Alex Kim, 매니저 Mina Park, 승인자 Jamie Lee 사이를 오갑니다.</p>',
+ note: {lb: '시뮬레이션 범위', html: '아무것도 만들거나 바꾸지 않습니다. 이름 * 날짜 * 역할 * 입력 문구 * 결과는 예시 값입니다. 정책 값 (단일 단계 승인, 8시간 만료)과 UI 라벨은 원본 데모를 따릅니다.'}});
+
+/* 1 정책 템플릿 */
+info({ch: 1, w: 'walk-01', f: F(1), title: 'Agent 365 정책 템플릿',
+ body: '<p>Microsoft 365 admin center의 <b>Agents</b> &gt; <b>Settings</b> 화면입니다. 디지털 팀원도 리소스 접근이 필요합니다. 이 접근이 경계 안에 있고 필요한 시간보다 오래 남지 않게 하려고 액세스 패키지 정책을 에이전트 사용자까지 넓혔습니다.</p>'
+ + '<p>먼저 온보딩 시점에 패키지를 붙이는 정책 템플릿을 봅니다.</p>',
+ note: {lb: '겹치는 랩', html: '템플릿 만들기와 승인 흐름 전체는 Lab-A365-Approval-N-Policy-Template에서 다룹니다. 여기서는 패키지가 들어간 자리만 봅니다.'}});
+click({ch: 1, w: 'walk-01', f: F(1), hs: 'mac-tab-tpl', tip: 'Templates', title: 'Templates 탭', body: '<b>Templates</b>를 누릅니다. 기본 템플릿 두 개와 사용자 지정 템플릿이 보입니다.',
+ apply: s => { s.macTab = 'tpl'; }});
+click({ch: 1, w: 'walk-01', f: F(2), hs: 'mac-tpl-fin', tip: TPL, title: '사용자 지정 템플릿', body: '<b>' + TPL + '</b>를 누릅니다. 디지털 팀원용 사용자 지정 템플릿입니다 (예시 이름).',
+ apply: s => { s.tplPanel = true; }});
+info({ch: 1, w: 'walk-01', f: F(2), title: '템플릿 속 액세스 패키지',
+ body: '<p><b>Custom policies</b>의 <b>Access packages</b>에 <b>' + PKG + '</b>가 들어 있습니다. 기본 정책은 잠겨 있어 고칠 수 없습니다.</p>'
+ + '<p>관리자가 에이전트를 활성화할 때 이 템플릿을 고르면 패키지 정책이 함께 붙습니다.</p>',
+ note: {lb: '확인 필요', warn: true, html: 'Learn 문서는 AI teammates용 템플릿이 Frontier 프리뷰이고 이 시나리오의 사용자 지정 정책은 아직 지원하지 않는다고 적습니다. 화면 구성은 예시입니다.'}});
+quiz({ch: 1, w: 'walk-01', f: F(2), title: '템플릿 적용 시점', q: '정책 템플릿의 정책은 언제 에이전트에 붙나요?',
+ opts: ['이미 승인된 모든 에이전트에 즉시 붙는다', '관리자가 에이전트를 활성화하며 템플릿을 고를 때 붙는다', '사용자가 My Access에서 요청할 때 붙는다'], ok: 1,
+ why: '템플릿은 새 에이전트를 활성화할 때 고릅니다. 이미 승인된 에이전트에는 다시 적용할 수 없습니다.'});
+
+/* 2 액세스 패키지 정책 */
+click({ch: 2, w: 'walk-02', f: F(3), hs: 'bm-entra', tip: 'Entra admin center', title: 'Entra admin center 열기',
+ body: '<b>Demo profiles</b>에서 <b>Entra admin center</b>를 누릅니다. 관리자 Alex Kim의 창입니다.',
+ apply: s => { s.app = 'entra'; s.en = 'em'; }});
+click({ch: 2, w: 'walk-02', f: F(3), hs: 'en-nav-ap', tip: 'Access packages', title: 'Access packages 메뉴',
+ body: '왼쪽 메뉴의 <b>ID Governance</b> 아래 <b>Access packages</b>를 누릅니다.', apply: s => { s.en = 'ap-list'; }});
+click({ch: 2, w: 'walk-02', f: F(3), hs: 'ap-row-fin', tip: PKG, title: '송장 대사용 패키지',
+ body: '에이전트 사용자가 재무 송장을 대사하도록 미리 만든 패키지입니다. <b>' + PKG + '</b>를 누릅니다.', apply: s => { s.en = 'ap'; s.apTab = 'overview'; }});
+click({ch: 2, w: 'walk-02', f: F(4), hs: 'ap-menu-pol', tip: 'Policies', title: 'Policies 메뉴', body: '패키지 메뉴에서 <b>Policies</b>를 누릅니다.', apply: s => { s.apTab = 'pol'; }});
+click({ch: 2, w: 'walk-02', f: F(4), hs: 'ap-pol-initial', tip: 'Initial Policy', title: 'Initial Policy 선택', body: '<b>Initial Policy</b>를 눌러 정책 요약을 엽니다.', apply: s => { s.polPanel = true; }});
+info({ch: 2, w: 'walk-02', f: F(5), title: '정책 요약',
+ body: '<p>요약에서 세 가지를 읽습니다.</p><ul><li>대상: 에이전트 사용자 (<b>All agent users (Preview)</b>)</li><li>승인: 단일 단계</li><li>만료: 할당 8시간 뒤 자동 만료</li></ul>'});
+click({ch: 2, w: 'walk-02', f: F(5), hs: 'pol-allagents', tip: 'All agent users (Preview)', title: '요청 대상 범위',
+ body: '<b>All agent users (Preview)</b>를 누르면 누가 요청 대상이 되는지 펼쳐집니다. 에이전트 사용자 요청은 매니저나 스폰서가 대신 냅니다.', apply: s => { s.polScope = true; }});
+quiz({ch: 2, w: 'walk-02', f: F(5), title: '할당 만료', q: '이 정책으로 받은 할당은 언제 끝나나요?',
+ opts: ['승인자가 직접 지울 때까지 남는다', '할당 8시간 뒤 자동으로 만료된다', '에이전트가 비활성화될 때만 끝난다'], ok: 1,
+ why: '정책이 할당 만료를 8시간으로 정했습니다. 접근이 필요한 시간보다 오래 남지 않습니다.'});
+
+/* 3 대리 요청 * 승인 */
+click({ch: 3, w: 'walk-03', f: F(6), hs: 'bm-mina', tip: 'My Access (Mina Park)', title: 'My Access 열기',
+ body: '<b>Demo profiles</b>에서 Mina Park의 <b>My Access</b>를 누릅니다. Mina Park은 디지털 팀원의 매니저입니다.', apply: s => { s.app = 'mina'; s.toast = ''; }});
+click({ch: 3, w: 'walk-03', f: F(6), hs: 'ma-req-fin', tip: 'Request', title: '패키지 요청', body: '<b>' + PKG + '</b> 행의 <b>Request</b>를 누릅니다.', apply: s => { s.req = 1; }});
+click({ch: 3, w: 'walk-03', f: F(7), hs: 'ma-direct', tip: 'Direct reports', title: 'Direct reports',
+ body: '디지털 팀원 대신 요청하므로 <b>Direct reports</b>를 누릅니다. AI teammate는 만든 사람의 조직도 아래에 있습니다.', apply: s => { s.reqWho = 'direct'; }});
+click({ch: 3, w: 'walk-03', f: F(7), hs: 'ma-pick-agent', tip: AGENT, title: '디지털 팀원 선택', body: '<b>' + AGENT + '</b>를 고릅니다. 유형이 Agent user로 보입니다.', apply: s => { s.reqPick = true; }});
+click({ch: 3, w: 'walk-03', f: F(7), hs: 'ma-continue', tip: 'Continue', title: 'Continue', body: '<b>Continue</b>를 누릅니다.', apply: s => { s.req = 2; }});
+click({ch: 3, w: 'walk-03', f: F(8), hs: 'ma-period', tip: 'Request for specific period?', title: '요청 기간 지정',
+ body: '<b>Request for specific period?</b> 토글을 켭니다. 접근 기간을 직접 정할 수 있습니다. 날짜는 예시입니다.', apply: s => { s.period = true; }});
+type({ch: 3, w: 'walk-03', f: F(8), hs: 'ma-just', tip: 'Business justification', text: V.justification, vlabel: '요청 사유 * ' + EX, title: '요청 사유',
+ body: '<b>Business justification</b> 칸을 누르면 사유가 들어갑니다.', apply: s => { s.just = V.justification; }});
+click({ch: 3, w: 'walk-03', f: F(8), hs: 'ma-submit', tip: 'Submit request', title: '요청 제출', body: '<b>Submit request</b>를 누릅니다.',
+ apply: s => { s.reqBusy = true; }, delay: 900, after: s => { s.reqBusy = false; s.req = 0; s.submitted = true; s.toast = 'Request submitted'; }});
+info({ch: 3, w: 'walk-03', f: F(8), title: '승인 대기',
+ body: '<p>요청이 <b>Pending approval</b>로 넘어갔습니다. 정책이 승인을 요구하므로 승인자가 요청을 검토합니다.</p>'});
+click({ch: 3, w: 'walk-04', f: F(9), hs: 'bm-jamie', tip: 'My Access (Jamie Lee)', title: '승인자 창',
+ body: '<b>Demo profiles</b>에서 Jamie Lee의 <b>My Access</b>를 누릅니다. <b>Approvals</b>에 요청이 들어와 있습니다.', apply: s => { s.app = 'jamie'; s.toast = ''; },
+ note: {lb: '원본과 차이', html: '카탈로그 데모는 승인 화면을 건너뜁니다. 이 장면부터 승인 완료까지는 흐름을 잇는 예시 화면입니다.'}});
+click({ch: 3, w: 'walk-04', f: F(9), hs: 'ap-row', tip: PKG, title: '요청 열기', body: '요청 행을 눌러 대상과 기간, 사유를 확인합니다.', apply: s => { s.apvPanel = true; }});
+click({ch: 3, w: 'walk-04', f: F(9), hs: 'apv-approve', tip: 'Approve', title: '승인', body: '<b>Approve</b>를 누릅니다.', apply: s => { s.apvStep = 1; }});
+click({ch: 3, w: 'walk-04', f: F(9), hs: 'apv-submit', tip: 'Submit', title: '승인 제출', body: '사유는 비워 두고 <b>Submit</b>을 누릅니다.',
+ apply: s => { s.apvBusy = true; }, delay: 900, after: s => { s.apvBusy = false; s.apvPanel = false; s.approved = true; s.toast = 'Request approved'; }});
+quiz({ch: 3, w: 'walk-04', f: F(9), title: '요청 경로', q: '이 장에서 패키지를 요청한 경로는 무엇인가요?',
+ opts: ['에이전트가 API로 스스로 요청했다', '매니저가 My Access에서 디지털 팀원 대신 요청했다', '관리자가 Entra에서 직접 할당했다'], ok: 1,
+ why: 'Mina Park이 <b>Direct reports</b>에서 디지털 팀원을 골라 대신 요청했고 Jamie Lee가 승인했습니다.'});
+
+/* 4 할당 적용 확인 */
+click({ch: 4, w: 'walk-05', f: F(10), hs: 'bm-entra', tip: 'Entra admin center', title: '관리자 창으로',
+ body: '<b>Demo profiles</b>에서 <b>Entra admin center</b>로 돌아갑니다.', apply: s => { s.app = 'entra'; s.en = 'ap'; s.apTab = 'overview'; s.polPanel = false; s.toast = ''; s.asg = 'delivering'; }});
+click({ch: 4, w: 'walk-05', f: F(10), hs: 'ap-menu-asg', tip: 'Assignments', title: 'Assignments 메뉴', body: '<b>Assignments</b>를 누릅니다. 승인된 할당이 Delivering으로 보입니다.', apply: s => { s.apTab = 'asg'; }});
+click({ch: 4, w: 'walk-05', f: F(10), hs: 'asg-refresh', tip: 'Refresh', title: '새로 고침', body: '<b>Refresh</b>를 누릅니다.',
+ apply: s => { s.asgBusy = true; }, delay: 900, after: s => { s.asgBusy = false; s.asg = 'delivered'; }});
+click({ch: 4, w: 'walk-05', f: F(11), hs: 'asg-row', tip: AGENT, title: '할당 상세', body: '상태가 <b>Delivered</b>로 바뀌었습니다. <b>' + AGENT + '</b> 행을 누릅니다.', apply: s => { s.asgPanel = true; }});
+info({ch: 4, w: 'walk-05', f: F(11), title: '디지털 팀원에 전달된 할당',
+ body: '<p>패키지, 정책, 기간과 함께 리소스 역할이 <b>Delivered</b>로 보입니다. 요청자는 Mina Park, 승인자는 Jamie Lee입니다.</p>'});
+click({ch: 4, w: 'walk-05', f: F(11), hs: 'asg-agent-link', tip: AGENT, title: '에이전트 쪽 화면',
+ body: '상세의 <b>' + AGENT + '</b> 링크를 누르면 에이전트 사용자 화면이 열립니다.', apply: s => { s.en = 'au'; s.asgPanel = false; },
+ note: {lb: '적용 확인', html: '에이전트 사용자 화면의 <b>Assigned access packages</b>에 패키지가 Delivered로 붙어 있으면 적용이 끝난 것입니다. 이 화면 구성은 예시입니다.'}});
+quiz({ch: 4, w: 'walk-05', f: F(11), title: '적용 여부 판단', q: '패키지가 에이전트에 실제로 적용됐는지 어디서 확인하나요?',
+ opts: ['My Access의 요청 제출 알림', '할당과 에이전트 사용자 화면의 Delivered 상태', '정책 요약의 Approval 항목'], ok: 1,
+ why: '제출이나 승인만으로는 끝나지 않습니다. 에이전트 쪽에 패키지와 리소스 역할이 <b>Delivered</b>로 보여야 합니다.'});
+
+/* 5 Dynamic Permissions 설정 */
+click({ch: 5, w: 'walk-06', f: F(12), hs: 'en-nav-dp', tip: 'Dynamic permissions (preview)', title: 'Dynamic permissions 메뉴',
+ body: '관리자는 에이전트가 필요로 할 접근을 모두 예측할 수 없습니다. 접근이 적으면 작업이 깨지고 넓으면 보안 위험이 생깁니다. 왼쪽 메뉴의 <b>Dynamic permissions (preview)</b>를 누릅니다.',
+ apply: s => { s.en = 'dp'; s.dpView = 'overview'; }});
+click({ch: 5, w: 'walk-06', f: F(12), hs: 'dp-cfg-assign', tip: 'Configure applications', title: '권한 할당 앱 구성',
+ body: '<b>Permission assignment</b> 카드의 <b>Configure applications</b>를 누릅니다.', apply: s => { s.dpView = 'assign'; }});
+click({ch: 5, w: 'walk-06', f: F(12), hs: 'dp-row-sf', tip: SF, title: 'Snowflake 앱',
+ body: '업무 앱 Snowflake에 Dynamic Permissions를 구성해 두었습니다. <b>' + SF + '</b> 행을 고릅니다.', apply: s => { s.dpSel = true; }});
+click({ch: 5, w: 'walk-06', f: F(13), hs: 'dp-configured', tip: 'Configured', title: '할당 정책 열기', body: '<b>Configured</b>를 누르면 권한 할당 정책이 열립니다.', apply: s => { s.dpPanel = true; }});
+info({ch: 5, w: 'walk-06', f: F(13), title: '관리자 정책의 경계',
+ body: '<p>Snowflake 리소스 권한을 작업 시점에 붙이되 관리자 정책 안에서만 붙입니다.</p><ul><li>에이전트는 돕는 사람이 가진 역할만 받습니다.</li><li>낮은 권한은 승인 없이 짧게 붙습니다.</li></ul>',
+ note: {lb: '예시 설정', html: '패널의 규칙과 값은 데모 흐름을 설명하려고 만든 예시입니다. Dynamic permissions는 프리뷰입니다.'}});
+quiz({ch: 5, w: 'walk-06', f: F(13), title: 'Dynamic Permissions 목적', q: 'Dynamic Permissions 할당이 풀려는 문제는 무엇인가요?',
+ opts: ['에이전트 수가 많아 이름을 정하기 어렵다', '미리 준 권한이 적으면 작업이 깨지고 넓으면 위험하다', '승인자가 요청을 너무 늦게 본다'], ok: 1,
+ why: '작업 의도에 맞는 권한을 정책 안에서 그때그때 붙여 두 문제를 함께 줄입니다.'});
+
+/* 6 의도 기반 권한 요청 */
+click({ch: 6, w: 'walk-07', f: F(14), hs: 'bm-claude', tip: 'Claude (Mina Park)', title: 'Claude 열기',
+ body: '<b>Demo profiles</b>에서 Mina Park의 <b>Claude</b>를 누릅니다. 여기서는 Claude로 요청하지만 사람 * 보조 에이전트 * 자율 에이전트 모두 같은 거버넌스를 받습니다.',
+ apply: s => { s.app = 'claude'; s.toast = ''; }});
+type({ch: 6, w: 'walk-07', f: F(14), hs: 'cl-input', tip: 'Message', text: V.prompt1, vlabel: '프롬프트 * ' + EX, title: '대시보드 요청',
+ body: 'Mina Park이 승인된 CRM 데이터로 매출 대시보드를 만들어 달라고 합니다. 입력 칸을 누릅니다.', apply: s => { s.clIn = V.prompt1; }});
+send({ch: 6, w: 'walk-07', f: F(14), hs: 'cl-send', tip: 'Send', title: '보내기', body: '<b>Send</b>를 누릅니다.',
+ apply: s => { s.cl.push('u1'); s.clIn = ''; s.clBusy = true; }, delay: 1000, after: s => { s.clBusy = false; s.cl.push('b1'); }});
+click({ch: 6, w: 'walk-07', f: F(14), hs: 'cl-expand', tip: 'Expand', title: '막힌 요청 펼치기',
+ body: '작업하려면 Snowflake MCP에 인증해야 합니다. Mina Park은 사람 계정으로 로그인했지만 검사 대상은 Mina Park을 돕는 에이전트입니다. 막힌 메시지의 <b>Expand</b>를 누릅니다.',
+ apply: s => { s.clExpanded = true; s.cl.push('perm'); }});
+click({ch: 6, w: 'walk-07', f: F(15), hs: 'cl-allow', tip: 'Allow once', title: '이번만 허용',
+ body: '에이전트에 필요한 접근이 없습니다. <b>Allow once</b>를 누릅니다.', apply: s => { s.clBusy = true; }, delay: 1000, after: s => { s.clBusy = false; s.cl.push('b2'); }});
+type({ch: 6, w: 'walk-07', f: F(15), hs: 'cl-input', tip: 'Write a message', text: V.confirm1, vlabel: '확인 메시지 * ' + EX, title: '최소 권한 역할 확인',
+ body: 'Dynamic Permissions가 작업에 필요한 최소 권한을 찾았습니다. 역할 이름은 예시입니다. 입력 칸을 누릅니다.', apply: s => { s.clIn = V.confirm1; }});
+send({ch: 6, w: 'walk-07', f: F(15), hs: 'cl-send', tip: 'Send', title: '역할 확인 보내기', body: '<b>Send</b>를 누릅니다.',
+ apply: s => { s.cl.push('u2'); s.clIn = ''; s.cl.push('wait'); }, delay: 1200, after: s => { s.cl.pop(); s.cl.push('b3'); }});
+info({ch: 6, w: 'walk-07', f: F(15), title: '정책 평가 결과',
+ body: '<p>Dynamic Permissions가 정책을 평가했습니다. 승인 없이 할당하고 더 짧은 기간만 유지합니다. 접근이 전달되자 에이전트가 Snowflake를 조회했습니다.</p>'});
+click({ch: 6, w: 'walk-07', f: F(16), hs: 'cl-artifact', tip: 'Revenue dashboard', title: '매출 대시보드',
+ body: '<b>Revenue dashboard</b>를 눌러 결과를 엽니다. 원본 데모는 응답을 아래로 내려 대시보드를 봅니다.', apply: s => { s.clArtifact = true; },
+ note: {lb: '의도 기반 접근', html: '권한은 이 작업 의도에 맞춰 붙었고 작업이 끝나면 만료됩니다. 대시보드 수치는 예시입니다.'}});
+type({ch: 6, w: 'walk-08', f: F(17), hs: 'cl-input', tip: 'Write a message', text: V.prompt2, vlabel: '프롬프트 * ' + EX, title: '상승 권한이 필요한 요청',
+ body: 'Mina Park이 더 높은 권한이 필요한 질문을 이어서 합니다. 입력 칸을 누릅니다.', apply: s => { s.clIn = V.prompt2; s.clArtifact = false; }});
+send({ch: 6, w: 'walk-08', f: F(17), hs: 'cl-send', tip: 'Send', title: '두 번째 요청 보내기', body: '<b>Send</b>를 누릅니다.',
+ apply: s => { s.cl.push('u3'); s.clIn = ''; s.clBusy = true; }, delay: 1000, after: s => { s.clBusy = false; s.cl.push('b4'); }});
+type({ch: 6, w: 'walk-08', f: F(17), hs: 'cl-input', tip: 'Write a message', text: V.confirm2, vlabel: '확인 메시지 * ' + EX, title: '추천 역할 요청',
+ body: '에이전트에 이 리소스 접근이 없어 Dynamic Permissions가 최소 권한 역할을 추천했습니다. 입력 칸을 누릅니다.', apply: s => { s.clIn = V.confirm2; }});
+send({ch: 6, w: 'walk-08', f: F(17), hs: 'cl-send', tip: 'Send', title: '역할 요청 보내기', body: '<b>Send</b>를 누릅니다.',
+ apply: s => { s.cl.push('u4'); s.clIn = ''; s.cl.push('wait'); }, delay: 1200, after: s => { s.cl.pop(); s.cl.push('b5'); }});
+info({ch: 6, w: 'walk-08', f: F(17), title: '할당 거부',
+ body: '<p>Mina Park 자신에게도 이 리소스 접근이 없습니다. Dynamic Permissions가 할당을 거부해 민감한 리소스를 지킵니다.</p>'});
+quiz({ch: 6, w: 'walk-08', f: F(17), title: '거부 이유', q: '두 번째 역할 요청이 거부된 이유는 무엇인가요?',
+ opts: ['Claude가 Snowflake에 연결되지 않았다', '돕는 사람 Mina Park에게도 그 리소스 접근이 없다', '첫 번째 할당이 아직 만료되지 않았다'], ok: 1,
+ why: '에이전트는 돕는 사람이 가진 접근 밖의 권한을 받을 수 없습니다.'});
+
+/* 7 고권한 탐지 * 자동 교정 */
+click({ch: 7, w: 'walk-09', f: F(18), hs: 'bm-entra', tip: 'Entra admin center', title: '관리자 창으로',
+ body: '에이전트가 늘수록 민감한 SaaS 데이터에 접근하는 에이전트도 빠르게 늘고 보안 가시성은 뒤처집니다. 권한이 과하거나 거버넌스 밖에 있는 에이전트를 사람이 하나씩 관리할 수는 없습니다. <b>Entra admin center</b>를 누릅니다.',
+ apply: s => { s.app = 'entra'; s.en = 'dp'; s.dpView = 'overview'; s.dpPanel = false; s.dpSel = false; }});
+click({ch: 7, w: 'walk-09', f: F(18), hs: 'dp-cfg-remed', tip: 'Configure applications', title: '권한 교정 앱 구성',
+ body: '<b>Permission remediation</b> 카드의 <b>Configure applications</b>를 누릅니다. Entra 탐지를 SaaS 앱으로 넓히며 Snowflake부터 지원합니다.', apply: s => { s.dpView = 'remed'; }});
+click({ch: 7, w: 'walk-09', f: F(18), hs: 'dp-chk-sf', tip: SF, title: 'Snowflake 앱 선택', body: 'Snowflake 앱의 확인란을 고릅니다. 권한 교정이 <b>Enabled</b>입니다.', apply: s => { s.dpChk = true; }});
+click({ch: 7, w: 'walk-09', f: F(19), hs: 'dp-name-sf', tip: SF, title: '탐지 목록 열기',
+ body: '앱 이름 <b>' + SF + '</b>를 누릅니다. 에이전트와 과한 권한을 한 화면에서 보고 자동으로 교정합니다.', apply: s => { s.dpView = 'detect'; }});
+click({ch: 7, w: 'walk-09', f: F(20), hs: 'det-campaign', tip: 'Campaign Budget Agent', title: '과한 접근 에이전트',
+ body: '과한 접근으로 표시된 <b>Campaign Budget Agent</b>를 누릅니다.', apply: s => { s.det = 'campaign'; s.detScroll = false; }});
+click({ch: 7, w: 'walk-09', f: F(20), hs: 'det-scroll', tip: 'Scroll bar', title: '탐지 근거',
+ body: '높은 권한과 SoD (Separation of Duties) 충돌이 함께 걸렸습니다. 둘 다 관리자 구성에 따른 판단입니다. 패널의 <b>스크롤 막대</b>를 눌러 아래를 봅니다.', apply: s => { s.detScroll = true; }});
+info({ch: 7, w: 'walk-09', f: F(20), title: '위험 맥락과 권장 조치',
+ body: '<p>탐지마다 위험 맥락과 권장 조치를 보여 줍니다. 자동 교정이 시작되기 전에 대상 앱에서 권장 조치를 검토하거나 먼저 실행할 수 있습니다.</p>',
+ note: {lb: '프리뷰 동작', html: 'Learn 기준 프리뷰는 앱마다 90일 보고 기간 동안 탐지와 예정 조치만 보고합니다. 역할 이름과 날짜는 예시입니다.'}});
+click({ch: 7, w: 'walk-09', f: F(20), hs: 'det-close', tip: 'Close', title: '패널 닫기', body: '<b>Close</b>를 누릅니다.', apply: s => { s.det = ''; s.detScroll = false; }});
+click({ch: 7, w: 'walk-10', f: F(21), hs: 'det-build', tip: 'Build Optimization Agent', title: '자동 교정된 에이전트',
+ body: '자동 교정은 정해 둔 기간이 지나면 권장 조치를 자동으로 적용합니다. <b>Build Optimization Agent</b>를 누릅니다.', apply: s => { s.det = 'build'; s.detScroll = false; }});
+click({ch: 7, w: 'walk-10', f: F(21), hs: 'det-scroll', tip: 'Scroll bar', title: '교정 이력', body: '패널의 <b>스크롤 막대</b>를 눌러 교정 이력을 봅니다.', apply: s => { s.detScroll = true; }});
+info({ch: 7, w: 'walk-10', f: F(21), title: '끝에서 끝까지 접근 거버넌스',
+ body: '<p>역할이 자동으로 제거되고 상태가 <b>Remediated</b>입니다. 관리자는 에이전트 접근을 한곳에서 찾고 평가하고 교정합니다.</p>'});
+quiz({ch: 7, w: 'walk-10', f: F(21), title: '자동 교정', q: '정해 둔 기간이 지나면 탐지된 과한 권한은 어떻게 되나요?',
+ opts: ['관리자에게 알림만 다시 보낸다', '권장 조치가 자동으로 적용된다', '에이전트가 삭제된다'], ok: 1,
+ why: '권장 조치를 검토할 시간을 준 뒤 기간이 지나면 자동으로 적용합니다. Build Optimization Agent는 역할이 자동 제거됐습니다.'});
+
+/* 8 완료 */
+info({ch: 8, w: 'walk-10', f: F(21), title: '완료',
+ body: '<p>온보딩 시점의 액세스 패키지, 작업 시점의 의도 기반 할당, 사후 탐지와 자동 교정까지 따라왔습니다.</p>'
+ + '<ul><li>패키지가 디지털 팀원에 <b>Delivered</b>로 적용된 것을 확인했습니다.</li><li>낮은 권한은 승인 없이 짧게 붙고 사용자 권한 밖의 요청은 거부됐습니다.</li><li>Critical 권한 에이전트가 자동으로 교정됐습니다.</li></ul>'
+ + '<p>개념과 단계별 체크리스트는 <code>' + GUIDE_FILE + '</code>에 있습니다.</p>'});
+/* ==== CT-LAB:END ==== */
+/* ==== sunyi-click-through-demo v1.0.0 - shared runtime. Do not edit per lab; a lab only supplies V, S0, render, urlFor, CH, ST, esc. ==== */
+/* ---------- export for tests / boot in browser ---------- */
+if (typeof document === 'undefined') { root.CT = {V, ST, S0, render, CH, urlFor}; return; }
+
+const $ = id => document.getElementById(id);
+const app = $('app'), tipEl = $('tip'), browser = $('browser');
+const KEY = document.documentElement.getAttribute('data-key') || document.documentElement.getAttribute('data-doc') || 'sunyi-click-through-demo';
+let state = S0(), idx = 0, busy = false, solved = false, timers = [], auto = false;
+const isAction = st => ['click','type','send','say'].indexOf(st.t) >= 0;
+/* screen ID(s) of a scene (field f: 'FLIP-001' or ['FLIP-003', 'FLIP-004']) - shown beside STEP n / total, matches the guide step title */
+const flipList = st => (st && st.f ? [].concat(st.f) : []).map(String);
+function later(fn, ms){ const id = setTimeout(() => { timers = timers.filter(x => x !== id); fn(); }, ms); timers.push(id); }
+function cancelTimers(){ timers.forEach(clearTimeout); timers = []; busy = false; }
+function save(){ try{ localStorage.setItem(KEY, String(idx)); }catch(e){} writeHash(); }
+/* scene + focus state in the address (#s12, #s12-f, #s12-fc): a reload of a downloaded copy resumes here without browser storage.
+   No '=' or '&': the OneDrive viewer reads those as its own parameters and fails to open the file. #s=12 is still read. */
+function hashStr(){ return '#s' + (idx + 1) + (focusOn ? (folded ? '-fc' : '-f') : ''); }
+/* pair deep link (1.0.0): the guide opens this demo at #FLIP-051 -> the first scene that carries that screen ID */
+function sceneFlips(st, i){ if(st && st.f != null) return [].concat(st.f).map(String); return typeof flipId === 'function' ? [flipId(i)] : []; }
+function sceneOfFlip(id){ for(let i = 0; i < ST.length; i++){ if(sceneFlips(ST[i], i).indexOf(id) >= 0) return i; } return -1; }
+function readHash(){
+ const h = location.hash || '', n = /^#s(\d+)(?:-(f)(c)?)?$/.exec(h);
+ const fm = /^#(FLIP-\d{3})$/i.exec(h); if(fm){ const s = sceneOfFlip(fm[1].toUpperCase()); if(s >= 0) return {s: s, hasF: false, f: false, c: false}; }
+ if(n) return {s: Math.max(0, parseInt(n[1], 10) - 1), hasF: true, f: !!n[2], c: !!n[3]};
+ const m = /[#&]s=(\d+)/.exec(h); return {s: m ? Math.max(0, parseInt(m[1], 10) - 1) : null, hasF: /[#&]f=/.test(h), f: /[#&]f=1/.test(h), c: /[#&]c=1/.test(h)};
+}
+function writeHash(){
+ const h = hashStr(); if(location.hash === h) return;
+ try { location.hash = h; } catch(e){}
+}
+function memo(){ const m = {}; app.querySelectorAll('[data-scroll]').forEach(el => { m[el.dataset.scroll] = el.scrollTop; }); return m; }
+function renderApp(){
+ const m = memo();
+ app.innerHTML = render(state);
+ app.querySelectorAll('[data-scroll]').forEach(el => { if(m[el.dataset.scroll] != null) el.scrollTop = m[el.dataset.scroll]; });
+ app.querySelectorAll('[data-stick]').forEach(el => { el.scrollTop = el.scrollHeight; });
+ $('url').textContent = urlFor(state);
+}
+function clearHot(){ app.querySelectorAll('.hs').forEach(e => e.classList.remove('hs','flash')); tipEl.className = 'tip'; }
+function ensureVisible(el){
+ let p = el.parentElement;
+ while(p && p !== app){
+  const cs = getComputedStyle(p);
+  if(/(auto|scroll)/.test(cs.overflowY) && p.scrollHeight > p.clientHeight){
+   const r = el.getBoundingClientRect(), pr = p.getBoundingClientRect();
+   const dt = (r.top - pr.top) / SC, db = (r.bottom - pr.bottom) / SC;
+   if(dt < 10) p.scrollTop -= (10 - dt);
+   else if(db > -10) p.scrollTop += Math.min(db + 10, dt - 10);
+  }
+  if(/(auto|scroll)/.test(cs.overflowX) && p.scrollWidth > p.clientWidth){
+   const r = el.getBoundingClientRect(), pr = p.getBoundingClientRect();
+   const dl = (r.left - pr.left) / SC, dr = (r.right - pr.right) / SC;
+   if(dl < 10) p.scrollLeft -= (10 - dl);
+   else if(dr > -10) p.scrollLeft += (dr + 10);
+  }
+  p = p.parentElement;
+ }
+}
+function target(){ const st = ST[idx]; return st && st.hs ? app.querySelector('[data-hs="' + st.hs + '"]') : null; }
+function positionTip(el, text){
+ tipEl.textContent = text || '';
+ tipEl.className = 'tip';
+ const br = browser.getBoundingClientRect(), r = el.getBoundingClientRect();
+ const bw = br.width / SC, bh = br.height / SC, rl = (r.left - br.left) / SC, rt = (r.top - br.top) / SC, rb = (r.bottom - br.top) / SC;
+ const tw = tipEl.offsetWidth, th = tipEl.offsetHeight;
+ let left = Math.max(8, Math.min(rl, bw - tw - 8));
+ let top = rb + 12, cls = 'below';
+ if(top + th > bh - 6){ top = rt - th - 12; cls = 'above'; }
+ tipEl.style.left = left + 'px'; tipEl.style.top = Math.max(4, top) + 'px';
+ tipEl.classList.add(cls, 'on');
+}
+function placeHotspot(){
+ clearHot();
+ const st = ST[idx]; if(!st || busy || !isAction(st)) return;
+ const t = target(); if(!t) return;
+ t.classList.add('hs'); ensureVisible(t); positionTip(t, st.tip);
+}
+function typeInto(h, text, done){
+ const t = app.querySelector('[data-hs="' + h + '"]');
+ const el = t && (t.classList.contains('val') ? t : t.querySelector('.val'));
+ if(!el){ done(); return; }
+ ensureVisible(t);
+ const n = text.length, step = Math.max(1, Math.ceil(n / 55)); let i = 0;
+ const sc = t.matches('[data-scroll]') ? t : (t.closest('[data-scroll]') || t);
+ const tick = () => { i = Math.min(n, i + step); el.textContent = text.slice(0, i); sc.scrollTop = sc.scrollHeight; if(i < n) later(tick, 16); else later(done, 220); };
+ tick();
+}
+function typeChain(list, done){ if(!list.length){ done(); return; } typeInto(list[0][0], list[0][1], () => typeChain(list.slice(1), done)); }
+function perform(){
+ const st = ST[idx]; if(!st || busy || !isAction(st)) return;
+ busy = true; clearHot(); $('btnNext').disabled = true; $('pNext').disabled = true;
+ if(st.pre){ st.pre(state); renderApp(); }
+ const run = () => {
+  if(st.apply) st.apply(state); renderApp();
+  if(st.after) later(() => { st.after(state); renderApp(); finish(); }, st.delay || 900); else finish();
+ };
+ if(st.t === 'type') typeChain(st.multi || [[st.hs, st.text]], run); else run();
+}
+function finish(){ busy = false; advance(); }
+/* 퀴즈 끄기: quiz scenes are skipped by N/ P/ auto/ links; the choice is kept per lab in localStorage[KEY + ':noquiz'] */
+let noQuiz = false; try { noQuiz = localStorage.getItem(KEY + ':noquiz') === '1'; } catch(e) {}
+const skipQ = i => noQuiz && ST[i] && ST[i].t === 'quiz';
+function fwdIdx(i){ let j = i; while(skipQ(j) && j < ST.length - 1) j++; if(skipQ(j)){ j = i; while(skipQ(j) && j > 0) j--; } return j; }
+function backIdx(i){ let j = i; while(skipQ(j) && j > 0) j--; return skipQ(j) ? fwdIdx(j) : j; }
+function advance(){ if(idx < ST.length - 1){ const j = fwdIdx(idx + 1); if(j > idx){ let sk = false; for(let k = idx + 1; k < j; k++){ const s = ST[k]; if(s.pre) s.pre(state); if(s.apply) s.apply(state); if(s.after) s.after(state); sk = true; } idx = j; if(sk) renderApp(); } } solved = false; save(); renderGuide(); placeHotspot(); scheduleAuto(); }
+function goTo(i, back){
+ cancelTimers(); i = Math.max(0, Math.min(i, ST.length - 1)); i = back ? backIdx(i) : fwdIdx(i);
+ state = S0();
+ for(let j = 0; j < i; j++){ const st = ST[j]; if(st.pre) st.pre(state); if(st.apply) st.apply(state); if(st.after) st.after(state); }
+ idx = i; solved = false; renderApp(); renderGuide(); placeHotspot(); save(); scheduleAuto();
+}
+function next(){
+ const st = ST[idx]; if(!st || busy) return;
+ if(isAction(st)) { perform(); return; }
+ if(st.t === 'quiz' && !solved) { $('card').classList.remove('shake'); void $('card').offsetWidth; $('card').classList.add('shake'); return; }
+ if(idx < ST.length - 1) advance();
+}
+function hint(){ const t = target(); if(!t) return; ensureVisible(t); t.classList.remove('flash'); void t.offsetWidth; t.classList.add('hs','flash'); positionTip(t, ST[idx].tip); }
+function miss(){ const c = $('card'); c.classList.remove('shake'); void c.offsetWidth; c.classList.add('shake'); hint(); }
+function choose(i){
+ const st = ST[idx]; if(!st || st.t !== 'quiz' || solved) return;
+ const btns = $('stepQuiz').querySelectorAll('button');
+ const msg = $('stepQuiz').querySelector('.qmsg');
+ if(i === st.ok){ solved = true; btns[i].classList.add('ok'); msg.className = 'qmsg ok'; msg.innerHTML = '맞습니다. ' + st.why; $('btnNext').disabled = false; scheduleAuto(); }
+ else { btns[i].classList.add('no'); msg.className = 'qmsg'; msg.textContent = '다시 골라 보세요.'; }
+}
+function scheduleAuto(){
+ if(!auto) return;
+ const st = ST[idx]; if(!st) return;
+ const wait = st.t === 'info' ? 2600 : st.t === 'quiz' ? (solved ? 2200 : 1500) : 1300;
+ later(() => {
+  if(!auto || busy) return;
+  const s2 = ST[idx]; if(s2 !== st) return;
+  if(st.t === 'quiz'){ if(!solved) choose(st.ok); else next(); }
+  else if(st.t === 'info'){ if(idx < ST.length - 1) next(); else { auto = false; $('autoPlay').checked = false; } }
+  else perform();
+ }, wait);
+}
+function chFirst(c){ for(let i = 0; i < ST.length; i++) if(ST[i].ch === c) return i; return 0; }
+function renderGuide(){
+ const st = ST[idx], total = ST.length;
+ $('pDone').textContent = idx; $('pAll').textContent = total;
+ const pct = Math.round(idx * 100 / (total - 1)); $('pPct').textContent = pct + '%'; $('pBar').style.width = pct + '%';
+ const counts = CH.map((_, c) => { let n = 0, d = 0; ST.forEach((x, i) => { if(x.ch === c){ n++; if(i < idx) d++; } }); return [d, n]; });
+ $('chapters').innerHTML = '<div class="lbl">Chapter</div>' + CH.map((t, c) => '<button type="button" data-ch="' + c + '" class="' + (st.ch === c ? 'on' : '') + (counts[c][0] === counts[c][1] && st.ch !== c && counts[c][1] ? ' done' : '') + '"><span class="n">' + c + '</span>' + t + '<span class="c">' + counts[c][0] + '/ ' + counts[c][1] + '</span></button>').join('');
+ const card = $('card'); card.className = 'card' + (st.t === 'info' ? ' info' : st.t === 'quiz' ? ' quiz' : '');
+ const inCh = ST.filter((x, i) => x.ch === st.ch && i <= idx).length, chN = counts[st.ch][1];
+ const fl = flipList(st), flTxt = fl.length ? ' (' + fl.join(', ') + ')' : '';
+ $('stepK').innerHTML = '<span>STEP ' + (idx + 1) + ' / ' + total + (fl.length ? ' <span class="flip">' + esc(flTxt.trim()) + '</span>' : '') + '</span><span>' + CH[st.ch] + ' * ' + inCh + '/ ' + chN + '</span>';
+ $('stepTitle').textContent = st.title;
+ $('stepBody').innerHTML = st.t === 'quiz' ? '<p>' + st.q + '</p>' : st.body;
+ let val = '';
+ const vals = st.values || (st.text && (st.t === 'type' || st.t === 'say') ? [[st.vlabel || '입력 값', st.text]] : null);
+ if(vals) val = vals.map(v => '<div class="val-box"><div class="bar"><span>' + esc(v[0]) + '</span><button type="button" data-copy>복사</button></div><pre>' + esc(v[1]) + '</pre></div>').join('');
+ $('stepVal').innerHTML = val;
+ $('stepNote').innerHTML = st.note ? '<div class="cnote' + (st.note.warn ? ' warn' : '') + '"><span class="lb">' + st.note.lb + '</span>' + st.note.html + '</div>' : '';
+ $('stepQuiz').innerHTML = st.t === 'quiz' ? '<div class="quiz-opts">' + st.opts.map((o, i) => '<button type="button" data-opt="' + i + '">' + esc(o) + '</button>').join('') + '</div><div class="qmsg"></div>' : '';
+ const nb = $('btnNext');
+ nb.textContent = '다음 (N)';
+ nb.disabled = busy || (st.t === 'quiz' && !solved) || (st.t === 'info' && idx === total - 1);
+ $('btnPrev').disabled = idx === 0;
+ $('btnHint').disabled = !isAction(st);
+ $('fpTxt').textContent = CH[st.ch] + ' * ' + pct + '%'; $('fpBar').style.width = pct + '%';
+ $('fpTitle').textContent = 'STEP ' + (idx + 1) + ' / ' + total + flTxt + ' * ' + st.title;
+ const pn = $('pNext'); pn.innerHTML = '다음 <kbd>N</kbd>'; pn.disabled = nb.disabled;
+ $('pHint').disabled = !isAction(st);
+ if(focusOn && folded && st.t === 'quiz' && !solved){ folded = false; refold = true; refit(); writeHash(); }
+ else if(refold && st.t !== 'quiz'){ refold = false; if(focusOn){ folded = true; refit(); writeHash(); } }
+}
+/* ---------- focus mode: header hidden, demo screen fitted to the window, instructions in a rail that folds away ---------- */
+let focusOn = false, folded = false, refold = false, SC = 1;
+const FIT = {minW: 1060, maxW: 1500, minH: 560, maxH: 760, maxS: 1.8, pad: 8};
+const stageEl = document.querySelector('.stage'), bbarEl = browser.querySelector('.bbar');
+function fit(){
+ document.body.classList.toggle('focus', focusOn);
+ document.body.classList.toggle('fcollapsed', focusOn && folded);
+ if(!focusOn){ browser.style.width = ''; browser.style.height = ''; browser.style.transform = ''; app.style.height = ''; SC = 1;
+  const b = browser.getBoundingClientRect(); $('btnFocus').classList.toggle('hot', stageEl.scrollWidth > stageEl.clientWidth + 2 || b.top + scrollY + b.height > innerHeight); return; }
+ const aw = stageEl.clientWidth - 2 * FIT.pad, ah = stageEl.clientHeight - 2 * FIT.pad;
+ const need = Math.max(aw / FIT.maxW, ah / FIT.maxH), room = Math.min(aw / FIT.minW, ah / FIT.minH);
+ let s = (need <= 1 && room >= 1) ? 1 : need > 1 ? Math.min(need, room, FIT.maxS) : room;
+ s = Math.max(.5, Math.round(s * 1000) / 1000); SC = s;
+ browser.style.width = Math.floor(aw / s) + 'px'; browser.style.height = Math.floor(ah / s) + 'px';
+ browser.style.transform = s === 1 ? '' : 'scale(' + s + ')';
+ app.style.height = (browser.clientHeight - bbarEl.offsetHeight) + 'px';
+}
+function refit(){ fit(); const t = target(); if(t && t.classList.contains('hs')){ ensureVisible(t); positionTip(t, ST[idx].tip); } }
+function setFocus(on){ focusOn = !!on; if(!focusOn){ folded = false; refold = false; } refit(); writeHash(); }
+function setFold(on){ folded = !!on && focusOn; refold = false; refit(); writeHash(); }
+$('btnFocus').addEventListener('click', () => setFocus(true));
+$('btnFocusOff').addEventListener('click', () => setFocus(false));
+$('btnFold').addEventListener('click', () => setFold(true));
+$('pOpen').addEventListener('click', () => setFold(false));
+$('pHint').addEventListener('click', hint);
+$('pNext').addEventListener('click', next);
+/* events */
+app.addEventListener('click', e => {
+ const st = ST[idx]; if(!st || busy) return;
+ if(!isAction(st)){ const c = $('card'); c.classList.remove('shake'); void c.offsetWidth; c.classList.add('shake'); return; }
+ const t = e.target.closest('[data-hs]');
+ if(t && t.dataset.hs === st.hs){ e.preventDefault(); perform(); } else miss();
+});
+$('chapters').addEventListener('click', e => { const b = e.target.closest('button[data-ch]'); if(b) goTo(chFirst(+b.dataset.ch)); });
+$('stepQuiz').addEventListener('click', e => { const b = e.target.closest('button[data-opt]'); if(b) choose(+b.dataset.opt); });
+$('stepVal').addEventListener('click', async e => {
+ const b = e.target.closest('button[data-copy]'); if(!b) return;
+ const pre = b.closest('.val-box').querySelector('pre'), orig = b.textContent;
+ try { if(!navigator.clipboard || !isSecureContext) throw new Error('x'); await navigator.clipboard.writeText(pre.textContent); b.textContent = '복사됨'; }
+ catch(err){ const r = document.createRange(); r.selectNodeContents(pre); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); b.textContent = 'Ctrl+C'; }
+ setTimeout(() => { b.textContent = orig; }, 1600);
+});
+$('btnNext').addEventListener('click', next);
+$('btnPrev').addEventListener('click', () => goTo(idx - 1, true));
+/* pair deep link (1.0.0): every guide link (rail + folded bar) opens the guide at the current screen, #FLIP-051 -> that figure,
+   else its step; one named tab per pair is reused, so the next click moves the same guide tab */
+document.querySelectorAll('a.glink').forEach(a => {
+ const base = (a.getAttribute('href') || '').split('#')[0]; if(!base) return;
+ a.setAttribute('target', 'sunyi-pair:' + base); a.removeAttribute('rel');
+ const upd = () => { const st = ST[idx]; if(!st) return; const ids = sceneFlips(st, idx);
+  const w = Array.isArray(st.w) ? st.w[0] : st.w || (typeof st.g === 'number' && st.g > 0 ? 'walk-' + String(st.g).padStart(2, '0') : '');
+  const frag = ids[0] || w; a.setAttribute('href', base + (frag ? '#' + frag : '')); };
+ ['mouseenter', 'focus', 'click'].forEach(ev => a.addEventListener(ev, upd));
+});
+$('noQuiz').checked = noQuiz;
+$('noQuiz').addEventListener('change', e => { noQuiz = e.target.checked; try { localStorage.setItem(KEY + ':noquiz', noQuiz ? '1' : '0'); } catch(err) {} e.target.blur(); if(skipQ(idx)) goTo(idx); else renderGuide(); });
+$('btnHint').addEventListener('click', hint);
+$('btnReset').addEventListener('click', () => { auto = false; $('autoPlay').checked = false; goTo(0); });
+$('autoPlay').addEventListener('change', e => { auto = e.target.checked; if(auto) scheduleAuto(); });
+addEventListener('keydown', e => {
+ if(e.metaKey || e.ctrlKey || e.altKey || /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName)) return;
+ if(e.key === 'h' || e.key === 'H') hint();
+ else if(e.key === 'n' || e.key === 'N') next();
+ else if((e.key === 'p' || e.key === 'P') && idx > 0) goTo(idx - 1, true);
+ else if(e.key === 'f' || e.key === 'F') setFocus(!focusOn);
+ else if((e.key === 'c' || e.key === 'C') && focusOn) setFold(!folded);
+ else if(e.key === 'Escape' && focusOn) setFocus(false);
+});
+addEventListener('resize', refit);
+addEventListener('hashchange', () => {
+ const q = readHash();
+ if(q.hasF && (q.f !== focusOn || (q.f && q.c !== folded))){ focusOn = q.f; folded = q.f && q.c; refit(); }
+ if(q.s != null && q.s !== idx){ auto = false; $('autoPlay').checked = false; goTo(q.s); }
+});
+let saved = 0; try { saved = parseInt(localStorage.getItem(KEY) || '0', 10) || 0; } catch(e) {}
+const q0 = readHash(); if(q0.s != null) saved = q0.s;
+focusOn = q0.f; folded = q0.f && q0.c; fit();
+goTo(saved);
+})(typeof globalThis !== 'undefined' ? globalThis : this);
+</script>
+</body>
+</html>

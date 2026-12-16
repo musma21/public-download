@@ -1,0 +1,1165 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="dark" data-doc="lab-a365-brk344-lifecycle-clickthrough@1.0">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="generator" content="sunyi-click-through-demo 1.1.0">
+<title>Lab-A365-BRK344-Lifecycle - Click-through 랩</title>
+<style>
+
+
+/* ===========================================================
+   1. THEME TOKENS — DARK (default) + BRIGHT
+      Copied from sunyi-single-html v1.2.0 — the palette derives from it; keep in sync, never fork.
+   =========================================================== */
+:root{
+  --page-bg:#05070A;
+  --doc-bg:#0E1116;
+  --panel:#161C25;
+  --line:#242C39;
+  --line-soft:#1C232E;
+
+  --fg:#F1ECE3;
+  --fg-2:#C6CDD8;
+  --mut:#8B95A6;
+  --dim:#5F6879;
+
+  --A:#F2B138;
+  --B:#7BD3E8;
+  --C:#4C8DF0;
+  --D:#46C08D;
+
+  --wash-1:rgba(76,169,240,.13);
+  --wash-2:rgba(169,139,240,.09);
+  --dots:rgba(255,255,255,.05);
+  --mark:rgba(76,169,240,.32);
+  --shadow:0 18px 48px rgba(0,0,0,.45);
+
+  /* MANDATORY FONT — Microsoft GothicNeo everywhere */
+  --ko:'Microsoft GothicNeo','MS Gothic Neo','Apple SD Gothic Neo','Malgun Gothic',sans-serif;
+  --la:'Microsoft GothicNeo','MS Gothic Neo','Apple SD Gothic Neo','Segoe UI',sans-serif;
+  --mo:'Microsoft GothicNeo','MS Gothic Neo','Apple SD Gothic Neo','Segoe UI',sans-serif;
+  --ease:cubic-bezier(.2,.7,.2,1);
+}
+html[data-theme="light"]{
+  --page-bg:#E7E4DD;
+  --doc-bg:#FBFAF7;
+  --panel:#FFFFFF;
+  --line:#D8D3C9;
+  --line-soft:#E6E2D9;
+
+  --fg:#14181F;
+  --fg-2:#39414E;
+  --mut:#6B7484;
+  --dim:#98A0AE;
+
+  --A:#B77B05;
+  --B:#1E7F9B;
+  --C:#1D5FCB;
+  --D:#1C8A5D;
+
+  --wash-1:rgba(29,95,203,.09);
+  --wash-2:rgba(91,69,196,.07);
+  --dots:rgba(0,0,0,.05);
+  --mark:rgba(29,95,203,.20);
+  --shadow:0 18px 48px rgba(0,0,0,.14);
+}
+
+/* 형광색 = text colour, not background. Screen-ID highlighter (FLIP-000) + companion-guide line: one fluorescent pair, readable on dark and light.
+   Not part of the sunyi-single-html palette; per Andrew (2026-12-16). Same values in sunyi-lab-guide. */
+:root{--flip-fg:#DFFF4F;--flip-bg:rgba(223,255,79,.12);--flip-line:rgba(223,255,79,.45);}
+html[data-theme="light"]{--flip-fg:#2A3600;--flip-bg:#E9FF45;--flip-line:#86B800;}
+@media print{html,html[data-theme="dark"],html[data-theme="light"]{--flip-fg:#2A3600;--flip-bg:#EEFF6A;}}
+
+
+*{margin:0;padding:0;box-sizing:border-box;}
+html,body{background:var(--page-bg);}
+body{font-family:var(--ko);color:var(--fg-2);-webkit-font-smoothing:antialiased;min-height:100vh;
+  background:radial-gradient(1100px 600px at 14% 2%,var(--wash-1),transparent 62%),radial-gradient(820px 480px at 94% 96%,var(--wash-2),transparent 60%),radial-gradient(circle,var(--dots) 1px,transparent 1px) 0 0/34px 34px,var(--page-bg);background-attachment:fixed;}
+button{font:inherit;cursor:pointer;}
+a{color:var(--C);text-decoration:none;border-bottom:1px solid var(--line);}
+:focus-visible{outline:2px solid var(--C);outline-offset:2px;}
+code{font-family:var(--mo);font-size:13px;background:var(--panel);border:1px solid var(--line);border-radius:3px;padding:1px 6px;color:var(--B);}
+
+/* ---------- shell header ---------- */
+.ct-top{max-width:1720px;margin:0 auto;padding:22px 28px 14px;display:flex;flex-wrap:wrap;align-items:flex-end;gap:12px 28px;border-bottom:1px solid var(--line);}
+.ct-top .brand{font-family:var(--mo);font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--mut);}
+.ct-top h1{font-family:var(--ko);font-weight:700;font-size:26px;line-height:1.2;letter-spacing:-.02em;color:var(--fg);margin-top:6px;}
+.ct-top h1 u{text-decoration:none;background:linear-gradient(transparent 70%,var(--mark) 70%);}
+.ct-top .meta{flex:1;min-width:280px;}
+.ct-top .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;}
+.chip{font-family:var(--mo);font-size:11.5px;letter-spacing:.04em;padding:3px 10px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--mut);}
+.chip.acc{border-color:var(--C);color:var(--C);}
+.chip.warn{border-color:var(--A);color:var(--A);}
+.ct-prog{min-width:260px;background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:10px 14px;}
+.ct-prog .row{display:flex;justify-content:space-between;align-items:center;font-family:var(--la);font-size:12px;}
+.ct-prog .row b{color:var(--fg);font-weight:800;}
+.ct-prog .row span{color:var(--mut);}
+.ct-prog .pct{border:1.5px solid var(--C);color:var(--C);border-radius:999px;padding:1px 8px;font-weight:800;font-size:11px;}
+.ct-prog .bar{height:4px;margin-top:9px;border-radius:2px;background:var(--line-soft);overflow:hidden;}
+.ct-prog .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--C),var(--B));transition:width .35s var(--ease);}
+
+/* ---------- layout ---------- */
+.ct-shell{max-width:1720px;margin:0 auto;padding:18px 28px 40px;display:flex;gap:22px;align-items:flex-start;}
+.guide{width:360px;flex:none;position:sticky;top:12px;display:flex;flex-direction:column;gap:12px;max-height:calc(100vh - 24px);overflow:auto;padding-right:2px;}
+.stage{flex:1;min-width:0;overflow-x:auto;padding-bottom:6px;}
+
+/* chapter list */
+.chapters{background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:8px;}
+.chapters .lbl{font-family:var(--mo);font-size:10.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--dim);padding:4px 8px 6px;}
+.chapters button{display:flex;width:100%;align-items:center;gap:10px;text-align:left;background:none;border:none;border-radius:4px;padding:7px 8px;color:var(--fg-2);font-size:13.5px;}
+.chapters button:hover{background:var(--doc-bg);color:var(--fg);}
+.chapters button.on{background:var(--doc-bg);color:var(--C);font-weight:700;box-shadow:inset 3px 0 0 var(--C);}
+.chapters .n{flex:none;width:22px;height:22px;border-radius:50%;border:1.5px solid var(--C);color:var(--C);display:inline-flex;align-items:center;justify-content:center;font-family:var(--la);font-weight:800;font-size:11px;}
+.chapters button.done .n{background:var(--D);border-color:var(--D);color:var(--doc-bg);}
+.chapters .c{margin-left:auto;font-family:var(--mo);font-size:11px;color:var(--mut);}
+
+/* step card */
+.card{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--A);border-radius:4px;padding:16px 18px;}
+.card.info{border-left-color:var(--C);}
+.card.quiz{border-left-color:var(--B);}
+.card .k{font-family:var(--mo);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--mut);display:flex;justify-content:space-between;gap:8px;}
+.card h2{font-family:var(--ko);font-weight:700;font-size:19px;letter-spacing:-.02em;color:var(--fg);margin-top:8px;line-height:1.35;}
+.card .body{margin-top:8px;font-size:15px;line-height:1.65;color:var(--fg-2);font-weight:300;}
+.card .body b{color:var(--fg);font-weight:600;}
+.card .body p+p{margin-top:8px;}
+.card .body ul{margin:8px 0 0 18px;}
+.card .body li{margin:4px 0;}
+.card.shake{animation:shake .35s;}
+@keyframes shake{0%,100%{transform:none}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.val-box{margin-top:12px;border:1px solid var(--line);border-radius:4px;background:var(--doc-bg);}
+.val-box .bar{display:flex;justify-content:space-between;align-items:center;padding:6px 8px 6px 12px;border-bottom:1px solid var(--line);font-family:var(--mo);font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--mut);}
+.val-box .bar button{padding:3px 9px;border:1px solid var(--line);border-radius:4px;background:var(--panel);color:var(--fg-2);font-family:var(--mo);font-size:11px;}
+.val-box pre{margin:0;padding:10px 12px;max-height:180px;overflow:auto;font-family:var(--mo);font-size:12.5px;line-height:1.55;color:var(--fg);white-space:pre-wrap;overflow-wrap:anywhere;}
+.cnote{margin-top:12px;padding:10px 12px;border-radius:4px;background:var(--doc-bg);border:1px solid var(--line);font-size:13.5px;line-height:1.6;color:var(--fg-2);font-weight:300;}
+.cnote b{color:var(--fg);font-weight:600;}
+.cnote .lb{display:block;font-family:var(--mo);font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--C);margin-bottom:3px;}
+.cnote.warn .lb{color:var(--A);}
+.quiz-opts{display:flex;flex-direction:column;gap:8px;margin-top:12px;}
+.quiz-opts button{text-align:left;padding:9px 12px;border:1px solid var(--line);border-radius:4px;background:var(--doc-bg);color:var(--fg);font-size:14px;line-height:1.45;}
+.quiz-opts button:hover{border-color:var(--C);}
+.quiz-opts button.ok{border-color:var(--D);color:var(--D);font-weight:700;}
+.quiz-opts button.no{border-color:var(--A);color:var(--A);}
+.qmsg{margin-top:10px;font-size:13.5px;line-height:1.6;color:var(--fg-2);}
+.qmsg.ok{color:var(--D);}
+.ctrl{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;}
+.ctrl button{padding:8px 12px;border:1px solid var(--line);border-radius:4px;background:var(--doc-bg);color:var(--fg-2);font-family:var(--mo);font-size:12px;letter-spacing:.04em;}
+.ctrl button:hover:not(:disabled){color:var(--C);border-color:var(--C);}
+.ctrl button.pri{background:var(--C);border-color:var(--C);color:var(--doc-bg);font-weight:700;}
+.ctrl button:disabled{opacity:.4;cursor:default;}
+.ctrl label{display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--mut);}
+.ctrl label input{accent-color:var(--D);}
+.sim{background:var(--panel);border:1px dashed var(--line);border-radius:4px;padding:10px 12px;font-size:12.5px;line-height:1.6;color:var(--mut);}
+.sim b{color:var(--fg-2);}
+.keys{font-size:12px;color:var(--dim);}
+kbd{font-family:var(--mo);font-size:11px;border:1px solid var(--line);border-bottom-width:2px;border-radius:3px;padding:0 5px;background:var(--panel);color:var(--fg);}
+
+/* ---------- browser frame ---------- */
+.browser{position:relative;min-width:1060px;border:1px solid var(--line);border-radius:8px;overflow:hidden;box-shadow:var(--shadow);background:var(--panel);}
+.bbar{display:flex;align-items:center;gap:12px;height:38px;padding:0 12px;border-bottom:1px solid var(--line);background:var(--doc-bg);}
+.bbar .dots{display:flex;gap:6px;}
+.bbar .dots i{width:10px;height:10px;border-radius:50%;background:var(--dim);opacity:.6;}
+.bbar .url{flex:1;max-width:760px;height:24px;border-radius:999px;background:var(--panel);border:1px solid var(--line);display:flex;align-items:center;padding:0 12px;font-family:var(--mo);font-size:11.5px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.bbar .simtag{margin-left:auto;font-family:var(--mo);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--A);border:1px solid var(--A);border-radius:999px;padding:2px 9px;white-space:nowrap;}
+.tip{position:absolute;z-index:60;max-width:300px;padding:7px 11px;border-radius:6px;background:var(--A);color:#14181F;font-family:var(--ko);font-size:13px;font-weight:700;line-height:1.4;box-shadow:0 6px 18px rgba(0,0,0,.3);pointer-events:none;opacity:0;transition:opacity .2s;}
+.tip.on{opacity:1;}
+.tip::before{content:"";position:absolute;left:16px;border:7px solid transparent;}
+.tip.below::before{top:-14px;border-bottom-color:var(--A);}
+.tip.above::before{bottom:-14px;border-top-color:var(--A);}
+
+/* ---------- screen ID (FLIP-000) + companion guide (always on the rail) ---------- */
+.flip{display:inline-block;margin-left:3px;padding:0 6px;border-radius:3px;background:var(--flip-bg);color:var(--flip-fg);font-family:var(--mo);font-weight:700;letter-spacing:.04em;text-transform:none;white-space:nowrap;}
+.rtop{display:flex;flex-direction:column;gap:10px;position:sticky;top:0;z-index:3;}
+.rtop.nog{display:contents;} /* legacy lab without a companion guide line: layout exactly as before 0.2.0 */
+.gref{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--flip-line);border-radius:4px;padding:8px 12px;font-size:12.5px;line-height:1.6;color:var(--fg-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.gref .lb{font-family:var(--mo);font-size:10.5px;letter-spacing:.12em;color:var(--mut);margin-right:4px;}
+.gref b{background:var(--flip-bg);color:var(--flip-fg);font-weight:700;padding:1px 5px;border-radius:3px;-webkit-box-decoration-break:clone;box-decoration-break:clone;}
+.gref a.glink{text-decoration:none;color:inherit;cursor:pointer;}
+.fpg.glink{text-decoration:none;cursor:pointer;}
+.gref a.glink:hover b,.fpg.glink:hover{text-decoration:underline;text-underline-offset:3px;}
+.gref a.glink:focus-visible,.fpg.glink:focus-visible{outline:2px solid var(--flip-fg);outline-offset:2px;border-radius:3px;}
+.gref code{font-size:11.5px;padding:0 5px;}
+.fpg{flex:0 1 auto;max-width:230px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:1px 6px;border-radius:3px;background:none;color:var(--flip-fg);font-weight:700;font-size:11.5px;}
+@media (max-width:1180px){.rtop{position:static;}}
+@media print{.flip,.gref b,.fpg{-webkit-print-color-adjust:exact;print-color-adjust:exact;}}
+
+/* ==== CT-KIT:BEGIN (lab UI kit) ==== */
+/* ============ SIMULATED PORTALS: Microsoft 365 admin center, Microsoft Entra admin center, Outlook, My Account (redrawn, illustrative) ============ */
+.app{--kx-bg:#FFFFFF;--kx-bg2:#F7F7F7;--kx-bg3:#F0F0F0;--kx-line:#E1E1E1;--kx-fg:#242424;--kx-mut:#616161;--kx-brand:#0F6CBD;--kx-brandfg:#FFFFFF;--kx-sel:#EBF3FC;--kx-ok:#107C10;--kx-okbg:rgba(16,124,16,.12);--kx-bad:#C50F1F;--kx-badbg:rgba(197,15,31,.10);--kx-warn:#8A5300;--kx-warnbg:rgba(247,99,12,.14);--kx-new:rgba(15,108,189,.07);
+  position:relative;height:720px;display:flex;flex-direction:column;background:var(--kx-bg);color:var(--kx-fg);font-family:var(--ko);font-size:13px;overflow:hidden;}
+html[data-theme="dark"] .app{--kx-bg:#1F1F1F;--kx-bg2:#262626;--kx-bg3:#2E2E2E;--kx-line:#3D3D3D;--kx-fg:#F2F2F2;--kx-mut:#ADADAD;--kx-brand:#479EF5;--kx-brandfg:#0A0A0A;--kx-sel:#1B3550;--kx-ok:#54B054;--kx-okbg:rgba(84,176,84,.16);--kx-bad:#F1707B;--kx-badbg:rgba(241,112,123,.14);--kx-warn:#F7B46A;--kx-warnbg:rgba(247,180,106,.14);--kx-new:rgba(71,158,245,.10);}
+/* interaction block: every kit carries it (target outline + pulse, hint flash, typed value + placeholder) */
+.app button{color:inherit;}
+.app .val{white-space:pre-wrap;overflow-wrap:anywhere;}
+.app .ph{color:var(--kx-mut);}
+.app .val:not(:empty)+.ph{display:none;}
+.app [data-hs]{cursor:pointer;}
+.app .hs{outline:2.5px solid var(--A);outline-offset:2px;animation:hspulse 1.4s infinite;}
+@keyframes hspulse{0%{box-shadow:0 0 0 0 rgba(242,177,56,.6)}70%{box-shadow:0 0 0 12px rgba(242,177,56,0)}100%{box-shadow:0 0 0 0 rgba(242,177,56,0)}}
+.app .flash{animation:flash .5s 2;}
+@keyframes flash{50%{outline-color:transparent}}
+/* frame */
+.kx{flex:1;min-height:0;display:flex;flex-direction:column;}
+.kx-top{height:44px;flex:none;display:flex;align-items:center;gap:12px;padding:0 14px;background:#0F548C;color:#FFFFFF;}
+.kx-top.m365{background:#0F6CBD;}.kx-top.entra{background:#1B1A19;}.kx-top.ol{background:#0F6CBD;}.kx-top.ma{background:#243A5E;}
+.kx-top b{font-size:14px;font-weight:700;white-space:nowrap;}
+.kx-waffle{width:16px;height:16px;flex:none;background:radial-gradient(circle,currentColor 1.6px,transparent 1.8px) 0 0/5.33px 5.33px;}
+.kx-search{margin:0 auto;width:340px;height:28px;border-radius:4px;background:rgba(255,255,255,.16);display:flex;align-items:center;padding:0 10px;color:rgba(255,255,255,.82);font-size:12px;white-space:nowrap;overflow:hidden;}
+.kx-search.in{margin:0;width:220px;background:var(--kx-bg);border:1px solid var(--kx-line);color:var(--kx-mut);}
+.kx-ava{width:24px;height:24px;border-radius:50%;background:#8764B8;color:#FFFFFF;display:inline-grid;place-items:center;font-weight:700;font-size:10.5px;flex:none;margin-right:8px;vertical-align:middle;}
+.kx-ava.top{width:28px;height:28px;margin:0;background:#C239B3;font-size:11.5px;}
+.kx-ava.big{width:40px;height:40px;font-size:15px;}
+.kx-ava.ms{background:#0078D4;}
+.kx-body{flex:1;min-height:0;display:flex;position:relative;}
+.kx-nav{width:196px;flex:none;padding:8px 6px;background:var(--kx-bg2);border-right:1px solid var(--kx-line);overflow:auto;}
+.kx-ni{padding:7px 10px;border-radius:4px;margin-bottom:1px;white-space:nowrap;}
+.kx-ni.sub{padding-left:24px;}.kx-ni.sub2{padding-left:38px;font-size:12.5px;}
+.kx-ni.on{background:var(--kx-bg);font-weight:700;box-shadow:inset 3px 0 0 var(--kx-brand);}
+.kx-car{float:right;color:var(--kx-mut);font-size:10px;}
+.kx-main{flex:1;min-width:0;padding:16px 22px;overflow:auto;position:relative;}
+.kx-main.e{padding:12px 18px;display:flex;flex-direction:column;}
+.kx-h{font-size:20px;font-weight:700;margin:0 0 12px;}
+.kx-h3{font-size:16px;font-weight:700;margin:0 0 10px;}
+.kx-mut{color:var(--kx-mut);margin:0 0 10px;}
+.kx-crumb{font-size:12px;color:var(--kx-mut);margin-bottom:6px;}
+.kx-title{display:flex;align-items:center;gap:10px;margin-bottom:10px;}
+.kx-title h2{margin:0;font-size:19px;}.kx-title small{color:var(--kx-mut);}
+.kx-agico{width:34px;height:34px;border-radius:8px;background:linear-gradient(135deg,#0F6CBD,#8764B8);color:#FFFFFF;display:grid;place-items:center;font-weight:800;font-size:12px;flex:none;}
+.kx-agico.gov{background:linear-gradient(135deg,#107C10,#0F6CBD);}
+.kx-cards{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:14px;}
+.kx-card{border:1px solid var(--kx-line);border-radius:8px;padding:12px 14px;min-width:180px;}
+.kx-card p{margin:4px 0 0;color:var(--kx-mut);}
+.kx-card.warn b{color:var(--kx-warn);}
+.kx-tabs{display:flex;gap:18px;border-bottom:1px solid var(--kx-line);margin-bottom:12px;}
+.kx-tabs span{padding:7px 2px;color:var(--kx-mut);}
+.kx-tabs span.on{color:var(--kx-fg);font-weight:700;box-shadow:inset 0 -2px 0 var(--kx-brand);}
+.kx-cmd{display:flex;gap:8px;margin-bottom:12px;align-items:center;flex-wrap:wrap;}
+.kx-btn{display:inline-flex;align-items:center;height:30px;padding:0 12px;border-radius:4px;border:1px solid var(--kx-line);background:var(--kx-bg);font-weight:600;white-space:nowrap;}
+.kx-btn.pri{background:var(--kx-brand);border-color:var(--kx-brand);color:var(--kx-brandfg);}
+.kx-btn.dis{opacity:.5;}
+.kx-pill{display:inline-flex;align-items:center;height:28px;padding:0 12px;border-radius:14px;border:1px solid var(--kx-line);background:var(--kx-bg);font-size:12.5px;white-space:nowrap;}
+.kx-pill.on{border-color:var(--kx-brand);color:var(--kx-brand);font-weight:700;background:var(--kx-sel);}
+.kx-drop{position:absolute;left:330px;top:150px;width:250px;background:var(--kx-bg);border:1px solid var(--kx-line);border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.18);padding:10px 12px;z-index:5;}
+.kx-dh{font-weight:700;margin-bottom:6px;}
+.kx-dfoot{display:flex;gap:8px;margin-top:10px;}
+.kx-chk,.kx-rad{display:flex;align-items:center;gap:8px;padding:6px 4px;border-radius:4px;}
+.kx-chk i{width:16px;height:16px;border:1.5px solid var(--kx-mut);border-radius:3px;flex:none;display:grid;place-items:center;}
+.kx-chk.on i{background:var(--kx-brand);border-color:var(--kx-brand);}
+.kx-chk.on i::after{content:'';width:8px;height:4px;border:2px solid var(--kx-brandfg);border-top:0;border-right:0;transform:rotate(-45deg) translate(1px,-1px);}
+.kx-rad i{width:16px;height:16px;border:1.5px solid var(--kx-mut);border-radius:50%;flex:none;}
+.kx-rad.on i{border-color:var(--kx-brand);box-shadow:inset 0 0 0 3px var(--kx-bg),inset 0 0 0 8px var(--kx-brand);}
+.kx-tbl{width:100%;border-collapse:collapse;}
+.kx-tbl th,.kx-tbl td{text-align:left;padding:8px 9px;border-bottom:1px solid var(--kx-line);white-space:nowrap;}
+.kx-tbl th{color:var(--kx-mut);font-weight:600;font-size:12px;}
+.kx-tbl tr.on td{background:var(--kx-sel);}
+.kx-tbl tr.new td{background:var(--kx-new);}
+.kx-tbl.sm td,.kx-tbl.sm th{padding:6px 8px;font-size:12.5px;}
+.kx-link{color:var(--kx-brand);font-weight:600;}
+.kx-mono{font-family:var(--mo);font-size:12px;}
+.kx-foot{margin-top:10px;color:var(--kx-mut);font-size:12px;}
+.kx-st{display:inline-block;padding:2px 8px;border-radius:10px;background:var(--kx-okbg);color:var(--kx-ok);font-size:11.5px;font-weight:700;}
+.kx-st.off{background:var(--kx-badbg);color:var(--kx-bad);}
+.kx-st.warn{background:var(--kx-warnbg);color:var(--kx-warn);}
+.kx-cb{display:inline-block;width:14px;height:14px;border:1.5px solid var(--kx-mut);border-radius:3px;vertical-align:middle;margin-right:6px;}
+.kx-cb.on{background:var(--kx-brand);border-color:var(--kx-brand);}
+/* side panels */
+.kx-panel{position:absolute;top:0;right:0;bottom:0;width:380px;background:var(--kx-bg);border-left:1px solid var(--kx-line);box-shadow:-8px 0 24px rgba(0,0,0,.14);padding:16px 18px;display:flex;flex-direction:column;z-index:6;}
+.kx-panel.wide{width:470px;}
+.kx-ph{display:flex;align-items:center;gap:10px;margin-bottom:10px;}
+.kx-ph h3{margin:0;font-size:16px;}.kx-ph small{color:var(--kx-mut);}
+.kx-x{margin-left:auto;color:var(--kx-mut);}
+.kx-pbody{flex:1;min-height:0;overflow:auto;padding-right:18px;}
+.kx-pfoot{display:flex;gap:8px;padding-top:10px;}
+.kx-desc{color:var(--kx-mut);margin:0 0 10px;line-height:1.5;}
+.kx-f{display:flex;gap:10px;padding:7px 0;border-bottom:1px solid var(--kx-line);}
+.kx-f span{width:130px;flex:none;color:var(--kx-mut);}
+.kx-f b{font-weight:600;min-width:0;overflow-wrap:anywhere;}
+.kx-sec{display:flex;justify-content:space-between;align-items:center;margin-top:12px;padding:9px 10px;border:1px solid var(--kx-line);border-radius:6px;font-weight:700;background:var(--kx-bg2);}
+.kx-sech{font-weight:700;font-size:14px;margin:6px 0 6px;}
+.kx-sbar{position:absolute;right:5px;top:150px;width:10px;height:110px;border-radius:5px;background:var(--kx-bg3);}
+.kx-sbar i{position:absolute;left:1px;right:1px;top:4%;height:40%;border-radius:4px;background:var(--kx-mut);opacity:.6;}
+.kx-sbar.side{top:44px;right:2px;height:120px;}
+.kx-urow{display:flex;align-items:center;gap:8px;padding:8px 6px;border-radius:6px;}
+.kx-urow.on{background:var(--kx-sel);}
+.kx-urow small{display:block;color:var(--kx-mut);}
+/* entra blade */
+.kx-bladewrap{flex:1;min-height:0;display:flex;border-top:1px solid var(--kx-line);}
+.kx-blade{width:178px;flex:none;border-right:1px solid var(--kx-line);padding:8px 6px;overflow:auto;}
+.kx-bi{padding:7px 10px;border-radius:4px;white-space:nowrap;}
+.kx-bi.on{background:var(--kx-sel);font-weight:700;}
+.kx-bg{font-size:11.5px;color:var(--kx-mut);font-weight:700;padding:10px 10px 4px;}
+.kx-bc{flex:1;min-width:0;padding:12px 16px;overflow:auto;position:relative;}
+.kx-ess{display:grid;grid-template-columns:1fr 1fr;gap:0 24px;margin-bottom:12px;}
+.kx-mbar{padding:9px 12px;border-radius:4px;background:var(--kx-sel);}
+.kx-mbar.warn{background:var(--kx-badbg);color:var(--kx-fg);}
+/* workflow gallery + wizard */
+.kx-tpls{display:flex;gap:12px;flex-wrap:wrap;}
+.kx-tpl{width:220px;border:1px solid var(--kx-line);border-radius:8px;padding:12px;}
+.kx-tpl small{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:8px;background:var(--kx-bg3);color:var(--kx-mut);font-size:11px;}
+.kx-tpl p{margin:8px 0 0;color:var(--kx-mut);font-size:12px;line-height:1.45;}
+.kx-tpl.pick{border-color:var(--kx-brand);}
+.kx-wiz{display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap;}
+.kx-wiz span{padding:5px 10px;border-radius:14px;background:var(--kx-bg3);color:var(--kx-mut);font-size:12px;}
+.kx-wiz span.on{background:var(--kx-brand);color:var(--kx-brandfg);font-weight:700;}
+.kx-form{max-width:560px;display:flex;flex-direction:column;gap:6px;}
+.kx-form label{font-weight:600;font-size:12px;margin-top:4px;}
+.kx-in{min-height:32px;border:1px solid var(--kx-line);border-radius:4px;padding:6px 10px;display:flex;align-items:center;background:var(--kx-bg);}
+.kx-in.tall{min-height:52px;align-items:flex-start;}
+.kx-wfoot{display:flex;gap:8px;margin-top:14px;padding-top:10px;border-top:1px solid var(--kx-line);}
+.kx-toast{position:absolute;right:20px;bottom:20px;padding:10px 14px;border-radius:6px;background:var(--kx-fg);color:var(--kx-bg);font-weight:600;box-shadow:0 6px 18px rgba(0,0,0,.25);z-index:7;}
+/* policy form */
+.kx-pform{position:relative;display:flex;flex-direction:column;height:100%;min-height:0;}
+.kx-pscroll{flex:1;min-height:0;overflow:auto;padding-right:22px;}
+.kx-psec{border:1px solid var(--kx-line);border-radius:8px;padding:10px 14px;margin-bottom:10px;display:flex;flex-direction:column;gap:4px;max-width:720px;}
+.kx-psec label{font-weight:600;font-size:12px;margin-top:4px;}
+.kx-row{display:flex;align-items:center;gap:10px;margin-top:4px;}
+.kx-row.ind{padding-left:28px;}
+.kx-num{display:inline-block;min-width:34px;padding:3px 8px;border:1px solid var(--kx-line);border-radius:4px;text-align:center;}
+.kx-rule{display:grid;grid-template-columns:1fr 140px 76px;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--kx-line);}
+.kx-rule small{display:block;color:var(--kx-mut);font-size:11.5px;margin-top:2px;}
+.kx-rt{display:flex;align-items:center;gap:6px;}
+.kx-tog{width:36px;height:18px;border-radius:9px;border:1.5px solid var(--kx-mut);position:relative;flex:none;display:inline-block;}
+.kx-tog i{position:absolute;top:2px;left:2px;width:11px;height:11px;border-radius:50%;background:var(--kx-mut);}
+.kx-tog.on{background:var(--kx-brand);border-color:var(--kx-brand);}
+.kx-tog.on i{left:19px;background:var(--kx-brandfg);}
+.kx-togl{font-size:12px;color:var(--kx-mut);}
+/* outlook */
+.kx-ol{flex:1;display:flex;min-width:0;}
+.kx-olf{width:160px;flex:none;background:var(--kx-bg2);border-right:1px solid var(--kx-line);padding:12px 10px;}
+.kx-olf b{display:block;margin-bottom:10px;}
+.kx-olf div{padding:6px 8px;border-radius:4px;}
+.kx-olf div.on{background:var(--kx-sel);font-weight:700;}
+.kx-olf div span{float:right;color:var(--kx-brand);}
+.kx-oll{width:250px;flex:none;border-right:1px solid var(--kx-line);}
+.kx-olm{padding:10px 12px;border-bottom:1px solid var(--kx-line);display:flex;flex-direction:column;gap:2px;}
+.kx-olm.on{background:var(--kx-sel);box-shadow:inset 3px 0 0 var(--kx-brand);}
+.kx-olm span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.kx-olm small{color:var(--kx-mut);}
+.kx-olr{flex:1;min-width:0;padding:16px 22px;overflow:auto;}
+.kx-olr h3{margin:0 0 12px;font-size:17px;}
+.kx-olh{display:flex;align-items:center;gap:4px;margin-bottom:14px;}
+.kx-olh small{display:block;color:var(--kx-mut);}
+.kx-olr p{line-height:1.55;}
+.kx-olr .kx-tbl{max-width:520px;margin-bottom:8px;}
+/* my account */
+.kx-ma{flex:1;display:flex;min-width:0;}
+.kx-macard{border:1px solid var(--kx-line);border-radius:8px;padding:14px 16px;max-width:680px;}
+.kx-mah{display:flex;align-items:center;gap:10px;margin-bottom:10px;}
+.kx-mah small{display:block;color:var(--kx-mut);}
+.kx-mah .kx-st{margin-left:auto;}
+/* ==== CT-KIT:END ==== */
+
+.theme-toggle{position:fixed;top:16px;right:18px;z-index:1001;width:30px;height:30px;display:flex;align-items:center;justify-content:center;cursor:pointer;background:color-mix(in srgb,var(--doc-bg) 82%,transparent);border:1px solid var(--line);border-radius:999px;color:var(--mut);backdrop-filter:blur(8px);}
+.theme-toggle:hover{color:var(--fg);border-color:var(--fg-2);}
+.theme-toggle svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;}
+.theme-toggle .i-sun{display:none;}
+html[data-theme="light"] .theme-toggle .i-sun{display:block;}
+html[data-theme="light"] .theme-toggle .i-moon{display:none;}
+.foot{max-width:1720px;margin:0 auto;padding:10px 28px 30px;border-top:1px solid var(--line);font-family:var(--mo);font-size:10.5px;letter-spacing:.05em;color:var(--dim);display:flex;flex-wrap:wrap;gap:6px 14px;justify-content:space-between;}
+@media (max-width:1180px){.ct-shell{flex-direction:column;}.guide{position:static;width:100%;max-height:none;}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;}}
+@media print{.theme-toggle{display:none;}}
+
+/* ---------- focus mode: header hidden, demo fitted to the window, rail that folds away ---------- */
+.fbtn{align-self:flex-end;padding:9px 14px;border:1px solid var(--C);border-radius:4px;background:transparent;color:var(--C);font-family:var(--mo);font-size:12.5px;letter-spacing:.04em;font-weight:700;}
+.fbtn:hover,.fbtn.hot{background:var(--C);color:var(--doc-bg);}
+.fbtn kbd,.fbar kbd,.fpill kbd{margin-left:4px;font-size:10px;padding:0 4px;}
+.fbar,.fpill{display:none;}
+body.focus{overflow:hidden;--rail:330px;}
+@media (max-width:1300px){body.focus{--rail:300px;}}
+body.focus .ct-top,body.focus .foot,body.focus .chapters,body.focus .guide .sim,body.focus .guide .keys,body.focus .theme-toggle{display:none;}
+body.focus .ct-shell{position:fixed;inset:0;max-width:none;margin:0;padding:0;display:block;}
+body.focus .guide{position:fixed;top:0;left:0;bottom:0;width:var(--rail);max-height:none;padding:0 10px 14px;gap:10px;overflow:auto;background:var(--doc-bg);border-right:1px solid var(--line);z-index:30;}
+body.focus .rtop{background:var(--doc-bg);gap:8px;padding-bottom:2px;}
+body.focus .fbar{display:flex;align-items:center;gap:8px;padding:10px 0 8px;background:var(--doc-bg);border-bottom:1px solid var(--line);}
+body.focus .gref{padding:6px 10px;font-size:12px;}
+body.focus .rtop.nog .fbar{position:sticky;top:0;z-index:2;}
+.fbar .fp{flex:1;min-width:0;font-family:var(--mo);font-size:11px;letter-spacing:.06em;color:var(--mut);white-space:nowrap;}
+.fbar .fp .bar{display:block;height:3px;margin-top:6px;background:var(--line);border-radius:2px;overflow:hidden;}
+.fbar .fp .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--C),var(--B));transition:width .35s var(--ease);}
+.fbar .fb{flex:none;display:flex;gap:6px;}
+.fbar button,.fpill button{padding:5px 9px;border:1px solid var(--line);border-radius:4px;background:var(--panel);color:var(--fg-2);font-family:var(--mo);font-size:11.5px;}
+.fbar button:hover,.fpill button:hover:not(:disabled){color:var(--C);border-color:var(--C);}
+body.focus .card{padding:14px 15px;}
+body.focus .card h2{font-size:17.5px;}
+body.focus .card .body{font-size:14.5px;}
+body.focus .stage{position:fixed;top:0;right:0;bottom:0;left:var(--rail);overflow:hidden;padding:0;}
+body.focus .browser{position:absolute;top:8px;left:8px;min-width:0;transform-origin:0 0;box-shadow:none;}
+body.focus.fcollapsed .guide{display:none;}
+body.focus.fcollapsed .stage{left:0;}
+body.focus.fcollapsed .fpill{display:flex;}
+.fpill{position:fixed;top:12px;right:16px;z-index:70;align-items:center;gap:6px;max-width:min(620px,72vw);padding:4px 5px 4px 12px;border:1px solid var(--line);border-left:3px solid var(--A);border-radius:6px;background:var(--panel);box-shadow:var(--shadow);font-size:12.5px;color:var(--fg);}
+.fpill .t{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-family:var(--mo);}
+.fpill button{flex:none;border-radius:4px;}
+.fpill button.pri{background:var(--C);border-color:var(--C);color:var(--doc-bg);font-weight:700;}
+.fpill button:disabled{opacity:.4;cursor:default;}
+</style>
+</head>
+<body>
+<button class="theme-toggle" id="themeToggle" aria-label="Toggle dark / bright mode" title="Dark / Bright (T)">
+  <svg class="i-moon" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+  <svg class="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.5 1.5M17.6 17.6l1.5 1.5M19.1 4.9l-1.5 1.5M6.4 17.6l-1.5 1.5"/></svg>
+</button>
+<header class="ct-top">
+  <div class="meta">
+    <div class="brand">KR ATS * Agent 365 Identity</div>
+    <h1>Lab-A365-BRK344-Lifecycle <u>Click-through 랩</u></h1>
+    <div class="chips"><span class="chip acc">Agent ID 수명 주기</span><span class="chip acc">Lifecycle workflows</span><span class="chip warn">HTML 시뮬레이션</span></div>
+  </div>
+  <div class="ct-prog" aria-live="polite"><div class="row"><span><b id="pDone">0</b> / <span id="pAll">0</span> 장면</span><span class="pct" id="pPct">0%</span></div><div class="bar"><i id="pBar"></i></div></div>
+  <button type="button" class="fbtn" id="btnFocus" title="데모 화면을 창 크기에 맞추고 안내를 옆에 고정합니다 (F)">포커스 모드 <kbd>F</kbd></button>
+</header>
+<noscript><p class="sim">이 클릭스루는 JavaScript가 켜져 있어야 동작합니다.</p></noscript>
+<div class="ct-shell">
+  <aside class="guide" aria-label="진행 안내">
+    <div class="rtop">
+      <div class="fbar" id="fbar"><div class="fp"><span id="fpTxt"></span><span class="bar"><i id="fpBar"></i></span></div><div class="fb"><button type="button" id="btnFold" title="안내 접기 (C)">접기 <kbd>C</kbd></button><button type="button" id="btnFocusOff" title="포커스 모드 끄기 (F 또는 Esc)">끄기 <kbd>F</kbd></button></div></div>
+      <div class="gref" id="gref" title="Lab-A365-BRK344-Lifecycle - 에이전트 ID 수명 주기 자동화"><span class="lb">랩가이드 :</span> <a class="glink" href="Lab-A365-BRK344-Lifecycle.html" target="_blank" rel="noopener" title="새 탭에서 열기: Lab-A365-BRK344-Lifecycle - 에이전트 ID 수명 주기 자동화"><b>Lab-A365-BRK344-Lifecycle.html</b></a></div>
+    </div>
+    <div class="chapters" id="chapters"></div>
+    <div class="card" id="card" aria-live="polite">
+      <div class="k" id="stepK"></div>
+      <h2 id="stepTitle"></h2>
+      <div class="body" id="stepBody"></div>
+      <div id="stepVal"></div>
+      <div id="stepNote"></div>
+      <div id="stepQuiz"></div>
+      <div class="ctrl">
+        <button type="button" id="btnPrev">이전 (P)</button>
+        <button type="button" id="btnHint">힌트 (H)</button>
+        <button type="button" id="btnNext" class="pri">다음 (N)</button>
+      </div>
+      <div class="ctrl">
+        <label><input type="checkbox" id="autoPlay"> 자동 진행</label>
+        <label title="퀴즈 장면을 건너뜁니다"><input type="checkbox" id="noQuiz"> 퀴즈 끄기</label>
+        <button type="button" id="btnReset">처음부터</button>
+      </div>
+    </div>
+    <div class="sim"><b>시뮬레이션 안내</b> Microsoft 데모 카탈로그 'BRK344 - Build, secure and govern agents - Automate Agent Identity Lifecycle' (Ignite 2026, 사내 클릭스루 데모)의 흐름을 따라 화면을 HTML로 다시 그렸습니다. 워크플로 생성 순서는 공개 실습 AB-650 Lab 7을 참고했습니다. 테넌트 * 사람 * ID * 날짜 * 메일 * 처리 결과는 예시 값입니다. 실제 화면은 버전과 테넌트에 따라 다릅니다. 입력 값 가운데 정책 이름만 데모 화면의 이름이고 나머지는 예시입니다. 개념과 단계별 체크리스트는 <code>Lab-A365-BRK344-Lifecycle.html</code>에 있습니다.</div>
+    <div class="keys"><kbd>H</kbd> 힌트 * <kbd>N</kbd> 다음 * <kbd>P</kbd> 이전 * <kbd>F</kbd> 포커스 모드 * <kbd>C</kbd> 안내 접기 * <kbd>T</kbd> 다크/ 라이트 * 주소 끝에 <code>#s40</code>을 붙이면 40번 장면부터 시작</div>
+  </aside>
+  <main class="stage">
+    <div class="browser" id="browser">
+      <div class="bbar"><span class="dots"><i></i><i></i><i></i></span><span class="url" id="url"></span><span class="simtag">Simulation</span></div>
+      <div class="app" id="app"></div>
+      <div class="tip" id="tip"></div>
+    </div>
+  </main>
+</div>
+<div class="fpill" id="fpill" aria-live="polite"><span class="t" id="fpTitle"></span><a class="fpg glink" id="fpGuide" href="Lab-A365-BRK344-Lifecycle.html" target="_blank" rel="noopener" title="새 탭에서 열기: Lab-A365-BRK344-Lifecycle - 에이전트 ID 수명 주기 자동화">랩가이드 : Lab-A365-BRK344-Lifecycle.html</a><button type="button" id="pHint">힌트 <kbd>H</kbd></button><button type="button" id="pNext" class="pri">다음 <kbd>N</kbd></button><button type="button" id="pOpen" title="안내 펼치기 (C)">펼치기 <kbd>C</kbd></button></div>
+<footer class="foot"><span>KR ATS / Lab-A365-BRK344-Lifecycle * Click-through</span><span>sunyi-click-through-demo v1.1.0 (2026-12-16)</span></footer>
+<script type="application/json" id="ctMeta">{"lang": "ko", "ui_lang": "en", "doc": "lab-a365-brk344-lifecycle-clickthrough@1.0", "title": "Lab-A365-BRK344-Lifecycle - Click-through 랩", "brand": "KR ATS * Agent 365 Identity", "h1": "Lab-A365-BRK344-Lifecycle", "h1_sub": "Click-through 랩", "chips": [["Agent ID 수명 주기", "acc"], ["Lifecycle workflows", "acc"], ["HTML 시뮬레이션", "warn"]], "sim_note": "<b>시뮬레이션 안내<\/b> Microsoft 데모 카탈로그 'BRK344 - Build, secure and govern agents - Automate Agent Identity Lifecycle' (Ignite 2026, 사내 클릭스루 데모)의 흐름을 따라 화면을 HTML로 다시 그렸습니다. 워크플로 생성 순서는 공개 실습 AB-650 Lab 7을 참고했습니다. 테넌트 * 사람 * ID * 날짜 * 메일 * 처리 결과는 예시 값입니다. 실제 화면은 버전과 테넌트에 따라 다릅니다. 입력 값 가운데 정책 이름만 데모 화면의 이름이고 나머지는 예시입니다. 개념과 단계별 체크리스트는 <code>Lab-A365-BRK344-Lifecycle.html<\/code>에 있습니다.", "key_scene": 40, "foot_crumb": "KR ATS / Lab-A365-BRK344-Lifecycle * Click-through", "guide_file": "Lab-A365-BRK344-Lifecycle.html", "guide_title": "Lab-A365-BRK344-Lifecycle - 에이전트 ID 수명 주기 자동화"}</script>
+<script>
+
+/* sunyi-click-through-demo v0.1.0 - shared head (theme + scope). Do not edit per lab. */
+/* 1. Dark / Bright mode — top-right toggle, remembered, T shortcut (sunyi-single-html v1.2.0, unchanged) */
+(function theme(){
+  if (typeof document === 'undefined') return;
+  const root=document.documentElement, btn=document.getElementById('themeToggle');
+  const KEY='doc-theme';
+  let saved=null; try{saved=localStorage.getItem(KEY);}catch(e){}
+  if(!saved) saved='dark'; /* always dark on first load — never defer to system/browser preference */
+  root.setAttribute('data-theme',saved);
+  const set=t=>{root.setAttribute('data-theme',t);try{localStorage.setItem(KEY,t);}catch(e){}};
+  const flip=()=>set(root.getAttribute('data-theme')==='dark'?'light':'dark');
+  btn.addEventListener('click',flip);
+  addEventListener('keydown',e=>{
+    if((e.key==='t'||e.key==='T')&&!e.metaKey&&!e.ctrlKey&&!e.altKey&&!/^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName)) flip();
+  });
+})();
+
+(function(root){
+'use strict';
+/* ==== CT-LAB:BEGIN ==== */
+/* ---------- typed text, kept in ONE place (check_ct.js verifies every typed scene uses V) ----------
+   wf, desc, fallback: illustrative values (the demo shows no typing). policy: the policy name the demo opens after saving. */
+const V = {
+ wf: 'Contoso agent sponsor transfer',
+ policy: 'Agent Identity Inactivity Lifecycle Policy',
+ desc: 'Disable and delete agent identities that are inactive, unconfirmed, or without a sponsor.',
+ fallback: 'mina.park@contoso.onmicrosoft.com'
+};
+const GUIDE_FILE = 'Lab-A365-BRK344-Lifecycle.html';
+const esc = s => String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const hs = k => ' data-hs="' + k + '"';
+const AID = '3f6c1d2e-8a4b-4c7d-9e10-5b2a7c9d0e11';
+const AID2 = '7b21e4c9-5d3a-4f60-a8b2-c41e9f0d3a72';
+
+/* ---------- state ---------- */
+function S0(){ return {
+ app: 'm365',
+ /* Microsoft 365 admin center */
+ mAgents: false, mPage: 'home', fOpen: false, fCS: false, filtered: false, sel: false, pScroll: false, idOpen: false,
+ /* Microsoft Entra admin center */
+ eEntra: true, eGov: true, ePage: 'agent', agent: 'Sales Opportunity Agent', aTab: 'overview', card: false,
+ sponsors: [['Mina Park', 'Full owner', 'IT'], ['Jamie Lee', 'Sponsor', 'Operations'], ['Sam Choi', 'Sponsor', 'Sales']],
+ idleOff: false,
+ /* Lifecycle workflows */
+ lTab: 'workflows', lStage: '', gTab: 'users', wTab: 'basics', wfName: '', tSel: false, tOff: false,
+ wfs: [['Offboard an employee', 'Leaver', 'Time based', 'Yes']], runSel: false, picker: false, pick: false,
+ pols: [['Default Agent Identity Inactivity Lifecycle Policy', 'Enabled', 'Last', 'All Agent IDs']],
+ pStage: '', pScr: 0, pName: '', pDesc: '', r1: false, r2: false, r3: false, act: '', grace: false, fb: '', processed: false,
+ /* mail */
+ mail: 'alex',
+ toast: ''
+}; }
+
+/* ---------- shared bits ---------- */
+const tog = (on, k) => '<span class="kx-tog' + (on ? ' on' : '') + '"' + (k ? hs(k) : '') + '><i></i></span><span class="kx-togl">' + (on ? 'On' : 'Off') + '</span>';
+const radio = (on, label, k) => '<div class="kx-rad' + (on ? ' on' : '') + '"' + (k ? hs(k) : '') + '><i></i>' + esc(label) + '</div>';
+const chk = (on, label, k) => '<div class="kx-chk' + (on ? ' on' : '') + '"' + (k ? hs(k) : '') + '><i></i>' + esc(label) + '</div>';
+const ava = (n, c) => '<span class="kx-ava ' + (c || '') + '">' + n.split(' ').map(x => x[0]).join('') + '</span>';
+const toast = s => s.toast ? '<div class="kx-toast">' + esc(s.toast) + '</div>' : '';
+
+/* ---------- Microsoft 365 admin center ---------- */
+const AGENTS = [
+ ['Sales Opportunity Agent', 'Copilot Studio', 'Your org', 'Mina Park', 'Today'],
+ ['Travel Booking Agent', 'Copilot Studio', 'Your org', 'Sam Choi', '97 days ago'],
+ ['HR Policy Agent', 'Copilot Studio', 'Your org', 'Alex Kim', 'Yesterday'],
+ ['Invoice Triage Agent', 'Microsoft Foundry', 'Your org', 'Mina Park', 'Today'],
+ ['Contract Review Agent', 'Agentforce', 'Partner', 'Jamie Lee', '3 days ago'],
+ ['Supply Forecast Agent', 'Amazon Bedrock', 'Partner', 'Alex Kim', '12 days ago']
+];
+function mNav(s){
+ const it = (l, on, k, sub) => '<div class="kx-ni' + (on ? ' on' : '') + (sub ? ' sub' : '') + '"' + (k ? hs(k) : '') + '>' + l + '</div>';
+ return '<nav class="kx-nav">' + it('Home', s.mPage === 'home') + it('Users') + it('Teams &amp; groups') + it('Billing')
+  + it('Agents <span class="kx-car">' + (s.mAgents ? '&#9662;' : '&#9656;') + '</span>', false, 'm-agents')
+  + (s.mAgents ? it('Overview', false, '', 1) + it('All agents', s.mPage === 'agents', 'm-all', 1) + it('Tools', false, '', 1) + it('Settings', false, '', 1) : '')
+  + it('Reports') + it('Health') + '</nav>';
+}
+function mHome(){
+ return '<h2 class="kx-h">Home</h2><div class="kx-cards"><div class="kx-card"><b>Agents</b><p>Agent 365 registry: 6 agents across platforms</p></div>'
+  + '<div class="kx-card"><b>Contoso</b><p>contoso.onmicrosoft.com</p></div></div>';
+}
+function mAgentsPage(s){
+ const rows = AGENTS.filter(a => !s.filtered || a[1] === 'Copilot Studio');
+ const plat = ['Copilot Studio', 'Microsoft Foundry', 'Agentforce', 'Amazon Bedrock'];
+ return '<h2 class="kx-h">Agents</h2><div class="kx-tabs"><span class="on">Registry</span><span>Requests</span></div>'
+  + '<div class="kx-cmd"><span class="kx-btn">Refresh</span><span class="kx-search in">Search agents</span>'
+  + '<span class="kx-pill' + (s.filtered ? ' on' : '') + '"' + hs('m-platform') + '>Platform' + (s.filtered ? ': Copilot Studio' : '') + ' &#9662;</span><span class="kx-pill">Publisher type &#9662;</span></div>'
+  + (s.fOpen ? '<div class="kx-drop"><div class="kx-dh">Platform</div>' + plat.map(p => p === 'Copilot Studio' ? chk(s.fCS, p, 'm-cs') : chk(false, p)).join('')
+   + '<div class="kx-dfoot"><span class="kx-btn pri"' + hs('m-apply') + '>Apply</span><span class="kx-btn">Clear</span></div></div>' : '')
+  + '<table class="kx-tbl"><thead><tr><th>Name</th><th>Platform</th><th>Publisher type</th><th>Owner</th><th>Last used</th></tr></thead><tbody>'
+  + rows.map(a => '<tr' + (a[0] === 'Sales Opportunity Agent' ? hs('m-row') : '') + (s.sel && a[0] === 'Sales Opportunity Agent' ? ' class="on"' : '') + '><td><b class="kx-link">' + esc(a[0]) + '</b></td><td>' + esc(a[1]) + '</td><td>' + esc(a[2]) + '</td><td>' + esc(a[3]) + '</td><td>' + esc(a[4]) + '</td></tr>').join('')
+  + '</tbody></table><div class="kx-foot">' + rows.length + ' agents</div>';
+}
+function mPanel(s){
+ if(!s.sel) return '';
+ const f = (k, v) => '<div class="kx-f"><span>' + k + '</span><b>' + v + '</b></div>';
+ return '<aside class="kx-panel wide"><div class="kx-ph"><span class="kx-agico">SO</span><div><h3>Sales Opportunity Agent</h3><small>Copilot Studio | Published</small></div><span class="kx-x">&#10005;</span></div>'
+  + '<div class="kx-tabs"><span class="on">Details</span><span>Activity</span><span>Users</span><span>Data &amp; tools</span></div>'
+  + '<div class="kx-pbody" data-scroll="mpanel">'
+  + (s.pScroll ? '' : '<p class="kx-desc">Finds open sales opportunities in Dynamics 365 and drafts next steps for account managers.</p>'
+   + f('Publisher', 'Contoso') + f('Publisher type', 'Your org') + f('Owner', 'Mina Park') + f('Created by', 'Mina Park') + f('Last used', 'Today'))
+  + (s.pScroll ? f('Created by', 'Mina Park') + f('Last used', 'Today') + f('Platform', 'Copilot Studio') + f('Availability', 'Specific users or groups') : '')
+  + '<div class="kx-sec' + (s.idOpen ? ' open' : '') + '"' + hs('m-identity') + '>Identity <span>' + (s.idOpen ? '&#9652;' : '&#9662;') + '</span></div>'
+  + (s.idOpen ? f('Identity type', 'Agent ID') + '<div class="kx-f"><span>Entra agent ID</span><b class="kx-link"' + hs('m-aid') + '>' + AID + '</b></div>' : '')
+  + '</div><span class="kx-sbar"' + hs('m-scroll') + '><i style="top:' + (s.pScroll ? 52 : 4) + '%"></i></span></aside>';
+}
+
+/* ---------- Microsoft Entra admin center ---------- */
+function eNav(s){
+ const it = (l, on, k, cls) => '<div class="kx-ni' + (on ? ' on' : '') + (cls ? ' ' + cls : '') + '"' + (k ? hs(k) : '') + '>' + l + '</div>';
+ const car = o => ' <span class="kx-car">' + (o ? '&#9662;' : '&#9656;') + '</span>';
+ return '<nav class="kx-nav">' + it('Home', s.ePage === 'home') + it('Favorites')
+  + it('Entra ID' + car(s.eEntra), false, 'e-entra')
+  + (s.eEntra ? it('Overview', false, '', 'sub') + it('Users', false, '', 'sub') + it('Groups', false, '', 'sub') + it('Agents', false, '', 'sub')
+   + it('Agent identities', s.ePage === 'list' || s.ePage === 'agent', 'e-aids', 'sub2') + it('Agent blueprints', false, '', 'sub2') : '')
+  + it('ID Governance' + car(s.eGov), false, 'e-gov')
+  + (s.eGov ? it('Dashboard', false, '', 'sub') + it('Entitlement management', false, '', 'sub') + it('Access reviews', false, '', 'sub') + it('Lifecycle workflows', s.ePage === 'lcw', 'e-lcw', 'sub') : '')
+  + it('Protection') + it('Monitoring &amp; health') + '</nav>';
+}
+function eHome(){
+ return '<div class="kx-crumb">Home</div><h2 class="kx-h">Contoso | Overview</h2><div class="kx-cards"><div class="kx-card"><b>Tenant</b><p>contoso.onmicrosoft.com</p></div>'
+  + '<div class="kx-card"><b>Agent identities</b><p>6 agent identities</p></div><div class="kx-card"><b>Lifecycle workflows</b><p>Workflows and Agent ID policies</p></div></div>';
+}
+const IDS = () => [
+ ['Sales Opportunity Agent', 'Enabled', 'Sep 8, 2026', AID],
+ ['Travel Booking Agent', 'Enabled', 'Mar 2, 2026', AID2],
+ ['HR Policy Agent', 'Enabled', 'Oct 14, 2026', 'c03f7a18-2e6b-4d91-b5a4-8f1e2d6c7b90'],
+ ['Invoice Triage Agent', 'Enabled', 'Nov 3, 2026', '94e2b7d0-6c1f-4a38-9e57-d2a0b8c1f346']
+];
+function eList(s){
+ const rows = IDS().map(r => r[0] === 'Travel Booking Agent' && s.idleOff ? [r[0], 'Disabled', r[2], r[3]] : r);
+ const k = n => n === 'Sales Opportunity Agent' ? hs('e-row-sales') : n === 'Travel Booking Agent' ? hs('e-row-idle') : '';
+ return '<div class="kx-crumb">Home &gt; Agent identities</div><h2 class="kx-h">Agent identities</h2><div class="kx-cmd"><span class="kx-btn">Refresh</span><span class="kx-btn">Choose columns</span><span class="kx-search in">Search by name or object ID</span></div>'
+  + '<table class="kx-tbl"><thead><tr><th>Name</th><th>Status</th><th>Created on</th><th>Object ID</th></tr></thead><tbody>'
+  + rows.map(r => '<tr' + k(r[0]) + '><td><b class="kx-link">' + esc(r[0]) + '</b></td><td><span class="kx-st' + (r[1] === 'Disabled' ? ' off' : '') + '">' + r[1] + '</span></td><td>' + r[2] + '</td><td class="kx-mono">' + r[3] + '</td></tr>').join('')
+  + '</tbody></table>';
+}
+function eAgent(s){
+ const idle = s.agent === 'Travel Booking Agent';
+ const m = (l, k, t) => '<div class="kx-bi' + (s.aTab === t ? ' on' : '') + '"' + (k ? hs(k) : '') + '>' + l + '</div>';
+ const menu = '<div class="kx-blade">' + m('Overview', '', 'overview') + '<div class="kx-bg">Access</div>' + m('Owners and sponsors', 'e-owners', 'owners')
+  + m('Granted permissions', 'e-perms', 'perms') + '<div class="kx-bg">Monitoring</div>' + m('Sign-in logs', '', 'signin') + m('Audit logs', 'e-audit', 'audit') + '</div>';
+ let c = '';
+ if(s.aTab === 'overview'){
+  const off = idle && s.idleOff;
+  const f = (k, v) => '<div class="kx-f"><span>' + k + '</span><b>' + v + '</b></div>';
+  c = '<div class="kx-cmd"><span class="kx-btn">' + (off ? 'Enable' : 'Disable') + '</span><span class="kx-btn">Delete</span><span class="kx-btn">Refresh</span></div>'
+   + '<div class="kx-ess"><div>' + f('Display name', esc(s.agent)) + f('Object ID', '<span class="kx-mono">' + (idle ? AID2 : AID) + '</span>') + f('Agent blueprint', '<span class="kx-link">Microsoft Copilot Studio agent identity blueprint</span>') + '</div>'
+   + '<div>' + f('Created on', idle ? 'Mar 2, 2026' : 'Sep 8, 2026') + f('Status', '<span class="kx-st' + (off ? ' off' : '') + '"' + (off ? hs('e-status') : '') + '>' + (off ? 'Disabled' : 'Enabled') + '</span>')
+   + f('Sponsors', idle ? 'Sam Choi' : 'Jamie Lee, Sam Choi') + '</div></div>'
+   + (off ? '<div class="kx-mbar warn">This agent identity is disabled. Tokens are no longer issued for it.</div>' : '');
+ } else if(s.aTab === 'perms'){
+  c = '<div class="kx-cmd"><span class="kx-btn">Refresh</span><span class="kx-btn">Review permissions</span></div><table class="kx-tbl"><thead><tr><th>API name</th><th>Permission</th><th>Type</th><th>Granted through</th></tr></thead><tbody>'
+   + [['Microsoft Graph', 'Sites.Read.All', 'Application', 'Admin consent'], ['Microsoft Graph', 'User.Read.All', 'Application', 'Admin consent'], ['Dynamics CRM', 'user_impersonation', 'Delegated', 'Blueprint inheritance']]
+    .map(r => '<tr><td>' + r.join('</td><td>') + '</td></tr>').join('') + '</tbody></table>';
+ } else if(s.aTab === 'audit'){
+  c = '<div class="kx-cmd"><span class="kx-btn">Refresh</span><span class="kx-btn">Date: Last 30 days</span></div><table class="kx-tbl"><thead><tr><th>Date</th><th>Service</th><th>Category</th><th>Activity</th><th>Initiated by</th></tr></thead><tbody>'
+   + [['12/14/2026, 9:12 AM', 'Core Directory', 'AgentIdentity', 'Update agent identity', 'Mina Park'], ['12/02/2026, 4:40 PM', 'Core Directory', 'AgentIdentity', 'Add sponsor to agent identity', 'Mina Park'], ['09/08/2026, 11:05 AM', 'Core Directory', 'AgentIdentity', 'Add agent identity', 'Copilot Studio']]
+    .map(r => '<tr><td>' + r.join('</td><td>') + '</td></tr>').join('') + '</tbody></table>';
+ } else if(s.aTab === 'owners'){
+  c = '<div class="kx-cmd"><span class="kx-btn">+ Add</span><span class="kx-btn">Remove</span><span class="kx-btn">Refresh</span></div><table class="kx-tbl"><thead><tr><th>Name</th><th>Type</th><th>Role</th><th>Department</th></tr></thead><tbody>'
+   + s.sponsors.map(r => '<tr' + (r[0] === 'Jamie Lee' ? hs('e-jamie') : r[0] === 'Alex Kim' ? ' class="new"' : '') + '><td>' + ava(r[0]) + '<b class="kx-link">' + esc(r[0]) + '</b></td><td>User</td><td>' + r[1] + '</td><td>' + r[2] + '</td></tr>').join('') + '</tbody></table>';
+ }
+ const card = s.card ? '<aside class="kx-panel"><div class="kx-ph">' + ava('Jamie Lee', 'big') + '<div><h3>Jamie Lee</h3><small>jamie.lee@contoso.onmicrosoft.com</small></div><span class="kx-x">&#10005;</span></div>'
+  + '<div class="kx-pbody"><div class="kx-sech">Job information</div>' + ['Job title|Operations Lead', 'Department|Operations', 'Manager|Alex Kim', 'Office location|Seoul'].map(x => '<div class="kx-f"><span>' + x.split('|')[0] + '</span><b>' + x.split('|')[1] + '</b></div>').join('')
+  + '<div class="kx-sech">Sponsored agent identities</div><div class="kx-f"><span>Agent</span><b>Sales Opportunity Agent</b></div></div></aside>' : '';
+ return '<div class="kx-crumb">Home &gt; Agent identities &gt; ' + esc(s.agent) + '</div><div class="kx-title"><span class="kx-agico">' + (idle ? 'TB' : 'SO') + '</span><div><h2>' + esc(s.agent) + '</h2><small>Agent identity</small></div></div>'
+  + '<div class="kx-bladewrap">' + menu + '<div class="kx-bc" data-scroll="bc">' + c + '</div></div>' + card;
+}
+/* Lifecycle workflows blade */
+function lcw(s){
+ const m = (l, t, k) => '<div class="kx-bi' + (s.lTab === t ? ' on' : '') + '"' + (k ? hs(k) : '') + '>' + l + '</div>';
+ const menu = '<div class="kx-blade">' + m('Overview', 'ov') + m('Workflows', 'workflows') + m('Workflow history', 'hist') + m('Custom task extensions', 'ext') + '<div class="kx-bg">Lifecycle policies</div>' + m('Agent ID (Preview)', 'agentid', 'l-agentid') + '</div>';
+ const c = s.lTab === 'agentid' ? lcwPolicies(s) : lcwWorkflows(s);
+ return '<div class="kx-crumb">Home &gt; ID Governance &gt; Lifecycle workflows</div><div class="kx-title"><span class="kx-agico gov">LW</span><div><h2>Lifecycle workflows</h2><small>ID Governance</small></div></div>'
+  + '<div class="kx-bladewrap">' + menu + '<div class="kx-bc" data-scroll="lbc">' + c + '</div></div>' + toast(s);
+}
+function lcwWorkflows(s){
+ if(s.lStage === 'gallery'){
+  const cards = s.gTab === 'users'
+   ? [['Onboard new hire employee', 'Joiner'], ['Real-time employee change', 'Mover'], ['Offboard an employee', 'Leaver']].map(c => '<div class="kx-tpl"><b>' + c[0] + '</b><small>' + c[1] + '</small></div>').join('')
+   : '<div class="kx-tpl pick"' + hs('l-tpl') + '><b>Agent sponsor job profile change</b><small>Mover</small><p>Notify and transfer agent identity sponsorships when a sponsor\'s job profile changes.</p></div>';
+  return '<h3 class="kx-h3">Choose a workflow</h3><div class="kx-tabs"><span' + (s.gTab === 'users' ? ' class="on"' : '') + '>Users</span><span' + (s.gTab === 'agents' ? ' class="on"' : '') + hs('l-agents-tab') + '>Agents</span></div><div class="kx-tpls">' + cards + '</div>';
+ }
+ if(s.lStage === 'wizard'){
+  const steps = [['basics', 'Basics'], ['scope', 'Configure scope'], ['tasks', 'Review tasks'], ['review', 'Review + create']];
+  let b = '<h3 class="kx-h3">Create a workflow</h3><p class="kx-mut">Template: Agent sponsor job profile change</p><div class="kx-wiz">' + steps.map(x => '<span' + (s.wTab === x[0] ? ' class="on"' : '') + '>' + x[1] + '</span>').join('') + '</div>';
+  if(s.wTab === 'basics'){
+   b += '<div class="kx-form"><label>Name *</label><div class="kx-in"' + hs('l-name') + '><span class="val">' + esc(s.wfName) + '</span><span class="ph">Enter a workflow name</span></div>'
+    + '<label>Description</label><div class="kx-in"><span class="ph">Describe the workflow</span></div>'
+    + '<label>Trigger type</label><div class="kx-in sel">Attribute changes &#9662;</div><label>Trigger attribute</label><div class="kx-in sel">department &#9662;</div></div>'
+    + '<div class="kx-wfoot"><span class="kx-btn pri"' + hs('l-next1') + '>Next: Configure scope &gt;</span></div>';
+  } else if(s.wTab === 'scope'){
+   b += '<div class="kx-form"><label>Scope type</label><div class="kx-in sel">Rule based &#9662;</div><label>Rule</label><table class="kx-tbl sm"><thead><tr><th>And/Or</th><th>Property</th><th>Operator</th><th>Value</th></tr></thead><tbody><tr><td></td><td>department</td><td>Equals</td><td>Sales Operations</td></tr></tbody></table></div>'
+    + '<div class="kx-wfoot"><span class="kx-btn">&lt; Previous</span><span class="kx-btn pri"' + hs('l-next2') + '>Next: Review tasks &gt;</span></div>';
+  } else if(s.wTab === 'tasks'){
+   const tasks = [['Remove all access package assignments for user', s.tOff ? 'Disabled' : 'Enabled', 'l-task1'], ['Send email to manager about sponsorship changes', 'Enabled'], ['Send email to cosponsors about sponsor changes', 'Enabled'], ['Transfer agent identity sponsorships to manager', 'Enabled']];
+   b += '<div class="kx-cmd"><span class="kx-btn">+ Add task</span><span class="kx-btn">Enable</span><span class="kx-btn"' + hs('l-disable') + '>Disable</span><span class="kx-btn">Reorder</span></div>'
+    + '<table class="kx-tbl"><thead><tr><th></th><th>Order</th><th>Task</th><th>Enabled</th></tr></thead><tbody>'
+    + tasks.map((t, i) => '<tr' + (t[2] ? hs(t[2]) : '') + (t[2] && s.tSel ? ' class="on"' : '') + '><td><span class="kx-cb' + (t[2] && s.tSel ? ' on' : '') + '"></span></td><td>' + (i + 1) + '</td><td>' + t[0] + '</td><td><span class="kx-st' + (t[1] === 'Disabled' ? ' off' : '') + '">' + t[1] + '</span></td></tr>').join('') + '</tbody></table>'
+    + '<div class="kx-wfoot"><span class="kx-btn">&lt; Previous</span><span class="kx-btn pri"' + hs('l-next3') + '>Next: Review + create &gt;</span></div>';
+  } else {
+   const f = (k, v) => '<div class="kx-f"><span>' + k + '</span><b>' + v + '</b></div>';
+   b += '<div class="kx-form">' + f('Name', esc(s.wfName)) + f('Template', 'Agent sponsor job profile change') + f('Trigger', 'Attribute changes (department)') + f('Scope', 'department Equals Sales Operations') + f('Tasks', '3 enabled, 1 disabled')
+    + chk(false, 'Enable schedule') + '</div><div class="kx-wfoot"><span class="kx-btn">&lt; Previous</span><span class="kx-btn pri"' + hs('l-create') + '>Create</span></div>';
+  }
+  return b;
+ }
+ if(s.lStage === 'wf'){
+  return '<h3 class="kx-h3">' + esc(V.wf) + '</h3><div class="kx-cmd"><span class="kx-btn"' + hs('l-run') + '>Run on demand</span><span class="kx-btn">Edit</span><span class="kx-btn">Disable</span></div>'
+   + '<div class="kx-ess"><div><div class="kx-f"><span>Category</span><b>Mover</b></div><div class="kx-f"><span>Trigger</span><b>Attribute changes (department)</b></div></div><div><div class="kx-f"><span>Enabled</span><b>Yes</b></div><div class="kx-f"><span>Tasks</span><b>3 enabled</b></div></div></div>';
+ }
+ if(s.lStage === 'run'){
+  return '<h3 class="kx-h3">Run on demand: ' + esc(V.wf) + '</h3><p class="kx-mut">Select the users to run this workflow for. The workflow runs once for each selected user.</p>'
+   + '<div class="kx-cmd"><span class="kx-btn"' + hs('l-selusers') + '>+ Select users</span></div>'
+   + '<table class="kx-tbl"><thead><tr><th>Name</th><th>Department</th><th>Manager</th></tr></thead><tbody>' + (s.runSel ? '<tr><td>' + ava('Jamie Lee') + 'Jamie Lee</td><td>Sales Operations</td><td>Alex Kim</td></tr>' : '<tr><td colspan="3" class="kx-mut">No users selected</td></tr>') + '</tbody></table>'
+   + '<div class="kx-wfoot"><span class="kx-btn pri' + (s.runSel ? '' : ' dis') + '"' + hs('l-runwf') + '>Run workflow</span></div>'
+   + (s.picker ? '<aside class="kx-panel"><div class="kx-ph"><div><h3>Select users</h3><small>Search for users</small></div></div><div class="kx-pbody">'
+    + [['Jamie Lee', 'Sales Operations'], ['Alex Kim', 'Operations'], ['Sam Choi', 'Sales']].map(u => '<div class="kx-urow' + (u[0] === 'Jamie Lee' && s.pick ? ' on' : '') + '"' + (u[0] === 'Jamie Lee' ? hs('l-jamie') : '') + '><span class="kx-cb' + (u[0] === 'Jamie Lee' && s.pick ? ' on' : '') + '"></span>' + ava(u[0]) + '<div><b>' + u[0] + '</b><small>' + u[1] + '</small></div></div>').join('')
+    + '</div><div class="kx-pfoot"><span class="kx-btn pri"' + hs('l-select') + '>Select</span><span class="kx-btn">Cancel</span></div></aside>' : '');
+ }
+ return '<div class="kx-cmd"><span class="kx-btn pri"' + hs('l-create-wf') + '>+ Create workflow</span><span class="kx-btn">Refresh</span><span class="kx-btn">Columns</span></div>'
+  + '<table class="kx-tbl"><thead><tr><th>Name</th><th>Category</th><th>Trigger</th><th>Enabled</th></tr></thead><tbody>'
+  + s.wfs.map(w => '<tr' + (w[0] === V.wf ? hs('l-wfrow') + ' class="new"' : '') + '><td><b class="kx-link">' + esc(w[0]) + '</b></td><td>' + w[1] + '</td><td>' + w[2] + '</td><td>' + w[3] + '</td></tr>').join('') + '</tbody></table>';
+}
+function lcwPolicies(s){
+ if(s.pStage === 'new') return policyForm(s);
+ if(s.pStage === 'detail') return policyDetail(s);
+ return '<h3 class="kx-h3">Agent ID lifecycle policies</h3><p class="kx-mut">Policies evaluate agent identities in scope, notify sponsors and owners, and disable or delete agent identities that stay non-compliant.</p>'
+  + '<div class="kx-cmd"><span class="kx-btn pri"' + hs('p-new') + '>+ New policy</span><span class="kx-btn">Refresh</span><span class="kx-btn">Change priority</span></div>'
+  + '<table class="kx-tbl"><thead><tr><th>Priority</th><th>Name</th><th>Status</th><th>Scope</th>' + (s.processed ? '<th>Non-compliant</th>' : '') + '</tr></thead><tbody>'
+  + s.pols.map(p => '<tr' + (p[0] === V.policy ? ' class="new"' : '') + '><td>' + p[2] + '</td><td><b class="kx-link"' + (p[0] === V.policy ? hs('p-row') : '') + '>' + esc(p[0]) + '</b></td><td><span class="kx-st">' + p[1] + '</span></td><td>' + p[3] + '</td>' + (s.processed ? '<td>' + (p[0] === V.policy ? '1' : '0') + '</td>' : '') + '</tr>').join('') + '</tbody></table>' + toast(s);
+}
+function policyForm(s){
+ const secs = [];
+ secs.push('<div class="kx-psec"><div class="kx-sech">Basics</div><label>Policy name *</label><div class="kx-in"' + hs('p-name') + '><span class="val">' + esc(s.pName) + '</span><span class="ph">Enter a unique policy name</span></div>'
+  + '<label>Description</label><div class="kx-in tall"' + hs('p-desc') + '><span class="val">' + esc(s.pDesc) + '</span><span class="ph">Describe the policy</span></div><div class="kx-row">Enable policy ' + tog(true) + '</div></div>');
+ secs.push('<div class="kx-psec"><div class="kx-sech">Scope</div><p class="kx-mut">Choose which agent identities this policy evaluates.</p>' + radio(true, 'All Agent IDs') + radio(false, 'All Agent IDs except selected') + radio(false, 'Specific agents') + radio(false, 'By agent platform') + '</div>');
+ const rule = (name, on, k, help, val) => '<div class="kx-rule"><div><b>' + name + '</b><small>' + help + '</small></div><div class="kx-rv">' + (on ? val : '<span class="kx-mut">-</span>') + '</div><div class="kx-rt">' + tog(on, k) + '</div></div>';
+ secs.push('<div class="kx-psec"><div class="kx-sech">Rules</div>'
+  + rule('Periodic reconfirmation', s.r1, 'p-r1', 'Sponsors or owners reconfirm the agent identity is still needed (30-730 days).', 'Every <b>180</b> days')
+  + rule('Agent ID activity requirement', s.r2, 'p-r2', 'Agent identity is non-compliant when no token is issued for the set duration.', 'Inactive for <b>90</b> days')
+  + rule('Sponsor must be present', s.r3, 'p-r3', 'Minimum number of sponsors each agent identity must have.', 'At least <b>1</b> sponsor') + '</div>');
+ secs.push('<div class="kx-psec"><div class="kx-sech">Actions</div><p class="kx-mut">Action taken when an agent identity violates one or more enabled rules.</p>'
+  + radio(false, 'Disable Agent ID') + radio(false, 'Delete Agent ID') + radio(s.act === 'dd', 'Disable Agent ID and delete after specified days', 'p-dd')
+  + (s.act === 'dd' ? '<div class="kx-row ind">Delete after <span class="kx-num">30</span> days</div>' : '')
+  + '<div class="kx-row">' + chk(s.grace, 'Apply a grace period before the action', 'p-grace') + (s.grace ? '<span class="kx-num">14</span> days' : '') + '</div></div>');
+ secs.push('<div class="kx-psec"><div class="kx-sech">Notifications</div><p class="kx-mut">Sponsors and owners are notified first. Fallback recipients are notified when an agent identity has no sponsor or owner.</p>'
+  + '<label>Fallback recipients</label><div class="kx-in"' + hs('p-fb') + '><span class="val">' + esc(s.fb) + '</span><span class="ph">Enter email addresses</span></div></div>');
+ const from = [0, 1, 3][s.pScr];
+ return '<div class="kx-pform"><h3 class="kx-h3">New policy</h3><div class="kx-pscroll" data-scroll="pform' + s.pScr + '">' + secs.slice(from).join('') + '</div>'
+  + '<span class="kx-sbar side"' + hs('p-scroll') + '><i style="top:' + [4, 30, 56][s.pScr] + '%"></i></span>'
+  + '<div class="kx-wfoot"><span class="kx-btn pri"' + hs('p-save') + '>Save</span><span class="kx-btn">Cancel</span></div></div>';
+}
+function policyDetail(s){
+ return '<h3 class="kx-h3">' + esc(V.policy) + '</h3><div class="kx-tabs"><span class="on">Overview</span><span>Policy Configuration</span></div>'
+  + '<div class="kx-cards"><div class="kx-card"><b>6</b><p>Agent IDs in scope</p></div><div class="kx-card warn"><b>1</b><p>Non-compliant</p></div><div class="kx-card"><b>Dec 16, 2026, 8:00 AM</b><p>Last processed</p></div></div>'
+  + '<table class="kx-tbl"><thead><tr><th>Agent identity</th><th>Rule violated</th><th>Notified</th><th>Status</th><th>Action due</th></tr></thead><tbody>'
+  + '<tr><td><b>Travel Booking Agent</b></td><td>Agent ID activity requirement</td><td>Sam Choi (Sponsor)</td><td><span class="kx-st warn">Sponsors notified</span></td><td>Dec 30, 2026</td></tr></tbody></table>';
+}
+
+/* ---------- Outlook (illustrative mail) ---------- */
+function outlook(s){
+ const alex = s.mail === 'alex';
+ const who = alex ? 'Alex Kim' : 'Sam Choi';
+ const subj = alex ? 'Sponsorship change: agents sponsored by Jamie Lee' : 'Action required: agent identity Travel Booking Agent is inactive';
+ const body = alex
+  ? '<p>Hello Alex,</p><p>Jamie Lee\'s job profile changed. Jamie was a sponsor of the agent identity below. As Jamie\'s manager, you are now its sponsor.</p>'
+   + '<table class="kx-tbl sm"><tbody><tr><td>Agent identity</td><td><b>Sales Opportunity Agent</b></td></tr><tr><td>Previous sponsor</td><td>Jamie Lee</td></tr><tr><td>New sponsor</td><td>Alex Kim</td></tr><tr><td>Co-sponsor</td><td>Sam Choi</td></tr></tbody></table>'
+   + '<p>Review the agent and confirm it still has the right sponsors.</p>'
+  : '<p>Hello Sam,</p><p>You are a sponsor of an agent identity that does not meet your organization\'s lifecycle policy.</p>'
+   + '<table class="kx-tbl sm"><tbody><tr><td>Agent identity</td><td><b>Travel Booking Agent</b></td></tr><tr><td>Policy</td><td>' + esc(V.policy) + '</td></tr><tr><td>Rule violated</td><td>No tokens issued for 90 days</td></tr><tr><td>Action</td><td>Disable, then delete after 30 days</td></tr><tr><td>Action due</td><td>Dec 30, 2026</td></tr></tbody></table>'
+   + '<p>If the agent is still needed, extend it. If not, disable it.</p><span class="kx-btn pri"' + hs('o-review') + '>Review agent</span>';
+ return '<div class="kx-ol"><div class="kx-olf"><b>' + who + '</b><div class="on">Inbox <span>1</span></div><div>Drafts</div><div>Sent Items</div><div>Archive</div></div>'
+  + '<div class="kx-oll"><div class="kx-olm on"><b>Microsoft Entra</b><span>' + esc(subj) + '</span><small>8:02 AM</small></div><div class="kx-olm"><b>Contoso IT</b><span>Weekly service update</span><small>Mon</small></div></div>'
+  + '<div class="kx-olr"><h3>' + esc(subj) + '</h3><div class="kx-olh">' + ava('Microsoft Entra', 'ms') + '<div><b>Microsoft Entra</b><small>To: ' + who + '</small></div></div>' + body + '</div></div>';
+}
+
+/* ---------- My Account * Manage agents ---------- */
+function myacct(){
+ return '<div class="kx-ma"><nav class="kx-nav"><div class="kx-ni">Overview</div><div class="kx-ni">Security info</div><div class="kx-ni">Devices</div><div class="kx-ni on">Agents</div><div class="kx-ni">Organizations</div></nav>'
+  + '<main class="kx-main"><h2 class="kx-h">Manage agents</h2><p class="kx-mut">Agent identities you sponsor or own. Act before the action due date.</p>'
+  + '<div class="kx-macard"><div class="kx-mah"><span class="kx-agico">TB</span><div><b>Travel Booking Agent</b><small>You are a sponsor</small></div><span class="kx-st warn">Action required</span></div>'
+  + '<div class="kx-ess"><div><div class="kx-f"><span>Rule violated</span><b>Inactive for 90 days</b></div><div class="kx-f"><span>Policy</span><b>' + esc(V.policy) + '</b></div></div><div><div class="kx-f"><span>Action due</span><b>Dec 30, 2026</b></div><div class="kx-f"><span>Then</span><b>Disable, delete after 30 days</b></div></div></div>'
+  + '<div class="kx-cmd"><span class="kx-btn pri">Extend</span><span class="kx-btn">Disable</span></div></div></main></div>';
+}
+
+/* ---------- frame ---------- */
+function render(s){
+ if(s.app === 'outlook') return '<div class="kx"><header class="kx-top ol"><span class="kx-waffle"></span><b>Outlook</b><span class="kx-search">Search</span>' + ava(s.mail === 'alex' ? 'Alex Kim' : 'Sam Choi', 'top') + '</header><div class="kx-body">' + outlook(s) + '</div></div>';
+ if(s.app === 'myacct') return '<div class="kx"><header class="kx-top ma"><span class="kx-waffle"></span><b>My Account</b><span class="kx-search">Search</span>' + ava('Sam Choi', 'top') + '</header><div class="kx-body">' + myacct() + '</div></div>';
+ if(s.app === 'm365') return '<div class="kx"><header class="kx-top m365"><span class="kx-waffle"></span><b>Microsoft 365 admin center</b><span class="kx-search">Search</span>' + ava('Mina Park', 'top') + '</header>'
+  + '<div class="kx-body">' + mNav(s) + '<main class="kx-main" data-scroll="mmain">' + (s.mPage === 'agents' ? mAgentsPage(s) : mHome()) + '</main>' + mPanel(s) + '</div></div>';
+ const page = s.ePage === 'home' ? eHome() : s.ePage === 'list' ? eList(s) : s.ePage === 'lcw' ? lcw(s) : eAgent(s);
+ return '<div class="kx"><header class="kx-top entra"><span class="kx-waffle"></span><b>Microsoft Entra admin center</b><span class="kx-search">Search resources, services, and docs</span>' + ava('Mina Park', 'top') + '</header>'
+  + '<div class="kx-body">' + eNav(s) + '<main class="kx-main e" data-scroll="emain">' + page + '</main></div></div>';
+}
+function urlFor(s){
+ if(s.app === 'outlook') return 'https://outlook.office.com/mail/inbox';
+ if(s.app === 'myacct') return 'https://myaccount.microsoft.com/agents';
+ if(s.app === 'm365') return 'https://admin.cloud.microsoft/#/' + (s.mPage === 'agents' ? 'agents/all' : 'homepage');
+ if(s.ePage === 'home') return 'https://entra.microsoft.com/#home';
+ if(s.ePage === 'list') return 'https://entra.microsoft.com/#view/AgentIdentities';
+ if(s.ePage === 'lcw') return 'https://entra.microsoft.com/#view/LifecycleWorkflows/' + (s.lTab === 'agentid' ? 'AgentIdPolicies' : 'Workflows');
+ return 'https://entra.microsoft.com/#view/AgentIdentity/' + (s.agent === 'Travel Booking Agent' ? AID2 : AID) + '/' + s.aTab;
+}
+
+/* ---------- scenes ---------- */
+const CH = ['시작', '통합 에이전트 ID', '스폰서 이동 * 퇴사', '비활성 정리 정책', '정책 처리 결과', '완료'];
+const ST = [];
+const add = o => { ST.push(o); return o; };
+const info = o => add(Object.assign({t: 'info'}, o));
+const click = o => add(Object.assign({t: 'click'}, o));
+const type = o => add(Object.assign({t: 'type'}, o));
+const quiz = o => add(Object.assign({t: 'quiz'}, o));
+const F = n => 'FLIP-' + String(n).padStart(3, '0');
+const SRC = "Microsoft 데모 카탈로그 'BRK344 - Build, secure and govern agents - Automate Agent Identity Lifecycle' (Ignite 2026, 사내 클릭스루 데모)";
+
+/* 0 시작 */
+info({ch: 0, w: 'walk-01', f: F(1), title: 'Click-through 사용법',
+ body: '<p>Microsoft 365 admin center와 Microsoft Entra admin center 화면을 HTML로 다시 그린 시뮬레이션입니다. 노란 테두리가 깜박이는 곳을 누르면 다음 장면으로 넘어갑니다.</p>'
+ + '<ul><li><kbd>H</kbd> 힌트: 누를 곳을 다시 깜박입니다.</li><li><kbd>N</kbd> 다음: 정보 장면은 넘기고 작업 장면은 대신 눌러 줍니다.</li><li><kbd>P</kbd> 이전: 앞 장면으로 돌아갑니다.</li>'
+ + '<li><kbd>F</kbd> 포커스 모드: 머리글을 숨기고 데모 화면을 창 크기에 맞춥니다. <kbd>C</kbd>로 안내를 접으면 화면이 더 커집니다.</li><li><b>자동 진행</b>을 켜면 발표용으로 혼자 진행합니다.</li></ul>',
+ note: {lb: '시뮬레이션 범위', html: '흐름은 ' + SRC + '를 따랐습니다. 아무것도 만들거나 바꾸지 않습니다. 테넌트 * 사람 * ID * 날짜 * 결과는 예시 값입니다.'}});
+
+/* 1 통합 에이전트 ID */
+info({ch: 1, w: 'walk-01', f: F(1), title: 'Agent 365 레지스트리',
+ body: '<p>AI 관리자 Mina Park이 Microsoft 365 admin center에 로그인했습니다. 조직이 쓰는 에이전트는 Agent 365 레지스트리에서 한 번에 봅니다.</p>'});
+click({ch: 1, w: 'walk-01', f: F(1), hs: 'm-agents', tip: 'Agents', title: 'Agents 메뉴', body: '왼쪽 메뉴에서 <b>Agents</b>를 눌러 펼칩니다.', apply: s => { s.mAgents = true; }});
+click({ch: 1, w: 'walk-01', f: F(1), hs: 'm-all', tip: 'All agents', title: 'All agents 목록', body: '<b>All agents</b>를 누릅니다. Copilot Studio, Foundry, 외부 빌더의 에이전트가 한 목록에 나옵니다.', apply: s => { s.mPage = 'agents'; }});
+click({ch: 1, w: 'walk-01', f: F(1), hs: 'm-platform', tip: 'Platform', title: 'Platform 필터',
+ body: '<b>Platform</b> 필터를 엽니다. Copilot Studio나 Foundry에 에이전트를 게시하면 플랫폼이 Entra를 호출해 에이전트를 등록하고 Agent ID를 발급합니다.', apply: s => { s.fOpen = true; }});
+click({ch: 1, w: 'walk-01', f: F(1), hs: 'm-cs', tip: 'Copilot Studio', title: 'Copilot Studio 선택',
+ body: '<b>Copilot Studio</b>를 체크합니다. Salesforce Agentforce나 AWS Bedrock 같은 다른 빌더도 Agent 365 SDK로 연동하면 같은 방식으로 Agent ID를 받습니다.', apply: s => { s.fCS = true; }});
+click({ch: 1, w: 'walk-01', f: F(1), hs: 'm-apply', tip: 'Apply', title: '필터 적용', body: '<b>Apply</b>를 누르면 목록이 Copilot Studio 에이전트로 좁혀집니다.', apply: s => { s.fOpen = false; s.filtered = true; }});
+info({ch: 1, w: 'walk-01', f: F(1), title: '일급 ID를 가진 에이전트',
+ body: '<p>이렇게 등록된 에이전트는 일급 ID를 가집니다. 에이전트는 Agent ID로 인증하고 권한을 받으며, IT 관리자는 같은 ID로 에이전트를 보고 통제합니다.</p>'});
+click({ch: 1, w: 'walk-02', f: F(2), hs: 'm-row', tip: 'Sales Opportunity Agent', title: '에이전트 상세 열기',
+ body: 'AI 관리자가 에이전트를 조사하는 흐름입니다. <b>Sales Opportunity Agent</b>를 누르면 오른쪽에 상세 창이 열립니다.', apply: s => { s.sel = true; }});
+click({ch: 1, w: 'walk-02', f: F(2), hs: 'm-scroll', tip: 'Scroll bar', title: '메타데이터 스크롤',
+ body: '게시자, 소유자, 만든 사람, 마지막 사용 시각 같은 메타데이터가 보입니다. 창의 <b>스크롤 바</b>를 눌러 아래로 내립니다.', apply: s => { s.pScroll = true; }});
+click({ch: 1, w: 'walk-02', f: F(2), hs: 'm-identity', tip: 'Identity', title: 'Identity 영역',
+ body: '이 에이전트는 일급 ID가 있어 Entra에서 더 조사할 수 있습니다. <b>Identity</b>를 눌러 펼칩니다.', apply: s => { s.idOpen = true; }});
+click({ch: 1, w: 'walk-03', f: F(3), hs: 'm-aid', tip: 'Entra agent ID', title: 'Entra agent ID로 이동',
+ body: '<b>Entra agent ID</b> 값을 누르면 Microsoft Entra admin center의 에이전트 ID 화면이 열립니다.', apply: s => { s.app = 'entra'; s.ePage = 'agent'; s.aTab = 'overview'; }});
+info({ch: 1, w: 'walk-03', f: F(3), title: '에이전트 ID 메타데이터',
+ body: '<p>Overview에 에이전트 ID의 메타데이터가 모여 있습니다.</p><ul><li><b>Disable</b>: 이 에이전트 ID의 토큰 발급을 막습니다.</li><li><b>Created on</b>: 에이전트 ID가 만들어진 날짜입니다.</li><li><b>Agent blueprint</b>: 이 ID를 찍어 낸 블루프린트입니다.</li></ul>',
+ note: {lb: '주의', html: 'Disable은 실제 테넌트에서 에이전트를 바로 멈춥니다. 여기서는 위치만 봅니다.', warn: true}});
+click({ch: 1, w: 'walk-04', f: F(4), hs: 'e-perms', tip: 'Granted permissions', title: '부여된 권한', body: '왼쪽 메뉴에서 <b>Granted permissions</b>를 눌러 이 에이전트 ID에 부여된 권한을 검토합니다.', apply: s => { s.aTab = 'perms'; }});
+click({ch: 1, w: 'walk-04', f: F(5), hs: 'e-audit', tip: 'Audit logs', title: '감사 로그', body: '<b>Audit logs</b>를 눌러 에이전트 ID의 변경 이력을 봅니다.', apply: s => { s.aTab = 'audit'; }});
+click({ch: 1, w: 'walk-05', f: F(6), hs: 'e-owners', tip: 'Owners and sponsors', title: '소유자와 스폰서', body: '<b>Owners and sponsors</b>를 누릅니다.', apply: s => { s.aTab = 'owners'; }});
+info({ch: 1, w: 'walk-05', f: F(6), title: '수명 주기 책임자',
+ body: '<p>소유자 Mina Park과 스폰서 Jamie Lee, Sam Choi가 보입니다. 스폰서는 이 에이전트 ID의 수명 주기를 결정하는 책임자입니다.</p><p>소유자는 설정과 자격 증명을 다루는 기술 관리자입니다.</p>'});
+quiz({ch: 1, w: 'walk-03', f: F(3), title: 'Disable의 효과', q: '에이전트 ID Overview에서 <b>Disable</b>을 누르면 무엇이 바뀌나요?',
+ opts: ['에이전트가 레지스트리 목록에서 사라진다', '이 에이전트 ID의 토큰 발급이 막혀 에이전트가 인증하지 못한다', '스폰서가 관리자로 바뀐다'], ok: 1,
+ why: 'Disable은 토큰 발급을 막습니다. 에이전트 ID와 레지스트리 항목은 그대로 남습니다.'});
+
+/* 2 스폰서 이동 * 퇴사 */
+click({ch: 2, w: 'walk-05', f: F(6), hs: 'e-jamie', tip: 'Jamie Lee', title: '이동하는 스폰서',
+ body: '스폰서도 사람이라 부서를 옮기거나 회사를 떠납니다. <b>Jamie Lee</b>를 눌러 직무 정보를 봅니다. Jamie가 이동하면 관리자 Alex Kim과 공동 스폰서 Sam Choi가 알림을 받아 새 스폰서를 정합니다.', apply: s => { s.card = true; }});
+click({ch: 2, w: 'walk-06', f: F(7), hs: 'e-lcw', tip: 'Lifecycle workflows', title: 'Lifecycle workflows',
+ body: '에이전트가 책임자 없이 남지 않도록 관리자는 스폰서 관리를 워크플로로 자동화합니다. 왼쪽 메뉴에서 <b>Lifecycle workflows</b>를 누릅니다.', apply: s => { s.card = false; s.ePage = 'lcw'; s.lTab = 'workflows'; s.lStage = ''; }});
+click({ch: 2, w: 'walk-06', f: F(7), hs: 'l-create-wf', tip: '+ Create workflow', title: '워크플로 만들기', body: '<b>+ Create workflow</b>를 누릅니다.', apply: s => { s.lStage = 'gallery'; s.gTab = 'users'; }});
+click({ch: 2, w: 'walk-06', f: F(7), hs: 'l-agents-tab', tip: 'Agents', title: 'Agents 탭', body: '에이전트 스폰서용 템플릿은 <b>Agents</b> 탭에 있습니다.', apply: s => { s.gTab = 'agents'; }});
+click({ch: 2, w: 'walk-06', f: F(7), hs: 'l-tpl', tip: 'Agent sponsor job profile change', title: '스폰서 이동 템플릿',
+ body: '<b>Agent sponsor job profile change</b>를 고릅니다. 스폰서의 직무 정보가 바뀔 때 도는 mover 템플릿입니다.', apply: s => { s.lStage = 'wizard'; s.wTab = 'basics'; }});
+type({ch: 2, w: 'walk-06', f: F(8), hs: 'l-name', text: V.wf, vlabel: '워크플로 이름 * 예시 값', tip: 'Name', title: '워크플로 이름',
+ body: '<b>Basics</b>의 <b>Name</b> 칸에 이름을 넣습니다.', apply: s => { s.wfName = V.wf; }});
+click({ch: 2, w: 'walk-06', f: F(8), hs: 'l-next1', tip: 'Next: Configure scope >', title: '트리거 확인',
+ body: '<b>Trigger type</b>은 <b>Attribute changes</b>, <b>Trigger attribute</b>는 <b>department</b>로 둡니다. 부서 속성이 바뀐 사용자가 대상입니다. <b>Next: Configure scope &gt;</b>를 누릅니다.', apply: s => { s.wTab = 'scope'; }});
+click({ch: 2, w: 'walk-06', f: F(8), hs: 'l-next2', tip: 'Next: Review tasks >', title: '범위 규칙',
+ body: '규칙에 맞는 사용자만 워크플로 대상이 됩니다. 규칙 값은 예시입니다. <b>Next: Review tasks &gt;</b>를 누릅니다.', apply: s => { s.wTab = 'tasks'; }});
+click({ch: 2, w: 'walk-06', f: F(8), hs: 'l-task1', tip: 'Remove all access package assignments for user', title: '스폰서 외 작업 선택',
+ body: '스폰서 작업만 남기려고 <b>Remove all access package assignments for user</b> 행을 고릅니다.', apply: s => { s.tSel = true; }});
+click({ch: 2, w: 'walk-06', f: F(8), hs: 'l-disable', tip: 'Disable', title: '작업 끄기',
+ body: '<b>Disable</b>을 누릅니다. 남는 작업은 관리자 메일, 공동 스폰서 메일, 관리자에게 스폰서 권한 이전 세 가지입니다.', apply: s => { s.tOff = true; s.tSel = false; },
+ note: {lb: '알림만 또는 자동 재지정', html: '알림만 원하면 <b>Transfer agent identity sponsorships to manager</b>도 끄고 메일 두 작업만 둡니다.'}});
+click({ch: 2, w: 'walk-06', f: F(8), hs: 'l-next3', tip: 'Next: Review + create >', title: '검토 화면', body: '<b>Next: Review + create &gt;</b>를 누릅니다.', apply: s => { s.wTab = 'review'; }});
+click({ch: 2, w: 'walk-06', f: F(8), hs: 'l-create', tip: 'Create', title: '워크플로 생성', body: '<b>Enable schedule</b>은 비워 두고 <b>Create</b>를 누릅니다.',
+ apply: s => { s.lStage = ''; s.wfs = [[V.wf, 'Mover', 'Attribute changes', 'Yes']].concat(s.wfs); s.toast = 'Workflow created'; }});
+click({ch: 2, w: 'walk-07', f: F(9), hs: 'l-wfrow', tip: V.wf, title: '워크플로 열기', body: '목록에서 방금 만든 워크플로를 엽니다.', apply: s => { s.toast = ''; s.lStage = 'wf'; }});
+click({ch: 2, w: 'walk-07', f: F(9), hs: 'l-run', tip: 'Run on demand', title: '바로 실행',
+ body: '운영에서는 부서 속성이 바뀌면 저절로 돕니다. 실습에서는 <b>Run on demand</b>로 바로 실행합니다.', apply: s => { s.lStage = 'run'; }});
+click({ch: 2, w: 'walk-07', f: F(9), hs: 'l-selusers', tip: '+ Select users', title: '대상 사용자', body: '<b>+ Select users</b>를 누릅니다.', apply: s => { s.picker = true; }});
+click({ch: 2, w: 'walk-07', f: F(9), hs: 'l-jamie', tip: 'Jamie Lee', title: 'Jamie Lee 선택', body: '부서를 옮긴 <b>Jamie Lee</b>를 고릅니다.', apply: s => { s.pick = true; }});
+click({ch: 2, w: 'walk-07', f: F(9), hs: 'l-select', tip: 'Select', title: '선택 완료', body: '<b>Select</b>를 누릅니다.', apply: s => { s.picker = false; s.runSel = true; }});
+click({ch: 2, w: 'walk-07', f: F(9), hs: 'l-runwf', tip: 'Run workflow', title: '워크플로 실행', body: '<b>Run workflow</b>를 누릅니다. 실제로는 실행까지 몇 분 걸릴 수 있습니다.',
+ apply: s => { s.toast = 'Workflow run started for 1 user'; }});
+info({ch: 2, w: 'walk-07', f: F(10), title: '관리자 알림 메일',
+ body: '<p>워크플로가 돌면 Jamie의 관리자 Alex Kim과 공동 스폰서 Sam Choi가 스폰서 변경 알림을 받습니다. 화면은 Alex Kim의 받은편지함입니다.</p>',
+ note: {lb: '예시', html: '메일 문구와 보낸 사람 표시는 예시입니다.'}, pre: s => { s.toast = ''; s.app = 'outlook'; s.mail = 'alex'; }});
+info({ch: 2, w: 'walk-07', f: F(11), title: '에이전트 ID로 돌아가기',
+ body: '<p>다시 Microsoft Entra admin center입니다. 스폰서가 실제로 바뀌었는지 에이전트 ID에서 확인합니다.</p>', pre: s => { s.app = 'entra'; s.ePage = 'home'; }});
+click({ch: 2, w: 'walk-07', f: F(11), hs: 'e-aids', tip: 'Agent identities', title: 'Agent identities', body: '왼쪽 메뉴에서 <b>Agent identities</b>를 누릅니다.', apply: s => { s.ePage = 'list'; }});
+click({ch: 2, w: 'walk-07', f: F(11), hs: 'e-row-sales', tip: 'Sales Opportunity Agent', title: '에이전트 ID 열기', body: '<b>Sales Opportunity Agent</b>를 엽니다.', apply: s => { s.ePage = 'agent'; s.agent = 'Sales Opportunity Agent'; s.aTab = 'overview'; }});
+click({ch: 2, w: 'walk-07', f: F(11), hs: 'e-owners', tip: 'Owners and sponsors', title: '자동 재지정 확인',
+ body: '<b>Owners and sponsors</b>를 누르면 Alex Kim이 Sponsor로 들어오고 Jamie Lee는 빠져 있습니다. 에이전트의 책임 소재가 저절로 유지됩니다.',
+ apply: s => { s.aTab = 'owners'; s.sponsors = [['Mina Park', 'Full owner', 'IT'], ['Alex Kim', 'Sponsor', 'Operations'], ['Sam Choi', 'Sponsor', 'Sales']]; }});
+quiz({ch: 2, w: 'walk-07', f: F(11), title: '자동 재지정의 목적', q: '<b>Transfer agent identity sponsorships to manager</b> 작업을 켜 두는 이유는 무엇인가요?',
+ opts: ['스폰서가 이동해도 에이전트 ID에 책임자가 남도록 하려고', '이동한 스폰서의 액세스 패키지를 지우려고', '에이전트 ID를 비활성화하려고'], ok: 0,
+ why: '관리자가 새 스폰서로 들어가 에이전트가 책임자 없는 상태로 남지 않습니다. 메일 두 작업은 알림만 보냅니다.'});
+
+/* 3 비활성 정리 정책 */
+info({ch: 3, w: 'walk-08', f: F(12), title: '늘어나는 에이전트',
+ body: '<p>에이전트가 늘수록 잊힌 에이전트, 쓰지 않는 에이전트, 책임자 없는 에이전트가 쌓입니다. 관리자는 이런 에이전트 ID를 정책으로 정리합니다.</p>',
+ pre: s => { s.ePage = 'home'; s.eEntra = false; s.eGov = false; }});
+click({ch: 3, w: 'walk-08', f: F(12), hs: 'e-entra', tip: 'Entra ID', title: 'Entra ID 메뉴', body: '왼쪽 메뉴에서 <b>Entra ID</b>를 누릅니다.', apply: s => { s.eEntra = true; }});
+click({ch: 3, w: 'walk-08', f: F(12), hs: 'e-gov', tip: 'ID Governance', title: 'ID Governance 메뉴', body: '<b>ID Governance</b>를 눌러 펼칩니다.', apply: s => { s.eEntra = false; s.eGov = true; }});
+click({ch: 3, w: 'walk-08', f: F(12), hs: 'e-lcw', tip: 'Lifecycle workflows', title: 'Lifecycle workflows', body: '<b>Lifecycle workflows</b>를 누릅니다.', apply: s => { s.ePage = 'lcw'; s.lTab = 'workflows'; s.lStage = ''; }});
+click({ch: 3, w: 'walk-08', f: F(12), hs: 'l-agentid', tip: 'Agent ID (Preview)', title: 'Agent ID 정책',
+ body: '<b>Agent ID (Preview)</b>를 누릅니다. 모든 조직에 기본 정책이 있어 비활성 에이전트 ID를 알림 뒤 비활성화하고 삭제합니다.', apply: s => { s.lTab = 'agentid'; s.pStage = ''; },
+ note: {lb: '기본 정책', html: '60일 비활성이면 알림, 90일에 비활성화, 455일에 삭제합니다. 기간은 바꿀 수 없습니다.'}});
+click({ch: 3, w: 'walk-09', f: F(13), hs: 'p-new', tip: '+ New policy', title: '사용자 지정 정책',
+ body: '조직마다 잊힌 에이전트나 책임자 없는 에이전트까지 잡고 싶을 수 있습니다. <b>+ New policy</b>로 사용자 지정 정책을 만듭니다.', apply: s => { s.pStage = 'new'; s.pScr = 0; }});
+type({ch: 3, w: 'walk-09', f: F(13), hs: 'p-name', text: V.policy, vlabel: '정책 이름 * 그대로 입력', tip: 'Policy name', title: '정책 이름',
+ body: '<b>Policy name</b> 칸에 이름을 넣습니다. 데모가 저장 뒤 여는 정책 이름입니다.', apply: s => { s.pName = V.policy; }});
+type({ch: 3, w: 'walk-09', f: F(13), hs: 'p-desc', text: V.desc, vlabel: '설명 * 예시 값', tip: 'Description', title: '정책 설명', body: '<b>Description</b>에 설명을 넣습니다.', apply: s => { s.pDesc = V.desc; }});
+click({ch: 3, w: 'walk-09', f: F(13), hs: 'p-scroll', tip: 'Scroll bar', title: '범위 선택',
+ body: '<b>스크롤 바</b>를 눌러 내립니다. 범위는 전체 에이전트 ID, 일부 예외, 특정 에이전트 가운데 고르며 실습은 <b>All Agent IDs</b>를 둡니다.', apply: s => { s.pScr = 1; }});
+click({ch: 3, w: 'walk-10', f: F(14), hs: 'p-r1', tip: 'Periodic reconfirmation', title: '정기 재확인',
+ body: '<b>Periodic reconfirmation</b>을 켭니다. 스폰서가 이 에이전트 ID가 아직 필요한지 정기적으로 재확인해 잊힌 에이전트를 잡습니다.', apply: s => { s.r1 = true; }});
+click({ch: 3, w: 'walk-10', f: F(14), hs: 'p-r2', tip: 'Agent ID activity requirement', title: '비활성 기간',
+ body: '<b>Agent ID activity requirement</b>를 켭니다. 기본 정책과 달리 비활성 기간을 정할 수 있습니다.', apply: s => { s.r2 = true; }});
+click({ch: 3, w: 'walk-10', f: F(14), hs: 'p-r3', tip: 'Sponsor must be present', title: '최소 스폰서',
+ body: '<b>Sponsor must be present</b>를 켭니다. 에이전트 ID마다 있어야 할 최소 스폰서 수를 정합니다.', apply: s => { s.r3 = true; },
+ note: {lb: '예시 값', html: '180일, 90일, 1명은 예시입니다. 재확인 주기는 30~730일 사이에서 정합니다.'}});
+click({ch: 3, w: 'walk-11', f: F(15), hs: 'p-scroll', tip: 'Scroll bar', title: '조치 영역', body: '<b>스크롤 바</b>를 눌러 조치 영역으로 내립니다.', apply: s => { s.pScr = 2; }});
+click({ch: 3, w: 'walk-11', f: F(15), hs: 'p-dd', tip: 'Disable Agent ID and delete after specified days', title: '비활성화 후 삭제',
+ body: '규칙을 하나라도 어기면 에이전트 ID가 비준수가 됩니다. <b>Disable Agent ID and delete after specified days</b>를 고릅니다.', apply: s => { s.act = 'dd'; }});
+click({ch: 3, w: 'walk-11', f: F(15), hs: 'p-grace', tip: 'Apply a grace...', title: '유예 기간', body: '<b>Apply a grace...</b>를 체크해 책임자가 고칠 시간을 줍니다.', apply: s => { s.grace = true; }});
+type({ch: 3, w: 'walk-11', f: F(15), hs: 'p-fb', text: V.fallback, vlabel: '대체 수신자 * 예시 값', tip: 'Fallback recipients', title: '대체 수신자',
+ body: '책임자 없는 에이전트 ID가 있을 수 있습니다. <b>Fallback recipients</b>에 보통 AI 관리자를 넣어 알림을 받게 합니다.', apply: s => { s.fb = V.fallback; }});
+click({ch: 3, w: 'walk-11', f: F(15), hs: 'p-save', tip: 'Save', title: '정책 저장', body: '<b>Save</b>를 누릅니다. 새 정책이 기본 정책보다 먼저 적용됩니다.',
+ apply: s => { s.pStage = ''; s.pols = [[V.policy, 'Enabled', '1', 'All Agent IDs']].concat(s.pols); s.toast = 'Policy saved'; }});
+quiz({ch: 3, w: 'walk-10', f: F(14), title: '규칙 고르기', q: '스폰서가 퇴사해 책임자가 없어진 에이전트 ID를 잡는 규칙은 무엇인가요?',
+ opts: ['Periodic reconfirmation', 'Agent ID activity requirement', 'Sponsor must be present'], ok: 2,
+ why: '<b>Sponsor must be present</b>는 스폰서 수가 기준보다 적은 에이전트 ID를 비준수로 봅니다. 책임자가 아무도 없으면 대체 수신자가 알림을 받습니다.'});
+
+/* 4 정책 처리 결과 */
+info({ch: 4, w: 'walk-12', f: F(16), title: '몇 시간 뒤',
+ body: '<p>몇 시간이 지나 정책 처리가 끝났습니다. 시스템이 범위 안의 에이전트 ID를 평가해 규칙을 어긴 ID를 찾았습니다.</p>', pre: s => { s.toast = ''; s.processed = true; }});
+click({ch: 4, w: 'walk-12', f: F(16), hs: 'p-row', tip: V.policy, title: '처리 결과 열기', body: '<b>' + V.policy + '</b>를 엽니다. 비준수 에이전트 ID와 어긴 규칙이 보입니다.', apply: s => { s.pStage = 'detail'; },
+ note: {lb: '예시', html: '처리 결과 수치와 에이전트 이름은 예시입니다.'}});
+info({ch: 4, w: 'walk-13', f: F(17), title: '스폰서 알림 메일',
+ body: '<p>규칙을 어긴 에이전트 ID의 스폰서나 소유자는 조치를 요청하는 메일을 받습니다. 화면은 Travel Booking Agent의 스폰서 Sam Choi의 받은편지함입니다.</p>',
+ note: {lb: '예시', html: '메일 문구는 예시입니다.'}, pre: s => { s.app = 'outlook'; s.mail = 'sam'; }});
+click({ch: 4, w: 'walk-13', f: F(18), hs: 'o-review', tip: 'Review agent', title: 'Manage agents 열기', body: '메일의 <b>Review agent</b>를 누르면 사용자용 Manage agents 화면이 열립니다.', apply: s => { s.app = 'myacct'; }});
+info({ch: 4, w: 'walk-13', f: F(18), title: '스폰서의 선택',
+ body: '<p>아직 필요하면 <b>Extend</b>, 필요 없으면 <b>Disable</b>을 고릅니다. 아무 조치가 없으면 에이전트 ID는 비활성화되고 정한 날짜 뒤 삭제됩니다.</p>'});
+info({ch: 4, w: 'walk-14', f: F(19), title: '유예 기간 이후',
+ body: '<p>Sam Choi가 조치하지 않은 채 유예 기간이 지났습니다. 관리자가 Microsoft Entra admin center에서 에이전트 ID 상태를 확인합니다.</p>',
+ pre: s => { s.app = 'entra'; s.ePage = 'list'; s.eEntra = true; s.eGov = false; s.idleOff = true; }});
+click({ch: 4, w: 'walk-14', f: F(19), hs: 'e-row-idle', tip: 'Travel Booking Agent', title: '비활성 에이전트 ID', body: '<b>Travel Booking Agent</b>를 엽니다.', apply: s => { s.ePage = 'agent'; s.agent = 'Travel Booking Agent'; s.aTab = 'overview'; }});
+click({ch: 4, w: 'walk-14', f: F(19), hs: 'e-status', tip: 'Disabled', title: 'Disabled 확인', body: 'Status가 <b>Disabled</b>입니다. 이 에이전트 ID에는 더 이상 토큰이 발급되지 않습니다. 값을 눌러 확인합니다.', apply: s => {}});
+quiz({ch: 4, w: 'walk-14', f: F(19), title: '복구 권한', q: '정책으로 비활성화된 에이전트 ID를 다시 살릴 수 있는 사람은 누구인가요?',
+ opts: ['스폰서', '소유자 또는 관리자', '대체 수신자'], ok: 1,
+ why: '비활성화되거나 삭제된 에이전트 ID는 소유자나 관리자만 되살립니다. 스폰서는 비활성화할 수 있지만 되살리지는 못합니다.'});
+
+/* 5 완료 */
+info({ch: 5, w: 'walk-14', f: F(19), title: '완료',
+ body: '<p>레지스트리에서 에이전트 ID를 찾았습니다. 스폰서 이동은 워크플로로 처리하고 비활성 에이전트 ID는 수명 주기 정책으로 정리했습니다.</p><p>개념과 단계별 체크리스트는 <code>' + GUIDE_FILE + '</code>에 있습니다.</p>'});
+/* ==== CT-LAB:END ==== */
+/* ==== sunyi-click-through-demo v1.0.0 - shared runtime. Do not edit per lab; a lab only supplies V, S0, render, urlFor, CH, ST, esc. ==== */
+/* ---------- export for tests / boot in browser ---------- */
+if (typeof document === 'undefined') { root.CT = {V, ST, S0, render, CH, urlFor}; return; }
+
+const $ = id => document.getElementById(id);
+const app = $('app'), tipEl = $('tip'), browser = $('browser');
+const KEY = document.documentElement.getAttribute('data-key') || document.documentElement.getAttribute('data-doc') || 'sunyi-click-through-demo';
+let state = S0(), idx = 0, busy = false, solved = false, timers = [], auto = false;
+const isAction = st => ['click','type','send','say'].indexOf(st.t) >= 0;
+/* screen ID(s) of a scene (field f: 'FLIP-001' or ['FLIP-003', 'FLIP-004']) - shown beside STEP n / total, matches the guide step title */
+const flipList = st => (st && st.f ? [].concat(st.f) : []).map(String);
+function later(fn, ms){ const id = setTimeout(() => { timers = timers.filter(x => x !== id); fn(); }, ms); timers.push(id); }
+function cancelTimers(){ timers.forEach(clearTimeout); timers = []; busy = false; }
+function save(){ try{ localStorage.setItem(KEY, String(idx)); }catch(e){} writeHash(); }
+/* scene + focus state in the address (#s12, #s12-f, #s12-fc): a reload of a downloaded copy resumes here without browser storage.
+   No '=' or '&': the OneDrive viewer reads those as its own parameters and fails to open the file. #s=12 is still read. */
+function hashStr(){ return '#s' + (idx + 1) + (focusOn ? (folded ? '-fc' : '-f') : ''); }
+/* pair deep link (1.0.0): the guide opens this demo at #FLIP-051 -> the first scene that carries that screen ID */
+function sceneFlips(st, i){ if(st && st.f != null) return [].concat(st.f).map(String); return typeof flipId === 'function' ? [flipId(i)] : []; }
+function sceneOfFlip(id){ for(let i = 0; i < ST.length; i++){ if(sceneFlips(ST[i], i).indexOf(id) >= 0) return i; } return -1; }
+function readHash(){
+ const h = location.hash || '', n = /^#s(\d+)(?:-(f)(c)?)?$/.exec(h);
+ const fm = /^#(FLIP-\d{3})$/i.exec(h); if(fm){ const s = sceneOfFlip(fm[1].toUpperCase()); if(s >= 0) return {s: s, hasF: false, f: false, c: false}; }
+ if(n) return {s: Math.max(0, parseInt(n[1], 10) - 1), hasF: true, f: !!n[2], c: !!n[3]};
+ const m = /[#&]s=(\d+)/.exec(h); return {s: m ? Math.max(0, parseInt(m[1], 10) - 1) : null, hasF: /[#&]f=/.test(h), f: /[#&]f=1/.test(h), c: /[#&]c=1/.test(h)};
+}
+function writeHash(){
+ const h = hashStr(); if(location.hash === h) return;
+ try { location.hash = h; } catch(e){}
+}
+function memo(){ const m = {}; app.querySelectorAll('[data-scroll]').forEach(el => { m[el.dataset.scroll] = el.scrollTop; }); return m; }
+function renderApp(){
+ const m = memo();
+ app.innerHTML = render(state);
+ app.querySelectorAll('[data-scroll]').forEach(el => { if(m[el.dataset.scroll] != null) el.scrollTop = m[el.dataset.scroll]; });
+ app.querySelectorAll('[data-stick]').forEach(el => { el.scrollTop = el.scrollHeight; });
+ $('url').textContent = urlFor(state);
+}
+function clearHot(){ app.querySelectorAll('.hs').forEach(e => e.classList.remove('hs','flash')); tipEl.className = 'tip'; }
+function ensureVisible(el){
+ let p = el.parentElement;
+ while(p && p !== app){
+  const cs = getComputedStyle(p);
+  if(/(auto|scroll)/.test(cs.overflowY) && p.scrollHeight > p.clientHeight){
+   const r = el.getBoundingClientRect(), pr = p.getBoundingClientRect();
+   const dt = (r.top - pr.top) / SC, db = (r.bottom - pr.bottom) / SC;
+   if(dt < 10) p.scrollTop -= (10 - dt);
+   else if(db > -10) p.scrollTop += Math.min(db + 10, dt - 10);
+  }
+  if(/(auto|scroll)/.test(cs.overflowX) && p.scrollWidth > p.clientWidth){
+   const r = el.getBoundingClientRect(), pr = p.getBoundingClientRect();
+   const dl = (r.left - pr.left) / SC, dr = (r.right - pr.right) / SC;
+   if(dl < 10) p.scrollLeft -= (10 - dl);
+   else if(dr > -10) p.scrollLeft += (dr + 10);
+  }
+  p = p.parentElement;
+ }
+}
+function target(){ const st = ST[idx]; return st && st.hs ? app.querySelector('[data-hs="' + st.hs + '"]') : null; }
+function positionTip(el, text){
+ tipEl.textContent = text || '';
+ tipEl.className = 'tip';
+ const br = browser.getBoundingClientRect(), r = el.getBoundingClientRect();
+ const bw = br.width / SC, bh = br.height / SC, rl = (r.left - br.left) / SC, rt = (r.top - br.top) / SC, rb = (r.bottom - br.top) / SC;
+ const tw = tipEl.offsetWidth, th = tipEl.offsetHeight;
+ let left = Math.max(8, Math.min(rl, bw - tw - 8));
+ let top = rb + 12, cls = 'below';
+ if(top + th > bh - 6){ top = rt - th - 12; cls = 'above'; }
+ tipEl.style.left = left + 'px'; tipEl.style.top = Math.max(4, top) + 'px';
+ tipEl.classList.add(cls, 'on');
+}
+function placeHotspot(){
+ clearHot();
+ const st = ST[idx]; if(!st || busy || !isAction(st)) return;
+ const t = target(); if(!t) return;
+ t.classList.add('hs'); ensureVisible(t); positionTip(t, st.tip);
+}
+function typeInto(h, text, done){
+ const t = app.querySelector('[data-hs="' + h + '"]');
+ const el = t && (t.classList.contains('val') ? t : t.querySelector('.val'));
+ if(!el){ done(); return; }
+ ensureVisible(t);
+ const n = text.length, step = Math.max(1, Math.ceil(n / 55)); let i = 0;
+ const sc = t.matches('[data-scroll]') ? t : (t.closest('[data-scroll]') || t);
+ const tick = () => { i = Math.min(n, i + step); el.textContent = text.slice(0, i); sc.scrollTop = sc.scrollHeight; if(i < n) later(tick, 16); else later(done, 220); };
+ tick();
+}
+function typeChain(list, done){ if(!list.length){ done(); return; } typeInto(list[0][0], list[0][1], () => typeChain(list.slice(1), done)); }
+function perform(){
+ const st = ST[idx]; if(!st || busy || !isAction(st)) return;
+ busy = true; clearHot(); $('btnNext').disabled = true; $('pNext').disabled = true;
+ if(st.pre){ st.pre(state); renderApp(); }
+ const run = () => {
+  if(st.apply) st.apply(state); renderApp();
+  if(st.after) later(() => { st.after(state); renderApp(); finish(); }, st.delay || 900); else finish();
+ };
+ if(st.t === 'type') typeChain(st.multi || [[st.hs, st.text]], run); else run();
+}
+function finish(){ busy = false; advance(); }
+/* 퀴즈 끄기: quiz scenes are skipped by N/ P/ auto/ links; the choice is kept per lab in localStorage[KEY + ':noquiz'] */
+let noQuiz = false; try { noQuiz = localStorage.getItem(KEY + ':noquiz') === '1'; } catch(e) {}
+const skipQ = i => noQuiz && ST[i] && ST[i].t === 'quiz';
+function fwdIdx(i){ let j = i; while(skipQ(j) && j < ST.length - 1) j++; if(skipQ(j)){ j = i; while(skipQ(j) && j > 0) j--; } return j; }
+function backIdx(i){ let j = i; while(skipQ(j) && j > 0) j--; return skipQ(j) ? fwdIdx(j) : j; }
+function advance(){ if(idx < ST.length - 1){ const j = fwdIdx(idx + 1); if(j > idx){ let sk = false; for(let k = idx + 1; k < j; k++){ const s = ST[k]; if(s.pre) s.pre(state); if(s.apply) s.apply(state); if(s.after) s.after(state); sk = true; } idx = j; if(sk) renderApp(); } } solved = false; save(); renderGuide(); placeHotspot(); scheduleAuto(); }
+function goTo(i, back){
+ cancelTimers(); i = Math.max(0, Math.min(i, ST.length - 1)); i = back ? backIdx(i) : fwdIdx(i);
+ state = S0();
+ for(let j = 0; j < i; j++){ const st = ST[j]; if(st.pre) st.pre(state); if(st.apply) st.apply(state); if(st.after) st.after(state); }
+ idx = i; solved = false; renderApp(); renderGuide(); placeHotspot(); save(); scheduleAuto();
+}
+function next(){
+ const st = ST[idx]; if(!st || busy) return;
+ if(isAction(st)) { perform(); return; }
+ if(st.t === 'quiz' && !solved) { $('card').classList.remove('shake'); void $('card').offsetWidth; $('card').classList.add('shake'); return; }
+ if(idx < ST.length - 1) advance();
+}
+function hint(){ const t = target(); if(!t) return; ensureVisible(t); t.classList.remove('flash'); void t.offsetWidth; t.classList.add('hs','flash'); positionTip(t, ST[idx].tip); }
+function miss(){ const c = $('card'); c.classList.remove('shake'); void c.offsetWidth; c.classList.add('shake'); hint(); }
+function choose(i){
+ const st = ST[idx]; if(!st || st.t !== 'quiz' || solved) return;
+ const btns = $('stepQuiz').querySelectorAll('button');
+ const msg = $('stepQuiz').querySelector('.qmsg');
+ if(i === st.ok){ solved = true; btns[i].classList.add('ok'); msg.className = 'qmsg ok'; msg.innerHTML = '맞습니다. ' + st.why; $('btnNext').disabled = false; scheduleAuto(); }
+ else { btns[i].classList.add('no'); msg.className = 'qmsg'; msg.textContent = '다시 골라 보세요.'; }
+}
+function scheduleAuto(){
+ if(!auto) return;
+ const st = ST[idx]; if(!st) return;
+ const wait = st.t === 'info' ? 2600 : st.t === 'quiz' ? (solved ? 2200 : 1500) : 1300;
+ later(() => {
+  if(!auto || busy) return;
+  const s2 = ST[idx]; if(s2 !== st) return;
+  if(st.t === 'quiz'){ if(!solved) choose(st.ok); else next(); }
+  else if(st.t === 'info'){ if(idx < ST.length - 1) next(); else { auto = false; $('autoPlay').checked = false; } }
+  else perform();
+ }, wait);
+}
+function chFirst(c){ for(let i = 0; i < ST.length; i++) if(ST[i].ch === c) return i; return 0; }
+function renderGuide(){
+ const st = ST[idx], total = ST.length;
+ $('pDone').textContent = idx; $('pAll').textContent = total;
+ const pct = Math.round(idx * 100 / (total - 1)); $('pPct').textContent = pct + '%'; $('pBar').style.width = pct + '%';
+ const counts = CH.map((_, c) => { let n = 0, d = 0; ST.forEach((x, i) => { if(x.ch === c){ n++; if(i < idx) d++; } }); return [d, n]; });
+ $('chapters').innerHTML = '<div class="lbl">Chapter</div>' + CH.map((t, c) => '<button type="button" data-ch="' + c + '" class="' + (st.ch === c ? 'on' : '') + (counts[c][0] === counts[c][1] && st.ch !== c && counts[c][1] ? ' done' : '') + '"><span class="n">' + c + '</span>' + t + '<span class="c">' + counts[c][0] + '/ ' + counts[c][1] + '</span></button>').join('');
+ const card = $('card'); card.className = 'card' + (st.t === 'info' ? ' info' : st.t === 'quiz' ? ' quiz' : '');
+ const inCh = ST.filter((x, i) => x.ch === st.ch && i <= idx).length, chN = counts[st.ch][1];
+ const fl = flipList(st), flTxt = fl.length ? ' (' + fl.join(', ') + ')' : '';
+ $('stepK').innerHTML = '<span>STEP ' + (idx + 1) + ' / ' + total + (fl.length ? ' <span class="flip">' + esc(flTxt.trim()) + '</span>' : '') + '</span><span>' + CH[st.ch] + ' * ' + inCh + '/ ' + chN + '</span>';
+ $('stepTitle').textContent = st.title;
+ $('stepBody').innerHTML = st.t === 'quiz' ? '<p>' + st.q + '</p>' : st.body;
+ let val = '';
+ const vals = st.values || (st.text && (st.t === 'type' || st.t === 'say') ? [[st.vlabel || '입력 값', st.text]] : null);
+ if(vals) val = vals.map(v => '<div class="val-box"><div class="bar"><span>' + esc(v[0]) + '</span><button type="button" data-copy>복사</button></div><pre>' + esc(v[1]) + '</pre></div>').join('');
+ $('stepVal').innerHTML = val;
+ $('stepNote').innerHTML = st.note ? '<div class="cnote' + (st.note.warn ? ' warn' : '') + '"><span class="lb">' + st.note.lb + '</span>' + st.note.html + '</div>' : '';
+ $('stepQuiz').innerHTML = st.t === 'quiz' ? '<div class="quiz-opts">' + st.opts.map((o, i) => '<button type="button" data-opt="' + i + '">' + esc(o) + '</button>').join('') + '</div><div class="qmsg"></div>' : '';
+ const nb = $('btnNext');
+ nb.textContent = '다음 (N)';
+ nb.disabled = busy || (st.t === 'quiz' && !solved) || (st.t === 'info' && idx === total - 1);
+ $('btnPrev').disabled = idx === 0;
+ $('btnHint').disabled = !isAction(st);
+ $('fpTxt').textContent = CH[st.ch] + ' * ' + pct + '%'; $('fpBar').style.width = pct + '%';
+ $('fpTitle').textContent = 'STEP ' + (idx + 1) + ' / ' + total + flTxt + ' * ' + st.title;
+ const pn = $('pNext'); pn.innerHTML = '다음 <kbd>N</kbd>'; pn.disabled = nb.disabled;
+ $('pHint').disabled = !isAction(st);
+ if(focusOn && folded && st.t === 'quiz' && !solved){ folded = false; refold = true; refit(); writeHash(); }
+ else if(refold && st.t !== 'quiz'){ refold = false; if(focusOn){ folded = true; refit(); writeHash(); } }
+}
+/* ---------- focus mode: header hidden, demo screen fitted to the window, instructions in a rail that folds away ---------- */
+let focusOn = false, folded = false, refold = false, SC = 1;
+const FIT = {minW: 1060, maxW: 1500, minH: 560, maxH: 760, maxS: 1.8, pad: 8};
+const stageEl = document.querySelector('.stage'), bbarEl = browser.querySelector('.bbar');
+function fit(){
+ document.body.classList.toggle('focus', focusOn);
+ document.body.classList.toggle('fcollapsed', focusOn && folded);
+ if(!focusOn){ browser.style.width = ''; browser.style.height = ''; browser.style.transform = ''; app.style.height = ''; SC = 1;
+  const b = browser.getBoundingClientRect(); $('btnFocus').classList.toggle('hot', stageEl.scrollWidth > stageEl.clientWidth + 2 || b.top + scrollY + b.height > innerHeight); return; }
+ const aw = stageEl.clientWidth - 2 * FIT.pad, ah = stageEl.clientHeight - 2 * FIT.pad;
+ const need = Math.max(aw / FIT.maxW, ah / FIT.maxH), room = Math.min(aw / FIT.minW, ah / FIT.minH);
+ let s = (need <= 1 && room >= 1) ? 1 : need > 1 ? Math.min(need, room, FIT.maxS) : room;
+ s = Math.max(.5, Math.round(s * 1000) / 1000); SC = s;
+ browser.style.width = Math.floor(aw / s) + 'px'; browser.style.height = Math.floor(ah / s) + 'px';
+ browser.style.transform = s === 1 ? '' : 'scale(' + s + ')';
+ app.style.height = (browser.clientHeight - bbarEl.offsetHeight) + 'px';
+}
+function refit(){ fit(); const t = target(); if(t && t.classList.contains('hs')){ ensureVisible(t); positionTip(t, ST[idx].tip); } }
+function setFocus(on){ focusOn = !!on; if(!focusOn){ folded = false; refold = false; } refit(); writeHash(); }
+function setFold(on){ folded = !!on && focusOn; refold = false; refit(); writeHash(); }
+$('btnFocus').addEventListener('click', () => setFocus(true));
+$('btnFocusOff').addEventListener('click', () => setFocus(false));
+$('btnFold').addEventListener('click', () => setFold(true));
+$('pOpen').addEventListener('click', () => setFold(false));
+$('pHint').addEventListener('click', hint);
+$('pNext').addEventListener('click', next);
+/* events */
+app.addEventListener('click', e => {
+ const st = ST[idx]; if(!st || busy) return;
+ if(!isAction(st)){ const c = $('card'); c.classList.remove('shake'); void c.offsetWidth; c.classList.add('shake'); return; }
+ const t = e.target.closest('[data-hs]');
+ if(t && t.dataset.hs === st.hs){ e.preventDefault(); perform(); } else miss();
+});
+$('chapters').addEventListener('click', e => { const b = e.target.closest('button[data-ch]'); if(b) goTo(chFirst(+b.dataset.ch)); });
+$('stepQuiz').addEventListener('click', e => { const b = e.target.closest('button[data-opt]'); if(b) choose(+b.dataset.opt); });
+$('stepVal').addEventListener('click', async e => {
+ const b = e.target.closest('button[data-copy]'); if(!b) return;
+ const pre = b.closest('.val-box').querySelector('pre'), orig = b.textContent;
+ try { if(!navigator.clipboard || !isSecureContext) throw new Error('x'); await navigator.clipboard.writeText(pre.textContent); b.textContent = '복사됨'; }
+ catch(err){ const r = document.createRange(); r.selectNodeContents(pre); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); b.textContent = 'Ctrl+C'; }
+ setTimeout(() => { b.textContent = orig; }, 1600);
+});
+$('btnNext').addEventListener('click', next);
+$('btnPrev').addEventListener('click', () => goTo(idx - 1, true));
+/* pair deep link (1.0.0): every guide link (rail + folded bar) opens the guide at the current screen, #FLIP-051 -> that figure,
+   else its step; one named tab per pair is reused, so the next click moves the same guide tab */
+document.querySelectorAll('a.glink').forEach(a => {
+ const base = (a.getAttribute('href') || '').split('#')[0]; if(!base) return;
+ a.setAttribute('target', 'sunyi-pair:' + base); a.removeAttribute('rel');
+ const upd = () => { const st = ST[idx]; if(!st) return; const ids = sceneFlips(st, idx);
+  const w = Array.isArray(st.w) ? st.w[0] : st.w || (typeof st.g === 'number' && st.g > 0 ? 'walk-' + String(st.g).padStart(2, '0') : '');
+  const frag = ids[0] || w; a.setAttribute('href', base + (frag ? '#' + frag : '')); };
+ ['mouseenter', 'focus', 'click'].forEach(ev => a.addEventListener(ev, upd));
+});
+$('noQuiz').checked = noQuiz;
+$('noQuiz').addEventListener('change', e => { noQuiz = e.target.checked; try { localStorage.setItem(KEY + ':noquiz', noQuiz ? '1' : '0'); } catch(err) {} e.target.blur(); if(skipQ(idx)) goTo(idx); else renderGuide(); });
+$('btnHint').addEventListener('click', hint);
+$('btnReset').addEventListener('click', () => { auto = false; $('autoPlay').checked = false; goTo(0); });
+$('autoPlay').addEventListener('change', e => { auto = e.target.checked; if(auto) scheduleAuto(); });
+addEventListener('keydown', e => {
+ if(e.metaKey || e.ctrlKey || e.altKey || /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName)) return;
+ if(e.key === 'h' || e.key === 'H') hint();
+ else if(e.key === 'n' || e.key === 'N') next();
+ else if((e.key === 'p' || e.key === 'P') && idx > 0) goTo(idx - 1, true);
+ else if(e.key === 'f' || e.key === 'F') setFocus(!focusOn);
+ else if((e.key === 'c' || e.key === 'C') && focusOn) setFold(!folded);
+ else if(e.key === 'Escape' && focusOn) setFocus(false);
+});
+addEventListener('resize', refit);
+addEventListener('hashchange', () => {
+ const q = readHash();
+ if(q.hasF && (q.f !== focusOn || (q.f && q.c !== folded))){ focusOn = q.f; folded = q.f && q.c; refit(); }
+ if(q.s != null && q.s !== idx){ auto = false; $('autoPlay').checked = false; goTo(q.s); }
+});
+let saved = 0; try { saved = parseInt(localStorage.getItem(KEY) || '0', 10) || 0; } catch(e) {}
+const q0 = readHash(); if(q0.s != null) saved = q0.s;
+focusOn = q0.f; folded = q0.f && q0.c; fit();
+goTo(saved);
+})(typeof globalThis !== 'undefined' ? globalThis : this);
+</script>
+</body>
+</html>

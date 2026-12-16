@@ -1,0 +1,1065 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="dark" data-doc="lab-a365-brk214-estate-clickthrough@1.0">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="generator" content="sunyi-click-through-demo 1.1.0">
+<title>Lab-A365-BRK214-Estate - Click-through 랩</title>
+<style>
+
+
+/* ===========================================================
+   1. THEME TOKENS — DARK (default) + BRIGHT
+      Copied from sunyi-single-html v1.2.0 — the palette derives from it; keep in sync, never fork.
+   =========================================================== */
+:root{
+  --page-bg:#05070A;
+  --doc-bg:#0E1116;
+  --panel:#161C25;
+  --line:#242C39;
+  --line-soft:#1C232E;
+
+  --fg:#F1ECE3;
+  --fg-2:#C6CDD8;
+  --mut:#8B95A6;
+  --dim:#5F6879;
+
+  --A:#F2B138;
+  --B:#7BD3E8;
+  --C:#4C8DF0;
+  --D:#46C08D;
+
+  --wash-1:rgba(76,169,240,.13);
+  --wash-2:rgba(169,139,240,.09);
+  --dots:rgba(255,255,255,.05);
+  --mark:rgba(76,169,240,.32);
+  --shadow:0 18px 48px rgba(0,0,0,.45);
+
+  /* MANDATORY FONT — Microsoft GothicNeo everywhere */
+  --ko:'Microsoft GothicNeo','MS Gothic Neo','Apple SD Gothic Neo','Malgun Gothic',sans-serif;
+  --la:'Microsoft GothicNeo','MS Gothic Neo','Apple SD Gothic Neo','Segoe UI',sans-serif;
+  --mo:'Microsoft GothicNeo','MS Gothic Neo','Apple SD Gothic Neo','Segoe UI',sans-serif;
+  --ease:cubic-bezier(.2,.7,.2,1);
+}
+html[data-theme="light"]{
+  --page-bg:#E7E4DD;
+  --doc-bg:#FBFAF7;
+  --panel:#FFFFFF;
+  --line:#D8D3C9;
+  --line-soft:#E6E2D9;
+
+  --fg:#14181F;
+  --fg-2:#39414E;
+  --mut:#6B7484;
+  --dim:#98A0AE;
+
+  --A:#B77B05;
+  --B:#1E7F9B;
+  --C:#1D5FCB;
+  --D:#1C8A5D;
+
+  --wash-1:rgba(29,95,203,.09);
+  --wash-2:rgba(91,69,196,.07);
+  --dots:rgba(0,0,0,.05);
+  --mark:rgba(29,95,203,.20);
+  --shadow:0 18px 48px rgba(0,0,0,.14);
+}
+
+/* 형광색 = text colour, not background. Screen-ID highlighter (FLIP-000) + companion-guide line: one fluorescent pair, readable on dark and light.
+   Not part of the sunyi-single-html palette; per Andrew (2026-12-16). Same values in sunyi-lab-guide. */
+:root{--flip-fg:#DFFF4F;--flip-bg:rgba(223,255,79,.12);--flip-line:rgba(223,255,79,.45);}
+html[data-theme="light"]{--flip-fg:#2A3600;--flip-bg:#E9FF45;--flip-line:#86B800;}
+@media print{html,html[data-theme="dark"],html[data-theme="light"]{--flip-fg:#2A3600;--flip-bg:#EEFF6A;}}
+
+
+*{margin:0;padding:0;box-sizing:border-box;}
+html,body{background:var(--page-bg);}
+body{font-family:var(--ko);color:var(--fg-2);-webkit-font-smoothing:antialiased;min-height:100vh;
+  background:radial-gradient(1100px 600px at 14% 2%,var(--wash-1),transparent 62%),radial-gradient(820px 480px at 94% 96%,var(--wash-2),transparent 60%),radial-gradient(circle,var(--dots) 1px,transparent 1px) 0 0/34px 34px,var(--page-bg);background-attachment:fixed;}
+button{font:inherit;cursor:pointer;}
+a{color:var(--C);text-decoration:none;border-bottom:1px solid var(--line);}
+:focus-visible{outline:2px solid var(--C);outline-offset:2px;}
+code{font-family:var(--mo);font-size:13px;background:var(--panel);border:1px solid var(--line);border-radius:3px;padding:1px 6px;color:var(--B);}
+
+/* ---------- shell header ---------- */
+.ct-top{max-width:1720px;margin:0 auto;padding:22px 28px 14px;display:flex;flex-wrap:wrap;align-items:flex-end;gap:12px 28px;border-bottom:1px solid var(--line);}
+.ct-top .brand{font-family:var(--mo);font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--mut);}
+.ct-top h1{font-family:var(--ko);font-weight:700;font-size:26px;line-height:1.2;letter-spacing:-.02em;color:var(--fg);margin-top:6px;}
+.ct-top h1 u{text-decoration:none;background:linear-gradient(transparent 70%,var(--mark) 70%);}
+.ct-top .meta{flex:1;min-width:280px;}
+.ct-top .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;}
+.chip{font-family:var(--mo);font-size:11.5px;letter-spacing:.04em;padding:3px 10px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--mut);}
+.chip.acc{border-color:var(--C);color:var(--C);}
+.chip.warn{border-color:var(--A);color:var(--A);}
+.ct-prog{min-width:260px;background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:10px 14px;}
+.ct-prog .row{display:flex;justify-content:space-between;align-items:center;font-family:var(--la);font-size:12px;}
+.ct-prog .row b{color:var(--fg);font-weight:800;}
+.ct-prog .row span{color:var(--mut);}
+.ct-prog .pct{border:1.5px solid var(--C);color:var(--C);border-radius:999px;padding:1px 8px;font-weight:800;font-size:11px;}
+.ct-prog .bar{height:4px;margin-top:9px;border-radius:2px;background:var(--line-soft);overflow:hidden;}
+.ct-prog .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--C),var(--B));transition:width .35s var(--ease);}
+
+/* ---------- layout ---------- */
+.ct-shell{max-width:1720px;margin:0 auto;padding:18px 28px 40px;display:flex;gap:22px;align-items:flex-start;}
+.guide{width:360px;flex:none;position:sticky;top:12px;display:flex;flex-direction:column;gap:12px;max-height:calc(100vh - 24px);overflow:auto;padding-right:2px;}
+.stage{flex:1;min-width:0;overflow-x:auto;padding-bottom:6px;}
+
+/* chapter list */
+.chapters{background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:8px;}
+.chapters .lbl{font-family:var(--mo);font-size:10.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--dim);padding:4px 8px 6px;}
+.chapters button{display:flex;width:100%;align-items:center;gap:10px;text-align:left;background:none;border:none;border-radius:4px;padding:7px 8px;color:var(--fg-2);font-size:13.5px;}
+.chapters button:hover{background:var(--doc-bg);color:var(--fg);}
+.chapters button.on{background:var(--doc-bg);color:var(--C);font-weight:700;box-shadow:inset 3px 0 0 var(--C);}
+.chapters .n{flex:none;width:22px;height:22px;border-radius:50%;border:1.5px solid var(--C);color:var(--C);display:inline-flex;align-items:center;justify-content:center;font-family:var(--la);font-weight:800;font-size:11px;}
+.chapters button.done .n{background:var(--D);border-color:var(--D);color:var(--doc-bg);}
+.chapters .c{margin-left:auto;font-family:var(--mo);font-size:11px;color:var(--mut);}
+
+/* step card */
+.card{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--A);border-radius:4px;padding:16px 18px;}
+.card.info{border-left-color:var(--C);}
+.card.quiz{border-left-color:var(--B);}
+.card .k{font-family:var(--mo);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--mut);display:flex;justify-content:space-between;gap:8px;}
+.card h2{font-family:var(--ko);font-weight:700;font-size:19px;letter-spacing:-.02em;color:var(--fg);margin-top:8px;line-height:1.35;}
+.card .body{margin-top:8px;font-size:15px;line-height:1.65;color:var(--fg-2);font-weight:300;}
+.card .body b{color:var(--fg);font-weight:600;}
+.card .body p+p{margin-top:8px;}
+.card .body ul{margin:8px 0 0 18px;}
+.card .body li{margin:4px 0;}
+.card.shake{animation:shake .35s;}
+@keyframes shake{0%,100%{transform:none}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.val-box{margin-top:12px;border:1px solid var(--line);border-radius:4px;background:var(--doc-bg);}
+.val-box .bar{display:flex;justify-content:space-between;align-items:center;padding:6px 8px 6px 12px;border-bottom:1px solid var(--line);font-family:var(--mo);font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--mut);}
+.val-box .bar button{padding:3px 9px;border:1px solid var(--line);border-radius:4px;background:var(--panel);color:var(--fg-2);font-family:var(--mo);font-size:11px;}
+.val-box pre{margin:0;padding:10px 12px;max-height:180px;overflow:auto;font-family:var(--mo);font-size:12.5px;line-height:1.55;color:var(--fg);white-space:pre-wrap;overflow-wrap:anywhere;}
+.cnote{margin-top:12px;padding:10px 12px;border-radius:4px;background:var(--doc-bg);border:1px solid var(--line);font-size:13.5px;line-height:1.6;color:var(--fg-2);font-weight:300;}
+.cnote b{color:var(--fg);font-weight:600;}
+.cnote .lb{display:block;font-family:var(--mo);font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--C);margin-bottom:3px;}
+.cnote.warn .lb{color:var(--A);}
+.quiz-opts{display:flex;flex-direction:column;gap:8px;margin-top:12px;}
+.quiz-opts button{text-align:left;padding:9px 12px;border:1px solid var(--line);border-radius:4px;background:var(--doc-bg);color:var(--fg);font-size:14px;line-height:1.45;}
+.quiz-opts button:hover{border-color:var(--C);}
+.quiz-opts button.ok{border-color:var(--D);color:var(--D);font-weight:700;}
+.quiz-opts button.no{border-color:var(--A);color:var(--A);}
+.qmsg{margin-top:10px;font-size:13.5px;line-height:1.6;color:var(--fg-2);}
+.qmsg.ok{color:var(--D);}
+.ctrl{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;}
+.ctrl button{padding:8px 12px;border:1px solid var(--line);border-radius:4px;background:var(--doc-bg);color:var(--fg-2);font-family:var(--mo);font-size:12px;letter-spacing:.04em;}
+.ctrl button:hover:not(:disabled){color:var(--C);border-color:var(--C);}
+.ctrl button.pri{background:var(--C);border-color:var(--C);color:var(--doc-bg);font-weight:700;}
+.ctrl button:disabled{opacity:.4;cursor:default;}
+.ctrl label{display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--mut);}
+.ctrl label input{accent-color:var(--D);}
+.sim{background:var(--panel);border:1px dashed var(--line);border-radius:4px;padding:10px 12px;font-size:12.5px;line-height:1.6;color:var(--mut);}
+.sim b{color:var(--fg-2);}
+.keys{font-size:12px;color:var(--dim);}
+kbd{font-family:var(--mo);font-size:11px;border:1px solid var(--line);border-bottom-width:2px;border-radius:3px;padding:0 5px;background:var(--panel);color:var(--fg);}
+
+/* ---------- browser frame ---------- */
+.browser{position:relative;min-width:1060px;border:1px solid var(--line);border-radius:8px;overflow:hidden;box-shadow:var(--shadow);background:var(--panel);}
+.bbar{display:flex;align-items:center;gap:12px;height:38px;padding:0 12px;border-bottom:1px solid var(--line);background:var(--doc-bg);}
+.bbar .dots{display:flex;gap:6px;}
+.bbar .dots i{width:10px;height:10px;border-radius:50%;background:var(--dim);opacity:.6;}
+.bbar .url{flex:1;max-width:760px;height:24px;border-radius:999px;background:var(--panel);border:1px solid var(--line);display:flex;align-items:center;padding:0 12px;font-family:var(--mo);font-size:11.5px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.bbar .simtag{margin-left:auto;font-family:var(--mo);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--A);border:1px solid var(--A);border-radius:999px;padding:2px 9px;white-space:nowrap;}
+.tip{position:absolute;z-index:60;max-width:300px;padding:7px 11px;border-radius:6px;background:var(--A);color:#14181F;font-family:var(--ko);font-size:13px;font-weight:700;line-height:1.4;box-shadow:0 6px 18px rgba(0,0,0,.3);pointer-events:none;opacity:0;transition:opacity .2s;}
+.tip.on{opacity:1;}
+.tip::before{content:"";position:absolute;left:16px;border:7px solid transparent;}
+.tip.below::before{top:-14px;border-bottom-color:var(--A);}
+.tip.above::before{bottom:-14px;border-top-color:var(--A);}
+
+/* ---------- screen ID (FLIP-000) + companion guide (always on the rail) ---------- */
+.flip{display:inline-block;margin-left:3px;padding:0 6px;border-radius:3px;background:var(--flip-bg);color:var(--flip-fg);font-family:var(--mo);font-weight:700;letter-spacing:.04em;text-transform:none;white-space:nowrap;}
+.rtop{display:flex;flex-direction:column;gap:10px;position:sticky;top:0;z-index:3;}
+.rtop.nog{display:contents;} /* legacy lab without a companion guide line: layout exactly as before 0.2.0 */
+.gref{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--flip-line);border-radius:4px;padding:8px 12px;font-size:12.5px;line-height:1.6;color:var(--fg-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.gref .lb{font-family:var(--mo);font-size:10.5px;letter-spacing:.12em;color:var(--mut);margin-right:4px;}
+.gref b{background:var(--flip-bg);color:var(--flip-fg);font-weight:700;padding:1px 5px;border-radius:3px;-webkit-box-decoration-break:clone;box-decoration-break:clone;}
+.gref a.glink{text-decoration:none;color:inherit;cursor:pointer;}
+.fpg.glink{text-decoration:none;cursor:pointer;}
+.gref a.glink:hover b,.fpg.glink:hover{text-decoration:underline;text-underline-offset:3px;}
+.gref a.glink:focus-visible,.fpg.glink:focus-visible{outline:2px solid var(--flip-fg);outline-offset:2px;border-radius:3px;}
+.gref code{font-size:11.5px;padding:0 5px;}
+.fpg{flex:0 1 auto;max-width:230px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:1px 6px;border-radius:3px;background:none;color:var(--flip-fg);font-weight:700;font-size:11.5px;}
+@media (max-width:1180px){.rtop{position:static;}}
+@media print{.flip,.gref b,.fpg{-webkit-print-color-adjust:exact;print-color-adjust:exact;}}
+
+/* ==== CT-KIT:BEGIN (lab UI kit) ==== */
+/* ============ SIMULATED MICROSOFT 365 ADMIN CENTER (Agent 365) - redrawn in HTML/CSS, illustrative ============ */
+.app{--ac-bg:#FFFFFF;--ac-bg2:#F5F5F5;--ac-bg3:#FAFAFA;--ac-line:#E0E0E0;--ac-fg:#242424;--ac-mut:#616161;--ac-brand:#0F6CBD;--ac-brandfg:#FFFFFF;--ac-top:#F0F0F0;--ac-topfg:#242424;
+  --ac-ok:#107C10;--ac-bad:#C50F1F;--ac-okbg:#F1FAF1;--ac-infobg:#F5F5F5;--ac-node-a:#0F6CBD;--ac-node-t:#8764B8;--ac-node-k:#107C10;--ac-node-l:#CA5010;
+  position:relative;height:720px;display:flex;flex-direction:column;background:var(--ac-bg);color:var(--ac-fg);font-family:var(--ko);font-size:13px;overflow:hidden;}
+html[data-theme="dark"] .app{--ac-bg:#1F1F1F;--ac-bg2:#292929;--ac-bg3:#242424;--ac-line:#3D3D3D;--ac-fg:#F5F5F5;--ac-mut:#ADADAD;--ac-brand:#479EF5;--ac-brandfg:#0A0A0A;--ac-top:#141414;--ac-topfg:#F5F5F5;
+  --ac-ok:#54B054;--ac-bad:#F1707B;--ac-okbg:#0F2E0F;--ac-infobg:#2B2B2B;--ac-node-a:#479EF5;--ac-node-t:#B696E6;--ac-node-k:#54B054;--ac-node-l:#F09A54;}
+/* interaction block */
+.app button{color:inherit;}
+.app .val{white-space:pre-wrap;overflow-wrap:anywhere;}
+.app .ph{color:var(--ac-mut);}
+.app .val:not(:empty)+.ph{display:none;}
+.app [data-hs]{cursor:pointer;}
+.app .hs{outline:2.5px solid var(--A);outline-offset:2px;animation:hspulse 1.4s infinite;}
+@keyframes hspulse{0%{box-shadow:0 0 0 0 rgba(242,177,56,.6)}70%{box-shadow:0 0 0 12px rgba(242,177,56,0)}100%{box-shadow:0 0 0 0 rgba(242,177,56,0)}}
+.app .flash{animation:flash .5s 2;}
+@keyframes flash{50%{outline-color:transparent}}
+/* frame */
+.ac{flex:1;min-height:0;display:flex;flex-direction:column;}
+.ac-top{height:44px;flex:none;display:flex;align-items:center;gap:12px;padding:0 14px;background:var(--ac-top);color:var(--ac-topfg);border-bottom:1px solid var(--ac-line);}
+.ac-top b{font-size:13.5px;}
+.ac-waffle{width:16px;height:16px;flex:none;background:radial-gradient(circle,currentColor 1.6px,transparent 1.8px) 0 0/5.33px 5.33px;}
+.ac-q{margin:0 auto;width:340px;height:28px;border-radius:4px;background:var(--ac-bg);border:1px solid var(--ac-line);display:flex;align-items:center;padding:0 10px;color:var(--ac-mut);font-size:12px;}
+.ac-tn{font-size:12px;color:var(--ac-mut);padding-right:4px;border-right:1px solid var(--ac-line);padding:0 10px;}
+.ac-ava{width:28px;height:28px;border-radius:50%;background:#5C2E91;color:#FFFFFF;display:grid;place-items:center;font-weight:700;font-size:11px;}
+.ac-body{flex:1;min-height:0;display:flex;position:relative;}
+.ac-nav{width:206px;flex:none;padding:8px 6px;background:var(--ac-bg2);border-right:1px solid var(--ac-line);overflow:hidden;}
+.ac-ni{padding:6px 10px;border-radius:4px;margin-bottom:1px;display:flex;align-items:center;gap:8px;font-size:12.5px;}
+.ac-ni.sub{padding-left:34px;}
+.ac-ni.grp{font-weight:600;}
+.ac-ni.on{background:var(--ac-bg);font-weight:700;box-shadow:inset 3px 0 0 var(--ac-brand);}
+.ac-car{margin-left:auto;font-size:10px;color:var(--ac-mut);}
+.ac-ic{width:14px;height:14px;border:1.5px solid var(--ac-mut);border-radius:3px;flex:none;}
+.ac-ic.ag{border-radius:50%;border-color:var(--ac-brand);}
+.ac-main{flex:1;min-width:0;padding:14px 24px 24px;overflow:auto;position:relative;}
+.ac-crumb{font-size:12px;color:var(--ac-mut);margin-bottom:6px;}
+.ac-crumb span{margin:0 4px;}
+.ac-h1{font-size:22px;font-weight:700;margin:0 0 4px;}
+.ac-sub{margin:0 0 12px;color:var(--ac-mut);font-size:12.5px;max-width:860px;}
+.ac-tabs{display:flex;gap:18px;border-bottom:1px solid var(--ac-line);margin-bottom:12px;}
+.ac-tab{padding:6px 2px 8px;font-weight:600;color:var(--ac-mut);}
+.ac-tab.on{color:var(--ac-fg);box-shadow:inset 0 -3px 0 var(--ac-brand);}
+.ac-tab em{font-style:normal;background:var(--ac-brand);color:var(--ac-brandfg);border-radius:9px;padding:0 6px;font-size:11px;margin-left:4px;}
+.ac-kpis{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px;}
+.ac-kpis.sm .ac-kpi{min-width:110px;}
+.ac-kpi{border:1px solid var(--ac-line);border-radius:8px;padding:8px 12px;min-width:118px;background:var(--ac-bg);display:flex;flex-direction:column;gap:2px;box-shadow:0 1px 2px rgba(0,0,0,.06);}
+.ac-kpi span{font-size:11.5px;color:var(--ac-mut);}
+.ac-kpi b{font-size:20px;}
+.ac-kpi.cp b{font-size:13px;margin-top:6px;}
+.ac-kpi.tile.on{border-color:var(--ac-brand);box-shadow:inset 0 -3px 0 var(--ac-brand);}
+.ac-filters{display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap;}
+.ac-chip{border:1px solid var(--ac-line);border-radius:14px;padding:3px 10px;font-size:12px;background:var(--ac-bg3);display:inline-flex;align-items:center;gap:6px;}
+.ac-chip.on{border-color:var(--ac-brand);color:var(--ac-brand);font-weight:600;}
+.ac-chip.on b{padding:0 3px;border-radius:3px;}
+.ac-menu{position:absolute;left:230px;z-index:6;width:220px;margin-top:-6px;background:var(--ac-bg);border:1px solid var(--ac-line);border-radius:6px;box-shadow:0 8px 24px rgba(0,0,0,.2);padding:6px;}
+.ac-opt{display:flex;align-items:center;gap:8px;padding:5px 8px;border-radius:4px;}
+.ac-cb{width:14px;height:14px;border:1.5px solid var(--ac-mut);border-radius:3px;flex:none;display:inline-grid;place-items:center;}
+.ac-cb.on{background:var(--ac-brand);border-color:var(--ac-brand);}
+.ac-cb.on::after{content:'';width:7px;height:4px;border:2px solid var(--ac-brandfg);border-top:0;border-right:0;transform:rotate(-45deg) translate(1px,-1px);}
+.ac-mfoot{display:flex;gap:6px;border-top:1px solid var(--ac-line);margin-top:6px;padding-top:6px;}
+.ac-cmd{display:flex;align-items:center;gap:8px;margin-bottom:8px;}
+.ac-count{font-size:12px;color:var(--ac-mut);margin-right:auto;}
+.ac-count.r{margin:0 0 0 auto;}
+.ac-search{width:200px;height:28px;border:1px solid var(--ac-line);border-radius:4px;display:flex;align-items:center;padding:0 10px;color:var(--ac-mut);font-size:12px;}
+.ac-btn{display:inline-flex;align-items:center;height:28px;padding:0 12px;border-radius:4px;border:1px solid var(--ac-line);background:var(--ac-bg);font-weight:600;font-size:12.5px;white-space:nowrap;}
+.ac-btn.pri{background:var(--ac-brand);border-color:var(--ac-brand);color:var(--ac-brandfg);}
+.ac-btn.dis{opacity:.5;}
+.ac-tbl{width:100%;border-collapse:collapse;}
+.ac-tbl th,.ac-tbl td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--ac-line);white-space:nowrap;}
+.ac-tbl th{color:var(--ac-mut);font-weight:600;font-size:12px;}
+.ac-tbl tr.sel td{background:var(--ac-bg2);}
+.ac-av{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:4px;background:var(--ac-brand);color:var(--ac-brandfg);font-size:10.5px;font-weight:700;margin-right:8px;}
+.lnk{color:var(--ac-brand);}
+.ac-tbl .lnk{font-weight:600;}
+.ac-new{margin-left:8px;font-size:10.5px;padding:1px 6px;border-radius:8px;border:1px solid var(--ac-brand);color:var(--ac-brand);}
+.ac-st{display:inline-block;padding:1px 8px;border-radius:10px;background:var(--ac-okbg);color:var(--ac-ok);font-size:11.5px;font-weight:700;}
+.ac-st.bad{background:transparent;border:1px solid var(--ac-bad);color:var(--ac-bad);}
+.ac-ok{color:var(--ac-ok);font-weight:600;}
+.ac-ok::before{content:'\25CF';margin-right:5px;}
+.ac-info{border:1px solid var(--ac-line);background:var(--ac-infobg);border-radius:6px;padding:8px 12px;margin-bottom:12px;font-size:12.5px;max-width:860px;}
+.ac-cards,.ac-two{display:flex;gap:12px;flex-wrap:wrap;}
+.ac-card{border:1px solid var(--ac-line);border-radius:8px;padding:12px 14px;flex:1;min-width:220px;background:var(--ac-bg);}
+.ac-card p{margin:6px 0 0;color:var(--ac-mut);}
+.ac-card ul{margin:8px 0 0;padding-left:18px;}
+.ac-bars{display:flex;align-items:flex-end;gap:6px;height:80px;margin-top:10px;}
+.ac-bars.wide{height:110px;}
+.ac-bars i{flex:1;background:var(--ac-brand);border-radius:3px 3px 0 0;opacity:.8;}
+/* side panel */
+.ac-dim{position:absolute;inset:0;background:rgba(0,0,0,.18);}
+.ac-panel{position:absolute;top:0;right:0;bottom:0;width:540px;background:var(--ac-bg);border-left:1px solid var(--ac-line);box-shadow:-8px 0 24px rgba(0,0,0,.18);padding:16px 20px 12px;display:flex;flex-direction:column;}
+.ac-panel h3{margin:0 30px 8px 0;font-size:17px;}
+.ac-x,.ac-back{position:absolute;top:12px;right:14px;width:26px;height:26px;display:grid;place-items:center;border-radius:4px;font-size:14px;}
+.ac-back{right:44px;}
+.ac-pcmd{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;}
+.ac-meta{margin:0 0 8px;color:var(--ac-mut);font-size:12px;display:flex;gap:10px;align-items:center;}
+.ac-ptabs{display:flex;gap:14px;border-bottom:1px solid var(--ac-line);margin-bottom:8px;flex:none;}
+.ac-ptab{padding:5px 1px 7px;font-weight:600;color:var(--ac-mut);font-size:12.5px;}
+.ac-ptab.on{color:var(--ac-fg);box-shadow:inset 0 -3px 0 var(--ac-brand);}
+.ac-pbody{flex:1;min-height:0;overflow:auto;padding-right:4px;}
+.ac-pbody h4{margin:10px 0 6px;font-size:13px;}
+.ac-pbody h4 em{font-style:normal;font-weight:400;color:var(--ac-mut);margin-left:6px;font-size:12px;}
+.ac-pbody p{margin:4px 0 8px;}
+.ac-mut{color:var(--ac-mut);}
+.ac-dl{display:grid;grid-template-columns:150px 1fr;gap:5px 12px;margin:0 0 8px;}
+.ac-dl dt{color:var(--ac-mut);}
+.ac-dl dd{margin:0;overflow-wrap:anywhere;}
+.mono{font-family:var(--mo);font-size:12px;}
+.glow{background:rgba(255,200,0,.18);border-radius:3px;padding:0 3px;}
+.ac-mini{width:100%;border-collapse:collapse;font-size:12px;}
+.ac-mini th,.ac-mini td{text-align:left;padding:5px 6px;border-bottom:1px solid var(--ac-line);vertical-align:top;}
+.ac-mini th{color:var(--ac-mut);font-weight:600;}
+.ac-ul{margin:0 0 6px;padding-left:18px;}
+.ac-sec{display:flex;flex-direction:column;gap:8px;}
+.ac-sec div{border:1px solid var(--ac-line);border-radius:6px;padding:8px 10px;display:flex;justify-content:space-between;}
+.ac-sec span{color:var(--ac-mut);}
+.ac-sw{display:inline-block;width:30px;height:16px;border-radius:8px;background:var(--ac-line);position:relative;}
+.ac-sw::after{content:'';position:absolute;left:2px;top:2px;width:12px;height:12px;border-radius:50%;background:var(--ac-bg);}
+.ac-sw.on{background:var(--ac-brand);}
+.ac-sw.on::after{left:16px;}
+.ac-okbar{border:1px solid var(--ac-ok);background:var(--ac-okbg);border-radius:6px;padding:7px 10px;margin:6px 0 8px;font-size:12.5px;}
+.ac-okbar b{margin-right:6px;}
+.ac-pol{display:flex;gap:10px;align-items:flex-start;padding:7px 8px;border-radius:6px;margin-bottom:4px;font-size:12px;line-height:1.45;}
+.ac-pol .ac-cb{margin-top:2px;}
+.ac-pol.dis{opacity:.55;}
+.ac-pfoot{margin-top:auto;display:flex;gap:8px;padding-top:10px;}
+.ac-pfoot.in{margin-top:8px;}
+.ac-spin{display:flex;align-items:center;gap:10px;margin:12px 0;color:var(--ac-mut);}
+.ac-spin i{width:16px;height:16px;border-radius:50%;border:2px solid var(--ac-line);border-top-color:var(--ac-brand);animation:acspin .8s linear infinite;}
+@keyframes acspin{to{transform:rotate(360deg)}}
+/* map */
+.ac-mapbar{display:flex;gap:6px;margin-bottom:8px;align-items:center;}
+.ac-tenant{margin-left:auto;border:1px solid var(--ac-line);border-radius:4px;padding:4px 10px;font-size:12px;}
+.ac-map{border:1px solid var(--ac-line);border-radius:8px;background:var(--ac-bg3);position:relative;}
+.ac-svg{display:block;width:100%;height:400px;}
+.ac-svg line{stroke:var(--ac-mut);stroke-width:1.4;opacity:.6;}
+.ac-svg circle{stroke:var(--ac-bg);stroke-width:3;}
+.ac-svg .a circle{fill:var(--ac-node-a);} .ac-svg .t circle{fill:var(--ac-node-t);} .ac-svg .k circle{fill:var(--ac-node-k);} .ac-svg .l circle,.ac-svg .d circle{fill:var(--ac-node-l);}
+.ac-svg .d circle{opacity:.55;}
+.ac-svg text{fill:var(--ac-fg);font-size:11px;text-anchor:middle;font-family:var(--ko);}
+.ac-legend{position:absolute;left:10px;bottom:8px;display:flex;gap:12px;font-size:11.5px;color:var(--ac-mut);}
+.ac-legend span::before{content:'';display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;}
+.ac-legend .a::before{background:var(--ac-node-a);} .ac-legend .t::before{background:var(--ac-node-t);} .ac-legend .k::before{background:var(--ac-node-k);} .ac-legend .l::before{background:var(--ac-node-l);}
+/* ==== CT-KIT:END ==== */
+
+.theme-toggle{position:fixed;top:16px;right:18px;z-index:1001;width:30px;height:30px;display:flex;align-items:center;justify-content:center;cursor:pointer;background:color-mix(in srgb,var(--doc-bg) 82%,transparent);border:1px solid var(--line);border-radius:999px;color:var(--mut);backdrop-filter:blur(8px);}
+.theme-toggle:hover{color:var(--fg);border-color:var(--fg-2);}
+.theme-toggle svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;}
+.theme-toggle .i-sun{display:none;}
+html[data-theme="light"] .theme-toggle .i-sun{display:block;}
+html[data-theme="light"] .theme-toggle .i-moon{display:none;}
+.foot{max-width:1720px;margin:0 auto;padding:10px 28px 30px;border-top:1px solid var(--line);font-family:var(--mo);font-size:10.5px;letter-spacing:.05em;color:var(--dim);display:flex;flex-wrap:wrap;gap:6px 14px;justify-content:space-between;}
+@media (max-width:1180px){.ct-shell{flex-direction:column;}.guide{position:static;width:100%;max-height:none;}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;}}
+@media print{.theme-toggle{display:none;}}
+
+/* ---------- focus mode: header hidden, demo fitted to the window, rail that folds away ---------- */
+.fbtn{align-self:flex-end;padding:9px 14px;border:1px solid var(--C);border-radius:4px;background:transparent;color:var(--C);font-family:var(--mo);font-size:12.5px;letter-spacing:.04em;font-weight:700;}
+.fbtn:hover,.fbtn.hot{background:var(--C);color:var(--doc-bg);}
+.fbtn kbd,.fbar kbd,.fpill kbd{margin-left:4px;font-size:10px;padding:0 4px;}
+.fbar,.fpill{display:none;}
+body.focus{overflow:hidden;--rail:330px;}
+@media (max-width:1300px){body.focus{--rail:300px;}}
+body.focus .ct-top,body.focus .foot,body.focus .chapters,body.focus .guide .sim,body.focus .guide .keys,body.focus .theme-toggle{display:none;}
+body.focus .ct-shell{position:fixed;inset:0;max-width:none;margin:0;padding:0;display:block;}
+body.focus .guide{position:fixed;top:0;left:0;bottom:0;width:var(--rail);max-height:none;padding:0 10px 14px;gap:10px;overflow:auto;background:var(--doc-bg);border-right:1px solid var(--line);z-index:30;}
+body.focus .rtop{background:var(--doc-bg);gap:8px;padding-bottom:2px;}
+body.focus .fbar{display:flex;align-items:center;gap:8px;padding:10px 0 8px;background:var(--doc-bg);border-bottom:1px solid var(--line);}
+body.focus .gref{padding:6px 10px;font-size:12px;}
+body.focus .rtop.nog .fbar{position:sticky;top:0;z-index:2;}
+.fbar .fp{flex:1;min-width:0;font-family:var(--mo);font-size:11px;letter-spacing:.06em;color:var(--mut);white-space:nowrap;}
+.fbar .fp .bar{display:block;height:3px;margin-top:6px;background:var(--line);border-radius:2px;overflow:hidden;}
+.fbar .fp .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--C),var(--B));transition:width .35s var(--ease);}
+.fbar .fb{flex:none;display:flex;gap:6px;}
+.fbar button,.fpill button{padding:5px 9px;border:1px solid var(--line);border-radius:4px;background:var(--panel);color:var(--fg-2);font-family:var(--mo);font-size:11.5px;}
+.fbar button:hover,.fpill button:hover:not(:disabled){color:var(--C);border-color:var(--C);}
+body.focus .card{padding:14px 15px;}
+body.focus .card h2{font-size:17.5px;}
+body.focus .card .body{font-size:14.5px;}
+body.focus .stage{position:fixed;top:0;right:0;bottom:0;left:var(--rail);overflow:hidden;padding:0;}
+body.focus .browser{position:absolute;top:8px;left:8px;min-width:0;transform-origin:0 0;box-shadow:none;}
+body.focus.fcollapsed .guide{display:none;}
+body.focus.fcollapsed .stage{left:0;}
+body.focus.fcollapsed .fpill{display:flex;}
+.fpill{position:fixed;top:12px;right:16px;z-index:70;align-items:center;gap:6px;max-width:min(620px,72vw);padding:4px 5px 4px 12px;border:1px solid var(--line);border-left:3px solid var(--A);border-radius:6px;background:var(--panel);box-shadow:var(--shadow);font-size:12.5px;color:var(--fg);}
+.fpill .t{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-family:var(--mo);}
+.fpill button{flex:none;border-radius:4px;}
+.fpill button.pri{background:var(--C);border-color:var(--C);color:var(--doc-bg);font-weight:700;}
+.fpill button:disabled{opacity:.4;cursor:default;}
+</style>
+</head>
+<body>
+<button class="theme-toggle" id="themeToggle" aria-label="Toggle dark / bright mode" title="Dark / Bright (T)">
+  <svg class="i-moon" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+  <svg class="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.5 1.5M17.6 17.6l1.5 1.5M19.1 4.9l-1.5 1.5M6.4 17.6l-1.5 1.5"/></svg>
+</button>
+<header class="ct-top">
+  <div class="meta">
+    <div class="brand">KR ATS * Agent 365 AI Estate</div>
+    <h1>Lab-A365-BRK214-Estate <u>Click-through 랩</u></h1>
+    <div class="chips"><span class="chip acc">Agent 365 * AI 자산 관리</span><span class="chip acc">Ignite 2026 BRK214</span><span class="chip warn">HTML 시뮬레이션</span></div>
+  </div>
+  <div class="ct-prog" aria-live="polite"><div class="row"><span><b id="pDone">0</b> / <span id="pAll">0</span> 장면</span><span class="pct" id="pPct">0%</span></div><div class="bar"><i id="pBar"></i></div></div>
+  <button type="button" class="fbtn" id="btnFocus" title="데모 화면을 창 크기에 맞추고 안내를 옆에 고정합니다 (F)">포커스 모드 <kbd>F</kbd></button>
+</header>
+<noscript><p class="sim">이 클릭스루는 JavaScript가 켜져 있어야 동작합니다.</p></noscript>
+<div class="ct-shell">
+  <aside class="guide" aria-label="진행 안내">
+    <div class="rtop">
+      <div class="fbar" id="fbar"><div class="fp"><span id="fpTxt"></span><span class="bar"><i id="fpBar"></i></span></div><div class="fb"><button type="button" id="btnFold" title="안내 접기 (C)">접기 <kbd>C</kbd></button><button type="button" id="btnFocusOff" title="포커스 모드 끄기 (F 또는 Esc)">끄기 <kbd>F</kbd></button></div></div>
+      <div class="gref" id="gref" title="Agent 365 AI 자산 관리"><span class="lb">랩가이드 :</span> <a class="glink" href="Lab-A365-BRK214-Estate.html" target="_blank" rel="noopener" title="새 탭에서 열기: Agent 365 AI 자산 관리"><b>Lab-A365-BRK214-Estate.html</b></a></div>
+    </div>
+    <div class="chapters" id="chapters"></div>
+    <div class="card" id="card" aria-live="polite">
+      <div class="k" id="stepK"></div>
+      <h2 id="stepTitle"></h2>
+      <div class="body" id="stepBody"></div>
+      <div id="stepVal"></div>
+      <div id="stepNote"></div>
+      <div id="stepQuiz"></div>
+      <div class="ctrl">
+        <button type="button" id="btnPrev">이전 (P)</button>
+        <button type="button" id="btnHint">힌트 (H)</button>
+        <button type="button" id="btnNext" class="pri">다음 (N)</button>
+      </div>
+      <div class="ctrl">
+        <label><input type="checkbox" id="autoPlay"> 자동 진행</label>
+        <label title="퀴즈 장면을 건너뜁니다"><input type="checkbox" id="noQuiz"> 퀴즈 끄기</label>
+        <button type="button" id="btnReset">처음부터</button>
+      </div>
+    </div>
+    <div class="sim"><b>시뮬레이션 안내</b> Microsoft 데모 카탈로그 'BRK214 – Manage and Secure AI Agents – Manage AI estate' (Ignite 2026, 사내 클릭스루 데모)의 흐름을 따라 Microsoft 365 admin center 화면을 HTML로 다시 그렸습니다. 원본 이미지는 넣지 않았습니다. 테넌트/ 사람/ 에이전트 이름과 숫자는 Contoso 예시 값이고 아무것도 만들거나 바꾸지 않습니다. 개념과 단계별 체크리스트는 <code>Lab-A365-BRK214-Estate.html</code>에 있습니다.</div>
+    <div class="keys"><kbd>H</kbd> 힌트 * <kbd>N</kbd> 다음 * <kbd>P</kbd> 이전 * <kbd>F</kbd> 포커스 모드 * <kbd>C</kbd> 안내 접기 * <kbd>T</kbd> 다크/ 라이트 * 주소 끝에 <code>#s40</code>을 붙이면 40번 장면부터 시작</div>
+  </aside>
+  <main class="stage">
+    <div class="browser" id="browser">
+      <div class="bbar"><span class="dots"><i></i><i></i><i></i></span><span class="url" id="url"></span><span class="simtag">Simulation</span></div>
+      <div class="app" id="app"></div>
+      <div class="tip" id="tip"></div>
+    </div>
+  </main>
+</div>
+<div class="fpill" id="fpill" aria-live="polite"><span class="t" id="fpTitle"></span><a class="fpg glink" id="fpGuide" href="Lab-A365-BRK214-Estate.html" target="_blank" rel="noopener" title="새 탭에서 열기: Agent 365 AI 자산 관리">랩가이드 : Lab-A365-BRK214-Estate.html</a><button type="button" id="pHint">힌트 <kbd>H</kbd></button><button type="button" id="pNext" class="pri">다음 <kbd>N</kbd></button><button type="button" id="pOpen" title="안내 펼치기 (C)">펼치기 <kbd>C</kbd></button></div>
+<footer class="foot"><span>Agent 365 / Lab-A365-BRK214-Estate * Click-through</span><span>sunyi-click-through-demo v1.1.0 (2026-12-16)</span></footer>
+<script type="application/json" id="ctMeta">{"lang": "ko", "ui_lang": "en", "doc": "lab-a365-brk214-estate-clickthrough@1.0", "title": "Lab-A365-BRK214-Estate - Click-through 랩", "brand": "KR ATS * Agent 365 AI Estate", "h1": "Lab-A365-BRK214-Estate", "h1_sub": "Click-through 랩", "chips": [["Agent 365 * AI 자산 관리", "acc"], ["Ignite 2026 BRK214", "acc"], ["HTML 시뮬레이션", "warn"]], "sim_note": "<b>시뮬레이션 안내<\/b> Microsoft 데모 카탈로그 'BRK214 – Manage and Secure AI Agents – Manage AI estate' (Ignite 2026, 사내 클릭스루 데모)의 흐름을 따라 Microsoft 365 admin center 화면을 HTML로 다시 그렸습니다. 원본 이미지는 넣지 않았습니다. 테넌트/ 사람/ 에이전트 이름과 숫자는 Contoso 예시 값이고 아무것도 만들거나 바꾸지 않습니다. 개념과 단계별 체크리스트는 <code>Lab-A365-BRK214-Estate.html<\/code>에 있습니다.", "key_scene": 40, "foot_crumb": "Agent 365 / Lab-A365-BRK214-Estate * Click-through", "guide_title": "Agent 365 AI 자산 관리", "guide_file": "Lab-A365-BRK214-Estate.html"}</script>
+<script>
+
+/* sunyi-click-through-demo v0.1.0 - shared head (theme + scope). Do not edit per lab. */
+/* 1. Dark / Bright mode — top-right toggle, remembered, T shortcut (sunyi-single-html v1.2.0, unchanged) */
+(function theme(){
+  if (typeof document === 'undefined') return;
+  const root=document.documentElement, btn=document.getElementById('themeToggle');
+  const KEY='doc-theme';
+  let saved=null; try{saved=localStorage.getItem(KEY);}catch(e){}
+  if(!saved) saved='dark'; /* always dark on first load — never defer to system/browser preference */
+  root.setAttribute('data-theme',saved);
+  const set=t=>{root.setAttribute('data-theme',t);try{localStorage.setItem(KEY,t);}catch(e){}};
+  const flip=()=>set(root.getAttribute('data-theme')==='dark'?'light':'dark');
+  btn.addEventListener('click',flip);
+  addEventListener('keydown',e=>{
+    if((e.key==='t'||e.key==='T')&&!e.metaKey&&!e.ctrlKey&&!e.altKey&&!/^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName)) flip();
+  });
+})();
+
+(function(root){
+'use strict';
+/* ==== CT-LAB:BEGIN ==== */
+/* ---------- display names: the source demo is click-only (no typed text); names are illustrative Contoso values ---------- */
+const V = {tenant: 'contoso.onmicrosoft.com', admin: 'Alex Kim', owner: 'Jamie Lee', dev: 'Mina Park'};
+const GUIDE_FILE = 'Lab-A365-BRK214-Estate.html';
+const esc = s => String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const hs = k => ' data-hs="' + k + '"';
+
+/* ---------- data (labels as the source screens show them; values illustrative) ---------- */
+const AG = {
+ claims: {name: 'Claims Processing Agent', plat: 'Copilot Studio', ver: '1.0.0', desc: 'Claim Processing Agent assists with governed claim intake, evidence checks and triage.',
+  created: 'July 27, 2026', updated: 'October 13, 2026', published: 'October 27, 2026', used: 'October 26, 2026', channel: 'Copilot, Teams', publisher: 'Contoso', ptype: 'Your org',
+  owner: 'Jamie Lee', by: 'Jamie Lee', entra: 'a1b2c3d4-e5f6-7890-abcd-ef0123456789', acts: ['Uninstall', 'View in map']},
+ procure: {name: 'Contoso Procurement agent', plat: 'Microsoft Foundry', ver: '1.0.0', desc: 'Contoso Procurement agent streamlines purchasing workflows and vendor management, integrating with enterprise systems to automate procurement tasks.',
+  created: 'September 11, 2026', updated: 'October 11, 2026', published: 'October 27, 2026', used: 'October 26, 2026', channel: 'Teams', publisher: 'Contoso', ptype: 'Your users',
+  owner: 'Mina Park', by: 'Mina Park', entra: '7c41e2a9-3b5d-4f08-9e16-2d8a0c5b7f31', acts: ['View in map', 'Pin for users']},
+ genie: {name: 'Sales performance genie', plat: 'Databricks Genie', ver: '-', desc: 'Answers questions about regional sales performance from the analytics workspace.',
+  created: 'August 2, 2026', updated: 'October 20, 2026', published: '-', used: 'October 27, 2026', channel: 'Databricks', publisher: 'Contoso', ptype: 'Your org',
+  owner: 'Jamie Lee', by: 'Databricks sync', entra: '-', acts: ['View in map']}
+};
+const ROWS = {
+ all: [['claims', 'Available', 'Copilot Studio', '0', '1,284'], ['procure', 'Available', 'Microsoft Foundry', '0', '312'], [null, 'Available', 'Microsoft', '0', '9,870', 'Researcher'],
+  [null, 'Available', 'Agent Builder', '0', '446', 'HR Onboarding Helper'], [null, 'Available', 'Amazon Bedrock', '1', '58', 'Invoice triage agent'], [null, 'Blocked', 'Copilot Studio', '2', '0', 'Legacy expense bot']],
+ 'Copilot Studio': [['claims', 'Available', 'Copilot Studio', '0', '1,284'], [null, 'Available', 'Copilot Studio', '0', '905', 'IT Helpdesk Agent'], [null, 'Available', 'Copilot Studio', '0', '377', 'Travel Policy Agent'],
+  [null, 'Available', 'Copilot Studio', '0', '214', 'Benefits Q&A Agent'], [null, 'Blocked', 'Copilot Studio', '2', '0', 'Legacy expense bot']],
+ Databricks: [['genie', 'Available', 'Databricks Genie', '0', '96'], [null, 'Available', 'Databricks Genie', '0', '41', 'Supply chain genie'], [null, 'Available', 'Databricks Genie', '0', '23', 'Marketing insights genie']],
+ 'Local agents': [[null, 'Available', 'Local agents', '92%', '0', 'Kimi Code CLI'], ['local', 'Available', 'Local agents', '97%', '1', 'VSCode Claude Code Extension'], [null, 'Available', 'Local agents', '88%', '0', 'Desktop MCP client']]
+};
+const SHOWING = {all: 157, 'Copilot Studio': 21, Databricks: 3, 'Local agents': 34};
+const TOOLS = {
+ plugins: [['Contoso finance', 'Plugin', 'Available', 'Contoso'], ['Expense report helper', 'Plugin', 'Available', 'Contoso'], ['Jira Cloud', 'Plugin', 'Available', 'Atlassian'], ['Travel booking', 'Plugin', 'Blocked', 'Contoso']],
+ skills: [['Contract summary', 'Skill', 'Available', 'Contoso'], ['Policy lookup', 'Skill', 'Available', 'Contoso']],
+ connectors: [['ServiceNow', 'Connector', 'Available', 'ServiceNow'], ['Salesforce', 'Connector', 'Available', 'Salesforce'], ['SAP ERP', 'Connector', 'Available', 'SAP']],
+ mcp: [['Contoso finance', 'MCP Server', 'Available', 'Contoso'], ['Contoso HR', 'MCP Server', 'Available', 'Contoso'], ['Slack', 'MCP Server', 'Available', 'Slack'], ['Notion', 'MCP Server', 'Available', 'Notion Labs'],
+  ['Linear', 'MCP Server', 'Available', 'Linear'], ['Miro', 'MCP Server', 'Available', 'Miro']]
+};
+const MCPT = [['GetInvoice', 'Retrieve invoice details from the Contoso finance ledger.', 1], ['ListPayments', 'List recent customer payments and settlement status.', 1],
+ ['CreateRefund', 'Create a governed refund request for an eligible charge.', 1], ['UpdateLedgerEntry', 'Update a ledger entry with approved correction details.', 0],
+ ['GetAccountBalance', 'Retrieve account balance and aging information.', 1], ['CreateInvoice', 'Create a draft invoice for review and approval.', 1]];
+const CONNS = [['UiPath – Back-office automation', 'UiPath'], ['Databricks – Analytics workspace', 'Databricks Genie', 'conn-db'], ['Amazon Bedrock – Claims automation', 'Amazon Bedrock'],
+ ['Google Vertex AI – Customer insights', 'Vertex AI'], ['Agentforce – Service cloud', 'Salesforce Agentforce'], ['Anthropic – Research workspace', 'Anthropic']];
+
+/* ---------- state ---------- */
+function S0(){ return {page: 'home', filter: null, fopen: false, fpick: false, panel: null, agent: null, tab: 'details', tile: 'plugins', mtab: 'overview',
+ sync: 'idle', ltab: 'details', blockChk: false, blocked: false, zoom: 1}; }
+
+/* ---------- render ---------- */
+const NAVTOP = ['Home', 'Users', 'Copilot'];
+const NAVAG = [['overview', 'Overview'], ['registry', 'All agents'], ['deleted', 'Deleted agents'], ['shadow', 'Shadow AI'], ['tools', 'Tools'], ['settings', 'Settings']];
+const NAVLOW = ['Apps', 'Teams & groups', 'Devices', 'Marketplace', 'Billing', 'Setup'];
+function navOn(s, k){ return (k === 'registry' && (s.page === 'registry' || s.page === 'map' || s.page === 'connections')) || s.page === k; }
+function nav(s){
+ const top = NAVTOP.map(l => '<div class="ac-ni' + (l === 'Home' && s.page === 'home' ? ' on' : '') + '"><i class="ac-ic"></i>' + l + '</div>').join('');
+ const ag = NAVAG.map(([k, l]) => '<div class="ac-ni sub' + (navOn(s, k) ? ' on' : '') + '"' + (k === 'overview' ? hs('nav-overview') : k === 'registry' ? hs('nav-all') : k === 'tools' ? hs('nav-tools') : '') + '>' + l + '</div>').join('');
+ const low = NAVLOW.map(l => '<div class="ac-ni"><i class="ac-ic"></i>' + l + '</div>').join('');
+ return '<nav class="ac-nav">' + top + '<div class="ac-ni grp"><i class="ac-ic ag"></i>Agents<span class="ac-car">&#9662;</span></div>' + ag + low + '</nav>';
+}
+function crumbs(list){ return '<div class="ac-crumb">' + list.map(esc).join(' <span>&#8250;</span> ') + '</div>'; }
+function kpis(s, clickLocal){
+ const k = [['Total agents', '567,361'], ['Agents at risk', '15'], ['Agents without owners', '9'], ['Unmanaged agents', '40'], ['Local agents', '34']];
+ return '<div class="ac-kpis">' + k.map(([l, v]) => '<div class="ac-kpi' + (l === 'Local agents' ? ' loc' : '') + '"' + (l === 'Local agents' && clickLocal ? hs('kpi-local') : '') + '><span>' + l + '</span><b>' + v + '</b></div>').join('')
+  + '<div class="ac-kpi cp"><span>Connected platforms</span><b class="lnk"' + hs('cp-manage') + '>Manage</b></div></div>';
+}
+function home(){
+ return crumbs(['Home']) + '<h1 class="ac-h1">Good morning, Alex</h1><p class="ac-sub">Microsoft 365 admin center for Contoso (' + esc(V.tenant) + ')</p>'
+  + '<div class="ac-cards"><div class="ac-card"><b>Agents</b><p>Review agents, tools and connected platforms across your organization.</p></div>'
+  + '<div class="ac-card"><b>Message center</b><p>3 new posts about Agent 365.</p></div><div class="ac-card"><b>Service health</b><p>No incidents.</p></div></div>';
+}
+function overview(){
+ return crumbs(['Home', 'Agents', 'Overview']) + '<h1 class="ac-h1">Overview</h1><p class="ac-sub"><b>Agent 365</b><br>Observe, govern and secure every agent in your organization.</p>'
+  + '<div class="ac-kpis">' + [['Total agents', '567,361'], ['Agents at risk', '15'], ['Agents without owners', '9'], ['Unmanaged agents', '40']].map(([l, v]) => '<div class="ac-kpi"><span>' + l + '</span><b>' + v + '</b></div>').join('') + '</div>'
+  + '<div class="ac-two"><div class="ac-card"><b>Top actions for you</b><ul><li>Assign owners to 9 agents</li><li>Review 15 agents at risk</li><li>Review 7 tool requests</li></ul></div>'
+  + '<div class="ac-card"><b>Agent analytics</b><div class="ac-bars">' + [40, 55, 48, 62, 70, 66, 78].map(h => '<i style="height:' + h + '%"></i>').join('') + '</div><p>Active agents, last 7 days</p></div></div>';
+}
+function filters(s){
+ const chip = s.filter ? '<span class="ac-chip on">Platform: ' + esc(s.filter) + '<b' + hs('chip-x') + ' title="Close filter Platform">&#10005;</b></span>' : '<span class="ac-chip"' + hs('flt-platform') + '>Platform &#9662;</span>';
+ return '<div class="ac-filters"><span class="ac-chip">Status &#9662;</span><span class="ac-chip">Publisher type &#9662;</span>' + chip + '<span class="ac-chip">Channel &#9662;</span>'
+  + (s.page === 'map' ? '<span class="ac-chip">Tags &#9662;</span>' : '') + '</div>';
+}
+function fmenu(s){
+ if(!s.fopen) return '';
+ const opts = ['Copilot Studio', 'Microsoft Foundry', 'Agent Builder', 'Microsoft', 'Databricks Genie', 'Amazon Bedrock', 'Local agents'];
+ return '<div class="ac-menu">' + opts.map(o => '<label class="ac-opt"' + (o === 'Copilot Studio' ? hs('opt-cs') : '') + '><i class="ac-cb' + (o === 'Copilot Studio' && s.fpick ? ' on' : '') + '"></i>' + o + '</label>').join('')
+  + '<div class="ac-mfoot"><span class="ac-btn pri"' + hs('flt-apply') + '>Apply</span><span class="ac-btn">Clear</span></div></div>';
+}
+function head(s, crumbList){
+ return crumbs(crumbList) + '<h1 class="ac-h1">All agents</h1><p class="ac-sub"><b>Agent 365</b><br>Monitor and manage agents across your organization including agents needing attention, agents without owners, and agents at risk.</p>'
+  + '<div class="ac-tabs"><span class="ac-tab' + (s.page === 'registry' ? ' on' : '') + '">Registry</span><span class="ac-tab' + (s.page === 'map' ? ' on' : '') + '"' + hs('tab-map') + '>Map</span><span class="ac-tab">Requests</span></div>';
+}
+function registry(s){
+ const key = s.filter || 'all', rows = ROWS[key], local = key === 'Local agents';
+ const cols = local ? ['Name', 'Status', 'Platform', 'Completion rate', 'Risks'] : ['Name', 'Status', 'Platform', 'Risks', 'Active users'];
+ const body = rows.map(r => {
+  const name = r[0] === 'local' ? 'VSCode Claude Code Extension' : (r[0] ? AG[r[0]].name : r[5]);
+  const id = r[0] ? 'row-' + r[0] : '';
+  const st = (r[0] === 'local' && s.blocked) ? 'Blocked' : r[1];
+  const cells = [st, r[2], r[3], r[4]];
+  return '<tr' + (s.panel && s.agent === r[0] ? ' class="sel"' : '') + '><td><span class="ac-av">' + esc(name.charAt(0)) + '</span><b class="lnk"' + (id ? hs(id) : '') + '>' + esc(name) + '</b>' + (r[0] === 'procure' ? '<span class="ac-new">New</span>' : '') + '</td>'
+   + cells.map((c, i) => '<td>' + (i === 0 ? '<span class="ac-st' + (c === 'Blocked' ? ' bad' : '') + '">' + esc(c) + '</span>' : esc(c)) + '</td>').join('') + '</tr>';
+ }).join('');
+ return head(s, ['Home', 'All agents']) + kpis(s, !s.filter) + filters(s) + fmenu(s)
+  + '<div class="ac-cmd"><span class="ac-count">Showing ' + SHOWING[key] + ' of 567,361 total agents</span><span class="ac-search">Search</span><span class="ac-btn">+ Add agent</span><span class="ac-btn">Export</span></div>'
+  + '<table class="ac-tbl"><thead><tr>' + cols.map(c => '<th>' + c + '</th>').join('') + '</tr></thead><tbody>' + body + '</tbody></table>';
+}
+function mapPage(s){
+ const local = s.filter === 'Local agents';
+ const N = local ? [['VSCode Claude Code Extension', 300, 150, 'l'], ['Kimi Code CLI', 520, 110, 'l'], ['Desktop MCP client', 420, 250, 'l'], ['LT-0142', 200, 270, 'd'], ['LT-0377', 620, 260, 'd']]
+  : [['Claims Processing Agent', 230, 90, 'a'], ['Contoso Procurement agent', 520, 70, 'a'], ['Sales performance genie', 760, 120, 'a'], ['Contoso finance', 380, 210, 't'], ['Contoso HR', 640, 220, 't'],
+     ['SharePoint: Claims', 160, 250, 'k'], ['Databricks workspace', 820, 250, 'k'], ['VSCode Claude Code Extension', 470, 300, 'l']];
+ const E = local ? [[0, 3], [0, 4], [1, 4], [2, 3]] : [[0, 3], [0, 5], [1, 3], [1, 4], [2, 6], [7, 3]];
+ const z = s.zoom;
+ const svg = '<svg class="ac-svg" viewBox="0 0 960 380"><g transform="translate(' + (480 - 480 * z) + ' ' + (190 - 190 * z) + ') scale(' + z + ')">'
+  + E.map(([a, b]) => '<line x1="' + N[a][1] + '" y1="' + N[a][2] + '" x2="' + N[b][1] + '" y2="' + N[b][2] + '"/>').join('')
+  + N.map(n => '<g class="nd ' + n[3] + '"><circle cx="' + n[1] + '" cy="' + n[2] + '" r="14"/><text x="' + n[1] + '" y="' + (n[2] + 30) + '">' + esc(n[0]) + '</text></g>').join('') + '</g></svg>';
+ return head(s, ['Home', 'All agents', 'Map']) + filters(s)
+  + '<div class="ac-mapbar"><span class="ac-btn">Select agents</span><span class="ac-btn">Fit to View</span><span class="ac-btn"' + hs('zoom-in') + '>Zoom In</span><span class="ac-btn">Zoom Out</span><span class="ac-btn">Expand all</span>'
+  + '<span class="ac-tenant">Tenant: Contoso &#9662;</span></div>'
+  + '<div class="ac-map">' + svg + '<div class="ac-legend"><span class="a">Agent</span><span class="t">Tool</span><span class="k">Data</span><span class="l">Local agent</span></div></div>';
+}
+function tools(s){
+ const tiles = [['plugins', 'Plugins', 21], ['skills', 'Skills', 2], ['mcp', 'MCP servers', 43], ['connectors', 'Connectors', 3]];
+ const rows = TOOLS[s.tile];
+ return crumbs(['Home', 'Tools']) + '<h1 class="ac-h1">Tools</h1><p class="ac-sub">Explore and manage the tools that govern how an AI agent interacts with user data, other tools, and workflows.</p>'
+  + '<div class="ac-tabs"><span class="ac-tab on">Registry</span><span class="ac-tab">Requests (preview) <em>7</em></span></div>'
+  + '<div class="ac-kpis">' + tiles.map(([k, l, n]) => '<div class="ac-kpi tile' + (s.tile === k ? ' on' : '') + '"' + hs('tile-' + k) + '><span>' + l + '</span><b>' + n + '</b></div>').join('') + '</div>'
+  + '<div class="ac-filters"><span class="ac-chip">Status &#9662;</span><span class="ac-chip">Publisher &#9662;</span><span class="ac-chip">Source &#9662;</span></div>'
+  + '<div class="ac-cmd"><span class="ac-count">Showing ' + ({plugins: 21, skills: 2, mcp: 43, connectors: 3})[s.tile] + ' items</span><span class="ac-search">Search by name</span><span class="ac-btn">Upload</span></div>'
+  + '<table class="ac-tbl"><thead><tr><th>Name</th><th>Type</th><th>Status</th><th>Publisher</th></tr></thead><tbody>'
+  + rows.map(r => '<tr' + (s.panel === 'mcp' && r[0] === 'Contoso finance' && s.tile === 'mcp' ? ' class="sel"' : '') + '><td><b class="lnk"' + (s.tile === 'mcp' && r[0] === 'Contoso finance' ? hs('row-mcp') : '') + '>' + esc(r[0]) + '</b></td><td>' + r[1] + '</td><td><span class="ac-st' + (r[2] === 'Blocked' ? ' bad' : '') + '">' + r[2] + '</span></td><td>' + esc(r[3]) + '</td></tr>').join('')
+  + '</tbody></table>';
+}
+function connections(s){
+ return crumbs(['Home', 'All agents', 'Connections']) + '<h1 class="ac-h1">Connections</h1><p class="ac-sub">Connect agent platforms to Agent 365 and manage them here. Each platform has its own setup.</p>'
+  + '<div class="ac-info"><b>Amazon Bedrock AgentCore support is now available.</b> To discover AgentCore agents in addition to existing Bedrock agents, update your connection credentials with the required AgentCore permissions.</div>'
+  + '<div class="ac-kpis"><div class="ac-kpi"><span>Healthy</span><b>12</b></div><div class="ac-kpi"><span>Needs attention</span><b>0</b></div></div>'
+  + '<div class="ac-cmd"><span class="ac-search">Search connections</span><span class="ac-btn pri">+ Add connection</span><span class="ac-btn">Sync history</span><span class="ac-btn">Export</span><span class="ac-count r">12 items</span></div>'
+  + '<table class="ac-tbl"><thead><tr><th>Connection</th><th>Platform</th><th>Provides</th><th>Status</th></tr></thead><tbody>'
+  + CONNS.map(c => '<tr' + (c[2] && s.panel ? ' class="sel"' : '') + '><td><b class="lnk"' + (c[2] ? hs(c[2]) : '') + '>' + esc(c[0]) + '</b></td><td>' + esc(c[1]) + '</td><td>Registry</td><td><span class="ac-ok">Healthy</span></td></tr>').join('')
+  + '</tbody></table>';
+}
+function page(s){
+ if(s.page === 'overview') return overview(s);
+ if(s.page === 'registry') return registry(s);
+ if(s.page === 'map') return mapPage(s);
+ if(s.page === 'tools') return tools(s);
+ if(s.page === 'connections') return connections(s);
+ return home(s);
+}
+/* ---------- side panels ---------- */
+function dl(pairs){ return '<dl class="ac-dl">' + pairs.map(([k, v]) => '<dt>' + k + '</dt><dd>' + v + '</dd>').join('') + '</dl>'; }
+function tabs(list, cur, prefix){ return '<div class="ac-ptabs">' + list.map(([k, l]) => '<span class="ac-ptab' + (cur === k ? ' on' : '') + '"' + hs(prefix + k) + '>' + l + '</span>').join('') + '</div>'; }
+function agentPanel(s){
+ const a = AG[s.agent];
+ const T = [['details', 'Details'], ['users', 'Users'], ['data', 'Data &amp; tools'], ['security', 'Security'], ['perm', 'Permissions'], ['activity', 'Activity']];
+ let body = '';
+ if(s.tab === 'details') body = '<h4>About this agent <em>Version ' + a.ver + '</em></h4><p>' + esc(a.desc) + '</p><h4>Overview</h4>'
+  + dl([['Created', a.created], ['Last updated', a.updated], ['Last published', a.published], ['Last used', a.used], ['Channel', a.channel], ['Publisher', a.publisher], ['Publisher type', a.ptype],
+        ['Owner', esc(a.owner)], ['Created by', esc(a.by)], ['Entra agent ID', '<span class="lnk mono' + (s.agent === 'procure' ? ' glow' : '') + '">' + a.entra + '</span>']]);
+ if(s.tab === 'users') body = '<h4>Availability</h4>' + dl([['Available to', 'Specific users and groups'], ['Preinstalled for', 'Claims Operations (group)']])
+  + '<h4>Users</h4><table class="ac-mini"><tr><th>Name</th><th>Access</th><th>Last used</th></tr>' + [['Jamie Lee', 'Preinstalled', 'Oct 26, 2026'], ['Mina Park', 'Available to install', 'Oct 24, 2026'], ['Claims Operations', 'Preinstalled (group, 1,280 users)', 'Oct 26, 2026']]
+  .map(r => '<tr><td>' + r.map(esc).join('</td><td>') + '</td></tr>').join('') + '</table>';
+ if(s.tab === 'data') body = '<h4>Knowledge sources</h4><ul class="ac-ul"><li>SharePoint: Claims evidence library</li><li>Dataverse: Claims table</li></ul><h4>Tools</h4><ul class="ac-ul"><li>Contoso finance (MCP server)</li><li>Outlook: Send email</li></ul>'
+  + '<h4>Microsoft Entra</h4>' + dl([['Agent ID', '<span class="mono">' + a.entra + '</span>'], ['Agent user ID', 'claims-agent@' + esc(V.tenant)]]) + '<h4>Microsoft Purview</h4><p>Sensitivity labels applied to responses.</p>';
+ if(s.tab === 'security') body = '<h4>Security signals</h4><div class="ac-sec">' + [['Microsoft Defender', 'No active alerts'], ['Microsoft Entra', 'Risk level: Low'], ['Microsoft Purview', '2 DLP policy matches, last 30 days']]
+  .map(([k, v]) => '<div><b>' + k + '</b><span>' + v + '</span></div>').join('') + '</div><p class="ac-mut">Same inventory, shared with the security team.</p>';
+ if(s.tab === 'perm') body = '<h4>Permissions</h4><table class="ac-mini"><tr><th>Resource</th><th>Access</th><th>Granted by</th></tr>' + [['SharePoint: Claims evidence library', 'Read', 'Admin consent'], ['Dataverse: Claims table', 'Read, write', 'Admin consent'], ['Outlook mail', 'Send as agent', 'Admin consent']]
+  .map(r => '<tr><td>' + r.join('</td><td>') + '</td></tr>').join('') + '</table>';
+ if(s.tab === 'activity') body = '<h4>Activity <em>Last 30 days</em></h4><div class="ac-kpis sm"><div class="ac-kpi"><span>Active users</span><b>' + (s.agent === 'procure' ? '312' : s.agent === 'genie' ? '96' : '1,284') + '</b></div><div class="ac-kpi"><span>Sessions</span><b>'
+  + (s.agent === 'procure' ? '2,140' : s.agent === 'genie' ? '418' : '9,522') + '</b></div><div class="ac-kpi"><span>Tool calls</span><b>' + (s.agent === 'procure' ? '6,905' : s.agent === 'genie' ? '1,033' : '21,740') + '</b></div></div>'
+  + '<div class="ac-bars wide">' + [30, 42, 38, 55, 61, 58, 72, 69, 75, 81].map(h => '<i style="height:' + h + '%"></i>').join('') + '</div>';
+ return '<aside class="ac-panel"><span class="ac-x"' + hs('p-close') + '>&#10005;</span><h3>' + esc(a.name) + '</h3>'
+  + '<div class="ac-pcmd">' + a.acts.map(x => '<span class="ac-btn">' + x + '</span>').join('') + '<span class="ac-btn">Block</span><span class="ac-btn">Delete</span></div>'
+  + '<p class="ac-meta"><span class="ac-st">Available</span> Platform: ' + esc(a.plat) + ' <span class="lnk">+ Add tag</span></p>'
+  + tabs(T, s.tab, 'pt-') + '<div class="ac-pbody" data-scroll="pbody">' + body + '</div></aside>';
+}
+function mcpPanel(s){
+ let body;
+ if(s.mtab === 'overview') body = '<h4>About this MCP Server</h4><p>Reads invoices, payments, and ledger entries from the Contoso finance system.</p><h4>Details</h4>'
+  + dl([['Publisher', 'Contoso'], ['Server URL', '<span class="lnk mono glow">https://agent365.svc.cloud.microsoft.com/gateway/mcp/contoso-finance-mcp</span>']])
+  + '<h4>Dependent plugins</h4><p class="ac-mut">These plugins depend on Contoso finance and are managed jointly.</p><table class="ac-mini"><tr><th>Name</th><th>Description</th></tr><tr><td>Contoso finance</td><td>Billing, support and resource-sharing skills for finance workflows.</td></tr></table>';
+ else body = '<p class="ac-mut">See what actions this MCP server can perform based on the tools it can access.</p><table class="ac-mini"><tr><th>Name</th><th>Description</th><th></th></tr>'
+  + MCPT.map(t => '<tr><td><b>' + t[0] + '</b></td><td>' + esc(t[1]) + '</td><td><i class="ac-sw' + (t[2] ? ' on' : '') + '"></i></td></tr>').join('') + '</table>';
+ return '<aside class="ac-panel"><span class="ac-x"' + hs('p-close') + '>&#10005;</span><h3>Contoso finance</h3><p class="ac-meta">MCP Server <span class="ac-st">Available</span> Publisher: Contoso</p>'
+  + '<div class="ac-pcmd"><span class="ac-btn">Block</span></div>' + tabs([['overview', 'Overview'], ['tools', 'Tools']], s.mtab, 'mt-') + '<div class="ac-pbody" data-scroll="pbody">' + body + '</div></aside>';
+}
+function connPanel(s){
+ const done = s.sync === 'done';
+ return '<aside class="ac-panel"><span class="ac-x"' + hs('p-close') + '>&#10005;</span><h3>Databricks – Analytics workspace</h3>'
+  + '<div class="ac-pcmd"><span class="ac-btn"' + hs('sync-agents') + '>&#8635; Sync agents</span><span class="ac-btn">Edit</span><span class="ac-btn">&#128465;</span></div>'
+  + tabs([['ov', 'Overview'], ['hist', 'Sync history']], 'ov', 'ct-') + '<div class="ac-pbody" data-scroll="pbody"><p>Discovers Genie spaces in the analytics workspace.</p>'
+  + (done ? '<div class="ac-okbar"><b>Sync complete</b> Synced 3 of 3 agents.</div>' : '')
+  + '<h4>Details</h4>' + dl([['Sync status', '<span class="ac-ok">Success</span>'], ['Last sync', done ? 'Oct 27, 2026, 3:56 PM' : 'Oct 27, 2026, 9:32 AM'], ['Next sync', 'Oct 28, 2026, 3:00 AM'], ['Sync schedule', 'Daily at 3:00 AM'],
+   ['Platform', 'Databricks Genie'], ['Authentication method', 'Stored credential'], ['Data to sync', 'Registry']])
+  + '<p><span class="lnk">Manage in Databricks Genie</span></p><h4>Synced data</h4>' + dl([['Agents', '3']]) + '<span class="ac-btn pri"' + hs('view-registry') + '>View in Registry</span></div></aside>';
+}
+function syncPanel(s){
+ return '<aside class="ac-panel"><span class="ac-back">&#8592;</span><span class="ac-x">&#10005;</span><h3>Sync connection</h3><p>Running a sync will discover and import agents from this connection. This process may take several minutes depending on the number of agents.</p>'
+  + (s.sync === 'running' ? '<div class="ac-spin"><i></i>Syncing agents from Databricks – Analytics workspace...</div>' : '')
+  + '<div class="ac-pfoot"><span class="ac-btn pri' + (s.sync === 'running' ? ' dis' : '') + '"' + hs('run-sync') + '>Run sync</span><span class="ac-btn">Cancel</span></div></aside>';
+}
+function localPanel(s){
+ const T = [['details', 'Details'], ['devices', 'Detected devices'], ['access', 'Access'], ['security', 'Security'], ['activity', 'Activity']];
+ let body = '';
+ if(s.ltab === 'details') body = '<h4>About this agent</h4><p>Coding assistant extension for Visual Studio Code, discovered on managed devices.</p>'
+  + dl([['Agent type', 'Local agent'], ['Publisher', 'Anthropic'], ['First detected', 'October 2, 2026'], ['Last detected', 'October 27, 2026'], ['Detected devices', '12'], ['Status', s.blocked ? 'Blocked' : 'Available']]);
+ if(s.ltab === 'devices') body = '<h4>Detected devices</h4><table class="ac-mini"><tr><th>Device</th><th>User</th><th>OS</th><th>Last seen</th></tr>'
+  + [['LT-0142', 'Alex Kim', 'Windows 11', 'Oct 27, 2026'], ['LT-0377', 'Jamie Lee', 'macOS 15', 'Oct 27, 2026'], ['LT-0519', 'Mina Park', 'Windows 11', 'Oct 26, 2026'], ['DEV-VM-08', 'Build service', 'Ubuntu 24.04', 'Oct 25, 2026']]
+  .map(r => '<tr><td>' + r.map(esc).join('</td><td>') + '</td></tr>').join('') + '</table>';
+ if(s.ltab === 'access') body = (s.blocked ? '<div class="ac-okbar">VSCode Claude Code Extension is now blocked. It will be prevented from running on managed devices going forward.</div>' : '')
+  + '<p class="ac-mut">Secure managed devices with policies that apply to all devices detected with this local agent.</p><h4>Block</h4>'
+  + '<label class="ac-pol"' + hs('chk-block') + '><i class="ac-cb' + (s.blockChk ? ' on' : '') + '"></i><span><b>Block agent</b><br>Prevent this agent from running on any device. <span class="lnk">Manage in Intune</span></span></label><h4>Restrict</h4>'
+  + '<label class="ac-pol"><i class="ac-cb"></i><span><b>Change device status</b><br>Mark managed devices as noncompliant restricting access to company internal sites and resources. <span class="lnk">Manage in Intune</span></span></label>'
+  + '<label class="ac-pol"><i class="ac-cb"></i><span><b>Restrict network traffic</b><br>Limit the agent\'s network access by blocking some or all sites. <span class="lnk">Manage in Global Secure Access</span></span></label>'
+  + '<label class="ac-pol dis"><i class="ac-cb"></i><span><b>Isolate tool calls</b> (functionality not yet available)<br>Limit access to host resources by allowing the agent to run only inside an isolated container on managed devices.</span></label>'
+  + '<div class="ac-pfoot in"><span class="ac-btn pri' + (s.blockChk && !s.blocked ? '' : ' dis') + '"' + hs('apply-pol') + '>Apply policies</span></div>';
+ if(s.ltab === 'security' || s.ltab === 'activity') body = '<p class="ac-mut">No data.</p>';
+ return '<aside class="ac-panel"><span class="ac-x"' + hs('p-close') + '>&#10005;</span><h3>VSCode Claude Code Extension</h3><p class="ac-meta">Publisher: Anthropic <span class="ac-st' + (s.blocked ? ' bad' : '') + '">' + (s.blocked ? 'Blocked' : 'Available') + '</span></p>'
+  + '<div class="ac-pcmd"><span class="ac-btn">Previous agent</span><span class="ac-btn">Next agent</span></div>' + tabs(T, s.ltab, 'lt-') + '<div class="ac-pbody" data-scroll="pbody">' + body + '</div></aside>';
+}
+function panel(s){
+ if(s.panel === 'agent') return agentPanel(s);
+ if(s.panel === 'mcp') return mcpPanel(s);
+ if(s.panel === 'conn') return connPanel(s);
+ if(s.panel === 'sync') return syncPanel(s);
+ if(s.panel === 'local') return localPanel(s);
+ return '';
+}
+function render(s){
+ return '<div class="ac"><header class="ac-top"><span class="ac-waffle"></span><b>Microsoft 365 admin center</b><span class="ac-q">Search</span><span class="ac-tn">Contoso</span><span class="ac-ava">AK</span></header>'
+  + '<div class="ac-body">' + nav(s) + '<main class="ac-main" data-scroll="main">' + page(s) + '</main>' + (s.panel ? '<div class="ac-dim"></div>' : '') + panel(s) + '</div></div>';
+}
+function urlFor(s){
+ const p = {home: 'homepage', overview: 'agents/overview', registry: 'agents/all', map: 'agents/all/map', tools: 'agents/tools', connections: 'agents/all/connections'}[s.page];
+ return 'https://admin.microsoft.com/#/' + p;
+}
+
+/* ---------- scenes ---------- */
+const CH = ['시작', '레지스트리 * 필터', '에이전트 상세', '툴 * MCP 서버', 'SDK * Skills 온보딩', '커넥티드 플랫폼 * 동기화', '로컬 에이전트 * 차단', '에이전트 맵', '완료'];
+const ST = [];
+const add = o => { ST.push(o); return o; };
+const info = o => add(Object.assign({t: 'info'}, o));
+const click = o => add(Object.assign({t: 'click'}, o));
+const quiz = o => add(Object.assign({t: 'quiz'}, o));
+const F = n => 'FLIP-' + String(n).padStart(3, '0');
+const W = n => 'walk-' + String(n).padStart(2, '0');
+
+info({ch: 0, w: W(1), f: F(1), title: 'Click-through 사용법',
+ body: '<p>Microsoft 365 admin center의 Agent 365 화면을 HTML로 다시 그린 시뮬레이션입니다. 노란 테두리가 깜박이는 곳을 누르면 다음 장면으로 넘어갑니다.</p>'
+ + '<ul><li><kbd>H</kbd> 힌트: 누를 곳을 다시 깜박입니다.</li><li><kbd>N</kbd> 다음: 정보 장면은 넘기고 작업 장면은 대신 눌러 줍니다.</li><li><kbd>P</kbd> 이전: 앞 장면으로 돌아갑니다.</li>'
+ + '<li><kbd>F</kbd> 포커스 모드: 머리글을 숨기고 데모 화면을 창 크기에 맞춥니다. <kbd>C</kbd>로 안내를 접으면 화면이 더 커집니다.</li><li><b>자동 진행</b>을 켜면 발표용으로 혼자 진행합니다.</li></ul>',
+ note: {lb: '시뮬레이션 범위', html: '아무것도 만들거나 바꾸지 않습니다. 테넌트/ 사람/ 에이전트 이름과 숫자는 Contoso 예시 값이고 실제 화면은 버전과 테넌트에 따라 다릅니다.'}});
+
+/* ch1: overview + registry + filter (S1-S7) */
+info({ch: 1, w: W(1), f: F(1), title: '데모 역할',
+ body: '<p>이 데모에서 학습자는 Contoso의 IT 관리자 <b>Alex Kim</b>입니다. 회사 곳곳의 에이전트를 맡아 운영합니다.</p><p>Copilot, 클라우드, 노트북, 다른 벤더 플랫폼에 흩어진 에이전트를 두고 매주 같은 질문 세 가지를 받습니다. 무엇이 돌고 있는지, 누가 주인인지, 무엇에 닿는지입니다.</p>'});
+click({ch: 1, w: W(1), f: F(1), hs: 'nav-overview', tip: 'Overview', title: 'Agents 개요 열기', body: '왼쪽 메뉴 <b>Agents</b> 아래 <b>Overview</b>를 누릅니다.', apply: s => { s.page = 'overview'; }});
+click({ch: 1, w: W(1), f: F(1), hs: 'nav-all', tip: 'All agents', title: '레지스트리 열기',
+ body: '<p>Agent 365는 에이전트를 사용자/ 앱/ 디바이스와 같은 수준으로, 이미 쓰는 관리 도구 안에서 다룹니다.</p><p><b>All agents</b>를 누릅니다.</p>', apply: s => { s.page = 'registry'; }});
+info({ch: 1, w: W(2), f: F(2), title: '레지스트리와 KPI 타일',
+ body: '<p><b>Registry</b>는 어디서 만든 에이전트든 한곳에 모은 기록 시스템입니다. Copilot Studio/ Microsoft Foundry/ Agent Builder 에이전트는 자동으로 올라오고 각자 Microsoft Entra Agent ID를 받습니다.</p>'
+ + '<p>위쪽 타일에서 <b>Total agents</b>/ <b>Agents at risk</b>/ <b>Agents without owners</b>/ <b>Unmanaged agents</b>/ <b>Local agents</b>를 봅니다. 목록에는 Microsoft가 아닌 플랫폼의 에이전트도 섞여 있습니다.</p>'});
+click({ch: 1, w: W(2), f: F(2), hs: 'flt-platform', tip: 'Platform', title: 'Platform 필터', body: '필터 줄에서 <b>Platform</b>을 누릅니다.', apply: s => { s.fopen = true; }});
+click({ch: 1, w: W(2), f: F(2), hs: 'opt-cs', tip: 'Copilot Studio', title: 'Copilot Studio 선택', body: '목록에서 <b>Copilot Studio</b>를 고릅니다.', apply: s => { s.fpick = true; }});
+click({ch: 1, w: W(2), f: F(2), hs: 'flt-apply', tip: 'Apply', title: '필터 적용', body: '<b>Apply</b>를 누릅니다. 목록이 Copilot Studio 에이전트 21개로 줄어듭니다.', apply: s => { s.fopen = false; s.filter = 'Copilot Studio'; }});
+quiz({ch: 1, w: W(2), f: F(2), title: '레지스트리 이해', q: 'Platform 필터를 적용한 뒤에도 Total agents 타일 값이 그대로인 이유는 무엇인가요?',
+ opts: ['필터가 아직 반영되지 않아서', 'Total agents는 테넌트 전체 에이전트 수이고 필터는 목록만 좁혀서', 'Copilot Studio 에이전트가 집계에서 빠져서'], ok: 1,
+ why: '필터는 아래 목록만 좁힙니다. <b>Total agents</b>는 테넌트 전체 수라서 바뀌지 않고 목록 위 <b>Showing 21 of 567,361</b>이 필터 결과입니다.'});
+
+/* ch2: agent details (S7-S13) */
+click({ch: 2, w: W(3), f: F(3), hs: 'row-claims', tip: 'Claims Processing Agent', title: '에이전트 상세 열기',
+ body: '<p>에이전트마다 주인/ 권한/ 활동/ 위험을 한곳에서 봅니다.</p><p><b>Claims Processing Agent</b>를 누릅니다.</p>', apply: s => { s.panel = 'agent'; s.agent = 'claims'; s.tab = 'details'; }});
+click({ch: 2, w: W(3), f: F(3), hs: 'pt-users', tip: 'Users', title: 'Users 탭',
+ body: '<p><b>Details</b>에서 소유자 <b>Jamie Lee</b>와 <b>Entra agent ID</b>를 확인합니다.</p><p><b>Users</b> 탭을 누릅니다.</p>', apply: s => { s.tab = 'users'; }});
+click({ch: 2, w: W(3), f: F(3), hs: 'pt-data', tip: 'Data & tools', title: 'Data & tools 탭', body: '누가 쓰는지 확인했으면 <b>Data &amp; tools</b> 탭을 누릅니다. 에이전트가 연결된 지식 원본과 도구가 보입니다.', apply: s => { s.tab = 'data'; }});
+click({ch: 2, w: W(3), f: F(4), hs: 'pt-security', tip: 'Security', title: 'Security 탭', body: '<b>Security</b> 탭을 누릅니다.', apply: s => { s.tab = 'security'; }});
+click({ch: 2, w: W(3), f: F(4), hs: 'pt-perm', tip: 'Permissions', title: 'Permissions 탭',
+ body: '<p>같은 인벤토리가 보안팀의 Microsoft Defender/ Microsoft Entra/ Microsoft Purview에도 보입니다. IT와 보안팀이 같은 사실에서 출발합니다.</p><p><b>Permissions</b> 탭을 누릅니다.</p>', apply: s => { s.tab = 'perm'; }});
+click({ch: 2, w: W(3), f: F(4), hs: 'pt-activity', tip: 'Activity', title: 'Activity 탭', body: '권한은 에이전트가 할 수 있는 일입니다. 실제로 어떻게 쓰이는지 보려면 <b>Activity</b> 탭을 누릅니다.', apply: s => { s.tab = 'activity'; }});
+quiz({ch: 2, w: W(3), f: F(4), title: '상세 탭 구분', q: '에이전트가 실제로 얼마나 쓰이는지 확인하려면 어느 탭을 봐야 하나요?', opts: ['Permissions', 'Activity', 'Details'], ok: 1,
+ why: '<b>Permissions</b>는 할 수 있는 일이고 <b>Activity</b>는 실제 사용량입니다. 둘을 함께 봐야 과한 권한을 찾을 수 있습니다.'});
+
+click({ch: 2, w: W(3), f: F(4), hs: 'p-close', tip: 'Close', title: '상세 닫기', body: '오른쪽 위 <b>X</b>를 눌러 창을 닫습니다.',
+ note: {lb: '겹치는 랩', html: '상세 탭 하나하나는 Lab-A365-Inventory-for-Agent에서 더 자세히 다룹니다.'}, apply: s => { s.panel = null; }});
+/* ch3: tools + MCP servers (S14-S21) */
+click({ch: 3, w: W(4), f: F(5), hs: 'nav-tools', tip: 'Tools', title: 'Tools 열기',
+ body: '<p>에이전트는 그림의 일부입니다. 에이전트가 부르는 도구/ MCP (Model Context Protocol) 서버/ 플러그인/ 커넥터에서 위험과 비용이 생깁니다.</p><p>왼쪽 <b>Agents</b> 아래 <b>Tools</b>를 누릅니다.</p>', apply: s => { s.page = 'tools'; s.filter = null; s.tile = 'plugins'; }});
+click({ch: 3, w: W(4), f: F(5), hs: 'tile-skills', tip: 'Skills', title: 'Skills 타일', body: '첫 화면은 <b>Plugins</b>입니다. <b>Skills</b> 타일을 누릅니다.', apply: s => { s.tile = 'skills'; }});
+click({ch: 3, w: W(4), f: F(5), hs: 'tile-connectors', tip: 'Connectors', title: 'Connectors 타일', body: 'Ignite 2026부터 Agent 365 레지스트리가 에이전트가 쓰는 도구까지 넓어졌습니다. <b>Connectors</b> 타일을 누릅니다.', apply: s => { s.tile = 'connectors'; }});
+click({ch: 3, w: W(4), f: F(5), hs: 'tile-mcp', tip: 'MCP servers', title: 'MCP servers 타일', body: '<b>MCP servers</b> 타일을 누릅니다.', apply: s => { s.tile = 'mcp'; }});
+click({ch: 3, w: W(4), f: F(5), hs: 'row-mcp', tip: 'Contoso finance', title: '사내 MCP 서버 열기',
+ body: '<p>Microsoft MCP 서버 옆에 개발자가 코딩 환경에서 등록한 사내 서버가 함께 있습니다.</p><p><b>Contoso finance</b>를 누릅니다.</p>', apply: s => { s.panel = 'mcp'; s.mtab = 'overview'; }});
+info({ch: 3, w: W(4), f: F(6), title: 'Server URL 확인', body: '<p><b>Server URL</b>은 에이전트가 이 서버를 부를 때 거치는 Agent 365 게이트웨이 주소입니다. 어떤 에이전트가 기대기 전에 무엇을 노출하는지 먼저 봅니다.</p>',
+ note: {lb: '예시 값', html: 'URL 끝의 서버 이름은 Contoso 예시로 바꾼 값입니다.'}});
+click({ch: 3, w: W(4), f: F(6), hs: 'mt-tools', tip: 'Tools', title: 'Tools 탭', body: '패널의 <b>Tools</b> 탭을 누릅니다. 서버가 노출하는 동작과 켜짐/ 꺼짐 상태가 보입니다.', apply: s => { s.mtab = 'tools'; }});
+quiz({ch: 3, w: W(4), f: F(6), title: '툴 레지스트리 이해', q: 'MCP 서버 상세의 Tools 탭에서 관리자가 확인하는 것은 무엇인가요?', opts: ['서버가 노출하는 동작과 각 동작의 사용 여부', '서버를 만든 개발자의 코드', '서버를 호출한 사용자의 메일'], ok: 0,
+ why: 'Tools 탭은 서버가 노출하는 동작 목록입니다. 에이전트가 이 서버에 기대기 전에 쓰기 동작처럼 위험한 동작을 막아 둘 수 있습니다.'});
+
+click({ch: 3, w: W(4), f: F(6), hs: 'p-close', tip: 'Close', title: '패널 닫기', body: '<b>UpdateLedgerEntry</b>처럼 쓰기 동작이 꺼져 있는지 확인한 뒤 <b>X</b>를 눌러 닫습니다.', apply: s => { s.panel = null; }});
+/* ch4: developer onboarding with Agent 365 Skills / SDK (S21-S24) */
+click({ch: 4, w: W(5), f: F(7), hs: 'nav-all', tip: 'All agents', title: '레지스트리로 돌아가기', body: '왼쪽 <b>Agents</b> 아래 <b>All agents</b>를 누릅니다.', apply: s => { s.page = 'registry'; s.filter = null; }});
+info({ch: 4, w: W(5), f: F(7), title: '개발자 쪽 온보딩: Agent 365 Skills',
+ body: '<p>사내 팀이 직접 만든 에이전트는 이제 문장 하나로 온보딩합니다.</p><ul><li>개발자가 코딩 어시스턴트에 원하는 결과를 말합니다 (<b>Agent 365 Skills</b>).</li><li>스킬이 에이전트의 스택을 알아냅니다.</li><li>Agent 365 CLI (Command-Line Interface)가 아이덴티티와 권한을 프로비저닝합니다.</li></ul>',
+ note: {lb: '화면 범위', html: '원본 데모는 개발자 화면을 보여 주지 않습니다. 이 Click-through도 관리자 화면만 다시 그렸고 명령은 싣지 않았습니다.'}});
+info({ch: 4, w: W(5), f: F(7), title: 'Agent 365 SDK가 더하는 것',
+ body: '<p>그다음 <b>Agent 365 SDK</b> (Software Development Kit)가 아이덴티티/ 거버넌스가 걸린 도구/ 텔레메트리를 붙입니다. 프레임워크나 클라우드를 가리지 않고 에이전트를 다시 쓰지 않아도 됩니다.</p><p>목록에 새로 올라온 <b>Contoso Procurement agent</b>가 그 결과입니다.</p>'});
+click({ch: 4, w: W(5), f: F(8), hs: 'row-procure', tip: 'Contoso Procurement agent', title: '온보딩된 에이전트 열기', body: '<b>Contoso Procurement agent</b>를 누릅니다.', apply: s => { s.panel = 'agent'; s.agent = 'procure'; s.tab = 'details'; }});
+info({ch: 4, w: W(5), f: F(8), title: 'Entra agent ID 확인',
+ body: '<p>관리자 쪽에서는 첫날부터 아이덴티티/ 관측/ 거버넌스가 갖춰진 상태로 보입니다. <b>Entra agent ID</b>가 이미 있고 <b>Platform: Microsoft Foundry</b>, 소유자 <b>Mina Park</b>가 표시됩니다.</p>'});
+click({ch: 4, w: W(5), f: F(8), hs: 'pt-activity', tip: 'Activity', title: 'Activity 탭', body: '<b>Activity</b> 탭을 누릅니다. SDK가 보낸 텔레메트리가 사용량으로 보입니다.', apply: s => { s.tab = 'activity'; }});
+quiz({ch: 4, w: W(5), f: F(8), title: '온보딩 역할 분담', q: 'Agent 365 Skills 온보딩 흐름에서 아이덴티티와 권한을 프로비저닝하는 것은 무엇인가요?', opts: ['관리자가 레지스트리에서 직접 입력', 'Agent 365 CLI', 'Databricks 동기화'], ok: 1,
+ why: '스킬이 스택을 알아내고 <b>CLI</b>가 아이덴티티와 권한을 만듭니다. <b>SDK</b>는 아이덴티티/ 도구/ 텔레메트리를 에이전트 코드에 붙입니다.'});
+
+click({ch: 4, w: W(5), f: F(8), hs: 'p-close', tip: 'Close', title: '상세 닫기', body: '<b>X</b>를 눌러 닫습니다.', apply: s => { s.panel = null; }});
+/* ch5: connected platforms + sync (S25-S32) */
+click({ch: 5, w: W(6), f: F(9), hs: 'cp-manage', tip: 'Manage', title: 'Connected platforms',
+ body: '<p>모든 에이전트가 Microsoft 위에서 도는 것은 아닙니다. Connected platforms는 서드파티 플랫폼 일곱 곳의 에이전트를 가져옵니다 (Databricks/ Bedrock/ Vertex AI/ Agentforce/ Anthropic 등). 코드는 바꾸지 않습니다.</p><p><b>Connected platforms</b> 옆 <b>Manage</b>를 누릅니다.</p>',
+ apply: s => { s.page = 'connections'; }});
+info({ch: 5, w: W(6), f: F(9), title: 'Connections 화면',
+ body: '<p>연결은 설계상 읽기 전용입니다. Agent 365는 그 에이전트를 호출하지 않고 원본도 바꾸지 않습니다.</p><p><b>Healthy</b>/ <b>Needs attention</b> 타일과 연결마다 <b>Platform</b>, <b>Provides</b>, <b>Status</b> 열을 확인합니다.</p>'});
+click({ch: 5, w: W(6), f: F(9), hs: 'conn-db', tip: 'Databricks – Analytics workspace', title: 'Databricks 연결 열기', body: '<b>Databricks – Analytics workspace</b>를 누릅니다.', apply: s => { s.panel = 'conn'; }});
+info({ch: 5, w: W(6), f: F(9), title: '연결 상세',
+ body: '<p>이 연결은 분석 워크스페이스의 Genie 공간을 찾아옵니다. <b>Sync schedule</b> (매일 3:00 AM)/ <b>Authentication method</b> (Stored credential)/ <b>Data to sync</b> (Registry)를 확인합니다.</p>'});
+click({ch: 5, w: W(6), f: F(10), hs: 'sync-agents', tip: 'Sync agents', title: '즉시 동기화', body: '예약을 기다리지 않고 바로 가져오려면 <b>Sync agents</b>를 누릅니다.', apply: s => { s.panel = 'sync'; }});
+click({ch: 5, w: W(6), f: F(10), hs: 'run-sync', tip: 'Run sync', title: '동기화 실행', body: '연결 하나에 동기화 한 번입니다. <b>Run sync</b>를 누릅니다.',
+ apply: s => { s.sync = 'running'; }, delay: 1400, after: s => { s.sync = 'done'; s.panel = 'conn'; }});
+info({ch: 5, w: W(6), f: F(10), title: '동기화 결과', body: '<p>패널 위에 <b>Sync complete</b>, <b>Synced 3 of 3 agents.</b>가 나타나고 <b>Last sync</b> 시각이 바뀝니다.</p>',
+ note: {lb: '시간', html: '실제 동기화는 에이전트 수에 따라 몇 분이 걸릴 수 있습니다.'}});
+click({ch: 5, w: W(7), f: F(11), hs: 'view-registry', tip: 'View in Registry', title: '레지스트리에서 보기', body: '<b>View in Registry</b>를 누릅니다. Databricks 에이전트가 같은 레지스트리에 올라와 있습니다.',
+ apply: s => { s.panel = null; s.page = 'registry'; s.filter = 'Databricks'; }});
+click({ch: 5, w: W(7), f: F(11), hs: 'row-genie', tip: 'Sales performance genie', title: '동기화된 에이전트 열기', body: '<b>Sales performance genie</b>를 누릅니다.', apply: s => { s.panel = 'agent'; s.agent = 'genie'; s.tab = 'details'; }});
+click({ch: 5, w: W(7), f: F(11), hs: 'pt-activity', tip: 'Activity', title: 'Activity 탭', body: '활동 데이터도 함께 들어옵니다. <b>Activity</b> 탭을 누릅니다.', apply: s => { s.tab = 'activity'; }});
+quiz({ch: 5, w: W(7), f: F(11), title: '커넥티드 플랫폼 이해', q: 'Agent 365는 Databricks 연결로 가져온 에이전트를 어떻게 다루나요?', opts: ['에이전트를 대신 호출해 답을 만든다', '원본 에이전트 코드를 고친다', '읽기 전용으로 목록과 활동을 가져와 레지스트리에 보여 준다'], ok: 2,
+ why: '연결은 읽기 전용입니다. 에이전트를 호출하거나 원본을 바꾸지 않고 인벤토리와 활동만 가져옵니다. 코드 수준의 도구/ 알림이 필요하면 SDK를 씁니다.'});
+
+click({ch: 5, w: W(7), f: F(11), hs: 'p-close', tip: 'Close', title: '상세 닫기', body: '<b>X</b>를 눌러 닫습니다.', apply: s => { s.panel = null; }});
+/* ch6: local agents + block (S33-S39) */
+click({ch: 6, w: W(8), f: F(12), hs: 'chip-x', tip: 'Close filter Platform', title: '필터 지우기', body: '아무도 등록하지 않은 AI도 있습니다. 먼저 <b>Platform: Databricks</b> 칩의 <b>X</b>를 눌러 필터를 지웁니다.', apply: s => { s.filter = null; }});
+click({ch: 6, w: W(8), f: F(12), hs: 'kpi-local', tip: 'Local agents', title: 'Local agents 타일',
+ body: '직원이 자기 디바이스에 설치한 코딩 어시스턴트와 에이전트가 여기에 모입니다. <b>Local agents</b> 타일을 누릅니다.', apply: s => { s.filter = 'Local agents'; }});
+click({ch: 6, w: W(8), f: F(12), hs: 'row-local', tip: 'VSCode Claude Code Extension', title: '로컬 에이전트 열기',
+ body: '<p>Agent 365가 로컬 에이전트를 찾아 다른 에이전트와 같은 화면에 올립니다. Shadow AI를 나중에 전해 듣지 않고 IT가 직접 보고 조치합니다.</p><p><b>VSCode Claude Code Extension</b>을 누릅니다.</p>', apply: s => { s.panel = 'local'; s.agent = 'local'; s.ltab = 'details'; }});
+click({ch: 6, w: W(8), f: F(12), hs: 'lt-devices', tip: 'Detected devices', title: 'Detected devices 탭', body: '로컬 확장 하나도 전체 에이전트 프로필을 받습니다. <b>Detected devices</b> 탭을 눌러 어느 디바이스에서 도는지 봅니다.', apply: s => { s.ltab = 'devices'; }});
+click({ch: 6, w: W(9), f: F(13), hs: 'lt-access', tip: 'Access', title: 'Access 탭', body: '<b>Access</b> 탭을 누릅니다. 조직에서 돌리지 않으려면 여기서 차단합니다.', apply: s => { s.ltab = 'access'; }});
+click({ch: 6, w: W(9), f: F(13), hs: 'chk-block', tip: 'Block agent', title: 'Block agent 선택', body: '<b>Block agent</b>를 선택합니다.', apply: s => { s.blockChk = true; }});
+click({ch: 6, w: W(9), f: F(13), hs: 'apply-pol', tip: 'Apply policies', title: '정책 적용', body: '정책 하나면 됩니다. <b>Apply policies</b>를 누릅니다.', apply: s => { s.blocked = true; },
+ note: {lb: '겹치는 랩', html: 'Defender 런타임 보호와 Shadow AI 화면은 Lab-A365-Block-Local-Agent, Lab-A365-Shadow-AI에서 다룹니다.'}});
+info({ch: 6, w: W(9), f: F(13), title: '차단 확인', body: '<p>패널 위에 차단 메시지가 나타나고 상태가 <b>Blocked</b>로 바뀝니다. 관리 디바이스에서는 이 확장이 더는 실행되지 않습니다.</p>'});
+quiz({ch: 6, w: W(9), f: F(13), title: '로컬 에이전트 차단', q: 'Access 탭의 Block agent 정책이 적용되는 범위는 어디인가요?', opts: ['이 로컬 에이전트가 감지된 관리 디바이스', 'Copilot Studio 에이전트 전체', '개인 디바이스를 포함한 모든 PC'], ok: 0,
+ why: '확인 메시지대로 차단은 <b>managed devices</b>에 적용됩니다. 정책은 Intune에서 관리합니다.'});
+
+/* ch7: agent map (S40-S43) */
+click({ch: 7, w: W(10), f: F(14), hs: 'p-close', tip: 'Close', title: '패널 닫기', body: '<b>X</b>를 눌러 패널을 닫습니다.', apply: s => { s.panel = null; }});
+click({ch: 7, w: W(10), f: F(14), hs: 'tab-map', tip: 'Map', title: 'Map 탭',
+ body: '목록은 무엇이 있는지 알려 줍니다. <b>Agent Map</b>은 어느 에이전트가 어느 도구를 부르고 어떤 데이터에 닿는지 연결을 보여 줍니다. <b>Map</b> 탭을 누릅니다.', apply: s => { s.page = 'map'; }});
+click({ch: 7, w: W(10), f: F(14), hs: 'chip-x', tip: 'Close filter Platform', title: '필터 해제', body: '<b>Platform: Local agents</b> 필터의 <b>X</b>를 눌러 모든 플랫폼을 봅니다.', apply: s => { s.filter = null; }});
+info({ch: 7, w: W(10), f: F(14), title: '연결된 테넌트',
+ body: '<p>자회사나 지역 테넌트가 있는 조직은 로그아웃 없이 연결된 테넌트 사이를 오갑니다.</p><p>발표 기준으로 출시 뒤 조직들이 Agent 365에 등록한 에이전트는 5천만 개가 넘습니다.</p>',
+ note: {lb: '레이블', html: '<b>Tenant: Contoso</b> 전환 메뉴는 원본에서 레이블을 확인하지 못한 예시입니다.'}});
+click({ch: 7, w: W(10), f: F(14), hs: 'zoom-in', tip: 'Zoom In', title: '확대', body: '<b>Zoom In</b>을 눌러 에이전트/ 도구/ 데이터 연결을 가까이 봅니다.', apply: s => { s.zoom = 1.15; }});
+quiz({ch: 7, w: W(10), f: F(14), title: '맵과 목록의 차이', q: 'Registry 목록 대신 Agent Map을 볼 때 얻는 정보는 무엇인가요?', opts: ['에이전트의 라이선스 가격', '에이전트/ 도구/ 데이터 사이의 연결 관계', '에이전트 소스 코드'], ok: 1,
+ why: '목록은 무엇이 있는지, 맵은 그것들이 어떻게 이어지는지 보여 줍니다.'});
+
+info({ch: 8, w: W(10), f: F(14), title: '완료',
+ body: '<p>기본 등록, SDK, 커넥티드 플랫폼 세 경로로 들어온 에이전트와 도구를 한 레지스트리에서 봤습니다. 로컬 에이전트를 찾아 차단하고 Agent Map으로 연결까지 확인했습니다.</p><p>다음 단계는 이 에이전트들을 통제 아래 두는 일입니다. 개념과 단계별 체크리스트는 <code>' + GUIDE_FILE + '</code>에 있습니다.</p>'});
+/* ==== CT-LAB:END ==== */
+/* ==== sunyi-click-through-demo v1.0.0 - shared runtime. Do not edit per lab; a lab only supplies V, S0, render, urlFor, CH, ST, esc. ==== */
+/* ---------- export for tests / boot in browser ---------- */
+if (typeof document === 'undefined') { root.CT = {V, ST, S0, render, CH, urlFor}; return; }
+
+const $ = id => document.getElementById(id);
+const app = $('app'), tipEl = $('tip'), browser = $('browser');
+const KEY = document.documentElement.getAttribute('data-key') || document.documentElement.getAttribute('data-doc') || 'sunyi-click-through-demo';
+let state = S0(), idx = 0, busy = false, solved = false, timers = [], auto = false;
+const isAction = st => ['click','type','send','say'].indexOf(st.t) >= 0;
+/* screen ID(s) of a scene (field f: 'FLIP-001' or ['FLIP-003', 'FLIP-004']) - shown beside STEP n / total, matches the guide step title */
+const flipList = st => (st && st.f ? [].concat(st.f) : []).map(String);
+function later(fn, ms){ const id = setTimeout(() => { timers = timers.filter(x => x !== id); fn(); }, ms); timers.push(id); }
+function cancelTimers(){ timers.forEach(clearTimeout); timers = []; busy = false; }
+function save(){ try{ localStorage.setItem(KEY, String(idx)); }catch(e){} writeHash(); }
+/* scene + focus state in the address (#s12, #s12-f, #s12-fc): a reload of a downloaded copy resumes here without browser storage.
+   No '=' or '&': the OneDrive viewer reads those as its own parameters and fails to open the file. #s=12 is still read. */
+function hashStr(){ return '#s' + (idx + 1) + (focusOn ? (folded ? '-fc' : '-f') : ''); }
+/* pair deep link (1.0.0): the guide opens this demo at #FLIP-051 -> the first scene that carries that screen ID */
+function sceneFlips(st, i){ if(st && st.f != null) return [].concat(st.f).map(String); return typeof flipId === 'function' ? [flipId(i)] : []; }
+function sceneOfFlip(id){ for(let i = 0; i < ST.length; i++){ if(sceneFlips(ST[i], i).indexOf(id) >= 0) return i; } return -1; }
+function readHash(){
+ const h = location.hash || '', n = /^#s(\d+)(?:-(f)(c)?)?$/.exec(h);
+ const fm = /^#(FLIP-\d{3})$/i.exec(h); if(fm){ const s = sceneOfFlip(fm[1].toUpperCase()); if(s >= 0) return {s: s, hasF: false, f: false, c: false}; }
+ if(n) return {s: Math.max(0, parseInt(n[1], 10) - 1), hasF: true, f: !!n[2], c: !!n[3]};
+ const m = /[#&]s=(\d+)/.exec(h); return {s: m ? Math.max(0, parseInt(m[1], 10) - 1) : null, hasF: /[#&]f=/.test(h), f: /[#&]f=1/.test(h), c: /[#&]c=1/.test(h)};
+}
+function writeHash(){
+ const h = hashStr(); if(location.hash === h) return;
+ try { location.hash = h; } catch(e){}
+}
+function memo(){ const m = {}; app.querySelectorAll('[data-scroll]').forEach(el => { m[el.dataset.scroll] = el.scrollTop; }); return m; }
+function renderApp(){
+ const m = memo();
+ app.innerHTML = render(state);
+ app.querySelectorAll('[data-scroll]').forEach(el => { if(m[el.dataset.scroll] != null) el.scrollTop = m[el.dataset.scroll]; });
+ app.querySelectorAll('[data-stick]').forEach(el => { el.scrollTop = el.scrollHeight; });
+ $('url').textContent = urlFor(state);
+}
+function clearHot(){ app.querySelectorAll('.hs').forEach(e => e.classList.remove('hs','flash')); tipEl.className = 'tip'; }
+function ensureVisible(el){
+ let p = el.parentElement;
+ while(p && p !== app){
+  const cs = getComputedStyle(p);
+  if(/(auto|scroll)/.test(cs.overflowY) && p.scrollHeight > p.clientHeight){
+   const r = el.getBoundingClientRect(), pr = p.getBoundingClientRect();
+   const dt = (r.top - pr.top) / SC, db = (r.bottom - pr.bottom) / SC;
+   if(dt < 10) p.scrollTop -= (10 - dt);
+   else if(db > -10) p.scrollTop += Math.min(db + 10, dt - 10);
+  }
+  if(/(auto|scroll)/.test(cs.overflowX) && p.scrollWidth > p.clientWidth){
+   const r = el.getBoundingClientRect(), pr = p.getBoundingClientRect();
+   const dl = (r.left - pr.left) / SC, dr = (r.right - pr.right) / SC;
+   if(dl < 10) p.scrollLeft -= (10 - dl);
+   else if(dr > -10) p.scrollLeft += (dr + 10);
+  }
+  p = p.parentElement;
+ }
+}
+function target(){ const st = ST[idx]; return st && st.hs ? app.querySelector('[data-hs="' + st.hs + '"]') : null; }
+function positionTip(el, text){
+ tipEl.textContent = text || '';
+ tipEl.className = 'tip';
+ const br = browser.getBoundingClientRect(), r = el.getBoundingClientRect();
+ const bw = br.width / SC, bh = br.height / SC, rl = (r.left - br.left) / SC, rt = (r.top - br.top) / SC, rb = (r.bottom - br.top) / SC;
+ const tw = tipEl.offsetWidth, th = tipEl.offsetHeight;
+ let left = Math.max(8, Math.min(rl, bw - tw - 8));
+ let top = rb + 12, cls = 'below';
+ if(top + th > bh - 6){ top = rt - th - 12; cls = 'above'; }
+ tipEl.style.left = left + 'px'; tipEl.style.top = Math.max(4, top) + 'px';
+ tipEl.classList.add(cls, 'on');
+}
+function placeHotspot(){
+ clearHot();
+ const st = ST[idx]; if(!st || busy || !isAction(st)) return;
+ const t = target(); if(!t) return;
+ t.classList.add('hs'); ensureVisible(t); positionTip(t, st.tip);
+}
+function typeInto(h, text, done){
+ const t = app.querySelector('[data-hs="' + h + '"]');
+ const el = t && (t.classList.contains('val') ? t : t.querySelector('.val'));
+ if(!el){ done(); return; }
+ ensureVisible(t);
+ const n = text.length, step = Math.max(1, Math.ceil(n / 55)); let i = 0;
+ const sc = t.matches('[data-scroll]') ? t : (t.closest('[data-scroll]') || t);
+ const tick = () => { i = Math.min(n, i + step); el.textContent = text.slice(0, i); sc.scrollTop = sc.scrollHeight; if(i < n) later(tick, 16); else later(done, 220); };
+ tick();
+}
+function typeChain(list, done){ if(!list.length){ done(); return; } typeInto(list[0][0], list[0][1], () => typeChain(list.slice(1), done)); }
+function perform(){
+ const st = ST[idx]; if(!st || busy || !isAction(st)) return;
+ busy = true; clearHot(); $('btnNext').disabled = true; $('pNext').disabled = true;
+ if(st.pre){ st.pre(state); renderApp(); }
+ const run = () => {
+  if(st.apply) st.apply(state); renderApp();
+  if(st.after) later(() => { st.after(state); renderApp(); finish(); }, st.delay || 900); else finish();
+ };
+ if(st.t === 'type') typeChain(st.multi || [[st.hs, st.text]], run); else run();
+}
+function finish(){ busy = false; advance(); }
+/* 퀴즈 끄기: quiz scenes are skipped by N/ P/ auto/ links; the choice is kept per lab in localStorage[KEY + ':noquiz'] */
+let noQuiz = false; try { noQuiz = localStorage.getItem(KEY + ':noquiz') === '1'; } catch(e) {}
+const skipQ = i => noQuiz && ST[i] && ST[i].t === 'quiz';
+function fwdIdx(i){ let j = i; while(skipQ(j) && j < ST.length - 1) j++; if(skipQ(j)){ j = i; while(skipQ(j) && j > 0) j--; } return j; }
+function backIdx(i){ let j = i; while(skipQ(j) && j > 0) j--; return skipQ(j) ? fwdIdx(j) : j; }
+function advance(){ if(idx < ST.length - 1){ const j = fwdIdx(idx + 1); if(j > idx){ let sk = false; for(let k = idx + 1; k < j; k++){ const s = ST[k]; if(s.pre) s.pre(state); if(s.apply) s.apply(state); if(s.after) s.after(state); sk = true; } idx = j; if(sk) renderApp(); } } solved = false; save(); renderGuide(); placeHotspot(); scheduleAuto(); }
+function goTo(i, back){
+ cancelTimers(); i = Math.max(0, Math.min(i, ST.length - 1)); i = back ? backIdx(i) : fwdIdx(i);
+ state = S0();
+ for(let j = 0; j < i; j++){ const st = ST[j]; if(st.pre) st.pre(state); if(st.apply) st.apply(state); if(st.after) st.after(state); }
+ idx = i; solved = false; renderApp(); renderGuide(); placeHotspot(); save(); scheduleAuto();
+}
+function next(){
+ const st = ST[idx]; if(!st || busy) return;
+ if(isAction(st)) { perform(); return; }
+ if(st.t === 'quiz' && !solved) { $('card').classList.remove('shake'); void $('card').offsetWidth; $('card').classList.add('shake'); return; }
+ if(idx < ST.length - 1) advance();
+}
+function hint(){ const t = target(); if(!t) return; ensureVisible(t); t.classList.remove('flash'); void t.offsetWidth; t.classList.add('hs','flash'); positionTip(t, ST[idx].tip); }
+function miss(){ const c = $('card'); c.classList.remove('shake'); void c.offsetWidth; c.classList.add('shake'); hint(); }
+function choose(i){
+ const st = ST[idx]; if(!st || st.t !== 'quiz' || solved) return;
+ const btns = $('stepQuiz').querySelectorAll('button');
+ const msg = $('stepQuiz').querySelector('.qmsg');
+ if(i === st.ok){ solved = true; btns[i].classList.add('ok'); msg.className = 'qmsg ok'; msg.innerHTML = '맞습니다. ' + st.why; $('btnNext').disabled = false; scheduleAuto(); }
+ else { btns[i].classList.add('no'); msg.className = 'qmsg'; msg.textContent = '다시 골라 보세요.'; }
+}
+function scheduleAuto(){
+ if(!auto) return;
+ const st = ST[idx]; if(!st) return;
+ const wait = st.t === 'info' ? 2600 : st.t === 'quiz' ? (solved ? 2200 : 1500) : 1300;
+ later(() => {
+  if(!auto || busy) return;
+  const s2 = ST[idx]; if(s2 !== st) return;
+  if(st.t === 'quiz'){ if(!solved) choose(st.ok); else next(); }
+  else if(st.t === 'info'){ if(idx < ST.length - 1) next(); else { auto = false; $('autoPlay').checked = false; } }
+  else perform();
+ }, wait);
+}
+function chFirst(c){ for(let i = 0; i < ST.length; i++) if(ST[i].ch === c) return i; return 0; }
+function renderGuide(){
+ const st = ST[idx], total = ST.length;
+ $('pDone').textContent = idx; $('pAll').textContent = total;
+ const pct = Math.round(idx * 100 / (total - 1)); $('pPct').textContent = pct + '%'; $('pBar').style.width = pct + '%';
+ const counts = CH.map((_, c) => { let n = 0, d = 0; ST.forEach((x, i) => { if(x.ch === c){ n++; if(i < idx) d++; } }); return [d, n]; });
+ $('chapters').innerHTML = '<div class="lbl">Chapter</div>' + CH.map((t, c) => '<button type="button" data-ch="' + c + '" class="' + (st.ch === c ? 'on' : '') + (counts[c][0] === counts[c][1] && st.ch !== c && counts[c][1] ? ' done' : '') + '"><span class="n">' + c + '</span>' + t + '<span class="c">' + counts[c][0] + '/ ' + counts[c][1] + '</span></button>').join('');
+ const card = $('card'); card.className = 'card' + (st.t === 'info' ? ' info' : st.t === 'quiz' ? ' quiz' : '');
+ const inCh = ST.filter((x, i) => x.ch === st.ch && i <= idx).length, chN = counts[st.ch][1];
+ const fl = flipList(st), flTxt = fl.length ? ' (' + fl.join(', ') + ')' : '';
+ $('stepK').innerHTML = '<span>STEP ' + (idx + 1) + ' / ' + total + (fl.length ? ' <span class="flip">' + esc(flTxt.trim()) + '</span>' : '') + '</span><span>' + CH[st.ch] + ' * ' + inCh + '/ ' + chN + '</span>';
+ $('stepTitle').textContent = st.title;
+ $('stepBody').innerHTML = st.t === 'quiz' ? '<p>' + st.q + '</p>' : st.body;
+ let val = '';
+ const vals = st.values || (st.text && (st.t === 'type' || st.t === 'say') ? [[st.vlabel || '입력 값', st.text]] : null);
+ if(vals) val = vals.map(v => '<div class="val-box"><div class="bar"><span>' + esc(v[0]) + '</span><button type="button" data-copy>복사</button></div><pre>' + esc(v[1]) + '</pre></div>').join('');
+ $('stepVal').innerHTML = val;
+ $('stepNote').innerHTML = st.note ? '<div class="cnote' + (st.note.warn ? ' warn' : '') + '"><span class="lb">' + st.note.lb + '</span>' + st.note.html + '</div>' : '';
+ $('stepQuiz').innerHTML = st.t === 'quiz' ? '<div class="quiz-opts">' + st.opts.map((o, i) => '<button type="button" data-opt="' + i + '">' + esc(o) + '</button>').join('') + '</div><div class="qmsg"></div>' : '';
+ const nb = $('btnNext');
+ nb.textContent = '다음 (N)';
+ nb.disabled = busy || (st.t === 'quiz' && !solved) || (st.t === 'info' && idx === total - 1);
+ $('btnPrev').disabled = idx === 0;
+ $('btnHint').disabled = !isAction(st);
+ $('fpTxt').textContent = CH[st.ch] + ' * ' + pct + '%'; $('fpBar').style.width = pct + '%';
+ $('fpTitle').textContent = 'STEP ' + (idx + 1) + ' / ' + total + flTxt + ' * ' + st.title;
+ const pn = $('pNext'); pn.innerHTML = '다음 <kbd>N</kbd>'; pn.disabled = nb.disabled;
+ $('pHint').disabled = !isAction(st);
+ if(focusOn && folded && st.t === 'quiz' && !solved){ folded = false; refold = true; refit(); writeHash(); }
+ else if(refold && st.t !== 'quiz'){ refold = false; if(focusOn){ folded = true; refit(); writeHash(); } }
+}
+/* ---------- focus mode: header hidden, demo screen fitted to the window, instructions in a rail that folds away ---------- */
+let focusOn = false, folded = false, refold = false, SC = 1;
+const FIT = {minW: 1060, maxW: 1500, minH: 560, maxH: 760, maxS: 1.8, pad: 8};
+const stageEl = document.querySelector('.stage'), bbarEl = browser.querySelector('.bbar');
+function fit(){
+ document.body.classList.toggle('focus', focusOn);
+ document.body.classList.toggle('fcollapsed', focusOn && folded);
+ if(!focusOn){ browser.style.width = ''; browser.style.height = ''; browser.style.transform = ''; app.style.height = ''; SC = 1;
+  const b = browser.getBoundingClientRect(); $('btnFocus').classList.toggle('hot', stageEl.scrollWidth > stageEl.clientWidth + 2 || b.top + scrollY + b.height > innerHeight); return; }
+ const aw = stageEl.clientWidth - 2 * FIT.pad, ah = stageEl.clientHeight - 2 * FIT.pad;
+ const need = Math.max(aw / FIT.maxW, ah / FIT.maxH), room = Math.min(aw / FIT.minW, ah / FIT.minH);
+ let s = (need <= 1 && room >= 1) ? 1 : need > 1 ? Math.min(need, room, FIT.maxS) : room;
+ s = Math.max(.5, Math.round(s * 1000) / 1000); SC = s;
+ browser.style.width = Math.floor(aw / s) + 'px'; browser.style.height = Math.floor(ah / s) + 'px';
+ browser.style.transform = s === 1 ? '' : 'scale(' + s + ')';
+ app.style.height = (browser.clientHeight - bbarEl.offsetHeight) + 'px';
+}
+function refit(){ fit(); const t = target(); if(t && t.classList.contains('hs')){ ensureVisible(t); positionTip(t, ST[idx].tip); } }
+function setFocus(on){ focusOn = !!on; if(!focusOn){ folded = false; refold = false; } refit(); writeHash(); }
+function setFold(on){ folded = !!on && focusOn; refold = false; refit(); writeHash(); }
+$('btnFocus').addEventListener('click', () => setFocus(true));
+$('btnFocusOff').addEventListener('click', () => setFocus(false));
+$('btnFold').addEventListener('click', () => setFold(true));
+$('pOpen').addEventListener('click', () => setFold(false));
+$('pHint').addEventListener('click', hint);
+$('pNext').addEventListener('click', next);
+/* events */
+app.addEventListener('click', e => {
+ const st = ST[idx]; if(!st || busy) return;
+ if(!isAction(st)){ const c = $('card'); c.classList.remove('shake'); void c.offsetWidth; c.classList.add('shake'); return; }
+ const t = e.target.closest('[data-hs]');
+ if(t && t.dataset.hs === st.hs){ e.preventDefault(); perform(); } else miss();
+});
+$('chapters').addEventListener('click', e => { const b = e.target.closest('button[data-ch]'); if(b) goTo(chFirst(+b.dataset.ch)); });
+$('stepQuiz').addEventListener('click', e => { const b = e.target.closest('button[data-opt]'); if(b) choose(+b.dataset.opt); });
+$('stepVal').addEventListener('click', async e => {
+ const b = e.target.closest('button[data-copy]'); if(!b) return;
+ const pre = b.closest('.val-box').querySelector('pre'), orig = b.textContent;
+ try { if(!navigator.clipboard || !isSecureContext) throw new Error('x'); await navigator.clipboard.writeText(pre.textContent); b.textContent = '복사됨'; }
+ catch(err){ const r = document.createRange(); r.selectNodeContents(pre); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); b.textContent = 'Ctrl+C'; }
+ setTimeout(() => { b.textContent = orig; }, 1600);
+});
+$('btnNext').addEventListener('click', next);
+$('btnPrev').addEventListener('click', () => goTo(idx - 1, true));
+/* pair deep link (1.0.0): every guide link (rail + folded bar) opens the guide at the current screen, #FLIP-051 -> that figure,
+   else its step; one named tab per pair is reused, so the next click moves the same guide tab */
+document.querySelectorAll('a.glink').forEach(a => {
+ const base = (a.getAttribute('href') || '').split('#')[0]; if(!base) return;
+ a.setAttribute('target', 'sunyi-pair:' + base); a.removeAttribute('rel');
+ const upd = () => { const st = ST[idx]; if(!st) return; const ids = sceneFlips(st, idx);
+  const w = Array.isArray(st.w) ? st.w[0] : st.w || (typeof st.g === 'number' && st.g > 0 ? 'walk-' + String(st.g).padStart(2, '0') : '');
+  const frag = ids[0] || w; a.setAttribute('href', base + (frag ? '#' + frag : '')); };
+ ['mouseenter', 'focus', 'click'].forEach(ev => a.addEventListener(ev, upd));
+});
+$('noQuiz').checked = noQuiz;
+$('noQuiz').addEventListener('change', e => { noQuiz = e.target.checked; try { localStorage.setItem(KEY + ':noquiz', noQuiz ? '1' : '0'); } catch(err) {} e.target.blur(); if(skipQ(idx)) goTo(idx); else renderGuide(); });
+$('btnHint').addEventListener('click', hint);
+$('btnReset').addEventListener('click', () => { auto = false; $('autoPlay').checked = false; goTo(0); });
+$('autoPlay').addEventListener('change', e => { auto = e.target.checked; if(auto) scheduleAuto(); });
+addEventListener('keydown', e => {
+ if(e.metaKey || e.ctrlKey || e.altKey || /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName)) return;
+ if(e.key === 'h' || e.key === 'H') hint();
+ else if(e.key === 'n' || e.key === 'N') next();
+ else if((e.key === 'p' || e.key === 'P') && idx > 0) goTo(idx - 1, true);
+ else if(e.key === 'f' || e.key === 'F') setFocus(!focusOn);
+ else if((e.key === 'c' || e.key === 'C') && focusOn) setFold(!folded);
+ else if(e.key === 'Escape' && focusOn) setFocus(false);
+});
+addEventListener('resize', refit);
+addEventListener('hashchange', () => {
+ const q = readHash();
+ if(q.hasF && (q.f !== focusOn || (q.f && q.c !== folded))){ focusOn = q.f; folded = q.f && q.c; refit(); }
+ if(q.s != null && q.s !== idx){ auto = false; $('autoPlay').checked = false; goTo(q.s); }
+});
+let saved = 0; try { saved = parseInt(localStorage.getItem(KEY) || '0', 10) || 0; } catch(e) {}
+const q0 = readHash(); if(q0.s != null) saved = q0.s;
+focusOn = q0.f; folded = q0.f && q0.c; fit();
+goTo(saved);
+})(typeof globalThis !== 'undefined' ? globalThis : this);
+</script>
+</body>
+</html>

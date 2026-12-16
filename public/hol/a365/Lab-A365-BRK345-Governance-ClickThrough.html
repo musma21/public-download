@@ -1,0 +1,1073 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="dark" data-doc="brk345-governance-clickthrough@1.0">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="generator" content="sunyi-click-through-demo 1.1.0">
+<title>Lab-A365-BRK345-Governance - Click-through 랩</title>
+<style>
+
+
+/* ===========================================================
+   1. THEME TOKENS — DARK (default) + BRIGHT
+      Copied from sunyi-single-html v1.2.0 — the palette derives from it; keep in sync, never fork.
+   =========================================================== */
+:root{
+  --page-bg:#05070A;
+  --doc-bg:#0E1116;
+  --panel:#161C25;
+  --line:#242C39;
+  --line-soft:#1C232E;
+
+  --fg:#F1ECE3;
+  --fg-2:#C6CDD8;
+  --mut:#8B95A6;
+  --dim:#5F6879;
+
+  --A:#F2B138;
+  --B:#7BD3E8;
+  --C:#4C8DF0;
+  --D:#46C08D;
+
+  --wash-1:rgba(76,169,240,.13);
+  --wash-2:rgba(169,139,240,.09);
+  --dots:rgba(255,255,255,.05);
+  --mark:rgba(76,169,240,.32);
+  --shadow:0 18px 48px rgba(0,0,0,.45);
+
+  /* MANDATORY FONT — Microsoft GothicNeo everywhere */
+  --ko:'Microsoft GothicNeo','MS Gothic Neo','Apple SD Gothic Neo','Malgun Gothic',sans-serif;
+  --la:'Microsoft GothicNeo','MS Gothic Neo','Apple SD Gothic Neo','Segoe UI',sans-serif;
+  --mo:'Microsoft GothicNeo','MS Gothic Neo','Apple SD Gothic Neo','Segoe UI',sans-serif;
+  --ease:cubic-bezier(.2,.7,.2,1);
+}
+html[data-theme="light"]{
+  --page-bg:#E7E4DD;
+  --doc-bg:#FBFAF7;
+  --panel:#FFFFFF;
+  --line:#D8D3C9;
+  --line-soft:#E6E2D9;
+
+  --fg:#14181F;
+  --fg-2:#39414E;
+  --mut:#6B7484;
+  --dim:#98A0AE;
+
+  --A:#B77B05;
+  --B:#1E7F9B;
+  --C:#1D5FCB;
+  --D:#1C8A5D;
+
+  --wash-1:rgba(29,95,203,.09);
+  --wash-2:rgba(91,69,196,.07);
+  --dots:rgba(0,0,0,.05);
+  --mark:rgba(29,95,203,.20);
+  --shadow:0 18px 48px rgba(0,0,0,.14);
+}
+
+/* 형광색 = text colour, not background. Screen-ID highlighter (FLIP-000) + companion-guide line: one fluorescent pair, readable on dark and light.
+   Not part of the sunyi-single-html palette; per Andrew (2026-12-16). Same values in sunyi-lab-guide. */
+:root{--flip-fg:#DFFF4F;--flip-bg:rgba(223,255,79,.12);--flip-line:rgba(223,255,79,.45);}
+html[data-theme="light"]{--flip-fg:#2A3600;--flip-bg:#E9FF45;--flip-line:#86B800;}
+@media print{html,html[data-theme="dark"],html[data-theme="light"]{--flip-fg:#2A3600;--flip-bg:#EEFF6A;}}
+
+
+*{margin:0;padding:0;box-sizing:border-box;}
+html,body{background:var(--page-bg);}
+body{font-family:var(--ko);color:var(--fg-2);-webkit-font-smoothing:antialiased;min-height:100vh;
+  background:radial-gradient(1100px 600px at 14% 2%,var(--wash-1),transparent 62%),radial-gradient(820px 480px at 94% 96%,var(--wash-2),transparent 60%),radial-gradient(circle,var(--dots) 1px,transparent 1px) 0 0/34px 34px,var(--page-bg);background-attachment:fixed;}
+button{font:inherit;cursor:pointer;}
+a{color:var(--C);text-decoration:none;border-bottom:1px solid var(--line);}
+:focus-visible{outline:2px solid var(--C);outline-offset:2px;}
+code{font-family:var(--mo);font-size:13px;background:var(--panel);border:1px solid var(--line);border-radius:3px;padding:1px 6px;color:var(--B);}
+
+/* ---------- shell header ---------- */
+.ct-top{max-width:1720px;margin:0 auto;padding:22px 28px 14px;display:flex;flex-wrap:wrap;align-items:flex-end;gap:12px 28px;border-bottom:1px solid var(--line);}
+.ct-top .brand{font-family:var(--mo);font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--mut);}
+.ct-top h1{font-family:var(--ko);font-weight:700;font-size:26px;line-height:1.2;letter-spacing:-.02em;color:var(--fg);margin-top:6px;}
+.ct-top h1 u{text-decoration:none;background:linear-gradient(transparent 70%,var(--mark) 70%);}
+.ct-top .meta{flex:1;min-width:280px;}
+.ct-top .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;}
+.chip{font-family:var(--mo);font-size:11.5px;letter-spacing:.04em;padding:3px 10px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--mut);}
+.chip.acc{border-color:var(--C);color:var(--C);}
+.chip.warn{border-color:var(--A);color:var(--A);}
+.ct-prog{min-width:260px;background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:10px 14px;}
+.ct-prog .row{display:flex;justify-content:space-between;align-items:center;font-family:var(--la);font-size:12px;}
+.ct-prog .row b{color:var(--fg);font-weight:800;}
+.ct-prog .row span{color:var(--mut);}
+.ct-prog .pct{border:1.5px solid var(--C);color:var(--C);border-radius:999px;padding:1px 8px;font-weight:800;font-size:11px;}
+.ct-prog .bar{height:4px;margin-top:9px;border-radius:2px;background:var(--line-soft);overflow:hidden;}
+.ct-prog .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--C),var(--B));transition:width .35s var(--ease);}
+
+/* ---------- layout ---------- */
+.ct-shell{max-width:1720px;margin:0 auto;padding:18px 28px 40px;display:flex;gap:22px;align-items:flex-start;}
+.guide{width:360px;flex:none;position:sticky;top:12px;display:flex;flex-direction:column;gap:12px;max-height:calc(100vh - 24px);overflow:auto;padding-right:2px;}
+.stage{flex:1;min-width:0;overflow-x:auto;padding-bottom:6px;}
+
+/* chapter list */
+.chapters{background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:8px;}
+.chapters .lbl{font-family:var(--mo);font-size:10.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--dim);padding:4px 8px 6px;}
+.chapters button{display:flex;width:100%;align-items:center;gap:10px;text-align:left;background:none;border:none;border-radius:4px;padding:7px 8px;color:var(--fg-2);font-size:13.5px;}
+.chapters button:hover{background:var(--doc-bg);color:var(--fg);}
+.chapters button.on{background:var(--doc-bg);color:var(--C);font-weight:700;box-shadow:inset 3px 0 0 var(--C);}
+.chapters .n{flex:none;width:22px;height:22px;border-radius:50%;border:1.5px solid var(--C);color:var(--C);display:inline-flex;align-items:center;justify-content:center;font-family:var(--la);font-weight:800;font-size:11px;}
+.chapters button.done .n{background:var(--D);border-color:var(--D);color:var(--doc-bg);}
+.chapters .c{margin-left:auto;font-family:var(--mo);font-size:11px;color:var(--mut);}
+
+/* step card */
+.card{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--A);border-radius:4px;padding:16px 18px;}
+.card.info{border-left-color:var(--C);}
+.card.quiz{border-left-color:var(--B);}
+.card .k{font-family:var(--mo);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--mut);display:flex;justify-content:space-between;gap:8px;}
+.card h2{font-family:var(--ko);font-weight:700;font-size:19px;letter-spacing:-.02em;color:var(--fg);margin-top:8px;line-height:1.35;}
+.card .body{margin-top:8px;font-size:15px;line-height:1.65;color:var(--fg-2);font-weight:300;}
+.card .body b{color:var(--fg);font-weight:600;}
+.card .body p+p{margin-top:8px;}
+.card .body ul{margin:8px 0 0 18px;}
+.card .body li{margin:4px 0;}
+.card.shake{animation:shake .35s;}
+@keyframes shake{0%,100%{transform:none}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.val-box{margin-top:12px;border:1px solid var(--line);border-radius:4px;background:var(--doc-bg);}
+.val-box .bar{display:flex;justify-content:space-between;align-items:center;padding:6px 8px 6px 12px;border-bottom:1px solid var(--line);font-family:var(--mo);font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--mut);}
+.val-box .bar button{padding:3px 9px;border:1px solid var(--line);border-radius:4px;background:var(--panel);color:var(--fg-2);font-family:var(--mo);font-size:11px;}
+.val-box pre{margin:0;padding:10px 12px;max-height:180px;overflow:auto;font-family:var(--mo);font-size:12.5px;line-height:1.55;color:var(--fg);white-space:pre-wrap;overflow-wrap:anywhere;}
+.cnote{margin-top:12px;padding:10px 12px;border-radius:4px;background:var(--doc-bg);border:1px solid var(--line);font-size:13.5px;line-height:1.6;color:var(--fg-2);font-weight:300;}
+.cnote b{color:var(--fg);font-weight:600;}
+.cnote .lb{display:block;font-family:var(--mo);font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--C);margin-bottom:3px;}
+.cnote.warn .lb{color:var(--A);}
+.quiz-opts{display:flex;flex-direction:column;gap:8px;margin-top:12px;}
+.quiz-opts button{text-align:left;padding:9px 12px;border:1px solid var(--line);border-radius:4px;background:var(--doc-bg);color:var(--fg);font-size:14px;line-height:1.45;}
+.quiz-opts button:hover{border-color:var(--C);}
+.quiz-opts button.ok{border-color:var(--D);color:var(--D);font-weight:700;}
+.quiz-opts button.no{border-color:var(--A);color:var(--A);}
+.qmsg{margin-top:10px;font-size:13.5px;line-height:1.6;color:var(--fg-2);}
+.qmsg.ok{color:var(--D);}
+.ctrl{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;}
+.ctrl button{padding:8px 12px;border:1px solid var(--line);border-radius:4px;background:var(--doc-bg);color:var(--fg-2);font-family:var(--mo);font-size:12px;letter-spacing:.04em;}
+.ctrl button:hover:not(:disabled){color:var(--C);border-color:var(--C);}
+.ctrl button.pri{background:var(--C);border-color:var(--C);color:var(--doc-bg);font-weight:700;}
+.ctrl button:disabled{opacity:.4;cursor:default;}
+.ctrl label{display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--mut);}
+.ctrl label input{accent-color:var(--D);}
+.sim{background:var(--panel);border:1px dashed var(--line);border-radius:4px;padding:10px 12px;font-size:12.5px;line-height:1.6;color:var(--mut);}
+.sim b{color:var(--fg-2);}
+.keys{font-size:12px;color:var(--dim);}
+kbd{font-family:var(--mo);font-size:11px;border:1px solid var(--line);border-bottom-width:2px;border-radius:3px;padding:0 5px;background:var(--panel);color:var(--fg);}
+
+/* ---------- browser frame ---------- */
+.browser{position:relative;min-width:1060px;border:1px solid var(--line);border-radius:8px;overflow:hidden;box-shadow:var(--shadow);background:var(--panel);}
+.bbar{display:flex;align-items:center;gap:12px;height:38px;padding:0 12px;border-bottom:1px solid var(--line);background:var(--doc-bg);}
+.bbar .dots{display:flex;gap:6px;}
+.bbar .dots i{width:10px;height:10px;border-radius:50%;background:var(--dim);opacity:.6;}
+.bbar .url{flex:1;max-width:760px;height:24px;border-radius:999px;background:var(--panel);border:1px solid var(--line);display:flex;align-items:center;padding:0 12px;font-family:var(--mo);font-size:11.5px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.bbar .simtag{margin-left:auto;font-family:var(--mo);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--A);border:1px solid var(--A);border-radius:999px;padding:2px 9px;white-space:nowrap;}
+.tip{position:absolute;z-index:60;max-width:300px;padding:7px 11px;border-radius:6px;background:var(--A);color:#14181F;font-family:var(--ko);font-size:13px;font-weight:700;line-height:1.4;box-shadow:0 6px 18px rgba(0,0,0,.3);pointer-events:none;opacity:0;transition:opacity .2s;}
+.tip.on{opacity:1;}
+.tip::before{content:"";position:absolute;left:16px;border:7px solid transparent;}
+.tip.below::before{top:-14px;border-bottom-color:var(--A);}
+.tip.above::before{bottom:-14px;border-top-color:var(--A);}
+
+/* ---------- screen ID (FLIP-000) + companion guide (always on the rail) ---------- */
+.flip{display:inline-block;margin-left:3px;padding:0 6px;border-radius:3px;background:var(--flip-bg);color:var(--flip-fg);font-family:var(--mo);font-weight:700;letter-spacing:.04em;text-transform:none;white-space:nowrap;}
+.rtop{display:flex;flex-direction:column;gap:10px;position:sticky;top:0;z-index:3;}
+.rtop.nog{display:contents;} /* legacy lab without a companion guide line: layout exactly as before 0.2.0 */
+.gref{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--flip-line);border-radius:4px;padding:8px 12px;font-size:12.5px;line-height:1.6;color:var(--fg-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.gref .lb{font-family:var(--mo);font-size:10.5px;letter-spacing:.12em;color:var(--mut);margin-right:4px;}
+.gref b{background:var(--flip-bg);color:var(--flip-fg);font-weight:700;padding:1px 5px;border-radius:3px;-webkit-box-decoration-break:clone;box-decoration-break:clone;}
+.gref a.glink{text-decoration:none;color:inherit;cursor:pointer;}
+.fpg.glink{text-decoration:none;cursor:pointer;}
+.gref a.glink:hover b,.fpg.glink:hover{text-decoration:underline;text-underline-offset:3px;}
+.gref a.glink:focus-visible,.fpg.glink:focus-visible{outline:2px solid var(--flip-fg);outline-offset:2px;border-radius:3px;}
+.gref code{font-size:11.5px;padding:0 5px;}
+.fpg{flex:0 1 auto;max-width:230px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:1px 6px;border-radius:3px;background:none;color:var(--flip-fg);font-weight:700;font-size:11.5px;}
+@media (max-width:1180px){.rtop{position:static;}}
+@media print{.flip,.gref b,.fpg{-webkit-print-color-adjust:exact;print-color-adjust:exact;}}
+
+/* ==== CT-KIT:BEGIN (lab UI kit) ==== */
+/* ============ SIMULATED PORTALS: Microsoft 365 admin center (Agents), Microsoft Entra admin center, My Access, GitHub app install (illustrative redraw) ============ */
+.app{--gv-bg:#FFFFFF;--gv-bg2:#F5F5F5;--gv-bg3:#FAFAFA;--gv-line:#E0E0E0;--gv-fg:#242424;--gv-mut:#616161;--gv-brand:#0F6CBD;--gv-brandfg:#FFFFFF;
+  --gv-ok:#107C10;--gv-okbg:rgba(16,124,16,.12);--gv-hi:#C50F1F;--gv-hibg:rgba(197,15,31,.10);--gv-md:#8A5300;--gv-mdbg:rgba(234,163,0,.16);--gv-pv:#5B5FC7;--gv-pvbg:rgba(91,95,199,.12);
+  --gv-tabbg:#E8E8E8;--gv-tabon:#FFFFFF;
+  position:relative;height:720px;display:flex;flex-direction:column;background:var(--gv-bg);color:var(--gv-fg);font-family:var(--ko);font-size:12.5px;overflow:hidden;}
+html[data-theme="dark"] .app{--gv-bg:#1F1F1F;--gv-bg2:#292929;--gv-bg3:#242424;--gv-line:#3D3D3D;--gv-fg:#F5F5F5;--gv-mut:#ADADAD;--gv-brand:#479EF5;--gv-brandfg:#0A0A0A;
+  --gv-ok:#54B054;--gv-okbg:rgba(84,176,84,.16);--gv-hi:#F1707B;--gv-hibg:rgba(241,112,123,.14);--gv-md:#F2C661;--gv-mdbg:rgba(242,198,97,.14);--gv-pv:#A9ACF5;--gv-pvbg:rgba(169,172,245,.16);
+  --gv-tabbg:#141414;--gv-tabon:#1F1F1F;}
+/* interaction block: every kit carries it (target outline + pulse, hint flash, typed value + placeholder) */
+.app button{color:inherit;}
+.app .val{white-space:pre-wrap;overflow-wrap:anywhere;}
+.app .ph{color:var(--gv-mut);}
+.app .val:not(:empty)+.ph{display:none;}
+.app [data-hs]{cursor:pointer;}
+.app .hs{outline:2.5px solid var(--A);outline-offset:2px;animation:hspulse 1.4s infinite;}
+@keyframes hspulse{0%{box-shadow:0 0 0 0 rgba(242,177,56,.6)}70%{box-shadow:0 0 0 12px rgba(242,177,56,0)}100%{box-shadow:0 0 0 0 rgba(242,177,56,0)}}
+.app .flash{animation:flash .5s 2;}
+@keyframes flash{50%{outline-color:transparent}}
+/* frame */
+.gv{flex:1;min-height:0;display:flex;flex-direction:column;position:relative;}
+.gv-bt{height:32px;flex:none;display:flex;align-items:flex-end;gap:2px;padding:0 8px;background:var(--gv-tabbg);border-bottom:1px solid var(--gv-line);}
+.gv-btab{display:flex;align-items:center;gap:7px;max-width:250px;height:27px;padding:0 12px;border-radius:7px 7px 0 0;color:var(--gv-mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:12px;}
+.gv-btab.on{background:var(--gv-tabon);color:var(--gv-fg);font-weight:600;}
+.gv-fav{width:12px;height:12px;border-radius:3px;flex:none;background:#0F6CBD;}
+.gv-fav.entra{background:#4F6BED;border-radius:50%;}.gv-fav.myacc{background:#00A4EF;}.gv-fav.github{background:#24292F;border-radius:50%;}
+.gv-app{flex:1;min-height:0;display:flex;flex-direction:column;}
+.gv-top{height:42px;flex:none;display:flex;align-items:center;gap:12px;padding:0 14px;color:#FFFFFF;}
+.gv-top.m365{background:#0F6CBD;}.gv-top.entra{background:#1B1A19;}.gv-top.myacc{background:#106EBE;}.gv-top.gh{background:#24292F;}
+html[data-theme="dark"] .gv-top.m365{background:#0A2E4F;}html[data-theme="dark"] .gv-top.myacc{background:#0B3A66;}
+.gv-waffle{width:16px;height:16px;flex:none;background:radial-gradient(circle,currentColor 1.6px,transparent 1.8px) 0 0/5.33px 5.33px;}
+.gv-oct{width:22px;height:22px;border-radius:50%;background:#FFFFFF;flex:none;}
+.gv-search{margin:0 auto;width:340px;height:27px;border-radius:4px;background:rgba(255,255,255,.16);display:flex;align-items:center;padding:0 10px;color:rgba(255,255,255,.8);font-size:12px;}
+.gv-search.dark{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.25);}
+.gv-ava{width:28px;height:28px;border-radius:50%;background:#C239B3;color:#FFFFFF;display:grid;place-items:center;font-weight:700;font-size:11px;flex:none;}
+.gv-ava.jl{background:#0E7A6B;}.gv-ava.mp{background:#8764B8;}
+.gv-body{flex:1;min-height:0;display:flex;position:relative;}
+.gv-nav{width:190px;flex:none;padding:10px 8px;background:var(--gv-bg2);border-right:1px solid var(--gv-line);overflow:hidden;}
+.gv-ni{padding:7px 10px;border-radius:4px;margin-bottom:1px;white-space:nowrap;}
+.gv-ni.grp{font-weight:700;margin-top:6px;}
+.gv-ni.sub{padding-left:22px;}
+.gv-ni.on{background:var(--gv-bg);font-weight:700;box-shadow:inset 3px 0 0 var(--gv-brand);}
+.gv-main{flex:1;min-width:0;padding:16px 22px;overflow:auto;position:relative;}
+.gv-h{font-size:19px;font-weight:700;margin:0 0 4px;display:flex;align-items:center;gap:8px;}
+.gv-ph{margin-bottom:10px;}
+.gv-ph.row{display:flex;align-items:center;justify-content:space-between;}
+.gv-ph.row.lt{justify-content:flex-start;gap:18px;}
+.gv-bc{font-size:11.5px;color:var(--gv-mut);margin-bottom:4px;}
+.gv-mut{color:var(--gv-mut);}
+.gv-mut.sm,.gv-h .gv-mut.sm,h3 .gv-mut.sm{font-size:11.5px;font-weight:400;}
+.gv-pv{display:inline-block;padding:1px 7px;border-radius:9px;background:var(--gv-pvbg);color:var(--gv-pv);font-size:10.5px;font-weight:700;vertical-align:middle;}
+.gv-row{display:flex;gap:12px;margin-bottom:10px;}
+.gv-card{border:1px solid var(--gv-line);border-radius:8px;padding:11px 14px;background:var(--gv-bg);flex:1;}
+.gv-card.kpi span{display:block;color:var(--gv-mut);font-size:11.5px;}.gv-card.kpi b{font-size:22px;}
+.gv-card p{margin:4px 0 0;}
+.gv-ct{font-weight:700;font-size:12px;color:var(--gv-mut);}
+.gv-big{font-size:32px;font-weight:800;line-height:1.1;margin-top:2px;}
+.gv-up{color:var(--gv-ok);font-size:11.5px;font-weight:600;}
+.gv-cat{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;}
+.gv-cat span{padding:3px 8px;border-radius:4px;background:var(--gv-bg2);font-size:11.5px;}
+.gv-trio{display:flex;gap:10px;margin-top:8px;}
+.gv-trio div{flex:1;border-radius:6px;background:var(--gv-bg2);padding:8px 10px;}
+.gv-trio b{display:block;font-size:20px;}.gv-trio span{color:var(--gv-mut);font-size:11.5px;}
+.gv-trio.sm b{font-size:17px;}
+.gv-sec{font-weight:700;font-size:13px;margin:10px 0 6px;display:flex;align-items:center;gap:10px;}
+.gv-recs{display:flex;gap:8px;margin-bottom:4px;}
+.gv-rec{flex:1;border:1px solid var(--gv-line);border-radius:8px;padding:9px 10px;display:flex;flex-direction:column;gap:7px;align-items:flex-start;min-height:72px;}
+.gv-rec b{font-size:12px;line-height:1.3;}
+.gv-rec.more{flex:0 0 70px;align-items:center;justify-content:center;color:var(--gv-brand);font-weight:700;}
+.gv-btn{display:inline-flex;align-items:center;height:28px;padding:0 12px;border-radius:4px;border:1px solid var(--gv-line);background:var(--gv-bg);font-weight:600;white-space:nowrap;}
+.gv-btn.sm{height:24px;padding:0 9px;font-size:11.5px;}
+.gv-btn.pri{background:var(--gv-brand);border-color:var(--gv-brand);color:var(--gv-brandfg);}
+.gv-btn.green{background:#1F883D;border-color:#1F883D;color:#FFFFFF;}
+.gv-btn.off{opacity:.45;}
+.gv-btn.add{margin-left:auto;}
+.gv-link{color:var(--gv-brand);font-weight:600;display:inline-block;padding:2px 0;}
+.gv-tbl{width:100%;border-collapse:collapse;}
+.gv-tbl th,.gv-tbl td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--gv-line);vertical-align:middle;}
+.gv-tbl th{color:var(--gv-mut);font-weight:600;font-size:11.5px;}
+.gv-pill{display:inline-block;padding:1px 8px;border-radius:10px;background:var(--gv-bg2);font-size:11px;font-weight:700;white-space:nowrap;}
+.gv-pill.ok{background:var(--gv-okbg);color:var(--gv-ok);}.gv-pill.hi{background:var(--gv-hibg);color:var(--gv-hi);}
+.gv-pill.md{background:var(--gv-mdbg);color:var(--gv-md);}.gv-pill.lo{color:var(--gv-mut);}.gv-pill.ex{background:var(--gv-pvbg);color:var(--gv-pv);}
+.gv-tiles{display:flex;gap:8px;flex:1.4;}
+.gv-tile{flex:1;border:1px solid var(--gv-line);border-radius:8px;padding:8px 10px;}
+.gv-tile span{display:block;color:var(--gv-mut);font-size:11.5px;}.gv-tile b{font-size:19px;}
+.gv-tile.bump{border-color:var(--gv-pv);}
+.gv-chart{flex:1;border:1px solid var(--gv-line);border-radius:8px;padding:6px 10px;}
+.gv-bars{height:46px;display:flex;align-items:flex-end;gap:7px;margin-top:3px;padding-bottom:12px;}
+.gv-bars i{flex:1;background:var(--gv-brand);opacity:.75;border-radius:2px 2px 0 0;position:relative;}
+.gv-bars em{position:absolute;bottom:-13px;left:50%;transform:translateX(-50%);font-style:normal;font-size:9.5px;color:var(--gv-mut);}
+.gv-auto{display:flex;align-items:center;justify-content:space-between;gap:12px;border:1px solid var(--gv-line);border-radius:8px;padding:7px 12px;margin-bottom:6px;}
+.gv-sync{font-size:11px;color:var(--gv-mut);margin-top:2px;}
+.gv-tg{width:36px;height:19px;border-radius:10px;border:1.5px solid var(--gv-mut);position:relative;flex:none;display:inline-block;vertical-align:middle;}
+.gv-tg i{position:absolute;top:2.5px;left:3px;width:11px;height:11px;border-radius:50%;background:var(--gv-mut);}
+.gv-tg.on{background:var(--gv-brand);border-color:var(--gv-brand);}
+.gv-tg.on i{left:auto;right:3px;background:var(--gv-brandfg);}
+.gv-tabs2{display:flex;gap:16px;border-bottom:1px solid var(--gv-line);margin:8px 0 8px;}
+.gv-tab2{padding:6px 2px;color:var(--gv-mut);font-weight:600;}
+.gv-tab2.on{color:var(--gv-fg);box-shadow:inset 0 -2.5px 0 var(--gv-brand);}
+.gv-cmd{display:flex;gap:6px;margin:4px 0 6px;}
+.gv-cb{display:inline-block;width:14px;height:14px;border:1.5px solid var(--gv-mut);border-radius:3px;vertical-align:middle;}
+.gv-cb.on{background:var(--gv-brand);border-color:var(--gv-brand);box-shadow:inset 0 0 0 2px var(--gv-bg);}
+.gv-filt{display:flex;gap:6px;margin:4px 0 8px;}
+.gv-filt span{padding:3px 10px;border-radius:12px;border:1px solid var(--gv-line);font-size:11.5px;}
+.gv-filt span.on{background:var(--gv-brand);border-color:var(--gv-brand);color:var(--gv-brandfg);font-weight:600;}
+.gv-card.score,.gv-card.done{min-height:132px;}
+/* side panel */
+.gv-panel{position:absolute;top:0;right:0;bottom:0;width:380px;background:var(--gv-bg);border-left:1px solid var(--gv-line);box-shadow:-8px 0 24px rgba(0,0,0,.14);padding:16px 18px;display:flex;flex-direction:column;gap:6px;overflow:auto;}
+.gv-panel h3{margin:0 18px 4px 0;font-size:15px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+.gv-panel p{margin:2px 0;}
+.gv-x{position:absolute;top:12px;right:14px;color:var(--gv-mut);font-size:13px;}
+.app label{font-weight:700;font-size:11.5px;margin-top:4px;}
+.gv-pl{font-weight:700;font-size:11.5px;color:var(--gv-mut);margin-top:6px;}
+.gv-ul{margin:0;padding-left:18px;}
+.gv-ul li{margin:2px 0;}
+.gv-ul.ppl{list-style:none;padding:0;}
+.gv-ul.ppl li{display:flex;align-items:center;gap:8px;}
+.gv-ul.ppl i{width:22px;height:22px;border-radius:50%;background:var(--gv-bg2);display:grid;place-items:center;font-style:normal;font-size:9.5px;font-weight:700;}
+.gv-in{min-height:30px;border:1px solid var(--gv-line);border-radius:4px;padding:5px 9px;display:flex;align-items:center;gap:8px;background:var(--gv-bg);}
+.gv-in.ro{background:var(--gv-bg2);font-weight:600;}
+.gv-in.ta{min-height:62px;align-items:flex-start;}
+.gv-in.w{max-width:440px;}
+.gv-chips{display:flex;gap:6px;flex-wrap:wrap;}
+.gv-chips span,.gv-radio span,.gv-seg span{padding:4px 10px;border-radius:14px;border:1px solid var(--gv-line);font-size:11.5px;}
+.gv-chips span.on,.gv-radio span.on,.gv-seg span.on{background:var(--gv-brand);border-color:var(--gv-brand);color:var(--gv-brandfg);font-weight:600;}
+.gv-radio{display:flex;gap:6px;flex-wrap:wrap;}
+.gv-radio.col{flex-direction:column;align-items:flex-start;margin:10px 0;}
+.gv-seg{display:flex;gap:4px;}
+.gv-prev{border:1px dashed var(--gv-line);border-radius:6px;padding:8px 10px;display:flex;flex-direction:column;gap:3px;margin-top:4px;}
+.gv-prev span{font-size:11.5px;color:var(--gv-mut);}
+.gv-pf{margin-top:auto;display:flex;gap:8px;padding-top:10px;}
+.gv-pf.top{margin-top:8px;}
+.gv-pf.left{margin-top:14px;}
+.gv-warn{border-left:3px solid var(--gv-md);background:var(--gv-mdbg);padding:6px 10px;border-radius:4px;font-size:11.5px;margin:4px 0;}
+.gv-opt{border:1px solid var(--gv-line);border-radius:8px;padding:9px 12px;display:flex;flex-direction:column;gap:2px;}
+.gv-opt span{color:var(--gv-mut);font-size:11.5px;}
+.gv-opt.dim{opacity:.6;}
+.gv-empty{border:1px dashed var(--gv-line);border-radius:8px;padding:16px;color:var(--gv-mut);text-align:center;margin-top:6px;}
+.gv-spin{display:inline-block;width:12px;height:12px;border:2px solid var(--gv-line);border-top-color:var(--gv-brand);border-radius:50%;animation:gvspin .8s linear infinite;vertical-align:middle;}
+@keyframes gvspin{to{transform:rotate(360deg)}}
+.gv-dl{display:grid;grid-template-columns:110px 1fr;gap:5px 10px;margin:6px 0;}
+.gv-dl dt{color:var(--gv-mut);font-size:11.5px;}.gv-dl dd{margin:0;}
+.gv-polrow{display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid var(--gv-line);padding:7px 0;max-width:560px;}
+.gv-polrow span b{display:block;}.gv-polrow em{font-style:normal;color:var(--gv-mut);font-size:11.5px;}
+.gv-okbox{border:1px solid var(--gv-ok);background:var(--gv-okbg);border-radius:8px;padding:10px 12px;display:flex;flex-direction:column;gap:3px;margin-top:6px;}
+/* GitHub page */
+.gv-ghb{flex:1;min-height:0;background:var(--gv-bg3);display:flex;justify-content:center;padding-top:34px;overflow:auto;}
+.gv-ghcard{width:520px;border:1px solid var(--gv-line);border-radius:8px;background:var(--gv-bg);padding:22px 26px;align-self:flex-start;}
+.gv-ghcard h2{font-size:18px;margin:10px 0 4px;}
+.gv-ghlogo{width:44px;height:44px;border-radius:8px;background:#0F6CBD;color:#FFFFFF;display:grid;place-items:center;font-weight:800;font-size:12px;}
+/* toast + simulation tag */
+.gv-toast{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);padding:9px 14px;border-radius:6px;background:var(--gv-fg);color:var(--gv-bg);font-weight:600;box-shadow:0 6px 18px rgba(0,0,0,.25);white-space:nowrap;}
+.gv-sim{position:absolute;right:10px;bottom:8px;font-size:10px;letter-spacing:.04em;text-transform:uppercase;color:var(--gv-mut);opacity:.8;pointer-events:none;}
+/* ==== CT-KIT:END ==== */
+
+.theme-toggle{position:fixed;top:16px;right:18px;z-index:1001;width:30px;height:30px;display:flex;align-items:center;justify-content:center;cursor:pointer;background:color-mix(in srgb,var(--doc-bg) 82%,transparent);border:1px solid var(--line);border-radius:999px;color:var(--mut);backdrop-filter:blur(8px);}
+.theme-toggle:hover{color:var(--fg);border-color:var(--fg-2);}
+.theme-toggle svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;}
+.theme-toggle .i-sun{display:none;}
+html[data-theme="light"] .theme-toggle .i-sun{display:block;}
+html[data-theme="light"] .theme-toggle .i-moon{display:none;}
+.foot{max-width:1720px;margin:0 auto;padding:10px 28px 30px;border-top:1px solid var(--line);font-family:var(--mo);font-size:10.5px;letter-spacing:.05em;color:var(--dim);display:flex;flex-wrap:wrap;gap:6px 14px;justify-content:space-between;}
+@media (max-width:1180px){.ct-shell{flex-direction:column;}.guide{position:static;width:100%;max-height:none;}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;}}
+@media print{.theme-toggle{display:none;}}
+
+/* ---------- focus mode: header hidden, demo fitted to the window, rail that folds away ---------- */
+.fbtn{align-self:flex-end;padding:9px 14px;border:1px solid var(--C);border-radius:4px;background:transparent;color:var(--C);font-family:var(--mo);font-size:12.5px;letter-spacing:.04em;font-weight:700;}
+.fbtn:hover,.fbtn.hot{background:var(--C);color:var(--doc-bg);}
+.fbtn kbd,.fbar kbd,.fpill kbd{margin-left:4px;font-size:10px;padding:0 4px;}
+.fbar,.fpill{display:none;}
+body.focus{overflow:hidden;--rail:330px;}
+@media (max-width:1300px){body.focus{--rail:300px;}}
+body.focus .ct-top,body.focus .foot,body.focus .chapters,body.focus .guide .sim,body.focus .guide .keys,body.focus .theme-toggle{display:none;}
+body.focus .ct-shell{position:fixed;inset:0;max-width:none;margin:0;padding:0;display:block;}
+body.focus .guide{position:fixed;top:0;left:0;bottom:0;width:var(--rail);max-height:none;padding:0 10px 14px;gap:10px;overflow:auto;background:var(--doc-bg);border-right:1px solid var(--line);z-index:30;}
+body.focus .rtop{background:var(--doc-bg);gap:8px;padding-bottom:2px;}
+body.focus .fbar{display:flex;align-items:center;gap:8px;padding:10px 0 8px;background:var(--doc-bg);border-bottom:1px solid var(--line);}
+body.focus .gref{padding:6px 10px;font-size:12px;}
+body.focus .rtop.nog .fbar{position:sticky;top:0;z-index:2;}
+.fbar .fp{flex:1;min-width:0;font-family:var(--mo);font-size:11px;letter-spacing:.06em;color:var(--mut);white-space:nowrap;}
+.fbar .fp .bar{display:block;height:3px;margin-top:6px;background:var(--line);border-radius:2px;overflow:hidden;}
+.fbar .fp .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--C),var(--B));transition:width .35s var(--ease);}
+.fbar .fb{flex:none;display:flex;gap:6px;}
+.fbar button,.fpill button{padding:5px 9px;border:1px solid var(--line);border-radius:4px;background:var(--panel);color:var(--fg-2);font-family:var(--mo);font-size:11.5px;}
+.fbar button:hover,.fpill button:hover:not(:disabled){color:var(--C);border-color:var(--C);}
+body.focus .card{padding:14px 15px;}
+body.focus .card h2{font-size:17.5px;}
+body.focus .card .body{font-size:14.5px;}
+body.focus .stage{position:fixed;top:0;right:0;bottom:0;left:var(--rail);overflow:hidden;padding:0;}
+body.focus .browser{position:absolute;top:8px;left:8px;min-width:0;transform-origin:0 0;box-shadow:none;}
+body.focus.fcollapsed .guide{display:none;}
+body.focus.fcollapsed .stage{left:0;}
+body.focus.fcollapsed .fpill{display:flex;}
+.fpill{position:fixed;top:12px;right:16px;z-index:70;align-items:center;gap:6px;max-width:min(620px,72vw);padding:4px 5px 4px 12px;border:1px solid var(--line);border-left:3px solid var(--A);border-radius:6px;background:var(--panel);box-shadow:var(--shadow);font-size:12.5px;color:var(--fg);}
+.fpill .t{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-family:var(--mo);}
+.fpill button{flex:none;border-radius:4px;}
+.fpill button.pri{background:var(--C);border-color:var(--C);color:var(--doc-bg);font-weight:700;}
+.fpill button:disabled{opacity:.4;cursor:default;}
+</style>
+</head>
+<body>
+<button class="theme-toggle" id="themeToggle" aria-label="Toggle dark / bright mode" title="Dark / Bright (T)">
+  <svg class="i-moon" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+  <svg class="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.5 1.5M17.6 17.6l1.5 1.5M19.1 4.9l-1.5 1.5M6.4 17.6l-1.5 1.5"/></svg>
+</button>
+<header class="ct-top">
+  <div class="meta">
+    <div class="brand">KR ATS * Agent 365 Governance</div>
+    <h1>Lab-A365-BRK345-Governance <u>Click-through 랩</u></h1>
+    <div class="chips"><span class="chip acc">BRK345 * Ignite 2026</span><span class="chip acc">Agent 365 * Entra</span><span class="chip warn">화면 * 값은 예시</span></div>
+  </div>
+  <div class="ct-prog" aria-live="polite"><div class="row"><span><b id="pDone">0</b> / <span id="pAll">0</span> 장면</span><span class="pct" id="pPct">0%</span></div><div class="bar"><i id="pBar"></i></div></div>
+  <button type="button" class="fbtn" id="btnFocus" title="데모 화면을 창 크기에 맞추고 안내를 옆에 고정합니다 (F)">포커스 모드 <kbd>F</kbd></button>
+</header>
+<noscript><p class="sim">이 클릭스루는 JavaScript가 켜져 있어야 동작합니다.</p></noscript>
+<div class="ct-shell">
+  <aside class="guide" aria-label="진행 안내">
+    <div class="rtop">
+      <div class="fbar" id="fbar"><div class="fp"><span id="fpTxt"></span><span class="bar"><i id="fpBar"></i></span></div><div class="fb"><button type="button" id="btnFold" title="안내 접기 (C)">접기 <kbd>C</kbd></button><button type="button" id="btnFocusOff" title="포커스 모드 끄기 (F 또는 Esc)">끄기 <kbd>F</kbd></button></div></div>
+      <div class="gref" id="gref" title="Lab-A365-BRK345-Governance"><span class="lb">랩가이드 :</span> <a class="glink" href="Lab-A365-BRK345-Governance.html" target="_blank" rel="noopener" title="새 탭에서 열기: Lab-A365-BRK345-Governance"><b>Lab-A365-BRK345-Governance.html</b></a></div>
+    </div>
+    <div class="chapters" id="chapters"></div>
+    <div class="card" id="card" aria-live="polite">
+      <div class="k" id="stepK"></div>
+      <h2 id="stepTitle"></h2>
+      <div class="body" id="stepBody"></div>
+      <div id="stepVal"></div>
+      <div id="stepNote"></div>
+      <div id="stepQuiz"></div>
+      <div class="ctrl">
+        <button type="button" id="btnPrev">이전 (P)</button>
+        <button type="button" id="btnHint">힌트 (H)</button>
+        <button type="button" id="btnNext" class="pri">다음 (N)</button>
+      </div>
+      <div class="ctrl">
+        <label><input type="checkbox" id="autoPlay"> 자동 진행</label>
+        <label title="퀴즈 장면을 건너뜁니다"><input type="checkbox" id="noQuiz"> 퀴즈 끄기</label>
+        <button type="button" id="btnReset">처음부터</button>
+      </div>
+    </div>
+    <div class="sim"><b>시뮬레이션 안내</b> Microsoft Ignite 2026 세션 BRK345 'Master Agent Governance with Agent 365' (2026-11-19 태평양 시간, 데모 09:47-19:26 * 30:57-38:16)의 흐름을 세션 소개와 요약 글로 정리해 HTML로 다시 그린 화면입니다. 녹화 화면은 옮기지 않았고 레이아웃/ 이름/ 수치는 예시입니다. 입력 값 네 개도 실습용 예시라 원문 출처가 없습니다. preview 기능은 Action Center/ Assessment/ Activity/ GitHub 연결/ Agent ID 수명 주기 정책입니다. 아무것도 만들거나 바꾸지 않습니다. 개념과 단계별 체크리스트는 <code>Lab-A365-BRK345-Governance.html</code>에 있습니다.</div>
+    <div class="keys"><kbd>H</kbd> 힌트 * <kbd>N</kbd> 다음 * <kbd>P</kbd> 이전 * <kbd>F</kbd> 포커스 모드 * <kbd>C</kbd> 안내 접기 * <kbd>T</kbd> 다크/ 라이트 * 주소 끝에 <code>#s27</code>을 붙이면 27번 장면부터 시작</div>
+  </aside>
+  <main class="stage">
+    <div class="browser" id="browser">
+      <div class="bbar"><span class="dots"><i></i><i></i><i></i></span><span class="url" id="url"></span><span class="simtag">Simulation</span></div>
+      <div class="app" id="app"></div>
+      <div class="tip" id="tip"></div>
+    </div>
+  </main>
+</div>
+<div class="fpill" id="fpill" aria-live="polite"><span class="t" id="fpTitle"></span><a class="fpg glink" id="fpGuide" href="Lab-A365-BRK345-Governance.html" target="_blank" rel="noopener" title="새 탭에서 열기: Lab-A365-BRK345-Governance">랩가이드 : Lab-A365-BRK345-Governance.html</a><button type="button" id="pHint">힌트 <kbd>H</kbd></button><button type="button" id="pNext" class="pri">다음 <kbd>N</kbd></button><button type="button" id="pOpen" title="안내 펼치기 (C)">펼치기 <kbd>C</kbd></button></div>
+<footer class="foot"><span>KR ATS / Agent 365 Governance / Lab-A365-BRK345-Governance * Click-through</span><span>sunyi-click-through-demo v1.1.0 (2026-12-16)</span></footer>
+<script type="application/json" id="ctMeta">{"lang": "ko", "ui_lang": "en", "doc": "brk345-governance-clickthrough@1.0", "title": "Lab-A365-BRK345-Governance - Click-through 랩", "brand": "KR ATS * Agent 365 Governance", "h1": "Lab-A365-BRK345-Governance", "h1_sub": "Click-through 랩", "chips": [["BRK345 * Ignite 2026", "acc"], ["Agent 365 * Entra", "acc"], ["화면 * 값은 예시", "warn"]], "sim_note": "<b>시뮬레이션 안내<\/b> Microsoft Ignite 2026 세션 BRK345 'Master Agent Governance with Agent 365' (2026-11-19 태평양 시간, 데모 09:47-19:26 * 30:57-38:16)의 흐름을 세션 소개와 요약 글로 정리해 HTML로 다시 그린 화면입니다. 녹화 화면은 옮기지 않았고 레이아웃/ 이름/ 수치는 예시입니다. 입력 값 네 개도 실습용 예시라 원문 출처가 없습니다. preview 기능은 Action Center/ Assessment/ Activity/ GitHub 연결/ Agent ID 수명 주기 정책입니다. 아무것도 만들거나 바꾸지 않습니다. 개념과 단계별 체크리스트는 <code>Lab-A365-BRK345-Governance.html<\/code>에 있습니다.", "key_scene": 27, "foot_crumb": "KR ATS / Agent 365 Governance / Lab-A365-BRK345-Governance * Click-through", "guide_title": "Lab-A365-BRK345-Governance", "guide_file": "Lab-A365-BRK345-Governance.html"}</script>
+<script>
+
+/* sunyi-click-through-demo v0.1.0 - shared head (theme + scope). Do not edit per lab. */
+/* 1. Dark / Bright mode — top-right toggle, remembered, T shortcut (sunyi-single-html v1.2.0, unchanged) */
+(function theme(){
+  if (typeof document === 'undefined') return;
+  const root=document.documentElement, btn=document.getElementById('themeToggle');
+  const KEY='doc-theme';
+  let saved=null; try{saved=localStorage.getItem(KEY);}catch(e){}
+  if(!saved) saved='dark'; /* always dark on first load — never defer to system/browser preference */
+  root.setAttribute('data-theme',saved);
+  const set=t=>{root.setAttribute('data-theme',t);try{localStorage.setItem(KEY,t);}catch(e){}};
+  const flip=()=>set(root.getAttribute('data-theme')==='dark'?'light':'dark');
+  btn.addEventListener('click',flip);
+  addEventListener('keydown',e=>{
+    if((e.key==='t'||e.key==='T')&&!e.metaKey&&!e.ctrlKey&&!e.altKey&&!/^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName)) flip();
+  });
+})();
+
+(function(root){
+'use strict';
+/* ==== CT-LAB:BEGIN ==== */
+/* ---------- typed text: all four values are illustrative (the session gives none); check_ct.js verifies every typed scene uses V ---------- */
+const V = {
+ autoName: 'Block inactive Agent Builder agents (60 days)',
+ repoUrl: 'https://github.com/contoso/agent-tools',
+ justification: 'Release pipeline access for the DevOps Release Agent during the Q1 migration.',
+ policyName: 'Finance agents - two sponsors'
+};
+const GUIDE_FILE = 'Lab-A365-BRK345-Governance.html';
+const esc = s => String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const hs = k => ' data-hs="' + k + '"';
+const tg = (on, k) => '<span class="gv-tg' + (on ? ' on' : '') + '"' + (k ? hs(k) : '') + '><i></i></span>';
+const pill = (t, c) => '<span class="gv-pill ' + (c || '') + '">' + t + '</span>';
+const pv = t => '<span class="gv-pv">' + (t || 'Preview') + '</span>';
+const tabs = (list, on) => '<div class="gv-tabs2">' + list.map(([k, l, h]) => '<span class="gv-tab2' + (k === on ? ' on' : '') + '"' + (h ? hs(h) : '') + '>' + l + '</span>').join('') + '</div>';
+const tbl = (head, rows) => '<table class="gv-tbl"><thead><tr>' + head.map(h => '<th>' + h + '</th>').join('') + '</tr></thead><tbody>' + rows.map(r => '<tr>' + r.map(c => '<td>' + c + '</td>').join('') + '</tr>').join('') + '</tbody></table>';
+const repoName = () => V.repoUrl.replace('https://github.com/', '');
+
+/* ---------- state ---------- */
+function S0(){ return {
+ portal: 'm365', ghTab: false, toast: '',
+ m: {page: 'overview', panel: '', av: 'AK', recOn: false, sel: false, excluded: false, autoOn: false, autoTab: 'agents',
+     an: {name: '', ab: false}, newAuto: false, plTab: 'ov', mcpTab: 'ov', uleOff: false,
+     conn: '', repo: '', authorized: false, avail: '', synced: false, mcpCount: 37, toolCount: 412,
+     tpl: {tab: 'details', ap: false, saved: false}},
+ gh: {only: false},
+ e: {page: 'ap', apTab: 'ov', p: {recon: false, sponsor: false}, np: {name: '', sp2: false, d90: false}, newPol: false},
+ a: {panel: false, others: false, sa: false, just: '', submitted: false}
+}; }
+
+/* ---------- browser tab strip (simulated) ---------- */
+function tabStrip(s){
+ const t = [['m365', 'Microsoft 365 admin center', 'tab-m365'], ['entra', 'Microsoft Entra admin center', 'tab-entra'], ['myacc', 'My Access', 'tab-myacc']];
+ if(s.ghTab) t.push(['github', 'GitHub - Microsoft Plugin Registry', '']);
+ return '<div class="gv-bt">' + t.map(([k, l, h]) => '<span class="gv-btab' + (s.portal === k ? ' on' : '') + '"' + (h ? hs(h) : '') + '><i class="gv-fav ' + k + '"></i>' + l + '</span>').join('') + '</div>';
+}
+
+/* ---------- Microsoft 365 admin center ---------- */
+function mNav(s){
+ const p = s.m.page;
+ const it = (k, l, h, on, sub) => '<div class="gv-ni' + (sub ? ' sub' : '') + (on ? ' on' : '') + '"' + (h ? hs(h) : '') + '>' + l + '</div>';
+ return '<nav class="gv-nav">' + it('home', 'Home') + it('users', 'Users') + '<div class="gv-ni grp">Agents</div>'
+  + it('ov', 'Overview', '', p === 'overview', 1) + it('all', 'All agents', '', false, 1) + it('tools', 'Tools', 'nav-tools', p === 'tools', 1)
+  + it('ac', 'Action center ' + pv(), 'nav-ac', p === 'ac' || p === 'inactive', 1) + it('set', 'Settings', '', p === 'templates', 1)
+  + it('bill', 'Billing') + it('setup', 'Setup') + '</nav>';
+}
+function mOverview(){
+ return '<h2 class="gv-h">Agents overview</h2><div class="gv-row">'
+  + '<div class="gv-card kpi"><span>Agents in registry</span><b>124,380</b></div><div class="gv-card kpi"><span>Active users (30 days)</span><b>18,240</b></div><div class="gv-card kpi"><span>Agents needing attention</span><b>101,213</b></div></div>'
+  + '<div class="gv-card"><b>Top actions for you</b><p class="gv-mut">Open the Action center to review prioritized governance tasks.</p></div>';
+}
+function mAC(s){
+ const rec = [['Assign owners to ownerless agents', 'rec-review'], ['Restrict shadow AI', ''], ['Expand inactive agent cleanup', ''], ['Optimize low-impact agents', '']];
+ return '<div class="gv-ph"><h2 class="gv-h">Action center ' + pv() + '</h2><span class="gv-mut">Prioritized governance tasks for agents in contoso.onmicrosoft.com</span></div>'
+  + '<div class="gv-row">'
+  + '<div class="gv-card score"><div class="gv-ct">Governance score</div><div class="gv-big">83%</div><div class="gv-up">+6 pts in the last 30 days</div>'
+  + '<div class="gv-cat"><span>Ownership &amp; activity <b>4</b></span><span>Publishing approval <b>2</b></span><span>Security &amp; risk <b>3</b></span><span>Cost <b>1</b></span></div></div>'
+  + '<div class="gv-card done"><div class="gv-ct">Actions taken (last 30 days)</div><div class="gv-trio"><div><b>8,500</b><span>agents approved</span></div><div><b>12,000</b><span>owners assigned</span></div><div><b>14,000</b><span>inactive agents cleaned up</span></div></div></div></div>'
+  + '<div class="gv-sec">Recommended actions (6)</div><div class="gv-recs">' + rec.map(([t, h]) => '<div class="gv-rec"><b>' + t + '</b>' + (h && s.m.recOn ? pill('On', 'ok') : '') + '<span class="gv-btn sm"' + (h ? hs(h) : '') + '>Review</span></div>').join('') + '<div class="gv-rec more">+ 2 more</div></div>'
+  + '<div class="gv-sec">Needs your attention</div>'
+  + tbl(['Task', 'Category', 'Affected', 'Reviewed', 'Priority'], [
+     ['<span class="gv-link"' + hs('task-inactive') + '>Agents without recent activity</span>', 'Ownership &amp; activity', '~98,000', '1,130', pill('High', 'hi')],
+     ['Ownerless agents', 'Ownership &amp; activity', '2,410', '860', pill('High', 'hi')],
+     ['Publish requests pending review', 'Publishing approval', '37', '12', pill('Medium', 'md')],
+     ['High-risk agents', 'Security &amp; risk', '14', '9', pill('High', 'hi')],
+     ['Low-usage agents with high cost', 'Cost', '320', '40', pill('Low', 'lo')]]);
+}
+function mInactive(s){
+ const ex = s.m.excluded;
+ const rows = [
+  ['Holiday Schedule Helper', 'Copilot Studio', '214 days', 'Mina Park', 'row-holiday'],
+  ['Q4 Tax Prep Agent', 'Agent Builder', '131 days', 'Joon Han', ''],
+  ['Legacy Onboarding Bot', 'Agent Builder', '402 days', 'No owner', ''],
+  ['Invoice Triage Prototype', 'Microsoft Foundry', '96 days', 'Alex Kim', '']];
+ const bars = [['Jun', 30], ['Jul', 42], ['Aug', 55], ['Sep', 61], ['Oct', 70], ['Nov', 82], ['Dec', 90]];
+ let body;
+ if(s.m.autoTab === 'req') body = tbl(['Agent', 'Requested by', 'Reason', 'Status'], [
+   ['Q4 Tax Prep Agent', 'Joon Han', 'Used every quarter for the tax close', pill('Pending', 'md')],
+   ['Legacy Onboarding Bot', 'Mina Park', 'Still used by new hires in one region', pill('Pending', 'md')]]);
+ else if(s.m.autoTab === 'hist') body = tbl(['Time', 'Action', 'Agents', 'Performed by'], [
+   ['Dec 16, 2026 9:20 AM', 'Automation turned on: ' + esc(V.autoName), '-', 'Alex Kim'],
+   ['Dec 16, 2026 9:14 AM', 'Automation turned on: Block all inactive agents', '-', 'Alex Kim'],
+   ['Dec 16, 2026 9:12 AM', 'Excluded', '1', 'Alex Kim'],
+   ['Dec 12, 2026 6:00 AM', 'Blocked', '22', 'Automation: Block ownerless agents without usage'],
+   ['Dec 10, 2026 4:31 PM', 'Deleted', '48', 'Alex Kim']]);
+ else body = '<div class="gv-cmd"><span class="gv-btn sm">Block</span><span class="gv-btn sm">Delete</span><span class="gv-btn sm' + (s.m.sel && !ex ? ' pri' : '') + '"' + hs('ex-btn') + '>Exclude</span></div>'
+   + tbl(['', 'Agent', 'Platform', 'Last activity', 'Owner', 'Status'], rows.map(([n, p, d, o, h], i) => [
+     '<span class="gv-cb' + (i === 0 && s.m.sel ? ' on' : '') + '"' + (h ? hs(h) : '') + '></span>', n, p, d, o,
+     i === 0 && ex ? pill('Excluded', 'ex') : pill('Inactive', 'md')]));
+ const autos = '<div class="gv-auto"><div><b>Block all inactive agents</b> <span class="gv-mut">Runs daily at 6:00 AM</span><div class="gv-sync">Synced with Microsoft Entra: activity comes from Entra and actions are written back. Default Entra policy blocks the agent identity after 90 days.</div></div>' + tg(s.m.autoOn, 'auto-toggle') + '</div>'
+  + (s.m.newAuto ? '<div class="gv-auto"><div><b>' + esc(V.autoName) + '</b> <span class="gv-mut">Custom * Weekly, Monday 6:00 AM</span></div>' + tg(true) + '</div>' : '');
+ return '<div class="gv-bc">Action center &gt; Agents without recent activity</div><div class="gv-ph"><h2 class="gv-h">Agents without recent activity</h2><span class="gv-mut">Agents built in Microsoft Foundry, Copilot Studio and Agent Builder with no activity for more than 90 days</span></div>'
+  + '<div class="gv-row"><div class="gv-tiles"><div class="gv-tile"><span>Inactive agents</span><b>~98,000</b></div><div class="gv-tile"><span>Blocked</span><b>182</b></div><div class="gv-tile"><span>Deleted</span><b>635</b></div><div class="gv-tile' + (ex ? ' bump' : '') + '"><span>Excluded</span><b>' + (ex ? '314' : '313') + '</b></div></div>'
+  + '<div class="gv-chart"><span class="gv-ct">Cleaned up per month</span><div class="gv-bars">' + bars.map(([m, v]) => '<i style="height:' + v + '%"><em>' + m + '</em></i>').join('') + '</div></div></div>'
+  + '<div class="gv-sec">Automations <span class="gv-btn sm add"' + hs('auto-add') + '>+ Add automation</span></div>' + autos
+  + tabs([['agents', 'Agents'], ['req', 'Requests to keep (2)', 'tab-req'], ['hist', 'Action history', 'tab-hist']], s.m.autoTab) + body;
+}
+function mTools(s){
+ const rows = [
+  ['<span class="gv-link"' + hs('row-finance') + '>Finance</span>', 'Plugin', 'Contoso', pill('Available', 'ok'), 'Uploaded'],
+  ['Marketing', 'Plugin', 'Contoso', pill('Available', 'ok'), 'Uploaded'],
+  ['Finance', 'MCP server', 'Contoso', pill('Available', 'ok'), 'Registered'],
+  ['Microsoft Teams MCP Server', 'MCP server', 'Microsoft', pill('Available', 'ok'), 'Microsoft'],
+  ['Expense report review', 'Skill', 'Contoso', pill('Available', 'ok'), 'Uploaded'],
+  ['Dataverse', 'Connector', 'Microsoft', pill('Usage only', 'lo'), 'Power Platform']];
+ return '<div class="gv-ph row lt"><h2 class="gv-h">Tools</h2><span class="gv-btn"' + hs('mct') + '>Manage connected tools</span></div>'
+  + tabs([['reg', 'Registry'], ['rq', 'Requests (3)']], 'reg')
+  + '<div class="gv-filt"><span class="on">All (' + s.m.toolCount.toLocaleString('en-US') + ')</span><span>Plugins (24)</span><span>Skills (61)</span><span>MCP servers (' + s.m.mcpCount + ')</span><span>Connectors (88)</span></div>'
+  + tbl(['Name', 'Type', 'Publisher', 'Status', 'Source'], rows);
+}
+function mTemplates(){
+ return '<div class="gv-bc">Settings &gt; Security templates</div><h2 class="gv-h">Security templates</h2><p class="gv-mut">Preset policies applied to new agents.</p>'
+  + tbl(['Name', 'Policies', 'Agents using it', 'Last modified'], [
+    ['<span class="gv-link"' + hs('tpl-devops') + '>Dev Ops Agent</span>', '3', '24', 'Nov 28, 2026'],
+    ['Finance Agent', '4', '11', 'Nov 20, 2026'],
+    ['Default', '2', '1,406', 'Oct 2, 2026']]);
+}
+function mPanel(s){
+ const P = s.m.panel; if(!P) return '';
+ let h = '';
+ if(P === 'rec') h = '<h3>Assign owners to ownerless agents ' + pill(s.m.recOn ? 'On' : 'Off', s.m.recOn ? 'ok' : '') + '</h3>'
+  + '<div class="gv-pl">Policies</div><ul class="gv-ul"><li>Reassign ownerless agents created with Agent Builder to manager</li><li>Notify admins about remaining ownerless agents</li></ul>'
+  + '<div class="gv-pl">Criteria</div><p>Owner is missing or has left the organization * Platform: Agent Builder, Copilot Studio</p>'
+  + '<div class="gv-pl">Impacted agents (2,410)</div><ul class="gv-ul"><li>Customer Feedback Analyzer</li><li>Travel Policy Helper</li><li>Sales Deck Builder</li></ul>'
+  + '<div class="gv-pf"><span class="gv-btn pri"' + hs('rec-on') + '>' + (s.m.recOn ? 'Turn off' : 'Turn on') + '</span><span class="gv-btn">Cancel</span></div>';
+ if(P === 'auto') h = '<h3>Add automation</h3><label>Name</label><div class="gv-in"' + hs('auto-name') + '><span class="val">' + esc(s.m.an.name) + '</span><span class="ph">Enter a name</span></div>'
+  + '<label>Platform</label><div class="gv-chips"><span>Microsoft Foundry</span><span>Copilot Studio</span><span class="' + (s.m.an.ab ? 'on' : '') + '"' + hs('chip-ab') + '>Agent Builder</span></div>'
+  + '<label>Condition</label><p>No activity for more than <b>60 days</b></p><label>Action</label><p>Block</p><label>Schedule</label><p>Weekly, Monday 6:00 AM</p>'
+  + '<div class="gv-prev">' + (s.m.an.ab ? '<b>1,240 agents match</b><span>Sales Recap Helper * Team Lunch Planner * Old Survey Bot</span>' : '<span class="gv-mut">Select a platform to preview affected agents</span>') + '</div>'
+  + '<div class="gv-pf"><span class="gv-btn pri"' + hs('auto-on') + '>Turn on</span><span class="gv-btn">Cancel</span></div>';
+ if(P === 'plugin'){
+  h = '<h3>Finance <span class="gv-mut sm">Plugin * Contoso</span></h3><div class="gv-cmd"><span class="gv-btn sm">Block</span><span class="gv-btn sm">Uninstall</span></div>'
+   + tabs([['ov', 'Overview', 'pl-ov'], ['users', 'Users', 'pl-users']], s.m.plTab);
+  if(s.m.plTab === 'users') h += '<label>Availability</label><div class="gv-radio"><span>All users</span><span>No users</span><span class="on">Specific users and groups</span></div>'
+   + '<ul class="gv-ul ppl"><li><i>MP</i>Mina Park</li><li><i>JH</i>Joon Han</li></ul><p class="gv-mut">Other users can request this plugin from Cowork. Requests appear in Tools &gt; Requests.</p>';
+  else h += '<p>Finance tasks for Copilot and Cowork: reconcile invoices, close the books and answer ledger questions.</p>'
+   + '<div class="gv-pl">MCP servers (4)</div><ul class="gv-ul"><li><span class="gv-link"' + hs('mcp-finance') + '>Finance</span></li><li>Treasury</li><li>Tax</li><li>Expenses</li></ul>'
+   + '<div class="gv-pl">Skills (3)</div><ul class="gv-ul"><li>Invoice reconciliation</li><li>Month-end close</li><li>Variance analysis</li></ul>';
+ }
+ if(P === 'mcp'){
+  h = '<h3>Finance <span class="gv-mut sm">MCP server * Contoso</span> ' + pill('Available', 'ok') + '</h3><div class="gv-cmd"><span class="gv-btn sm">Block</span></div>'
+   + tabs([['ov', 'Overview'], ['as', 'Assessment', 'mcp-as'], ['act', 'Activity', 'mcp-act'], ['tools', 'Tools', 'mcp-tools']], s.m.mcpTab);
+  const t = s.m.mcpTab;
+  if(t === 'ov') h += '<div class="gv-pl">Dependent plugins (2)</div><ul class="gv-ul"><li>Finance</li><li>Marketing</li></ul><div class="gv-warn">Blocking this MCP server affects 2 dependent plugins.</div><div class="gv-pl">Registered by</div><p>Contoso Finance IT</p>';
+  if(t === 'as') h += '<p>' + pv('Private preview') + ' Last assessed Dec 15, 2026</p>' + tbl(['Check', 'Result'], [['Tool poisoning', pill('Passed', 'ok')], ['Hidden instructions', pill('Passed', 'ok')], ['Impersonation of other servers', pill('Passed', 'ok')], ['Microsoft Entra ID authentication', pill('Passed', 'ok')], ['TLS', pill('Passed', 'ok')]]);
+  if(t === 'act') h += '<p>' + pv() + ' Last 30 days</p><div class="gv-trio sm"><div><b>90</b><span>agents</span></div><div><b>~2,500</b><span>tool calls</span></div><div><b>3</b><span>exceptions</span></div></div>' + tbl(['Top agents', 'Calls'], [['Contract Intelligence', '640'], ['Procurement', '410'], ['Invoice Review', '280']]);
+  if(t === 'tools') h += tbl(['Tool', 'Access', 'Enabled'], [['GetLedgerBalance', 'Read-only', tg(true)], ['ListJournalEntries', 'Read-only', tg(true)], ['GetVendorDetails', 'Read-only', tg(true)], ['UpdateLedgerEntry', 'Read-write', tg(!s.m.uleOff, 'tool-ule') + (s.m.uleOff ? ' <span class="gv-mut sm">Disabled</span>' : '')]]);
+ }
+ if(P === 'conn'){
+  const c = s.m.conn;
+  if(c === 'list') h = '<h3>Connected tools ' + pv('Frontier preview') + '</h3><div class="gv-empty">No tool catalogs or gateways connected yet.</div><div class="gv-pf top"><span class="gv-btn pri"' + hs('add-conn') + '>+ Add connections</span></div>';
+  if(c === 'type') h = '<h3>Add connections</h3><div class="gv-pl">Tool catalog</div><div class="gv-opt"' + hs('pick-gh') + '><b>GitHub</b><span>Import skills and MCP servers from a repository</span></div><div class="gv-pl">Gateway</div><div class="gv-opt dim"><b>Gateway</b><span>Connect a supported gateway</span></div>';
+  if(c === 'repo') h = '<h3>Add connections * GitHub</h3><label>Repository URL</label><div class="gv-in"' + hs('repo-url') + '><span class="val">' + esc(s.m.repo) + '</span><span class="ph">https://github.com/org/repository</span></div>'
+   + '<label>Microsoft Plugin Registry app</label>' + (s.m.authorized ? '<p>' + pill('Authorized', 'ok') + ' Installed on ' + esc(repoName()) + '</p>' : '<p class="gv-mut">Not installed</p><div class="gv-cmd"><span class="gv-btn sm"' + hs('gh-install') + '>Install</span></div>')
+   + '<div class="gv-pf"><span class="gv-btn pri' + (s.m.authorized ? '' : ' off') + '"' + (s.m.authorized ? hs('conn-next') : '') + '>Next</span><span class="gv-btn">Cancel</span></div>';
+  if(c === 'avail') h = '<h3>Add connections * Availability</h3><label>Who can use these tools?</label><div class="gv-radio"><span>All users</span><span class="' + (s.m.avail ? 'on' : '') + '"' + hs('avail-specific') + '>Specific users and groups</span></div>'
+   + (s.m.avail ? '<ul class="gv-ul ppl"><li><i>MP</i>Mina Park</li><li><i>JH</i>Joon Han</li></ul>' : '')
+   + '<div class="gv-pf"><span class="gv-btn pri"' + hs('conn-connect') + '>Connect</span><span class="gv-btn">Back</span></div>';
+  if(c === 'sync') h = '<h3>Connected tools</h3><div class="gv-empty"><span class="gv-spin"></span> Syncing tools in the background. This can take a few seconds to a few minutes.</div>';
+  if(c === 'done') h = '<h3>Connected tools ' + pv('Frontier preview') + '</h3>' + tbl(['Name', 'Type', 'Status', 'Last sync'], [['<span class="gv-link"' + hs('conn-row') + '>GitHub Private 001</span>', 'GitHub', pill('Connected', 'ok'), '198 tools added']]);
+  if(c === 'detail') h = '<h3>GitHub Private 001</h3><dl class="gv-dl"><dt>Source</dt><dd>GitHub * ' + esc(repoName()) + '</dd><dt>Status</dt><dd>' + pill('Connected', 'ok') + '</dd><dt>Last sync</dt><dd>Dec 16, 2026 9:41 AM * <b>198 tools added</b></dd><dt>Available to</dt><dd>Mina Park, Joon Han</dd><dt>Assessment</dt><dd>Running for new tools</dd></dl>'
+   + '<p class="gv-mut">Tools are available in Cowork without extra setup.</p>';
+ }
+ if(P === 'tpl'){
+  h = '<h3>Dev Ops Agent <span class="gv-mut sm">Security template</span></h3>' + tabs([['details', 'Details'], ['pol', 'Policies', 'tpl-pol']], s.m.tpl.tab);
+  if(s.m.tpl.tab === 'pol') h += '<div class="gv-pl">Microsoft Entra protection</div><div class="gv-polrow"><span>Conditional Access</span>' + tg(true) + '</div>'
+   + '<div class="gv-polrow"><span>Access Package</span>' + tg(s.m.tpl.ap, 'tpl-ap') + '</div>' + (s.m.tpl.ap ? '<div class="gv-in ro">Agent permissions for DevOps team</div>' : '')
+   + '<div class="gv-pl">Microsoft Purview</div><div class="gv-polrow"><span>Audit agent activity</span>' + tg(true) + '</div>'
+   + '<div class="gv-pf"><span class="gv-btn pri"' + hs('tpl-save') + '>Save</span><span class="gv-btn">Cancel</span></div>';
+  else h += '<p>Standard controls for agents that work on DevOps pipelines.</p><dl class="gv-dl"><dt>Agents using it</dt><dd>24</dd><dt>Owner</dt><dd>Jamie Lee</dd></dl>';
+ }
+ return '<aside class="gv-panel"><span class="gv-x">&#x2715;</span>' + h + '</aside>';
+}
+function m365(s){
+ const page = {overview: mOverview, ac: mAC, inactive: mInactive, tools: mTools, templates: mTemplates}[s.m.page](s);
+ return '<header class="gv-top m365"><span class="gv-waffle"></span><b>Microsoft 365 admin center</b><span class="gv-search">Search</span><span class="gv-ava">' + s.m.av + '</span></header>'
+  + '<div class="gv-body">' + mNav(s) + '<main class="gv-main" data-scroll="m">' + page + '</main>' + mPanel(s) + '</div>';
+}
+
+/* ---------- GitHub (simulated app installation page) ---------- */
+function github(s){
+ return '<header class="gv-top gh"><span class="gv-oct"></span><b>GitHub</b><span class="gv-search dark">Type / to search</span><span class="gv-ava">AK</span></header>'
+  + '<div class="gv-ghb"><div class="gv-ghcard"><div class="gv-ghlogo">MPR</div><h2>Install Microsoft Plugin Registry</h2><p>Install on your organization <b>contoso</b></p>'
+  + '<div class="gv-radio col"><span>All repositories</span><span class="' + (s.gh.only ? 'on' : '') + '"' + hs('gh-only') + '>Only select repositories</span></div>'
+  + (s.gh.only ? '<div class="gv-in ro">' + esc(repoName()) + ' <span class="gv-mut sm">Selected 1 repository</span></div>' : '')
+  + '<div class="gv-pf left"><span class="gv-btn green' + (s.gh.only ? '' : ' off') + '"' + (s.gh.only ? hs('gh-auth') : '') + '>Install &amp; Authorize</span><span class="gv-btn">Cancel</span></div></div></div>';
+}
+
+/* ---------- Microsoft Entra admin center ---------- */
+function entra(s){
+ const p = s.e.page;
+ const it = (l, h, on, sub) => '<div class="gv-ni' + (sub ? ' sub' : '') + (on ? ' on' : '') + '"' + (h ? hs(h) : '') + '>' + l + '</div>';
+ const nav = '<nav class="gv-nav">' + it('Home') + it('Users') + it('Groups') + '<div class="gv-ni grp">ID Governance</div>' + it('Entitlement management', '', false, 1)
+  + it('Access packages', '', p === 'ap' || p === 'apd', 1) + it('Lifecycle workflows', 'nav-lcw', p === 'lcw' || p === 'pol' || p === 'newpol', 1) + it('Access reviews', '', false, 1) + '</nav>';
+ let m = '';
+ if(p === 'ap') m = '<div class="gv-bc">ID Governance &gt; Entitlement management</div><h2 class="gv-h">Access packages</h2>'
+  + tbl(['Name', 'Catalog', 'Description'], [['<span class="gv-link"' + hs('ap-devops') + '>Agent permissions for DevOps team</span>', 'Agents', 'API permissions for DevOps agents'], ['Marketing analytics read access', 'Agents', 'Read access to campaign data'], ['Contractor onboarding', 'General', 'Groups and apps for contractors']]);
+ if(p === 'apd') m = '<div class="gv-bc">Access packages &gt; Agent permissions for DevOps team</div><h2 class="gv-h">Agent permissions for DevOps team</h2>'
+  + tabs([['ov', 'Overview'], ['rr', 'Resource roles', 'ap-rr'], ['pol', 'Policies'], ['as', 'Assignments']], s.e.apTab)
+  + (s.e.apTab === 'rr' ? tbl(['Resource', 'Type', 'Role'], [['Microsoft Graph', 'API permissions', 'Delegated permissions (all)'], ['Azure DevOps', 'API permissions', 'Delegated permissions (all)']])
+     : '<dl class="gv-dl"><dt>Catalog</dt><dd>Agents</dd><dt>Description</dt><dd>API permissions for DevOps agents</dd><dt>Assignments</dt><dd>24 agent identities</dd></dl>');
+ if(p === 'lcw'){
+  const rows = [];
+  if(s.e.newPol) rows.push([esc(V.policyName), 'Custom', 'Group: Finance agents', pill('Enabled', 'ok'), '1']);
+  rows.push(['<span class="gv-link"' + hs('pol-dai') + '>Disable Agent Identity</span>', 'Custom', 'All Agent IDs', pill('Enabled', 'ok'), s.e.newPol ? '2' : '1']);
+  rows.push(['Default Agent Identity Inactivity Lifecycle Policy', 'Default', 'All Agent IDs', pill('Enabled', 'ok'), 'Last']);
+  m = '<div class="gv-bc">ID Governance &gt; Lifecycle workflows &gt; Lifecycle policies</div><div class="gv-ph row"><h2 class="gv-h">Lifecycle policies</h2><span class="gv-btn"' + hs('pol-new') + '>+ New policy</span></div>'
+   + tabs([['u', 'Users'], ['a', 'Agent ID (Preview)']], 'a') + tbl(['Policy', 'Type', 'Scope', 'Status', 'Priority'], rows);
+ }
+ if(p === 'pol') m = '<div class="gv-bc">Lifecycle policies &gt; Agent ID</div><h2 class="gv-h">Disable Agent Identity</h2><div class="gv-sec">Policy rules</div>'
+  + '<div class="gv-polrow"><span><b>Periodic reconfirmation</b><em>Sponsors confirm the agent identity is still needed every 365 days</em></span>' + tg(s.e.p.recon, 'r-recon') + '</div>'
+  + '<div class="gv-polrow"><span><b>Sponsor must be present</b><em>At least 1 sponsor</em></span>' + tg(s.e.p.sponsor, 'r-sponsor') + '</div>'
+  + '<div class="gv-polrow"><span><b>Agent ID activity requirement</b><em>Optional * Activity within 90 days</em></span>' + tg(false) + '</div>'
+  + '<div class="gv-sec">Policy actions</div><p>Disable Agent ID and delete after specified days</p>'
+  + '<div class="gv-pf left"><span class="gv-btn pri"' + hs('pol-save') + '>Save</span><span class="gv-btn">Cancel</span></div>';
+ if(p === 'newpol') m = '<div class="gv-bc">Lifecycle policies &gt; Agent ID &gt; New policy</div><h2 class="gv-h">New policy</h2><label>Policy name</label><div class="gv-in w"' + hs('np-name') + '><span class="val">' + esc(s.e.np.name) + '</span><span class="ph">Enter a policy name</span></div>'
+  + '<label>Scope</label><p>Group: Finance agents</p><div class="gv-sec">Policy rules</div>'
+  + '<div class="gv-polrow"><span><b>Minimum sponsors</b></span><div class="gv-seg"><span class="' + (s.e.np.sp2 ? '' : 'on') + '">1</span><span class="' + (s.e.np.sp2 ? 'on' : '') + '"' + hs('np-sp2') + '>2</span></div></div>'
+  + '<div class="gv-polrow"><span><b>Activity within</b></span><div class="gv-seg"><span>30 days</span><span class="' + (s.e.np.d90 ? '' : 'on') + '">60 days</span><span class="' + (s.e.np.d90 ? 'on' : '') + '"' + hs('np-90') + '>90 days</span></div></div>'
+  + '<div class="gv-sec">Policy actions</div><p>Disable Agent ID and delete after specified days</p>'
+  + '<div class="gv-pf left"><span class="gv-btn pri"' + hs('np-save') + '>Save</span><span class="gv-btn">Cancel</span></div>';
+ return '<header class="gv-top entra"><span class="gv-waffle"></span><b>Microsoft Entra admin center</b><span class="gv-search">Search resources, services and docs</span><span class="gv-ava jl">JL</span></header>'
+  + '<div class="gv-body">' + nav + '<main class="gv-main" data-scroll="e">' + m + '</main></div>';
+}
+
+/* ---------- My Access ---------- */
+function myacc(s){
+ const a = s.a;
+ let panel = '';
+ if(a.panel){
+  panel = '<aside class="gv-panel"><span class="gv-x">&#x2715;</span><h3>Request access</h3><p><b>Agent permissions for DevOps team</b></p>';
+  if(a.submitted) panel += '<div class="gv-okbox"><b>Request submitted</b><span>Status: Pending approval (stage 1 of 2)</span><span>Target: DevOps Release Agent * 30 days</span></div>';
+  else panel += '<label>Who is this request for?</label><div class="gv-radio"><span>Myself</span><span class="' + (a.others ? 'on' : '') + '"' + hs('ma-others') + '>Others</span></div>'
+   + (a.others ? '<label>Target type</label><div class="gv-radio"><span>User</span><span class="' + (a.sa ? 'on' : '') + '"' + hs('ma-sa') + '>Sponsored agent</span></div>' : '')
+   + (a.sa ? '<div class="gv-in ro">DevOps Release Agent <span class="gv-mut sm">You are the sponsor</span></div>'
+      + '<label>Business justification</label><div class="gv-in ta"' + hs('ma-just') + '><span class="val">' + esc(a.just) + '</span><span class="ph">Why is this access needed?</span></div>'
+      + '<div class="gv-polrow"><span>Request for specific period <em>30 days</em></span>' + tg(true) + '</div>'
+      + '<div class="gv-pf"><span class="gv-btn pri"' + hs('ma-submit') + '>Submit request</span><span class="gv-btn">Cancel</span></div>' : '');
+  panel += '</aside>';
+ }
+ return '<header class="gv-top myacc"><span class="gv-waffle"></span><b>My Access</b><span class="gv-search">Search access packages</span><span class="gv-ava mp">MP</span></header>'
+  + '<div class="gv-body"><nav class="gv-nav"><div class="gv-ni on">Access packages</div><div class="gv-ni">Request history</div><div class="gv-ni">Approvals</div><div class="gv-ni">Access reviews</div></nav>'
+  + '<main class="gv-main" data-scroll="a"><h2 class="gv-h">Access packages</h2>'
+  + tbl(['Name', 'Description', ''], [['Agent permissions for DevOps team', 'API permissions for DevOps agents', '<span class="gv-btn sm pri"' + hs('ma-req') + '>Request</span>'], ['Marketing analytics read access', 'Read access to campaign data', '<span class="gv-btn sm">Request</span>']])
+  + '</main>' + panel + '</div>';
+}
+
+function render(s){
+ const body = s.portal === 'entra' ? entra(s) : s.portal === 'myacc' ? myacc(s) : s.portal === 'github' ? github(s) : m365(s);
+ return '<div class="gv">' + tabStrip(s) + '<div class="gv-app ' + s.portal + '">' + body + '</div>' + (s.toast ? '<div class="gv-toast">' + esc(s.toast) + '</div>' : '') + '<span class="gv-sim">Simulation * illustrative values</span></div>';
+}
+function urlFor(s){
+ if(s.portal === 'github') return 'https://github.com  >  Install Microsoft Plugin Registry (simulated)';
+ if(s.portal === 'myacc') return 'https://myaccess.microsoft.com  >  Access packages';
+ if(s.portal === 'entra') return 'https://entra.microsoft.com  >  ID Governance  >  ' + ({ap: 'Access packages', apd: 'Access packages', lcw: 'Lifecycle workflows', pol: 'Lifecycle workflows', newpol: 'Lifecycle workflows'})[s.e.page];
+ return 'https://admin.microsoft.com  >  Agents  >  ' + ({overview: 'Overview', ac: 'Action center', inactive: 'Action center', tools: 'Tools', templates: 'Settings'})[s.m.page];
+}
+
+/* ---------- scenes ---------- */
+const CH = ['시작', 'Action Center', '비활성 에이전트 정리', '도구 레지스트리', 'GitHub 도구 가져오기', '액세스 패키지 * 템플릿', '수명 주기 정책', '완료'];
+const ST = [];
+const add = o => { ST.push(o); return o; };
+const info = o => add(Object.assign({t: 'info'}, o));
+const click = o => add(Object.assign({t: 'click'}, o));
+const type = o => add(Object.assign({t: 'type'}, o));
+const quiz = o => add(Object.assign({t: 'quiz'}, o));
+const T0 = s => { s.toast = ''; };
+const F = n => 'FLIP-' + String(n).padStart(3, '0');
+const W = n => 'walk-' + String(n).padStart(2, '0');
+
+info({ch: 0, w: W(1), f: F(1), title: 'Click-through 사용법',
+ body: '<p>BRK345 데모를 따라 IT 관리자 <b>Alex Kim</b>이 Agent 365를, 보안 관리자 <b>Jamie Lee</b>와 스폰서 <b>Mina Park</b>가 Entra와 My Access를 다룹니다. 노란 테두리가 깜박이는 곳을 누르면 다음 장면으로 넘어갑니다. 화면 위쪽 탭 줄은 브라우저 탭을 흉내 낸 것입니다.</p>'
+ + '<ul><li><kbd>H</kbd> 힌트: 누를 곳을 다시 깜박입니다.</li><li><kbd>N</kbd> 다음: 정보 장면은 넘기고 작업 장면은 대신 눌러 줍니다.</li><li><kbd>P</kbd> 이전: 앞 장면으로 돌아갑니다.</li><li><kbd>F</kbd> 포커스 모드: 머리글을 숨기고 데모 화면을 창 크기에 맞춥니다. <kbd>C</kbd>로 안내를 접으면 화면이 더 커집니다.</li><li><b>자동 진행</b>을 켜면 발표용으로 혼자 진행합니다.</li></ul>',
+ note: {lb: '시뮬레이션 범위', html: '녹화 화면 대신 세션 소개와 요약으로 흐름을 맞춰 다시 그린 화면입니다. 레이아웃/ 이름/ 수치는 예시이고 실제 화면은 버전과 테넌트에 따라 다릅니다. preview 기능은 화면에 Preview로 표시했습니다.'}});
+
+/* ch1 Action Center */
+click({ch: 1, w: W(1), f: F(1), hs: 'nav-ac', tip: 'Action center', title: 'Action center 메뉴', body: '왼쪽 메뉴 <b>Agents</b> 아래의 <b>Action center</b>를 누릅니다. 세션은 이 화면을 12월 중순 preview로 예고했습니다.', apply: s => { T0(s); s.m.page = 'ac'; }});
+info({ch: 1, w: W(1), f: F(1), title: '거버넌스 점수와 30일 실적', body: '<p>왼쪽 <b>Governance score</b> 카드에 점수와 범주별 미처리 작업이 있습니다. 오른쪽 카드는 지난 30일 동안 IT 팀이 승인하고 소유자를 지정하고 정리한 에이전트 수입니다.</p>', note: {lb: '예시 수치', html: '83%, 8,500, 12,000, 14,000은 세션 설명에 나온 데모 테넌트 수치를 옮긴 예시입니다.'}});
+info({ch: 1, w: W(1), f: F(1), title: 'Needs your attention 표', body: '<p>아래 표는 작업을 범주별로 묶습니다. 행마다 영향받는 에이전트 수 (<b>Affected</b>), 검토한 수 (<b>Reviewed</b>), 우선순위 (<b>Priority</b>)가 보입니다.</p>'});
+click({ch: 1, w: W(1), f: F(2), hs: 'rec-review', tip: 'Review', title: '권장 자동화 검토', body: '<b>Recommended actions</b>의 <b>Assign owners to ownerless agents</b> 카드에서 <b>Review</b>를 누릅니다. 패널에 이 자동화를 이루는 정책, 조건, 영향받는 에이전트가 나옵니다.', apply: s => { T0(s); s.m.panel = 'rec'; }});
+click({ch: 1, w: W(1), f: F(2), hs: 'rec-on', tip: 'Turn on', title: '권장 자동화 켜기', body: '정책과 대상을 확인했으면 <b>Turn on</b>을 누릅니다.', apply: s => { s.m.recOn = true; s.toast = 'Automation turned on'; }});
+quiz({ch: 1, w: W(1), f: F(2), title: 'Action Center의 역할', q: 'Action Center가 기존 에이전트 목록과 다른 점은 무엇인가요?', opts: ['에이전트를 새로 만드는 마법사를 제공한다', '손볼 대상을 범주와 우선순위로 묶고 바로 실행할 조치와 자동화를 붙인다', '에이전트의 프롬프트를 직접 수정한다'], ok: 1,
+ why: 'Action Center는 비활성, 소유자 없음, 검토 대기 같은 작업을 우선순위로 보여 주고 조치와 자동화를 그 자리에서 실행하게 합니다.'});
+
+/* ch2 inactive cleanup */
+click({ch: 2, w: W(2), f: F(3), hs: 'task-inactive', tip: 'Agents without recent activity', title: '비활성 에이전트 작업', body: '<b>Needs your attention</b>에서 <b>Agents without recent activity</b>를 누릅니다. 90일 넘게 쓰지 않은 Foundry, Copilot Studio, Agent Builder 에이전트가 모입니다.', apply: s => { T0(s); s.m.panel = ''; s.m.page = 'inactive'; }});
+click({ch: 2, w: W(2), f: F(3), hs: 'row-holiday', tip: 'Holiday Schedule Helper', title: '계절성 에이전트 선택', body: '위쪽 타일에서 <b>Blocked</b>, <b>Deleted</b>, <b>Excluded</b> 수를 보고 목록의 <b>Holiday Schedule Helper</b> 체크 박스를 누릅니다. 연말에만 쓰는 에이전트라 자동화가 막으면 안 됩니다.', apply: s => { s.m.sel = true; }});
+click({ch: 2, w: W(2), f: F(3), hs: 'ex-btn', tip: 'Exclude', title: '자동화 대상에서 제외', body: '<b>Exclude</b>를 누릅니다. <b>Excluded</b>가 313에서 314로 늘고 이 에이전트는 자동화 대상에서 빠집니다.', apply: s => { s.m.excluded = true; s.toast = '1 agent excluded from automations'; }});
+click({ch: 2, w: W(2), f: F(3), hs: 'auto-toggle', tip: 'Block all inactive agents', title: '기본 자동화 켜기', body: '<b>Block all inactive agents</b> 스위치를 켭니다. 매일 오전 6시에 돕니다. 카드 아래 문구처럼 Entra Agent ID가 있는 에이전트는 활동 데이터를 Entra에서 받고 조치를 Entra에 다시 씁니다.', note: {lb: 'Entra 기본 정책', html: '세션은 90일 뒤 ID 수준에서 에이전트를 막는 기본 Entra 정책을 함께 소개했습니다.'}, apply: s => { T0(s); s.m.autoOn = true; s.toast = 'Block all inactive agents is on'; }});
+click({ch: 2, w: W(3), f: F(4), hs: 'auto-add', tip: '+ Add automation', title: '사용자 지정 자동화', body: '<b>+ Add automation</b>을 누릅니다. 조건과 일정을 직접 정하는 패널이 열립니다.', apply: s => { T0(s); s.m.panel = 'auto'; }});
+type({ch: 2, w: W(3), f: F(4), hs: 'auto-name', text: V.autoName, vlabel: '자동화 이름 * 예시 값', tip: 'Name', title: '자동화 이름', body: '<b>Name</b> 칸을 누르면 이름이 들어갑니다. 실습용 예시 이름입니다.', apply: s => { s.m.an.name = V.autoName; }});
+click({ch: 2, w: W(3), f: F(4), hs: 'chip-ab', tip: 'Agent Builder', title: '플랫폼 조건', body: '<b>Platform</b>에서 <b>Agent Builder</b>를 고릅니다. 아래 미리 보기에 영향받는 에이전트 수가 나옵니다.', apply: s => { s.m.an.ab = true; }});
+click({ch: 2, w: W(3), f: F(4), hs: 'auto-on', tip: 'Turn on', title: '자동화 저장 * 켜기', body: '대상을 확인했으면 <b>Turn on</b>을 누릅니다. 새 자동화가 <b>Automations</b> 목록에 들어갑니다.', apply: s => { s.m.panel = ''; s.m.newAuto = true; s.toast = 'Automation created and turned on'; }});
+click({ch: 2, w: W(3), f: F(5), hs: 'tab-req', tip: 'Requests to keep (2)', title: '유지 요청', body: '<b>Requests to keep</b> 탭을 누릅니다. 에이전트가 막힌 것을 본 소유자가 차단 해제를 요청하면 여기에 쌓입니다.', apply: s => { T0(s); s.m.autoTab = 'req'; }});
+click({ch: 2, w: W(3), f: F(5), hs: 'tab-hist', tip: 'Action history', title: '조치 이력', body: '<b>Action history</b> 탭을 누릅니다. 사람이 했든 자동화가 했든 모든 조치가 누가 실행했는지와 함께 남습니다.', apply: s => { s.m.autoTab = 'hist'; }});
+quiz({ch: 2, w: W(3), f: F(5), title: '자동화 전 할 일', q: 'Block all inactive agents를 켜기 전에 먼저 할 일은 무엇인가요?', opts: ['모든 에이전트의 소유자를 지운다', '분기나 연 1회만 쓰는 계절성 에이전트를 Exclude로 뺀다', 'Entra 동기화를 끈다'], ok: 1,
+ why: '자동화는 조건에 맞는 에이전트를 매일 막습니다. 계절성 에이전트는 먼저 <b>Exclude</b>로 빼 둡니다.'});
+
+/* ch3 tools registry */
+click({ch: 3, w: W(4), f: F(6), hs: 'nav-tools', tip: 'Tools', title: 'Tools 레지스트리', body: '왼쪽 메뉴 <b>Tools</b>를 누릅니다. <b>Registry</b> 탭 한 곳에 플러그인, 스킬, MCP 서버, 커넥터가 모여 있습니다.', apply: s => { T0(s); s.m.page = 'tools'; }});
+click({ch: 3, w: W(4), f: F(6), hs: 'row-finance', tip: 'Finance', title: 'Finance 플러그인', body: '종류가 <b>Plugin</b>인 <b>Finance</b>를 누릅니다.', apply: s => { s.m.panel = 'plugin'; s.m.plTab = 'ov'; }});
+click({ch: 3, w: W(4), f: F(6), hs: 'pl-users', tip: 'Users', title: '설치 대상', body: '설명 아래에 MCP 서버 4개와 스킬이 보입니다. 필요하면 <b>Block</b>으로 막을 수 있습니다. 이제 <b>Users</b> 탭을 누릅니다.', apply: s => { s.m.plTab = 'users'; }});
+click({ch: 3, w: W(4), f: F(6), hs: 'pl-ov', tip: 'Overview', title: '두 사용자만 설치', body: '<b>Specific users and groups</b>로 Mina Park와 Joon Han에게만 설치돼 있습니다. 다른 사용자는 Cowork에서 요청하고 요청은 <b>Requests</b> 탭 큐로 들어옵니다. <b>Overview</b> 탭으로 돌아갑니다.', apply: s => { s.m.plTab = 'ov'; }});
+click({ch: 3, w: W(5), f: F(7), hs: 'mcp-finance', tip: 'Finance', title: 'Finance MCP 서버', body: '<b>MCP servers</b> 목록에서 <b>Finance</b>를 누릅니다.', apply: s => { s.m.panel = 'mcp'; s.m.mcpTab = 'ov'; }});
+click({ch: 3, w: W(5), f: F(7), hs: 'mcp-as', tip: 'Assessment', title: '의존 플러그인', body: '<b>Dependent plugins</b>에 Finance와 Marketing이 있습니다. 이 서버를 막으면 두 플러그인이 함께 영향을 받습니다. <b>Assessment</b> 탭을 누릅니다.', apply: s => { s.m.mcpTab = 'as'; }});
+click({ch: 3, w: W(5), f: F(7), hs: 'mcp-act', tip: 'Activity', title: '보안 검사 결과', body: '도구 오염/ 숨은 지시/ 다른 서버 사칭/ Entra 인증/ TLS 검사 결과입니다. 세션 기준 Ignite 이후 private preview입니다. <b>Activity</b> 탭을 누릅니다.', apply: s => { s.m.mcpTab = 'act'; }});
+click({ch: 3, w: W(5), f: F(8), hs: 'mcp-tools', tip: 'Tools', title: '사용 현황', body: '지난 30일 동안 이 서버를 부른 에이전트와 호출 수입니다 (preview). 무언가를 바꾸면 누가 영향을 받는지 여기서 알 수 있습니다. <b>Tools</b> 탭을 누릅니다.', apply: s => { s.m.mcpTab = 'tools'; }});
+click({ch: 3, w: W(5), f: F(8), hs: 'tool-ule', tip: 'UpdateLedgerEntry', title: '도구 하나만 끄기', body: '읽기 * 쓰기 도구인 <b>UpdateLedgerEntry</b>의 스위치를 끕니다. 서버 전체를 막지 않아 읽기 전용 도구는 계속 동작합니다.', apply: s => { s.m.uleOff = true; s.toast = 'UpdateLedgerEntry disabled'; }});
+quiz({ch: 3, w: W(5), f: F(8), title: '영향 범위', q: 'Finance MCP 서버 전체를 Block하지 않고 도구 하나만 끈 이유는 무엇인가요?', opts: ['서버를 막으면 의존하는 Finance와 Marketing 플러그인이 함께 멈추기 때문', 'MCP 서버는 Block할 수 없기 때문', '도구를 끄면 Assessment가 다시 돌기 때문'], ok: 0,
+ why: 'MCP 서버 하나를 여러 플러그인이 같이 씁니다. 위험한 읽기 * 쓰기 도구만 끄면 나머지 읽기 전용 도구는 계속 씁니다.'});
+
+/* ch4 GitHub */
+click({ch: 4, w: W(6), f: F(9), hs: 'mct', tip: 'Manage connected tools', title: '연결된 도구 관리', body: '<b>Tools</b> 위쪽의 <b>Manage connected tools</b>를 누릅니다. Learn은 이 기능을 Frontier preview로, 세션은 private preview로 소개했습니다.', apply: s => { T0(s); s.m.panel = 'conn'; s.m.conn = 'list'; }});
+click({ch: 4, w: W(6), f: F(9), hs: 'add-conn', tip: '+ Add connections', title: '연결 추가', body: '<b>+ Add connections</b>를 누릅니다.', apply: s => { s.m.conn = 'type'; }});
+click({ch: 4, w: W(6), f: F(9), hs: 'pick-gh', tip: 'GitHub', title: 'Tool catalog: GitHub', body: '<b>Tool catalog</b> 아래의 <b>GitHub</b>를 고릅니다. 많은 조직이 스킬과 MCP 서버를 GitHub에 둡니다.', apply: s => { s.m.conn = 'repo'; }});
+type({ch: 4, w: W(6), f: F(9), hs: 'repo-url', text: V.repoUrl, vlabel: '저장소 URL * 예시 값', tip: 'Repository URL', title: '저장소 URL', body: '<b>Repository URL</b> 칸을 누르면 주소가 들어갑니다. 실습용 예시 주소입니다.', apply: s => { s.m.repo = V.repoUrl; }});
+click({ch: 4, w: W(6), f: F(10), hs: 'gh-install', tip: 'Install', title: 'GitHub 앱 설치', body: '<b>Install</b>을 누르면 GitHub에서 Microsoft Plugin Registry 앱 설치 화면이 새 탭으로 열립니다.', apply: s => { s.ghTab = true; s.portal = 'github'; }});
+click({ch: 4, w: W(6), f: F(10), hs: 'gh-only', tip: 'Only select repositories', title: '저장소 범위', body: '<b>Only select repositories</b>를 고릅니다. 앞에서 넣은 저장소 하나만 선택됩니다.', apply: s => { s.gh.only = true; }});
+click({ch: 4, w: W(6), f: F(10), hs: 'gh-auth', tip: 'Install & Authorize', title: '설치 * 승인', body: '<b>Install &amp; Authorize</b>를 누르면 Microsoft 365 admin center로 돌아옵니다.', apply: s => { s.ghTab = false; s.portal = 'm365'; s.m.authorized = true; s.toast = 'Microsoft Plugin Registry authorized'; }});
+click({ch: 4, w: W(6), f: F(11), hs: 'conn-next', tip: 'Next', title: '다음 단계', body: '앱이 <b>Authorized</b>로 바뀌었습니다. <b>Next</b>를 누릅니다.', apply: s => { T0(s); s.m.conn = 'avail'; }});
+click({ch: 4, w: W(6), f: F(11), hs: 'avail-specific', tip: 'Specific users and groups', title: '사용 대상', body: '<b>Specific users and groups</b>를 고릅니다. 세션처럼 두 사용자에게만 엽니다.', apply: s => { s.m.avail = 'specific'; }});
+click({ch: 4, w: W(6), f: F(11), hs: 'conn-connect', tip: 'Connect', title: '연결 * 동기화', body: '<b>Connect</b>를 누릅니다. 동기화는 백그라운드에서 돌고 몇 초에서 몇 분 걸립니다.', apply: s => { s.m.conn = 'sync'; }, delay: 1200, after: s => { s.m.conn = 'done'; s.m.mcpCount = 235; s.m.toolCount = 610; s.toast = 'Sync complete: 198 tools added'; }});
+click({ch: 4, w: W(6), f: F(11), hs: 'conn-row', tip: 'GitHub Private 001', title: '가져온 도구 확인', body: '<b>GitHub Private 001</b>을 누릅니다. 도구 198개가 한 번에 들어왔고 뒤쪽 레지스트리의 MCP 서버 수가 235로 늘었습니다.', apply: s => { T0(s); s.m.conn = 'detail'; }});
+quiz({ch: 4, w: W(6), f: F(11), title: '가져온 도구의 검사', q: 'GitHub에서 들어온 198개 도구는 어떻게 다뤄지나요?', opts: ['검사 없이 모든 사용자에게 바로 열린다', '레지스트리의 다른 도구처럼 Assessment를 받고 지정한 사용자에게만 열린다', 'GitHub에서만 쓸 수 있다'], ok: 1,
+ why: '출처와 관계없이 레지스트리의 도구는 Assessment를 받습니다. 이번 연결은 <b>Specific users and groups</b>로 두 사용자에게만 열었습니다.'});
+
+/* ch5 access package + template + request */
+click({ch: 5, w: W(7), f: F(12), hs: 'tab-entra', tip: 'Microsoft Entra admin center', title: '보안 관리자 시점', body: '이제 보안 관리자 <b>Jamie Lee</b>입니다. <b>Microsoft Entra admin center</b> 탭을 누릅니다. <b>Access packages</b> 목록이 열려 있습니다.', apply: s => { T0(s); s.portal = 'entra'; s.e.page = 'ap'; }});
+click({ch: 5, w: W(7), f: F(12), hs: 'ap-devops', tip: 'Agent permissions for DevOps team', title: 'DevOps 액세스 패키지', body: '<b>Agent permissions for DevOps team</b>을 누릅니다. 세션에 나온 패키지 이름입니다.', apply: s => { s.e.page = 'apd'; s.e.apTab = 'ov'; }});
+click({ch: 5, w: W(7), f: F(12), hs: 'ap-rr', tip: 'Resource roles', title: 'API 권한 묶음', body: '<b>Resource roles</b> 탭을 누릅니다. Microsoft Graph와 Azure DevOps의 위임 권한이 한 패키지에 들어 있습니다.', apply: s => { s.e.apTab = 'rr'; }});
+click({ch: 5, w: W(8), f: F(13), hs: 'tab-m365', tip: 'Microsoft 365 admin center', title: '보안 템플릿으로 이동', body: '<b>Microsoft 365 admin center</b> 탭을 누릅니다. Jamie Lee의 탭에는 <b>Settings &gt; Security templates</b>가 열려 있습니다.', apply: s => { T0(s); s.portal = 'm365'; s.m.page = 'templates'; s.m.panel = ''; s.m.av = 'JL'; }});
+click({ch: 5, w: W(8), f: F(13), hs: 'tpl-devops', tip: 'Dev Ops Agent', title: 'Dev Ops Agent 템플릿', body: '<b>Dev Ops Agent</b> 템플릿을 누릅니다. 세션에 나온 템플릿 이름입니다.', apply: s => { s.m.panel = 'tpl'; s.m.tpl.tab = 'details'; }});
+click({ch: 5, w: W(8), f: F(13), hs: 'tpl-pol', tip: 'Policies', title: '템플릿 정책', body: '<b>Policies</b> 탭을 누릅니다.', apply: s => { s.m.tpl.tab = 'pol'; }});
+click({ch: 5, w: W(8), f: F(13), hs: 'tpl-ap', tip: 'Access Package', title: 'Access Package 켜기', body: '<b>Microsoft Entra protection</b> 아래의 <b>Access Package</b>를 켭니다. Agent permissions for DevOps team이 연결됩니다.', apply: s => { s.m.tpl.ap = true; }});
+click({ch: 5, w: W(8), f: F(13), hs: 'tpl-save', tip: 'Save', title: '한 번 승인으로 표준화', body: '<b>Save</b>를 누릅니다. 이 템플릿을 쓰는 에이전트는 모두 같은 권한을 받고 DevOps 책임자는 템플릿을 정할 때 한 번만 승인합니다.', apply: s => { s.m.tpl.saved = true; s.toast = 'Template saved'; }});
+click({ch: 5, w: W(9), f: F(14), hs: 'tab-myacc', tip: 'My Access', title: '스폰서의 개별 요청', body: '민감한 권한은 에이전트마다 따로 승인받습니다. 스폰서 <b>Mina Park</b>의 <b>My Access</b> 탭을 누릅니다.', apply: s => { T0(s); s.portal = 'myacc'; }});
+click({ch: 5, w: W(9), f: F(14), hs: 'ma-req', tip: 'Request', title: '요청 시작', body: '<b>Agent permissions for DevOps team</b> 행의 <b>Request</b>를 누릅니다.', apply: s => { s.a.panel = true; }});
+click({ch: 5, w: W(9), f: F(14), hs: 'ma-others', tip: 'Others', title: '요청 대상', body: '자기 자신이 아니라 에이전트에게 줄 권한이므로 <b>Others</b>를 고릅니다.', apply: s => { s.a.others = true; }});
+click({ch: 5, w: W(9), f: F(14), hs: 'ma-sa', tip: 'Sponsored agent', title: '스폰서 에이전트', body: '<b>Sponsored agent</b>를 고릅니다. Mina Park가 스폰서인 <b>DevOps Release Agent</b>가 선택됩니다.', apply: s => { s.a.sa = true; }});
+type({ch: 5, w: W(9), f: F(14), hs: 'ma-just', text: V.justification, vlabel: '요청 사유 * 예시 값', tip: 'Business justification', title: '요청 사유', body: '<b>Business justification</b> 칸을 누르면 사유가 들어갑니다. 실습용 예시 문장입니다.', apply: s => { s.a.just = V.justification; }});
+click({ch: 5, w: W(9), f: F(14), hs: 'ma-submit', tip: 'Submit request', title: '요청 제출', body: '<b>Submit request</b>를 누릅니다. 요청은 다단계 승인과 기간 제한을 거치고 직원 요청처럼 감사 기록에 남습니다.', apply: s => { s.a.submitted = true; s.toast = 'Request submitted'; }});
+quiz({ch: 5, w: W(9), f: F(14), title: '템플릿과 개별 요청', q: '같은 일을 하는 DevOps 에이전트 수백 개에 권한을 줄 때 맞는 방법은 무엇인가요?', opts: ['에이전트마다 관리자가 admin consent를 누른다', '액세스 패키지를 보안 템플릿에 넣어 한 번 승인으로 표준화한다', '공유 API 키를 나눠 준다'], ok: 1,
+ why: '템플릿의 <b>Access Package</b> 정책은 한 번 승인으로 같은 권한을 줍니다. 민감한 권한만 스폰서가 에이전트별로 요청합니다.'});
+
+/* ch6 lifecycle policies */
+click({ch: 6, w: W(10), f: F(15), hs: 'tab-entra', tip: 'Microsoft Entra admin center', title: 'Entra로 복귀', body: '다시 보안 관리자 Jamie Lee입니다. <b>Microsoft Entra admin center</b> 탭을 누릅니다.', apply: s => { T0(s); s.portal = 'entra'; }});
+click({ch: 6, w: W(10), f: F(15), hs: 'nav-lcw', tip: 'Lifecycle workflows', title: 'Lifecycle workflows', body: '<b>ID Governance</b> 아래의 <b>Lifecycle workflows</b>를 누릅니다. <b>Agent ID (Preview)</b> 정책 목록이 열립니다.', apply: s => { s.e.page = 'lcw'; }});
+click({ch: 6, w: W(10), f: F(15), hs: 'pol-dai', tip: 'Disable Agent Identity', title: 'Disable Agent Identity 정책', body: '기본 정책 위에 있는 <b>Disable Agent Identity</b>를 누릅니다. 세션 화면에 나온 정책 이름입니다.', apply: s => { s.e.page = 'pol'; }});
+click({ch: 6, w: W(10), f: F(15), hs: 'r-recon', tip: 'Periodic reconfirmation', title: '주기적 재확인', body: '<b>Periodic reconfirmation</b>을 켭니다. 스폰서가 정기적으로 이 에이전트 ID가 아직 필요한지 확인해야 합니다.', apply: s => { s.e.p.recon = true; }});
+click({ch: 6, w: W(10), f: F(15), hs: 'r-sponsor', tip: 'Sponsor must be present', title: '스폰서 필수', body: '<b>Sponsor must be present</b>를 켭니다. <b>Agent ID activity requirement</b>는 선택 사항이라 이번에는 그대로 둡니다.', apply: s => { s.e.p.sponsor = true; }});
+click({ch: 6, w: W(10), f: F(15), hs: 'pol-save', tip: 'Save', title: '정책 저장', body: '<b>Save</b>를 누릅니다. 아무도 돌보지 않는 에이전트 ID는 공격자가 노리는 대상이라 이 규칙으로 막습니다.', apply: s => { s.e.page = 'lcw'; s.toast = 'Policy saved'; }});
+click({ch: 6, w: W(10), f: F(16), hs: 'pol-new', tip: '+ New policy', title: '그룹별 정책', body: '특정 에이전트 묶음에 더 엄격한 규칙을 걸려면 <b>+ New policy</b>를 누릅니다.', apply: s => { T0(s); s.e.page = 'newpol'; }});
+type({ch: 6, w: W(10), f: F(16), hs: 'np-name', text: V.policyName, vlabel: '정책 이름 * 예시 값', tip: 'Policy name', title: '정책 이름', body: '<b>Policy name</b> 칸을 누르면 이름이 들어갑니다. 실습용 예시 이름입니다.', apply: s => { s.e.np.name = V.policyName; }});
+click({ch: 6, w: W(10), f: F(16), hs: 'np-sp2', tip: '2', title: '스폰서 두 명', body: '<b>Minimum sponsors</b>에서 <b>2</b>를 고릅니다.', apply: s => { s.e.np.sp2 = true; }});
+click({ch: 6, w: W(10), f: F(16), hs: 'np-90', tip: '90 days', title: '90일 활동', body: '<b>Activity within</b>에서 <b>90 days</b>를 고릅니다. 세션의 예시 규칙 (스폰서 2명, 90일 안 활동)과 같습니다.', apply: s => { s.e.np.d90 = true; }});
+click({ch: 6, w: W(10), f: F(16), hs: 'np-save', tip: 'Save', title: '새 정책 저장', body: '<b>Save</b>를 누릅니다. 사용자 지정 정책은 기본 비활성 정책보다 먼저 적용됩니다.', apply: s => { s.e.page = 'lcw'; s.e.newPol = true; s.toast = 'Policy created'; }});
+quiz({ch: 6, w: W(10), f: F(16), title: '수명 주기 정책', q: 'Entra가 모든 테넌트에 주는 기본 비활성 정책은 비활성 90일째에 무엇을 하나요? (Learn 기준)', opts: ['에이전트 ID를 사용 중지한다', '에이전트 ID를 바로 삭제한다', '스폰서에게만 알리고 아무것도 하지 않는다'], ok: 0,
+ why: '기본 정책은 60일에 스폰서와 소유자에게 알리고 90일에 사용 중지하고 455일에 삭제합니다. 더 엄격한 규칙은 사용자 지정 정책으로 겁니다.'});
+
+info({ch: 7, w: W(10), f: F(16), title: '완료', body: '<p>IT 관리자는 Action Center로 손볼 대상을 고르고 비활성 에이전트를 정리했습니다. 공유 MCP 서버는 그대로 두고 위험한 도구 하나만 껐고 GitHub 도구 198개를 한 번에 들여왔습니다. 보안 관리자는 권한을 액세스 패키지 템플릿으로 표준화하고 수명 주기 정책으로 방치된 에이전트 ID를 막았습니다.</p><p>개념과 단계별 체크리스트는 <code>' + GUIDE_FILE + '</code>에 있습니다.</p>'});
+/* ==== CT-LAB:END ==== */
+/* ==== sunyi-click-through-demo v1.0.0 - shared runtime. Do not edit per lab; a lab only supplies V, S0, render, urlFor, CH, ST, esc. ==== */
+/* ---------- export for tests / boot in browser ---------- */
+if (typeof document === 'undefined') { root.CT = {V, ST, S0, render, CH, urlFor}; return; }
+
+const $ = id => document.getElementById(id);
+const app = $('app'), tipEl = $('tip'), browser = $('browser');
+const KEY = document.documentElement.getAttribute('data-key') || document.documentElement.getAttribute('data-doc') || 'sunyi-click-through-demo';
+let state = S0(), idx = 0, busy = false, solved = false, timers = [], auto = false;
+const isAction = st => ['click','type','send','say'].indexOf(st.t) >= 0;
+/* screen ID(s) of a scene (field f: 'FLIP-001' or ['FLIP-003', 'FLIP-004']) - shown beside STEP n / total, matches the guide step title */
+const flipList = st => (st && st.f ? [].concat(st.f) : []).map(String);
+function later(fn, ms){ const id = setTimeout(() => { timers = timers.filter(x => x !== id); fn(); }, ms); timers.push(id); }
+function cancelTimers(){ timers.forEach(clearTimeout); timers = []; busy = false; }
+function save(){ try{ localStorage.setItem(KEY, String(idx)); }catch(e){} writeHash(); }
+/* scene + focus state in the address (#s12, #s12-f, #s12-fc): a reload of a downloaded copy resumes here without browser storage.
+   No '=' or '&': the OneDrive viewer reads those as its own parameters and fails to open the file. #s=12 is still read. */
+function hashStr(){ return '#s' + (idx + 1) + (focusOn ? (folded ? '-fc' : '-f') : ''); }
+/* pair deep link (1.0.0): the guide opens this demo at #FLIP-051 -> the first scene that carries that screen ID */
+function sceneFlips(st, i){ if(st && st.f != null) return [].concat(st.f).map(String); return typeof flipId === 'function' ? [flipId(i)] : []; }
+function sceneOfFlip(id){ for(let i = 0; i < ST.length; i++){ if(sceneFlips(ST[i], i).indexOf(id) >= 0) return i; } return -1; }
+function readHash(){
+ const h = location.hash || '', n = /^#s(\d+)(?:-(f)(c)?)?$/.exec(h);
+ const fm = /^#(FLIP-\d{3})$/i.exec(h); if(fm){ const s = sceneOfFlip(fm[1].toUpperCase()); if(s >= 0) return {s: s, hasF: false, f: false, c: false}; }
+ if(n) return {s: Math.max(0, parseInt(n[1], 10) - 1), hasF: true, f: !!n[2], c: !!n[3]};
+ const m = /[#&]s=(\d+)/.exec(h); return {s: m ? Math.max(0, parseInt(m[1], 10) - 1) : null, hasF: /[#&]f=/.test(h), f: /[#&]f=1/.test(h), c: /[#&]c=1/.test(h)};
+}
+function writeHash(){
+ const h = hashStr(); if(location.hash === h) return;
+ try { location.hash = h; } catch(e){}
+}
+function memo(){ const m = {}; app.querySelectorAll('[data-scroll]').forEach(el => { m[el.dataset.scroll] = el.scrollTop; }); return m; }
+function renderApp(){
+ const m = memo();
+ app.innerHTML = render(state);
+ app.querySelectorAll('[data-scroll]').forEach(el => { if(m[el.dataset.scroll] != null) el.scrollTop = m[el.dataset.scroll]; });
+ app.querySelectorAll('[data-stick]').forEach(el => { el.scrollTop = el.scrollHeight; });
+ $('url').textContent = urlFor(state);
+}
+function clearHot(){ app.querySelectorAll('.hs').forEach(e => e.classList.remove('hs','flash')); tipEl.className = 'tip'; }
+function ensureVisible(el){
+ let p = el.parentElement;
+ while(p && p !== app){
+  const cs = getComputedStyle(p);
+  if(/(auto|scroll)/.test(cs.overflowY) && p.scrollHeight > p.clientHeight){
+   const r = el.getBoundingClientRect(), pr = p.getBoundingClientRect();
+   const dt = (r.top - pr.top) / SC, db = (r.bottom - pr.bottom) / SC;
+   if(dt < 10) p.scrollTop -= (10 - dt);
+   else if(db > -10) p.scrollTop += Math.min(db + 10, dt - 10);
+  }
+  if(/(auto|scroll)/.test(cs.overflowX) && p.scrollWidth > p.clientWidth){
+   const r = el.getBoundingClientRect(), pr = p.getBoundingClientRect();
+   const dl = (r.left - pr.left) / SC, dr = (r.right - pr.right) / SC;
+   if(dl < 10) p.scrollLeft -= (10 - dl);
+   else if(dr > -10) p.scrollLeft += (dr + 10);
+  }
+  p = p.parentElement;
+ }
+}
+function target(){ const st = ST[idx]; return st && st.hs ? app.querySelector('[data-hs="' + st.hs + '"]') : null; }
+function positionTip(el, text){
+ tipEl.textContent = text || '';
+ tipEl.className = 'tip';
+ const br = browser.getBoundingClientRect(), r = el.getBoundingClientRect();
+ const bw = br.width / SC, bh = br.height / SC, rl = (r.left - br.left) / SC, rt = (r.top - br.top) / SC, rb = (r.bottom - br.top) / SC;
+ const tw = tipEl.offsetWidth, th = tipEl.offsetHeight;
+ let left = Math.max(8, Math.min(rl, bw - tw - 8));
+ let top = rb + 12, cls = 'below';
+ if(top + th > bh - 6){ top = rt - th - 12; cls = 'above'; }
+ tipEl.style.left = left + 'px'; tipEl.style.top = Math.max(4, top) + 'px';
+ tipEl.classList.add(cls, 'on');
+}
+function placeHotspot(){
+ clearHot();
+ const st = ST[idx]; if(!st || busy || !isAction(st)) return;
+ const t = target(); if(!t) return;
+ t.classList.add('hs'); ensureVisible(t); positionTip(t, st.tip);
+}
+function typeInto(h, text, done){
+ const t = app.querySelector('[data-hs="' + h + '"]');
+ const el = t && (t.classList.contains('val') ? t : t.querySelector('.val'));
+ if(!el){ done(); return; }
+ ensureVisible(t);
+ const n = text.length, step = Math.max(1, Math.ceil(n / 55)); let i = 0;
+ const sc = t.matches('[data-scroll]') ? t : (t.closest('[data-scroll]') || t);
+ const tick = () => { i = Math.min(n, i + step); el.textContent = text.slice(0, i); sc.scrollTop = sc.scrollHeight; if(i < n) later(tick, 16); else later(done, 220); };
+ tick();
+}
+function typeChain(list, done){ if(!list.length){ done(); return; } typeInto(list[0][0], list[0][1], () => typeChain(list.slice(1), done)); }
+function perform(){
+ const st = ST[idx]; if(!st || busy || !isAction(st)) return;
+ busy = true; clearHot(); $('btnNext').disabled = true; $('pNext').disabled = true;
+ if(st.pre){ st.pre(state); renderApp(); }
+ const run = () => {
+  if(st.apply) st.apply(state); renderApp();
+  if(st.after) later(() => { st.after(state); renderApp(); finish(); }, st.delay || 900); else finish();
+ };
+ if(st.t === 'type') typeChain(st.multi || [[st.hs, st.text]], run); else run();
+}
+function finish(){ busy = false; advance(); }
+/* 퀴즈 끄기: quiz scenes are skipped by N/ P/ auto/ links; the choice is kept per lab in localStorage[KEY + ':noquiz'] */
+let noQuiz = false; try { noQuiz = localStorage.getItem(KEY + ':noquiz') === '1'; } catch(e) {}
+const skipQ = i => noQuiz && ST[i] && ST[i].t === 'quiz';
+function fwdIdx(i){ let j = i; while(skipQ(j) && j < ST.length - 1) j++; if(skipQ(j)){ j = i; while(skipQ(j) && j > 0) j--; } return j; }
+function backIdx(i){ let j = i; while(skipQ(j) && j > 0) j--; return skipQ(j) ? fwdIdx(j) : j; }
+function advance(){ if(idx < ST.length - 1){ const j = fwdIdx(idx + 1); if(j > idx){ let sk = false; for(let k = idx + 1; k < j; k++){ const s = ST[k]; if(s.pre) s.pre(state); if(s.apply) s.apply(state); if(s.after) s.after(state); sk = true; } idx = j; if(sk) renderApp(); } } solved = false; save(); renderGuide(); placeHotspot(); scheduleAuto(); }
+function goTo(i, back){
+ cancelTimers(); i = Math.max(0, Math.min(i, ST.length - 1)); i = back ? backIdx(i) : fwdIdx(i);
+ state = S0();
+ for(let j = 0; j < i; j++){ const st = ST[j]; if(st.pre) st.pre(state); if(st.apply) st.apply(state); if(st.after) st.after(state); }
+ idx = i; solved = false; renderApp(); renderGuide(); placeHotspot(); save(); scheduleAuto();
+}
+function next(){
+ const st = ST[idx]; if(!st || busy) return;
+ if(isAction(st)) { perform(); return; }
+ if(st.t === 'quiz' && !solved) { $('card').classList.remove('shake'); void $('card').offsetWidth; $('card').classList.add('shake'); return; }
+ if(idx < ST.length - 1) advance();
+}
+function hint(){ const t = target(); if(!t) return; ensureVisible(t); t.classList.remove('flash'); void t.offsetWidth; t.classList.add('hs','flash'); positionTip(t, ST[idx].tip); }
+function miss(){ const c = $('card'); c.classList.remove('shake'); void c.offsetWidth; c.classList.add('shake'); hint(); }
+function choose(i){
+ const st = ST[idx]; if(!st || st.t !== 'quiz' || solved) return;
+ const btns = $('stepQuiz').querySelectorAll('button');
+ const msg = $('stepQuiz').querySelector('.qmsg');
+ if(i === st.ok){ solved = true; btns[i].classList.add('ok'); msg.className = 'qmsg ok'; msg.innerHTML = '맞습니다. ' + st.why; $('btnNext').disabled = false; scheduleAuto(); }
+ else { btns[i].classList.add('no'); msg.className = 'qmsg'; msg.textContent = '다시 골라 보세요.'; }
+}
+function scheduleAuto(){
+ if(!auto) return;
+ const st = ST[idx]; if(!st) return;
+ const wait = st.t === 'info' ? 2600 : st.t === 'quiz' ? (solved ? 2200 : 1500) : 1300;
+ later(() => {
+  if(!auto || busy) return;
+  const s2 = ST[idx]; if(s2 !== st) return;
+  if(st.t === 'quiz'){ if(!solved) choose(st.ok); else next(); }
+  else if(st.t === 'info'){ if(idx < ST.length - 1) next(); else { auto = false; $('autoPlay').checked = false; } }
+  else perform();
+ }, wait);
+}
+function chFirst(c){ for(let i = 0; i < ST.length; i++) if(ST[i].ch === c) return i; return 0; }
+function renderGuide(){
+ const st = ST[idx], total = ST.length;
+ $('pDone').textContent = idx; $('pAll').textContent = total;
+ const pct = Math.round(idx * 100 / (total - 1)); $('pPct').textContent = pct + '%'; $('pBar').style.width = pct + '%';
+ const counts = CH.map((_, c) => { let n = 0, d = 0; ST.forEach((x, i) => { if(x.ch === c){ n++; if(i < idx) d++; } }); return [d, n]; });
+ $('chapters').innerHTML = '<div class="lbl">Chapter</div>' + CH.map((t, c) => '<button type="button" data-ch="' + c + '" class="' + (st.ch === c ? 'on' : '') + (counts[c][0] === counts[c][1] && st.ch !== c && counts[c][1] ? ' done' : '') + '"><span class="n">' + c + '</span>' + t + '<span class="c">' + counts[c][0] + '/ ' + counts[c][1] + '</span></button>').join('');
+ const card = $('card'); card.className = 'card' + (st.t === 'info' ? ' info' : st.t === 'quiz' ? ' quiz' : '');
+ const inCh = ST.filter((x, i) => x.ch === st.ch && i <= idx).length, chN = counts[st.ch][1];
+ const fl = flipList(st), flTxt = fl.length ? ' (' + fl.join(', ') + ')' : '';
+ $('stepK').innerHTML = '<span>STEP ' + (idx + 1) + ' / ' + total + (fl.length ? ' <span class="flip">' + esc(flTxt.trim()) + '</span>' : '') + '</span><span>' + CH[st.ch] + ' * ' + inCh + '/ ' + chN + '</span>';
+ $('stepTitle').textContent = st.title;
+ $('stepBody').innerHTML = st.t === 'quiz' ? '<p>' + st.q + '</p>' : st.body;
+ let val = '';
+ const vals = st.values || (st.text && (st.t === 'type' || st.t === 'say') ? [[st.vlabel || '입력 값', st.text]] : null);
+ if(vals) val = vals.map(v => '<div class="val-box"><div class="bar"><span>' + esc(v[0]) + '</span><button type="button" data-copy>복사</button></div><pre>' + esc(v[1]) + '</pre></div>').join('');
+ $('stepVal').innerHTML = val;
+ $('stepNote').innerHTML = st.note ? '<div class="cnote' + (st.note.warn ? ' warn' : '') + '"><span class="lb">' + st.note.lb + '</span>' + st.note.html + '</div>' : '';
+ $('stepQuiz').innerHTML = st.t === 'quiz' ? '<div class="quiz-opts">' + st.opts.map((o, i) => '<button type="button" data-opt="' + i + '">' + esc(o) + '</button>').join('') + '</div><div class="qmsg"></div>' : '';
+ const nb = $('btnNext');
+ nb.textContent = '다음 (N)';
+ nb.disabled = busy || (st.t === 'quiz' && !solved) || (st.t === 'info' && idx === total - 1);
+ $('btnPrev').disabled = idx === 0;
+ $('btnHint').disabled = !isAction(st);
+ $('fpTxt').textContent = CH[st.ch] + ' * ' + pct + '%'; $('fpBar').style.width = pct + '%';
+ $('fpTitle').textContent = 'STEP ' + (idx + 1) + ' / ' + total + flTxt + ' * ' + st.title;
+ const pn = $('pNext'); pn.innerHTML = '다음 <kbd>N</kbd>'; pn.disabled = nb.disabled;
+ $('pHint').disabled = !isAction(st);
+ if(focusOn && folded && st.t === 'quiz' && !solved){ folded = false; refold = true; refit(); writeHash(); }
+ else if(refold && st.t !== 'quiz'){ refold = false; if(focusOn){ folded = true; refit(); writeHash(); } }
+}
+/* ---------- focus mode: header hidden, demo screen fitted to the window, instructions in a rail that folds away ---------- */
+let focusOn = false, folded = false, refold = false, SC = 1;
+const FIT = {minW: 1060, maxW: 1500, minH: 560, maxH: 760, maxS: 1.8, pad: 8};
+const stageEl = document.querySelector('.stage'), bbarEl = browser.querySelector('.bbar');
+function fit(){
+ document.body.classList.toggle('focus', focusOn);
+ document.body.classList.toggle('fcollapsed', focusOn && folded);
+ if(!focusOn){ browser.style.width = ''; browser.style.height = ''; browser.style.transform = ''; app.style.height = ''; SC = 1;
+  const b = browser.getBoundingClientRect(); $('btnFocus').classList.toggle('hot', stageEl.scrollWidth > stageEl.clientWidth + 2 || b.top + scrollY + b.height > innerHeight); return; }
+ const aw = stageEl.clientWidth - 2 * FIT.pad, ah = stageEl.clientHeight - 2 * FIT.pad;
+ const need = Math.max(aw / FIT.maxW, ah / FIT.maxH), room = Math.min(aw / FIT.minW, ah / FIT.minH);
+ let s = (need <= 1 && room >= 1) ? 1 : need > 1 ? Math.min(need, room, FIT.maxS) : room;
+ s = Math.max(.5, Math.round(s * 1000) / 1000); SC = s;
+ browser.style.width = Math.floor(aw / s) + 'px'; browser.style.height = Math.floor(ah / s) + 'px';
+ browser.style.transform = s === 1 ? '' : 'scale(' + s + ')';
+ app.style.height = (browser.clientHeight - bbarEl.offsetHeight) + 'px';
+}
+function refit(){ fit(); const t = target(); if(t && t.classList.contains('hs')){ ensureVisible(t); positionTip(t, ST[idx].tip); } }
+function setFocus(on){ focusOn = !!on; if(!focusOn){ folded = false; refold = false; } refit(); writeHash(); }
+function setFold(on){ folded = !!on && focusOn; refold = false; refit(); writeHash(); }
+$('btnFocus').addEventListener('click', () => setFocus(true));
+$('btnFocusOff').addEventListener('click', () => setFocus(false));
+$('btnFold').addEventListener('click', () => setFold(true));
+$('pOpen').addEventListener('click', () => setFold(false));
+$('pHint').addEventListener('click', hint);
+$('pNext').addEventListener('click', next);
+/* events */
+app.addEventListener('click', e => {
+ const st = ST[idx]; if(!st || busy) return;
+ if(!isAction(st)){ const c = $('card'); c.classList.remove('shake'); void c.offsetWidth; c.classList.add('shake'); return; }
+ const t = e.target.closest('[data-hs]');
+ if(t && t.dataset.hs === st.hs){ e.preventDefault(); perform(); } else miss();
+});
+$('chapters').addEventListener('click', e => { const b = e.target.closest('button[data-ch]'); if(b) goTo(chFirst(+b.dataset.ch)); });
+$('stepQuiz').addEventListener('click', e => { const b = e.target.closest('button[data-opt]'); if(b) choose(+b.dataset.opt); });
+$('stepVal').addEventListener('click', async e => {
+ const b = e.target.closest('button[data-copy]'); if(!b) return;
+ const pre = b.closest('.val-box').querySelector('pre'), orig = b.textContent;
+ try { if(!navigator.clipboard || !isSecureContext) throw new Error('x'); await navigator.clipboard.writeText(pre.textContent); b.textContent = '복사됨'; }
+ catch(err){ const r = document.createRange(); r.selectNodeContents(pre); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); b.textContent = 'Ctrl+C'; }
+ setTimeout(() => { b.textContent = orig; }, 1600);
+});
+$('btnNext').addEventListener('click', next);
+$('btnPrev').addEventListener('click', () => goTo(idx - 1, true));
+/* pair deep link (1.0.0): every guide link (rail + folded bar) opens the guide at the current screen, #FLIP-051 -> that figure,
+   else its step; one named tab per pair is reused, so the next click moves the same guide tab */
+document.querySelectorAll('a.glink').forEach(a => {
+ const base = (a.getAttribute('href') || '').split('#')[0]; if(!base) return;
+ a.setAttribute('target', 'sunyi-pair:' + base); a.removeAttribute('rel');
+ const upd = () => { const st = ST[idx]; if(!st) return; const ids = sceneFlips(st, idx);
+  const w = Array.isArray(st.w) ? st.w[0] : st.w || (typeof st.g === 'number' && st.g > 0 ? 'walk-' + String(st.g).padStart(2, '0') : '');
+  const frag = ids[0] || w; a.setAttribute('href', base + (frag ? '#' + frag : '')); };
+ ['mouseenter', 'focus', 'click'].forEach(ev => a.addEventListener(ev, upd));
+});
+$('noQuiz').checked = noQuiz;
+$('noQuiz').addEventListener('change', e => { noQuiz = e.target.checked; try { localStorage.setItem(KEY + ':noquiz', noQuiz ? '1' : '0'); } catch(err) {} e.target.blur(); if(skipQ(idx)) goTo(idx); else renderGuide(); });
+$('btnHint').addEventListener('click', hint);
+$('btnReset').addEventListener('click', () => { auto = false; $('autoPlay').checked = false; goTo(0); });
+$('autoPlay').addEventListener('change', e => { auto = e.target.checked; if(auto) scheduleAuto(); });
+addEventListener('keydown', e => {
+ if(e.metaKey || e.ctrlKey || e.altKey || /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName)) return;
+ if(e.key === 'h' || e.key === 'H') hint();
+ else if(e.key === 'n' || e.key === 'N') next();
+ else if((e.key === 'p' || e.key === 'P') && idx > 0) goTo(idx - 1, true);
+ else if(e.key === 'f' || e.key === 'F') setFocus(!focusOn);
+ else if((e.key === 'c' || e.key === 'C') && focusOn) setFold(!folded);
+ else if(e.key === 'Escape' && focusOn) setFocus(false);
+});
+addEventListener('resize', refit);
+addEventListener('hashchange', () => {
+ const q = readHash();
+ if(q.hasF && (q.f !== focusOn || (q.f && q.c !== folded))){ focusOn = q.f; folded = q.f && q.c; refit(); }
+ if(q.s != null && q.s !== idx){ auto = false; $('autoPlay').checked = false; goTo(q.s); }
+});
+let saved = 0; try { saved = parseInt(localStorage.getItem(KEY) || '0', 10) || 0; } catch(e) {}
+const q0 = readHash(); if(q0.s != null) saved = q0.s;
+focusOn = q0.f; folded = q0.f && q0.c; fit();
+goTo(saved);
+})(typeof globalThis !== 'undefined' ? globalThis : this);
+</script>
+</body>
+</html>
