@@ -1,0 +1,1233 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="dark" data-doc="lab-a365-google-alerts-prep@1.0">
+<!-- sunyi-lab-guide scaffold.
+     data-doc = "<document slug>@<document version>" — the localStorage namespace for the checkboxes.
+     Bump the version when the action list changes shape; every reader's checks reset with it.
+     Palette, typography tokens, theme toggle and print tokens derive from sunyi-single-html v1.2.0
+     (references/doc-scaffold.html). Do not add colours, fonts or a second palette here. -->
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lab-A365-Google-Alerts - 데모 준비</title>
+<style>
+/* ===========================================================
+   1. THEME TOKENS — DARK (default) + BRIGHT
+      Copied from sunyi-single-html v1.2.0 — the palette derives from it; keep in sync, never fork.
+   =========================================================== */
+:root{
+  --page-bg:#05070A;
+  --doc-bg:#0E1116;
+  --panel:#161C25;
+  --line:#242C39;
+  --line-soft:#1C232E;
+
+  --fg:#F1ECE3;
+  --fg-2:#C6CDD8;
+  --mut:#8B95A6;
+  --dim:#5F6879;
+
+  --A:#F2B138;
+  --B:#7BD3E8;
+  --C:#4C8DF0;
+  --D:#46C08D;
+
+  --wash-1:rgba(76,169,240,.13);
+  --wash-2:rgba(169,139,240,.09);
+  --dots:rgba(255,255,255,.05);
+  --mark:rgba(76,169,240,.32);
+  --shadow:0 18px 48px rgba(0,0,0,.45);
+
+  /* MANDATORY FONT — Microsoft GothicNeo everywhere */
+  --ko:'Microsoft GothicNeo','MS Gothic Neo','Apple SD Gothic Neo','Malgun Gothic',sans-serif;
+  --la:'Microsoft GothicNeo','MS Gothic Neo','Apple SD Gothic Neo','Segoe UI',sans-serif;
+  --mo:'Microsoft GothicNeo','MS Gothic Neo','Apple SD Gothic Neo','Segoe UI',sans-serif;
+  --ease:cubic-bezier(.2,.7,.2,1);
+}
+html[data-theme="light"]{
+  --page-bg:#E7E4DD;
+  --doc-bg:#FBFAF7;
+  --panel:#FFFFFF;
+  --line:#D8D3C9;
+  --line-soft:#E6E2D9;
+
+  --fg:#14181F;
+  --fg-2:#39414E;
+  --mut:#6B7484;
+  --dim:#98A0AE;
+
+  --A:#B77B05;
+  --B:#1E7F9B;
+  --C:#1D5FCB;
+  --D:#1C8A5D;
+
+  --wash-1:rgba(29,95,203,.09);
+  --wash-2:rgba(91,69,196,.07);
+  --dots:rgba(0,0,0,.05);
+  --mark:rgba(29,95,203,.20);
+  --shadow:0 18px 48px rgba(0,0,0,.14);
+}
+/* Screen-ID highlighter (FLIP-000) + replaced-value flash: one fluorescent pair, readable on dark and light.
+   Not part of the sunyi-single-html palette; per Andrew (2026-12-16). Same values in sunyi-click-through-demo. */
+:root{--flip-fg:#DFFF4F;--flip-bg:rgba(223,255,79,.12);--flip-line:rgba(223,255,79,.45);}
+html[data-theme="light"]{--flip-fg:#2A3600;--flip-bg:#E9FF45;--flip-line:#86B800;}
+@media print{html,html[data-theme="dark"],html[data-theme="light"]{--flip-fg:#2A3600;--flip-bg:#EEFF6A;}}
+
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+html,body{background:var(--page-bg);}
+body{
+  min-height:100%;
+  font-family:var(--ko);
+  color:var(--fg-2);
+  -webkit-font-smoothing:antialiased;
+  background:
+    radial-gradient(1100px 600px at 14% 2%,var(--wash-1),transparent 62%),
+    radial-gradient(820px 480px at 94% 96%,var(--wash-2),transparent 60%),
+    radial-gradient(circle,var(--dots) 1px,transparent 1px) 0 0/34px 34px,
+    var(--page-bg);
+  background-attachment:fixed;
+  transition:background-color .35s var(--ease),color .35s var(--ease);
+}
+img,svg{max-width:100%;}
+a{color:var(--C);text-decoration:none;border-bottom:1px solid var(--line);}
+a:hover{border-bottom-color:var(--C);}
+button{font:inherit;cursor:pointer;}
+:focus-visible{outline:2px solid var(--C);outline-offset:2px;}
+
+/* ===========================================================
+   2. SHELL — left sticky nav + right content
+   =========================================================== */
+.shell{display:flex;max-width:1560px;margin:0 auto;}
+nav.toc{width:288px;flex:none;align-self:flex-start;position:sticky;top:0;height:100vh;overflow-y:auto;
+  padding:28px 16px 60px;border-right:1px solid var(--line);
+  background:color-mix(in srgb,var(--doc-bg) 88%,transparent);}
+.toc-brand{font-family:var(--mo);font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--mut);}
+.toc-title{font-family:var(--ko);font-weight:700;font-size:15px;line-height:1.45;color:var(--fg);
+  letter-spacing:-.02em;margin:6px 0 18px;}
+nav.toc a.toc-ct{display:block;margin:-10px 0 18px;padding:0;font-family:var(--ko);font-size:12.5px;font-weight:700;line-height:1.5;letter-spacing:0;color:var(--flip-fg);text-decoration:none;border-bottom:none;overflow-wrap:anywhere;}
+nav.toc a.toc-ct:hover{background:none;color:var(--flip-fg);text-decoration:underline;text-underline-offset:3px;}
+nav.toc a.toc-ct:focus-visible{outline:2px solid var(--flip-fg);outline-offset:2px;border-radius:3px;}
+.toc a{display:flex;align-items:baseline;gap:8px;padding:7px 10px;border-radius:4px;border-bottom:none;
+  color:var(--fg-2);font-family:var(--ko);font-size:14px;line-height:1.45;font-weight:500;}
+.toc a:hover{background:var(--panel);color:var(--fg);}
+.toc a.active{background:var(--panel);color:var(--C);font-weight:700;box-shadow:inset 3px 0 0 var(--C);}
+.toc a .n{flex:none;min-width:22px;font-family:var(--mo);font-weight:800;font-size:11.5px;color:var(--C);opacity:.85;}
+.toc a.done::after{content:"✓";margin-left:auto;font-family:var(--mo);font-size:11px;color:var(--D);}
+.toc .grp{font-family:var(--mo);font-size:10.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--dim);
+  margin:18px 10px 6px;}
+/* top-level entry with sub-entries: the link navigates, the chevron (or the summary padding) toggles */
+details.nav-group>summary{display:flex;align-items:center;list-style:none;cursor:pointer;border-radius:4px;}
+details.nav-group>summary::-webkit-details-marker{display:none;}
+details.nav-group>summary>a{flex:1;}
+details.nav-group .chev{flex:none;width:28px;height:28px;display:inline-flex;align-items:center;
+  justify-content:center;color:var(--mut);border-radius:4px;}
+details.nav-group .chev:hover{color:var(--fg);background:var(--panel);}
+details.nav-group .chev::before{content:"";width:7px;height:7px;border-right:1.5px solid currentColor;
+  border-bottom:1.5px solid currentColor;transform:rotate(-45deg) translate(-1px,1px);transition:transform .2s var(--ease);}
+details.nav-group[open] .chev::before{transform:rotate(45deg) translate(-1px,-2px);}
+details.nav-group .nav-sub{margin:2px 0 6px 14px;padding-left:10px;border-left:1px solid var(--line-soft);}
+details.nav-group .nav-sub a{font-size:13.5px;font-weight:400;padding:5px 10px;}
+/* mobile: off-canvas nav + bottom-right button */
+.toc-btn{display:none;position:fixed;right:18px;bottom:18px;z-index:1002;padding:11px 16px;border-radius:999px;
+  border:1px solid var(--line);background:var(--C);color:var(--doc-bg);font-family:var(--mo);font-weight:700;
+  font-size:13px;letter-spacing:.06em;box-shadow:var(--shadow);}
+
+main.content{flex:1;min-width:0;max-width:1120px;padding:40px 52px 120px;}
+
+/* 2c. NAV PROGRESS CARD — quiet panel card under the TOC title; same grammar as .cell / h2 .num / .spine */
+.toc-progress{margin:0 0 20px;padding:12px 16px 14px;background:var(--panel);border:1px solid var(--line);border-radius:4px;}
+.toc-progress .tp-top{display:flex;align-items:center;justify-content:space-between;gap:10px;}
+.toc-progress .tp-pct{font-family:var(--la);font-weight:800;font-size:11.5px;letter-spacing:.02em;color:var(--C);
+  border:1.5px solid var(--C);border-radius:999px;padding:2px 9px;line-height:1.4;}
+.toc-progress .tp-num{display:flex;align-items:baseline;gap:4px;line-height:1.4;font-family:var(--la);font-size:11.5px;letter-spacing:.02em;}
+.toc-progress .tp-num b{font-weight:800;color:var(--fg);}
+.toc-progress .tp-num span{font-weight:300;color:var(--mut);}
+.toc-progress .tp-bar{height:4px;margin-top:12px;border-radius:2px;background:var(--line-soft);overflow:hidden;}
+.toc-progress .tp-bar i{display:block;height:100%;width:0;border-radius:2px;
+  background:linear-gradient(90deg,var(--C),var(--B));transition:width .4s var(--ease);}
+.toc-progress .tp-seg{display:grid;grid-auto-flow:column;gap:3px;margin-top:6px;}
+.toc-progress .tp-seg i{display:block;height:3px;border-radius:2px;background:var(--line-soft);overflow:hidden;}
+.toc-progress .tp-seg i b{display:block;height:100%;width:0;background:var(--C);opacity:.75;transition:width .4s var(--ease);}
+.toc-progress .tp-seg i.full b{background:var(--D);opacity:1;}
+.toc-progress.complete .tp-pct{color:var(--D);border-color:var(--D);}
+.toc-progress.complete .tp-bar i{background:var(--D);}
+.toc-progress.complete .tp-pct::after{content:" ✓";}
+@media print{.toc-progress{display:none;}}
+
+/* ===========================================================
+   3. HERO — editorial header (chrome / kicker / h1 / chips / spine — no lede)
+   =========================================================== */
+.chrome{display:flex;justify-content:space-between;align-items:center;gap:24px;
+  padding-bottom:16px;border-bottom:1px solid var(--line);}
+.chrome b{font-family:var(--mo);font-weight:700;font-size:13px;letter-spacing:.16em;
+  text-transform:uppercase;color:var(--fg);}
+.chrome i{font-style:normal;font-family:var(--mo);font-size:12px;letter-spacing:.16em;
+  text-transform:uppercase;color:var(--mut);text-align:right;}
+.kick{display:flex;align-items:center;gap:12px;font-family:var(--mo);font-size:12px;
+  letter-spacing:.2em;text-transform:uppercase;color:var(--mut);margin-top:40px;}
+.kick s{width:36px;height:3px;background:var(--B);display:inline-block;text-decoration:none;}
+h1{font-family:var(--ko);font-weight:700;font-size:38px;line-height:1.18;letter-spacing:-.03em;color:var(--fg);margin-top:16px;}
+h1 u{text-decoration:none;background:linear-gradient(transparent 74%,var(--mark) 74%);}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px;}
+.chip{font-family:var(--mo);font-size:12px;letter-spacing:.04em;padding:4px 12px;border-radius:999px;
+  border:1px solid var(--line);background:var(--panel);color:var(--mut);}
+.chip.acc{border-color:var(--C);color:var(--C);}
+.spine{height:5px;border-radius:3px;margin-top:26px;background:var(--C);width:180px;}
+
+/* ===========================================================
+   4. TOOLS ROW — search / expand all / collapse all / reset checks / print / progress
+   =========================================================== */
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:30px;padding:12px 14px;
+  background:var(--panel);border:1px solid var(--line);border-radius:4px;}
+.tools input[type="search"]{flex:1;min-width:180px;padding:8px 12px;border:1px solid var(--line);border-radius:4px;
+  background:var(--doc-bg);color:var(--fg);font-family:var(--ko);font-size:14px;}
+.tools input::placeholder{color:var(--dim);}
+.tools button{padding:8px 12px;border:1px solid var(--line);border-radius:4px;background:var(--doc-bg);
+  color:var(--fg-2);font-family:var(--mo);font-size:12.5px;letter-spacing:.04em;}
+.tools button:hover{color:var(--C);border-color:var(--C);}
+.tools .progress{margin-left:auto;font-family:var(--mo);font-weight:800;font-size:13px;color:var(--D);white-space:nowrap;}
+.status{font-family:var(--ko);font-size:13px;color:var(--mut);margin-top:8px;min-height:1.2em;}
+
+/* ===========================================================
+   5. SECTIONS — collapsible (h2 toggles the body; all open on load; never persisted)
+   =========================================================== */
+section.guide-section{margin-top:56px;scroll-margin-top:20px;}
+h2{font-family:var(--ko);font-weight:700;font-size:32px;line-height:1.2;letter-spacing:-.03em;color:var(--fg);
+  padding-bottom:14px;border-bottom:1px solid var(--line);}
+h2 .sec-toggle{display:flex;align-items:center;gap:14px;width:100%;text-align:left;
+  background:none;border:none;color:inherit;font:inherit;padding:0;letter-spacing:inherit;}
+h2 .num{flex:none;width:34px;height:34px;border-radius:50%;border:1.5px solid var(--C);color:var(--C);
+  font-family:var(--la);font-weight:800;font-size:16px;
+  display:inline-flex;align-items:center;justify-content:center;letter-spacing:0;}
+h2 .t{flex:1;}
+h2 .chev{flex:none;width:28px;height:28px;display:inline-flex;align-items:center;justify-content:center;color:var(--mut);}
+h2 .chev::before{content:"";width:9px;height:9px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;
+  transform:rotate(45deg) translate(-2px,-2px);transition:transform .2s var(--ease);}
+section.collapsed h2 .chev::before{transform:rotate(-45deg) translate(-2px,2px);}
+section.collapsed .sec-body{display:none;}
+h3{font-family:var(--ko);font-weight:600;font-size:19px;letter-spacing:-.02em;color:var(--fg);margin:32px 0 10px;}
+h4{font-family:var(--ko);font-weight:600;font-size:16px;letter-spacing:-.01em;color:var(--fg);margin:22px 0 6px;}
+p{font-family:var(--ko);font-weight:300;font-size:17px;line-height:1.72;color:var(--fg-2);margin-top:14px;}
+p b,li b,td b,dd b{font-weight:600;color:var(--fg);}
+ul,ol{margin:14px 0 0 22px;}
+li{font-family:var(--ko);font-weight:300;font-size:17px;line-height:1.7;color:var(--fg-2);margin:8px 0;}
+code{font-family:var(--mo);font-size:14.5px;background:var(--panel);border:1px solid var(--line);
+  border-radius:3px;padding:1px 7px;color:var(--B);white-space:nowrap;}
+kbd{font-family:var(--mo);font-size:13px;border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;
+  padding:0 6px;background:var(--panel);color:var(--fg);}
+
+/* facts board (overview) — label + value cells */
+.board{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-top:22px;}
+.cell{background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:18px 22px;}
+.label{font-family:var(--mo);font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--mut);}
+.cell .v{font-family:var(--ko);font-weight:700;font-size:18px;line-height:1.35;color:var(--fg);margin-top:8px;letter-spacing:-.02em;}
+
+/* flow row — one card per big block, arrows between */
+ol.flow{list-style:none;margin:22px 0 0;display:flex;flex-wrap:wrap;gap:14px 30px;}
+ol.flow li{position:relative;flex:1 1 180px;min-width:180px;margin:0;background:var(--panel);
+  border:1px solid var(--line);border-radius:4px;padding:16px 18px;}
+ol.flow li .k{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;
+  border:1.5px solid var(--C);color:var(--C);font-family:var(--la);font-weight:800;font-size:13px;}
+ol.flow li b{display:block;margin-top:10px;font-family:var(--ko);font-weight:700;font-size:16px;color:var(--fg);letter-spacing:-.02em;}
+ol.flow li .d{display:block;margin-top:4px;font-size:14px;line-height:1.55;color:var(--mut);font-weight:300;}
+ol.flow li:not(:last-child)::after{content:"→";position:absolute;right:-24px;top:50%;transform:translateY(-50%);
+  color:var(--dim);font-size:16px;}
+
+/* ===========================================================
+   6. CALLOUTS
+   =========================================================== */
+.note{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--C);
+  border-radius:4px;padding:16px 22px;margin-top:20px;}
+.note.warn{border-left-color:var(--A);}
+.note .label{margin-bottom:6px;color:var(--C);}
+.note.warn .label{color:var(--A);}
+.note p{margin-top:4px;font-size:16px;}
+
+/* ===========================================================
+   7. TABLES
+   =========================================================== */
+.tblwrap{margin-top:20px;overflow-x:auto;}
+table{width:100%;border-collapse:collapse;}
+th{font-family:var(--mo);font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--mut);
+  text-align:left;padding:0 16px 12px;border-bottom:1px solid var(--line);font-weight:400;white-space:nowrap;}
+td{font-family:var(--ko);font-weight:400;font-size:15.5px;color:var(--fg-2);padding:14px 16px;
+  border-bottom:1px solid var(--line-soft);vertical-align:top;letter-spacing:-.01em;}
+td code{white-space:normal;overflow-wrap:anywhere;}
+td a{overflow-wrap:anywhere;}
+td.fill{background:var(--doc-bg);min-width:200px;}
+.unverified{font-family:var(--mo);font-size:11.5px;color:var(--A);margin-left:8px;white-space:nowrap;}
+
+/* ===========================================================
+   8. WALK-STEP — one article per exercise step
+   =========================================================== */
+article.walk-step{margin-top:44px;padding-top:18px;border-top:2px solid var(--C);scroll-margin-top:20px;}
+.step-k{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0;
+  font-family:var(--mo);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--mut);}
+.step-k .step-progress{margin-left:auto;font-weight:800;color:var(--D);letter-spacing:.04em;}
+article.walk-step.done .step-progress::after{content:" ✓";}
+article.walk-step h3{margin-top:8px;font-size:22px;}
+.walk-summary{margin-top:14px;padding:14px 18px;background:var(--panel);border:1px solid var(--line);border-radius:4px;}
+.walk-summary dl{display:grid;grid-template-columns:96px 1fr;gap:6px 14px;margin:0;}
+.walk-summary dt{font-family:var(--mo);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--C);padding-top:3px;}
+.walk-summary dd{margin:0;font-family:var(--ko);font-size:15px;line-height:1.6;color:var(--fg-2);min-width:0;overflow-wrap:anywhere;}
+
+/* numbered steps — circle markers on a rail */
+ol.steps{list-style:none;counter-reset:st;margin:20px 0 0 13px;}
+ol.steps>li{counter-increment:st;position:relative;padding:0 0 20px 40px;margin:0;border-left:2px solid var(--line);}
+ol.steps>li:last-child{border-left-color:transparent;padding-bottom:4px;}
+ol.steps>li::before{content:counter(st);position:absolute;left:-14px;top:-1px;width:27px;height:27px;border-radius:50%;
+  background:var(--panel);border:1.5px solid var(--C);color:var(--C);display:flex;align-items:center;justify-content:center;
+  font-family:var(--la);font-weight:800;font-size:12.5px;}
+ol.steps>li>p{margin-top:6px;font-size:16px;line-height:1.65;}
+ol.steps>li>.note,ol.steps>li>.cmd,ol.steps>li>figure.fig{margin-top:12px;}
+.h{font-weight:600;color:var(--fg);font-size:17px;}
+/* un-numbered action list (e.g. prerequisites) */
+ul.acts{list-style:none;margin-left:0;}
+ul.acts>li{margin:10px 0;}
+/* an ACTION — the only thing that gets a checkbox */
+li.act>label{display:flex;gap:10px;align-items:flex-start;cursor:pointer;}
+li.act>label input{flex:none;width:18px;height:18px;margin-top:4px;accent-color:var(--D);cursor:pointer;}
+li.act.done>label .h{color:var(--mut);text-decoration:line-through;text-decoration-color:var(--dim);}
+/* prerequisite group (사전 준비): one .act = one checkbox; ul.items names the exact things, p.how is an optional click-path line */
+ul.acts>li.act>ul.items{margin:6px 0 0 28px;}
+ul.acts>li.act>ul.items>li{margin:3px 0;font-size:16px;line-height:1.65;}
+ul.acts>li.act .how{margin:2px 0 0;font-size:15.5px;line-height:1.6;}
+
+.walk-result{margin-top:18px;padding:14px 18px;border-left:4px solid var(--D);background:var(--panel);
+  border-radius:4px;font-family:var(--ko);font-size:16px;line-height:1.65;color:var(--fg-2);}
+.walk-result b{color:var(--D);font-weight:600;}
+.walk-next{display:flex;flex-wrap:wrap;gap:18px;margin-top:16px;}
+.walk-next a{font-family:var(--mo);font-size:12px;letter-spacing:.1em;text-transform:uppercase;font-weight:700;
+  color:var(--mut);border-bottom:none;}
+.walk-next a:hover{color:var(--C);}
+
+/* ===========================================================
+   9. CMD BLOCK — text the learner types verbatim, with a copy button
+   =========================================================== */
+.cmd{margin-top:16px;background:var(--panel);border:1px solid var(--line);border-radius:4px;overflow:hidden;}
+.cmd-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 10px 8px 16px;
+  border-bottom:1px solid var(--line);font-family:var(--mo);font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--mut);}
+.cmd-bar button{padding:4px 10px;border:1px solid var(--line);border-radius:4px;background:var(--doc-bg);
+  color:var(--fg-2);font-family:var(--mo);font-size:11.5px;letter-spacing:.06em;text-transform:none;}
+.cmd-bar button:hover{color:var(--C);border-color:var(--C);}
+.cmd pre{margin:0;padding:14px 16px;overflow-x:auto;font-family:var(--mo);font-size:14.5px;line-height:1.6;color:var(--fg);
+  white-space:pre-wrap;overflow-wrap:anywhere;}
+.cmd pre code{background:none;border:none;padding:0;color:inherit;white-space:inherit;font-size:inherit;}
+
+/* ===========================================================
+   10. FIGURES — the user's own screenshots, at natural size (capped, never stretched)
+   =========================================================== */
+figure.fig{margin-top:22px;background:var(--panel);border:1px solid var(--line);border-radius:4px;overflow:hidden;}
+.fig .bar{display:flex;align-items:center;gap:10px;padding:10px 16px;border-bottom:1px solid var(--line);
+  font-family:var(--mo);font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--mut);}
+.fig .bar s{width:9px;height:9px;border-radius:50%;background:var(--dim);display:inline-block;text-decoration:none;flex:none;}
+figure.fig>img{display:block;margin:0 auto;max-width:100%;height:auto;background:var(--doc-bg);}
+figcaption{padding:12px 16px;border-top:1px solid var(--line-soft);font-family:var(--ko);font-weight:300;font-size:14px;
+  line-height:1.6;color:var(--mut);}
+figcaption .fno{font-family:var(--mo);font-weight:800;font-size:11px;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--C);margin-right:8px;}
+/* pending frame — a result screen that has no capture yet; never a reconstruction */
+figure.fig.pending{border-style:dashed;}
+figure.fig.sim{border-style:dashed;}
+figure.fig.pending .ph{min-height:150px;display:flex;align-items:center;justify-content:center;text-align:center;padding:20px;
+  font-family:var(--mo);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim);
+  background:repeating-linear-gradient(135deg,transparent 0 12px,var(--dots) 12px 24px);}
+figure.fig.pending figcaption{color:var(--A);}
+
+/* ===========================================================
+   11. FOOTER BREADCRUMB — very small type + version stamp
+   =========================================================== */
+.foot{margin-top:64px;padding-top:14px;border-top:1px solid var(--line);
+  display:flex;align-items:center;gap:7px;flex-wrap:wrap;
+  font-family:var(--mo);font-size:10.5px;letter-spacing:.06em;color:var(--dim);}
+.foot svg{flex:none;width:12px;height:12px;}
+.foot .sep{opacity:.55;}
+.ver{margin-top:8px;text-align:center;font-family:var(--mo);font-size:9.5px;letter-spacing:.05em;color:var(--dim);opacity:.8;}
+
+/* ===========================================================
+   12. THEME TOGGLE — top-right, 30px, dark / bright
+   =========================================================== */
+.theme-toggle{position:fixed;top:16px;right:18px;z-index:1001;width:30px;height:30px;
+  display:flex;align-items:center;justify-content:center;cursor:pointer;
+  background:color-mix(in srgb,var(--doc-bg) 82%,transparent);
+  border:1px solid var(--line);border-radius:999px;color:var(--mut);
+  backdrop-filter:blur(8px);transition:color .25s ease,border-color .25s ease,background-color .35s var(--ease);}
+.theme-toggle:hover{color:var(--fg);border-color:var(--fg-2);}
+.theme-toggle svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;}
+.theme-toggle .i-sun{display:none;}
+html[data-theme="light"] .theme-toggle .i-sun{display:block;}
+html[data-theme="light"] .theme-toggle .i-moon{display:none;}
+
+/* ===========================================================
+   12b. OVERVIEW (목적 * 핵심 요약 * 실습 파일), CONCEPTS, VALUE TABLE (적용), SCREEN IDS (FLIP-000)
+   =========================================================== */
+.sec-body h3.ov-h{font-size:17px;margin:28px 0 0;}
+.sec-body h3.ov-h:first-child{margin-top:4px;}
+ul.purpose{margin-top:10px;}
+ul.purpose li{margin:6px 0;font-weight:400;color:var(--fg);}
+.board.sum{margin-top:12px;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));}
+.board.sum .cell .v{font-size:16px;font-weight:600;line-height:1.5;}
+table.files td:first-child{white-space:nowrap;}
+ul.concepts{list-style:none;margin:16px 0 0;display:grid;gap:12px;}
+ul.concepts>li{margin:0;background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:14px 18px;font-size:16px;}
+ul.concepts .term{display:block;font-weight:700;color:var(--fg);font-size:17px;letter-spacing:-.01em;}
+ul.concepts .learn{display:inline-block;margin-top:6px;font-family:var(--mo);font-size:12.5px;}
+/* value table: double-click a value, edit, then the row's 적용 replaces it across the guide */
+table.vals td.v code{cursor:text;}
+table.vals td.v code[contenteditable="true"]{outline:2px solid var(--C);outline-offset:2px;background:var(--doc-bg);color:var(--fg);}
+table.vals tr.dirty td.v code{border-color:var(--A);}
+table.vals tr.chg td.v code{box-shadow:inset 0 -2px 0 var(--flip-line);}
+table.vals .va{width:1%;white-space:nowrap;text-align:right;}
+.val-apply,.val-reset{font-family:var(--mo);font-size:12px;letter-spacing:.04em;padding:5px 12px;border:1px solid var(--line);border-radius:4px;background:var(--panel);color:var(--fg-2);}
+.val-apply:hover,.val-reset:hover{color:var(--C);border-color:var(--C);}
+tr.dirty .val-apply{background:var(--C);border-color:var(--C);color:var(--doc-bg);font-weight:700;}
+.val-tools{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:12px;}
+.val-tools .st{font-family:var(--mo);font-size:12.5px;color:var(--mut);}
+span.vr{border-radius:2px;transition:background-color .6s var(--ease),color .6s var(--ease);}
+span.vr.chg{box-shadow:inset 0 -2px 0 var(--flip-line);}
+span.vr.flash{background:var(--flip-bg);color:var(--flip-fg);transition:none;}
+/* screen ID on a step title - maps the step to its click-through screens */
+.flip{display:inline-block;margin-left:8px;padding:1px 6px;border-radius:3px;background:var(--flip-bg);color:var(--flip-fg);
+  font-family:var(--mo);font-size:.62em;font-weight:700;letter-spacing:.04em;vertical-align:.18em;white-space:nowrap;}
+@media print{.val-tools,table.vals .va{display:none!important;}span.vr.chg,table.vals tr.chg td.v code{box-shadow:none;}}
+
+/* ===========================================================
+   13. PRINT — always bright, nav/tools hidden, everything expanded, empty boxes
+   =========================================================== */
+@media print{
+  @page{margin:14mm;}
+  html,html[data-theme="dark"],html[data-theme="light"]{
+    --page-bg:#FFFFFF;--doc-bg:#FFFFFF;--panel:#FFFFFF;
+    --line:#C9C4BA;--line-soft:#E3DFD6;
+    --fg:#14181F;--fg-2:#39414E;--mut:#5F6874;--dim:#8C93A0;
+    --A:#8F5E05;--B:#146276;--C:#174FAB;--D:#136746;
+    --wash-1:transparent;--wash-2:transparent;--dots:transparent;
+    --mark:rgba(23,79,171,.18);--shadow:none;}
+  *{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important;}
+  html{scroll-behavior:auto;}
+  body{background:#fff;}
+  .theme-toggle,nav.toc,.toc-btn,.tools,.status,.walk-next,.cmd-bar button,h2 .chev{display:none!important;}
+  .shell{display:block;max-width:none;}
+  main.content{max-width:none;padding:0;}
+  section.collapsed .sec-body{display:block!important;}
+  section.guide-section[hidden]{display:block!important;}
+  h2,h3,h4{break-after:avoid;}
+  figure.fig,.note,.tblwrap,.walk-summary,.walk-result,.cmd,ol.flow li,.cell,ol.steps>li,ul.acts>li.act{break-inside:avoid;}
+  .cmd pre{white-space:pre-wrap;overflow:visible;}
+  li.act>label input{-webkit-appearance:none;appearance:none;width:14px;height:14px;margin-top:5px;
+    border:1.5px solid var(--fg-2);border-radius:3px;background:#fff;}
+  li.act.done>label .h{color:var(--fg);text-decoration:none;}
+}
+@media (max-width:1040px){
+  .shell{display:block;}
+  nav.toc{position:fixed;inset:0 auto 0 0;width:300px;max-width:85vw;height:100vh;z-index:1003;
+    background:var(--doc-bg);transform:translateX(-100%);transition:transform .22s var(--ease);box-shadow:var(--shadow);}
+  nav.toc.open{transform:none;}
+  .toc-btn{display:block;}
+  main.content{padding:26px 20px 100px;max-width:none;}
+}
+@media (max-width:760px){
+  h1{font-size:28px;}
+  h2{font-size:25px;}
+  .walk-summary dl{grid-template-columns:1fr;gap:2px 0;}
+  .walk-summary dd{margin-bottom:8px;}
+  ol.flow li:not(:last-child)::after{display:none;}
+  .tools .progress{margin-left:0;width:100%;}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;}html{scroll-behavior:auto;}}
+</style>
+</head>
+<body>
+
+<!-- top-right dark / bright mode toggle -->
+<button class="theme-toggle" id="themeToggle" aria-label="Toggle dark / bright mode" title="Dark / Bright (T)">
+  <svg class="i-moon" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+  <svg class="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2"/>
+    <path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.5 1.5M17.6 17.6l1.5 1.5M19.1 4.9l-1.5 1.5M6.4 17.6l-1.5 1.5"/></svg>
+</button>
+
+<!-- mobile (≤1040px) only: opens the off-canvas nav; Escape closes it. UI labels below are Korean —
+     translate them when the document is written in English. -->
+<button class="toc-btn" id="tocBtn" type="button" aria-controls="toc" aria-expanded="false">목차</button>
+
+<div class="shell">
+
+  <nav class="toc" id="toc" aria-label="목차">
+    <div class="toc-brand">KR ATS * Agent 365 Security</div>
+    <div class="toc-title">Lab-A365-Google-Alerts - 데모 준비</div>
+    <div class="toc-progress" id="tocProgress" aria-live="polite" title="체크한 액션 수/ 전체 액션 수">
+      <div class="tp-top"><div class="tp-num"><b id="tpDone">0</b><span>/ <span id="tpAll">0</span></span></div><span class="tp-pct" id="tpPct">0%</span></div>
+      <div class="tp-bar"><i id="tpBar"></i></div>
+      <div class="tp-seg" id="tpSeg" aria-hidden="true"></div>
+    </div>
+    <a href="#sec1"><span class="n">01</span>HoL 개요</a>
+    <a href="#sec2"><span class="n">02</span>핵심 개념</a>
+    <a href="#sec3"><span class="n">03</span>전체 흐름</a>
+    <a href="#sec4"><span class="n">04</span>실습 값 * 식별자</a>
+    <a href="#sec5"><span class="n">05</span>사전 준비</a>
+    <details class="nav-group" open>
+      <summary><a href="#sec6"><span class="n">06</span>실습 단계</a><span class="chev" aria-hidden="true"></span></summary>
+      <div class="nav-sub"><a href="#walk-01"><span class="n">01</span>테넌트 * 라이선스 점검</a><a href="#walk-02"><span class="n">02</span>Frontier * 미리 보기 확인</a><a href="#walk-03"><span class="n">03</span>Purview 종량제 * DSPM</a><a href="#walk-04"><span class="n">04</span>Defender 연결 * 경고 튜닝</a><a href="#walk-05"><span class="n">05</span>Google Cloud 준비</a><a href="#walk-06"><span class="n">06</span>샘플 빌드 * 로컬 확인</a><a href="#walk-07"><span class="n">07</span>SharePoint 도구 추가</a><a href="#walk-08"><span class="n">08</span>Cloud Run 배포 * 블루프린트</a><a href="#walk-09"><span class="n">09</span>게시 * 인스턴스 승인</a><a href="#walk-10"><span class="n">10</span>DLP 가드 연결</a><a href="#walk-11"><span class="n">11</span>전용 DLP 정책</a><a href="#walk-12"><span class="n">12</span>시험 파일 * 탐지 확인</a><a href="#walk-13"><span class="n">13</span>리허설</a></div>
+    </details>
+    <a href="#sec7"><span class="n">07</span>정리 * 다음 단계</a>
+    <div class="grp">부록</div>
+    <a href="#sec8"><span class="n">08</span>부록</a>
+  </nav>
+
+  <main class="content" id="content">
+    <div class="chrome">
+      <b>KR ATS * Agent 365 Security</b>
+      <i>Hands-on Lab * Google Agent Alerts</i>
+    </div>
+    <div class="kick"><s></s>Agent 365 * Defender * Purview</div>
+    <h1>Google 에이전트 경고 조사 <u>데모 준비</u></h1>
+    <div class="chips">
+      <span class="chip acc">Google 에이전트 등록</span>
+      <span class="chip acc">Purview 차단 정책</span>
+      <span class="chip">리허설 결과</span>
+    </div>
+    <div class="spine"></div>
+    <div class="tools" role="toolbar" aria-label="문서 도구">
+      <input type="search" id="q" placeholder="섹션 검색" aria-label="섹션 검색" autocomplete="off">
+      <button type="button" id="clearSearch">검색 지우기</button>
+      <button type="button" id="expandAll">모두 펼치기</button>
+      <button type="button" id="collapseAll">모두 접기</button>
+      <button type="button" id="resetChecks" data-confirm="저장된 체크를 모두 지울까요?">체크 초기화</button>
+      <button type="button" id="printBtn">인쇄</button>
+      <span class="progress" id="progress" data-label="완료" aria-live="polite">0 / 0 완료</span>
+    </div>
+    <p class="status" id="searchStatus" role="status" aria-live="polite" data-tpl="{t}개 섹션 중 {n}개 표시"></p>
+
+    <section class="guide-section" id="sec1" data-title="HoL 개요">
+      <h2><button type="button" class="sec-toggle" aria-expanded="true" aria-controls="sec1-body"><span class="num">1</span><span class="t">HoL 개요</span><span class="chev" aria-hidden="true"></span></button></h2>
+      <div class="sec-body" id="sec1-body">
+        <h3 class="ov-h">목적</h3>
+        <ul class="purpose">
+          <li>메인 랩가이드 STEP 01이 시작하는 상태를 테스트 테넌트에 만든다. Agent 365 SDK (Software Development Kit)로 등록한 Google ADK (Agent Development Kit) 에이전트와 그 에이전트에 범위를 좁힌 Purview DLP (Data Loss Prevention) 정책이다</li>
+          <li>리허설을 한 번 돌려 데모 날 Defender 경고와 Purview 활동 기록이 이미 있는 상태로 만든다</li>
+          <li>준비 항목마다 끝났다는 증거 (명령 출력 * 포털 화면)를 확인하고 비용과 비밀 값을 데모 뒤에 정리한다</li>
+          <li>단기간에 만들 수 없는 화면을 미리 알고 클릭 쓰루와 설명 멘트로 대신할 범위를 정한다</li>
+        </ul>
+        <h3 class="ov-h">핵심 요약</h3>
+        <div class="board sum">
+          <div class="cell"><div class="label">시스템 * 툴</div><div class="v">Microsoft 365 admin center (Agent 365)/ Agent 365 CLI (Command-Line Interface)/ Google Cloud Run * Gemini API (Application Programming Interface)/ Microsoft Purview/ Microsoft Defender/ Microsoft Teams</div></div>
+          <div class="cell"><div class="label">만드는 것</div><div class="v">에이전트 VertexOrderAgent (Google ADK 샘플 + SharePoint MCP (Model Context Protocol) 도구 + DLP 가드)/ 정책 Agent 365 - Vertex Agent Application Enforcement/ 시험 파일 creditCardNumber--(x10)Pos.txt/ 리허설로 생긴 경고 1건</div></div>
+          <div class="cell"><div class="label">하는 작업</div><div class="v">테넌트 * 라이선스 -&gt; Frontier -&gt; Purview PAYG(사용량 기반 요금) -&gt; Defender 연결 -&gt; Google Cloud -&gt; 샘플 빌드 -&gt; 도구 -&gt; 배포 * 블루프린트 -&gt; 게시 * 승인 -&gt; 가드 -&gt; 정책 -&gt; 시험 파일 -&gt; 리허설</div></div>
+          <div class="cell"><div class="label">보게 될 결과</div><div class="v">All agents의 VertexOrderAgent/ Defender의 DLP 경고/ Purview Activity explorer의 DLP rule match가 같은 Entra agent ID (Identifier)로 이어집니다</div></div>
+          <div class="cell"><div class="label">권한 * 역할 * 비용</div><div class="v">Global Administrator/ Security Administrator/ Compliance Administrator/ Agent 365 AI administrator. 라이선스 Microsoft E7 1개 이상과 E5 계열. 비용: Purview PAYG, Google Cloud Run, Gemini API 유료 등급</div></div>
+        </div>
+        <h3 class="ov-h">실습 파일</h3>
+        <div class="tblwrap">
+          <table class="files">
+            <tr><th>파일</th><th>내용</th></tr>
+            <tr><td><a href="Lab-A365-Google-Alerts.html" target="_blank" rel="noopener"><code>Lab-A365-Google-Alerts.html</code></a></td><td>메인 랩가이드. 이 가이드를 마친 뒤 실제 테넌트에서 STEP 01부터 진행합니다</td></tr>
+            <tr><td><a href="Lab-A365-Google-Alerts-ClickThrough.html" target="_blank" rel="noopener"><code>Lab-A365-Google-Alerts-ClickThrough.html</code></a></td><td>클릭 쓰루 데모. 테넌트 없이 흐름을 연습하고 이 가이드가 준비하지 못하는 장면을 대신 보여 줍니다</td></tr>
+          </table>
+        </div>
+        <div class="note"><div class="label">출처</div><p>메인 랩가이드는 Microsoft 데모 카탈로그 'Agent 365: Investigate Google Agent Alerts' (2026년 11월, 사내 클릭스루 데모)의 흐름을 따르고 모든 준비가 끝난 테넌트에서 시작합니다. 공개 URL (Uniform Resource Locator)은 없습니다.</p><p>이 가이드는 준비 과정을 Microsoft 공식 자료로 채웠습니다. 주요 근거는 <a href="https://learn.microsoft.com/en-us/samples/microsoft/agent365-samples/google-adk-sample-agent---python/">Google ADK Sample Agent</a>/ <a href="https://learn.microsoft.com/en-us/microsoft-agent-365/developer/deploy-agent-gcp">Build an Agent 365 agent deployed in Google Cloud Platform (GCP)</a>/ <a href="https://github.com/microsoft/agent365-skills/blob/main/plugins/agent365/skills/purview-dlp-integration/references/purview-portal-guide.md">Purview Portal Enablement Guide</a>입니다. 확인하지 못한 곳에는 [확인 필요]를 달았습니다.</p></div><h3 class="ov-h">준비 범위</h3><div class="tblwrap"><table class="files"><tr><th>메인 단계</th><th>내용</th><th>이 가이드</th><th>이유 * 근거</th></tr><tr><td><a href="Lab-A365-Google-Alerts.html#walk-01" target="_blank" rel="noopener">STEP 01</a></td><td>에이전트 맵 확인</td><td>일부 (STEP 07~09)</td><td>에이전트와 SharePoint 도구는 준비합니다. 맵에는 실제로 붙인 도구만 보이고 Agent map까지 가는 클릭은 메인 랩가이드에서도 [확인 필요]입니다</td></tr><tr><td><a href="Lab-A365-Google-Alerts.html#walk-01" target="_blank" rel="noopener">STEP 01</a></td><td>도구 6개 (Purview 도구 3개 포함)</td><td>준비 불가 -&gt; 데모에서 설명</td><td>출처가 Purview 도구 이름을 밝히지 않았고 맵에 Purview 도구를 올리는 공개 절차를 찾지 못했습니다 [확인 필요]</td></tr><tr><td><a href="Lab-A365-Google-Alerts.html#walk-02" target="_blank" rel="noopener">STEP 02</a></td><td>에이전트 세부 정보</td><td>일부 (STEP 08~09 * 13)</td><td>Owner/ Entra agent ID/ 활성 경고 1건은 리허설 뒤 생깁니다. Google Vertex 출처 표시는 [확인 필요]</td></tr><tr><td><a href="Lab-A365-Google-Alerts.html#walk-03" target="_blank" rel="noopener">STEP 03</a></td><td>Defender 경고 큐</td><td>준비함 (STEP 04 * 11 * 13)</td><td>튜닝 규칙 끄기 + 정책 경고 + 리허설로 경고를 만듭니다. 경고 이름 형식은 [확인 필요]</td></tr><tr><td><a href="Lab-A365-Google-Alerts.html#walk-04" target="_blank" rel="noopener">STEP 04</a></td><td>DLP 경고 페이지</td><td>일부 (STEP 13)</td><td>경고 페이지는 리허설로 생기지만 일치 항목 수와 이벤트 시각은 출처와 다릅니다</td></tr><tr><td><a href="Lab-A365-Google-Alerts.html#walk-05" target="_blank" rel="noopener">STEP 05</a></td><td>이벤트 세부 정보</td><td>일부 (STEP 11~13)</td><td>Applications 워크로드라 Enforcement plane Application을 기대합니다 [확인 필요]. 동작 네 가지는 정책 설정에 따릅니다. SharePoint 파일이 영향 받은 개체로 나오는지는 [확인 필요]</td></tr><tr><td><a href="Lab-A365-Google-Alerts.html#walk-06" target="_blank" rel="noopener">STEP 06</a></td><td>Activity explorer</td><td>일부 (STEP 03 * 13)</td><td>AI activities와 DLP rule match는 리허설로 생깁니다. 항목 12개와 Sep 13 - Sep 14, 2026 기간은 출처 값입니다</td></tr><tr><td><a href="Lab-A365-Google-Alerts.html#walk-07" target="_blank" rel="noopener">STEP 07</a></td><td>DLP rule match 대조</td><td>준비함 (STEP 11 * 13)</td><td>정책 * 규칙 이름을 메인 랩가이드 값 그대로 만듭니다. Agent ID는 내 테넌트 값으로 대조합니다</td></tr><tr><td><a href="Lab-A365-Google-Alerts.html#walk-02" target="_blank" rel="noopener">STEP 02</a> * <a href="Lab-A365-Google-Alerts.html#walk-04" target="_blank" rel="noopener">04</a> * <a href="Lab-A365-Google-Alerts.html#walk-06" target="_blank" rel="noopener">06</a></td><td>출처 데모의 고정 값 (Agent ID 70611e03/ Sep 14, 2026 9:02 AM/ 8개/ 12개)</td><td>준비 불가 -&gt; 데모에서 설명</td><td>지난 날짜와 테넌트가 붙이는 ID라 다시 만들 수 없습니다</td></tr></table></div><div class="note warn"><div class="label">일부만 준비하는 가이드</div><p>이 가이드는 메인 STEP 03 * 07을 실제 화면으로 준비하고 STEP 01 * 02 * 04~06은 실제 화면과 클릭 쓰루를 섞어 보여 줍니다. 준비 불가 항목은 각 단계의 데모 설명 포인트와 정리 절의 모음에 있습니다.</p></div>
+      </div>
+    </section>
+    <section class="guide-section" id="sec2" data-title="핵심 개념">
+      <h2><button type="button" class="sec-toggle" aria-expanded="true" aria-controls="sec2-body"><span class="num">2</span><span class="t">핵심 개념</span><span class="chev" aria-hidden="true"></span></button></h2>
+      <div class="sec-body" id="sec2-body">
+        <ul class="concepts">
+          <li><span class="term">Agent 365 SDK 등록</span>개발자가 에이전트 코드에 SDK를 넣고 블루프린트 * 에이전트 ID * 에이전트 사용자를 만들어 Agent 365에 온보딩하는 방식입니다. Connected platforms 동기화는 코드 변경 없이 레지스트리에 넣지만 읽기 전용이라 SDK가 주는 ID/ 관찰 데이터/ 도구/ 알림을 더하지 못합니다.<br><a class="learn" href="https://learn.microsoft.com/en-us/microsoft-agent-365/admin/connected-platforms">Learn: Connected platforms in Microsoft Agent 365</a></li>
+          <li><span class="term">블루프린트와 인스턴스</span>Agent 365 CLI는 Entra ID에 에이전트 블루프린트를 만들고 메시징 엔드포인트를 등록합니다. 관리자가 인스턴스 요청을 승인하면 에이전트 ID와 에이전트 사용자가 생깁니다. Google Cloud Run은 실행만 맡고 ID와 권한은 Microsoft Entra가 맡습니다.<br><a class="learn" href="https://learn.microsoft.com/en-us/microsoft-agent-365/developer/deploy-agent-gcp">Learn: Build an Agent 365 agent deployed in GCP</a></li>
+          <li><span class="term">Agent 365 MCP 도구</span>a365 develop add-mcp-servers로 MCP 서버를 ToolingManifest.json에 넣고 Global Administrator가 블루프린트에 권한을 줍니다. 메인 STEP 01의 SharePoint Read 도구를 이 방식으로 붙입니다.<br><a class="learn" href="https://learn.microsoft.com/en-us/microsoft-agent-365/developer/tooling">Learn: Add and manage tools</a></li>
+          <li><span class="term">Purview DLP 가드</span>에이전트가 LLM (Large Language Model)을 부르기 전에 사용자 메시지를 Microsoft Graph의 processContent로 보내 Purview DLP 정책의 판정을 받는 작은 코드입니다. 정책은 Managed cloud apps 위치 (Applications 워크로드)에서 에이전트 앱으로 범위를 좁힙니다. 코드와 절차는 Microsoft의 <a href="https://github.com/microsoft/agent365-skills/tree/main/plugins/agent365/skills/purview-dlp-integration">agent365-skills</a> 저장소에 있습니다.<br><a class="learn" href="https://learn.microsoft.com/en-us/purview/ai-agent-365">Learn: Purview for Microsoft Agent 365</a></li>
+          <li><span class="term">Purview PAYG</span>PAYG는 Microsoft 365 테넌트를 Azure 구독에 연결해 Purview의 종량 기능을 쓰는 청구 방식입니다. Global Administrator만 켤 수 있고 사용량은 Azure portal에서 봅니다.<br><a class="learn" href="https://learn.microsoft.com/en-us/purview/purview-payg-subscription-based-enablement">Learn: Enable Purview pay-as-you-go features</a></li>
+          <li><span class="term">Defender의 DLP 경고 튜닝</span>2026년 10월 초부터 기본 튜닝 규칙이 DLP 신호를 동작으로 기록합니다. 메인 STEP 03의 경고 큐를 만들려면 이 규칙을 끄고 정책의 경고를 켭니다.<br><a class="learn" href="https://learn.microsoft.com/en-us/defender-xdr/dlp-investigate-alerts-defender">Learn: Investigate data loss alerts with Defender XDR</a></li>
+          <li><span class="term">Credit Card Number 민감 정보 유형</span>Luhn 검사를 통과하고 주요 카드사 번호 형식에 맞는 14~19자리 숫자를 찾습니다. 300자 안에 카드 관련 키워드가 있으면 높은 신뢰도로 판정합니다. 시험용 예약 번호는 표시하지 않는다고 Learn이 적습니다.<br><a class="learn" href="https://learn.microsoft.com/en-us/purview/sit-defn-credit-card-number">Learn: Credit card number entity definition</a></li>
+        </ul>
+      </div>
+    </section>
+    <section class="guide-section" id="sec3" data-title="전체 흐름">
+      <h2><button type="button" class="sec-toggle" aria-expanded="true" aria-controls="sec3-body"><span class="num">3</span><span class="t">전체 흐름</span><span class="chev" aria-hidden="true"></span></button></h2>
+      <div class="sec-body" id="sec3-body">
+        <p>테넌트 조건을 먼저 맞추고 Google Cloud에 에이전트를 올린 뒤 Agent 365에 등록합니다. 이어서 DLP 가드와 전용 정책을 붙이고 리허설로 경고를 만듭니다. 경고와 활동 기록이 보이기까지 걸리는 시간이 출처에 없으므로 리허설을 데모보다 넉넉히 앞서 합니다.</p>
+        <ol class="flow">
+          <li><span class="k">1</span><b>테넌트 조건</b><span class="d">STEP 01~04 라이선스 * 계정/ Frontier/ PAYG * DSPM (Data Security Posture Management)/ Defender</span></li>
+          <li><span class="k">2</span><b>에이전트</b><span class="d">STEP 05~09 Google Cloud/ 샘플/ 도구/ 배포/ 승인</span></li>
+          <li><span class="k">3</span><b>DLP 차단</b><span class="d">STEP 10~12 가드/ 전용 정책/ 시험 파일</span></li>
+          <li><span class="k">4</span><b>리허설</b><span class="d">STEP 13 경고 * 활동 기록 만들기와 기록</span></li>
+        </ol>
+        <h3>준비 일정</h3><div class="tblwrap"><table><tr><th>시점</th><th>할 일</th><th>단계</th><th>대기 근거</th></tr><tr><td>D-7 (권장)</td><td>테넌트 * 라이선스 * 계정 점검, Frontier 등록, Purview PAYG 연결</td><td><a href="#walk-01">STEP 01~03</a></td><td>PAYG 연결 뒤 반영 몇 시간 (Learn)</td></tr><tr><td>D-6</td><td>Defender 연결 * 튜닝, Google Cloud 준비, 샘플 빌드</td><td><a href="#walk-04">STEP 04~06</a></td><td>Security for AI 세 항목이 모두 초록이 된 뒤에 시험 (Andrew 노트)</td></tr><tr><td>D-5</td><td>SharePoint 도구/ Cloud Run 배포/ 블루프린트/ 게시/ 인스턴스 승인</td><td><a href="#walk-07">STEP 07~09</a></td><td>에이전트 사용자 생성 몇 분~몇 시간 (샘플)</td></tr><tr><td>D-4</td><td>DLP 가드, 전용 정책, 시험 파일</td><td><a href="#walk-10">STEP 10~12</a></td><td>정책 반영 최대 약 1시간 (agent365-skills)</td></tr><tr><td>D-3</td><td>리허설 1회차, 차이 기록</td><td><a href="#walk-13">STEP 13</a></td><td>경고와 활동 기록이 보이기까지 걸리는 시간은 출처 없음 [확인 필요]</td></tr><tr><td>D-1</td><td>리허설 결과 재확인, 데모 당일 점검 준비</td><td><a href="#walk-13">STEP 13</a></td><td>-</td></tr><tr><td>D</td><td>메인 데모. 실제 화면이 없는 장면은 <a href="Lab-A365-Google-Alerts-ClickThrough.html" target="_blank" rel="noopener">클릭 쓰루 데모</a>로 대신</td><td><a href="Lab-A365-Google-Alerts.html#walk-01" target="_blank" rel="noopener">메인 STEP 01</a></td><td>-</td></tr></table></div><div class="note"><div class="label">일정 계산</div><p>D-n 간격은 이 가이드가 정한 여유입니다. Learn이나 샘플이 밝힌 대기 시간은 오른쪽 열에만 적었습니다.</p><p>예: 오늘 2026-12-17 (목)을 D-7로 잡으면 D-6 2026-12-18 (금)/ D-5 2026-12-19 (토)/ D-4 2026-12-20 (일)/ D-3 2026-12-21 (월)/ D-1 2026-12-23 (수)/ D 2026-12-24 (목)입니다 (계산값). D-5와 D-4가 주말입니다.</p></div>
+      </div>
+    </section>
+    <section class="guide-section" id="sec4" data-title="실습 값 * 식별자">
+      <h2><button type="button" class="sec-toggle" aria-expanded="true" aria-controls="sec4-body"><span class="num">4</span><span class="t">실습 값 * 식별자</span><span class="chev" aria-hidden="true"></span></button></h2>
+      <div class="sec-body" id="sec4-body">
+        <div class="note">
+          <div class="label">내 값으로 바꾸기</div>
+          <p>예시 값을 더블클릭해 내 환경 값으로 고친 뒤 그 행 오른쪽 끝의 <b>적용</b>을 누르면 (또는 Enter) 문서 전체의 같은 문자열이 바뀝니다. 바꾼 값은 이 브라우저에 저장되고 <b>초기화</b>를 누르면 원래 값으로 돌아갑니다. 그림 속 값은 바뀌지 않습니다.</p>
+        </div>
+        <div class="tblwrap">
+          <table class="vals" id="valTable">
+            <tr><th>항목</th><th>예시 값</th><th>설명</th><th class="va">적용</th></tr>
+            <tr data-val="v01"><td>테넌트 도메인</td><td class="v"><code title="더블클릭해 바꾸기">contoso.onmicrosoft.com</code></td><td>메인 랩가이드와 같은 예시 값. 반드시 격리된 테스트 테넌트</td><td class="va"><button type="button" class="val-apply">적용</button></td></tr>
+            <tr data-val="v02"><td>에이전트 이름</td><td class="v"><code title="더블클릭해 바꾸기">VertexOrderAgent</code></td><td>에이전트 사용자 표시 이름 (메인 랩가이드 값)</td><td class="va"><button type="button" class="val-apply">적용</button></td></tr>
+            <tr data-val="v03"><td>에이전트 소유자</td><td class="v"><code title="더블클릭해 바꾸기">Alex Kim</code></td><td>인스턴스를 요청하는 사람, managerEmail (메인 랩가이드 값)</td><td class="va"><button type="button" class="val-apply">적용</button></td></tr>
+            <tr data-val="v04"><td>경고를 일으킨 사용자</td><td class="v"><code title="더블클릭해 바꾸기">jamie.lee@contoso.onmicrosoft.com</code></td><td>리허설에서 Teams로 시험 문장을 보내는 계정 (메인 랩가이드 값)</td><td class="va"><button type="button" class="val-apply">적용</button></td></tr>
+            <tr data-val="v05"><td>조사 담당</td><td class="v"><code title="더블클릭해 바꾸기">Mina Park</code></td><td>세 포털에 로그인하는 관리자 (메인 랩가이드 값)</td><td class="va"><button type="button" class="val-apply">적용</button></td></tr>
+            <tr data-val="v06"><td>경고 이름</td><td class="v"><code title="더블클릭해 바꾸기">DLP-Block credit card data in Vertex agent</code></td><td>리허설에서 기대하는 경고 이름 (메인 랩가이드 값, 형식은 [확인 필요])</td><td class="va"><button type="button" class="val-apply">적용</button></td></tr>
+            <tr data-val="v07"><td>DLP 정책</td><td class="v"><code title="더블클릭해 바꾸기">Agent 365 - Vertex Agent Application Enforcement</code></td><td>STEP 11에서 만드는 정책 이름 (메인 랩가이드 값)</td><td class="va"><button type="button" class="val-apply">적용</button></td></tr>
+            <tr data-val="v08"><td>DLP 규칙</td><td class="v"><code title="더블클릭해 바꾸기">Block credit card data in Vertex agent</code></td><td>STEP 11에서 만드는 규칙 이름 (메인 랩가이드 값)</td><td class="va"><button type="button" class="val-apply">적용</button></td></tr>
+            <tr data-val="v09"><td>위치</td><td class="v"><code title="더블클릭해 바꾸기">ContosoVertexOrderAgent</code></td><td>블루프린트 표시 이름으로 쓰는 값 (메인 랩가이드의 Location 값)</td><td class="va"><button type="button" class="val-apply">적용</button></td></tr>
+            <tr data-val="v10"><td>영향 받은 파일</td><td class="v"><code title="더블클릭해 바꾸기">creditCardNumber--(x10)Pos.txt</code></td><td>STEP 12의 시험 파일 이름 (메인 랩가이드 값)</td><td class="va"><button type="button" class="val-apply">적용</button></td></tr>
+            <tr data-val="v11"><td>Cloud Run 서비스</td><td class="v"><code title="더블클릭해 바꾸기">gcp-a365-agent</code></td><td>샘플 * Learn의 서비스 이름</td><td class="va"><button type="button" class="val-apply">적용</button></td></tr>
+            <tr data-val="v12"><td>Cloud Run 리전</td><td class="v"><code title="더블클릭해 바꾸기">us-central1</code></td><td>샘플 * Learn의 리전</td><td class="va"><button type="button" class="val-apply">적용</button></td></tr>
+          </table>
+        </div>
+        <div class="val-tools"><button type="button" class="val-reset" id="valReset">초기화</button><span class="st" id="valStatus" role="status" aria-live="polite"></span></div>
+        <div class="note"><div class="label">식별자 원칙</div><p>이름과 테넌트는 메인 랩가이드의 Contoso 예시 값을 그대로 씁니다. 실제 테넌트에서 다른 값이 나오면 위 표에서 바꾸고 부록의 식별자 기록표에 적습니다. 비밀 값은 이 문서 어디에도 적지 않습니다.</p></div>
+      </div>
+    </section>
+    <section class="guide-section" id="sec5" data-title="사전 준비">
+      <h2><button type="button" class="sec-toggle" aria-expanded="true" aria-controls="sec5-body"><span class="num">5</span><span class="t">사전 준비</span><span class="chev" aria-hidden="true"></span></button></h2>
+      <div class="sec-body" id="sec5-body">
+        <p>아래 묶음을 위에서부터 차례로 갖춥니다. 묶음 제목의 링크는 작업할 포털입니다. 라이선스와 역할을 실제로 점검하는 절차는 STEP 01에 있습니다.</p>
+        <ul class="acts"><li class="act"><label><input type="checkbox" data-key="prep-01"><span class="h"><a href="https://admin.cloud.microsoft">전용 테스트 테넌트</a></span></label><ul class="items"><li>업무용 * 고객 테넌트와 분리된 데모 전용 테넌트 contoso.onmicrosoft.com (예시)</li><li>준비하는 사람: Global Administrator + Security Administrator</li></ul><p class="how">: Agents &gt; Overview에서 Agent 365 메뉴가 보이는지 확인</p></li><li class="act"><label><input type="checkbox" data-key="prep-02"><span class="h"><a href="https://admin.cloud.microsoft">라이선스</a></span></label><ul class="items"><li>Microsoft E7 1개 이상 (Frontier 등록)</li><li>Microsoft 365 E5 또는 E5 Compliance 계열 (에이전트용 DLP * DLP 경고 조사)</li><li>에이전트 사용자용 Microsoft 365 라이선스와 Frontier for AI Teammates</li><li>jamie.lee@contoso.onmicrosoft.com의 Teams</li></ul><p class="how">: Billing -&gt; Licenses</p></li><li class="act"><label><input type="checkbox" data-key="prep-03"><span class="h"><a href="https://entra.microsoft.com">Entra</a> 역할</span></label><ul class="items"><li>Global Administrator: Frontier 등록 * PAYG 연결 * 블루프린트 * MCP 권한 * Tools 서비스 주체</li><li>Security Administrator: Defender Security for AI</li><li>Compliance Administrator: DLP 정책 * DSPM</li><li>Agent 365 AI administrator: 조사 담당 Mina Park</li></ul></li><li class="act"><label><input type="checkbox" data-key="prep-04"><span class="h">테스트 계정 * 브라우저 프로필</span></label><ul class="items"><li>Mina Park (조사 담당)/ Alex Kim (소유자)/ jamie.lee@contoso.onmicrosoft.com (사용자)</li><li>메인 브라우저와 다른 브라우저에 계정마다 프로필 1개, 프로필마다 Teams 탭 1개</li></ul></li><li class="act"><label><input type="checkbox" data-key="prep-05"><span class="h"><a href="https://console.cloud.google.com">Google Cloud</a> * <a href="https://portal.azure.com">Azure</a> 결제</span></label><ul class="items"><li>결제 계정을 연결한 데모 전용 Google Cloud 프로젝트 (Cloud Run * Gemini API 요금)</li><li>같은 테넌트의 Azure 구독 * 리소스 그룹 (Purview PAYG)</li></ul></li><li class="act"><label><input type="checkbox" data-key="prep-06"><span class="h">개발 컴퓨터 * 비밀 저장소</span></label><ul class="items"><li>Python 3.11 이상 * uv/ Node.js/ .NET 10 SDK/ Azure CLI/ gcloud SDK/ PowerShell</li><li>Gemini 키 * 블루프린트 비밀을 넣을 조직 승인 비밀 저장소</li></ul></li></ul>
+        <div class="note warn"><div class="label">비용이 생기는 항목</div><p>라이선스 (E7 * E5 계열)/ Purview PAYG의 에이전트용 DLP/ Google Cloud Run과 Artifact Registry/ Gemini API 유료 등급/ Connected platforms를 쓰면 텔레메트리 조회 요금이 생깁니다.</p><p>가격은 공식 가격 페이지에서 확인하고 이 문서에는 적지 않습니다. 멈추는 방법은 정리 절의 데모 뒤 정리에 있습니다.</p></div><div class="note"><div class="label">비밀 값 보관</div><p>Gemini 키/ 블루프린트 클라이언트 비밀/ 베어러 토큰/ 관찰 데이터용 블루프린트 비밀은 비밀 저장소에만 둡니다. .env는 Git에 올리지 않고 메모 * 캡처 * 식별자 기록표에 값을 적지 않습니다.</p></div>
+      </div>
+    </section>
+    <section class="guide-section" id="sec6" data-title="실습 단계">
+      <h2><button type="button" class="sec-toggle" aria-expanded="true" aria-controls="sec6-body"><span class="num">6</span><span class="t">실습 단계</span><span class="chev" aria-hidden="true"></span></button></h2>
+      <div class="sec-body" id="sec6-body">
+        <p>결과 화면 그림은 아직 캡처가 없어 빈 틀로 두었습니다. 캡처를 그림 번호 이름 (예: 1.png)으로 한 폴더에 저장하면 한 번에 바꿔 넣을 수 있습니다.</p>
+        <article class="walk-step" id="walk-01">
+          <p class="step-k"><span>STEP 01 / 13</span><span class="step-progress" data-progress="walk-01">0 / 0</span></p>
+          <h3>01. 테넌트 * 라이선스 점검</h3>
+          <div class="walk-summary"><dl>
+            <dt>담당</dt><dd>Andrew (Global Administrator)</dd>
+            <dt>준비값</dt><dd>테넌트 contoso.onmicrosoft.com, 테스트 계정 3개</dd>
+            <dt>작업 위치</dt><dd><a href="https://admin.cloud.microsoft">Microsoft 365 admin center</a> * Billing &gt; Licenses, Users, Roles</dd>
+          </dl></div>
+          <ol class="steps"><li class="act"><label><input type="checkbox" data-key="walk-01-01"><span class="h">전용 테스트 테넌트 확인</span></label><p><a href="https://admin.cloud.microsoft">Microsoft 365 admin center</a>에 로그인해 왼쪽 위 조직 이름이 데모 전용 테스트 테넌트 (예: contoso.onmicrosoft.com)인지 봅니다.</p><div class="note warn"><div class="label">테넌트 원칙</div><p>이 가이드는 에이전트 블루프린트/ DLP 정책/ Defender 경고 튜닝을 바꿉니다. 업무용 테넌트나 고객 테넌트에서는 실행하지 않습니다.</p></div></li><li class="act"><label><input type="checkbox" data-key="walk-01-02"><span class="h">라이선스 확인</span></label><p><b>Billing</b> &gt; <b>Licenses</b>에서 아래 라이선스를 봅니다.</p><ul class="items"><li>Microsoft E7 1개 이상: Agent 365 Frontier 등록 조건 (Learn)</li><li>Microsoft 365 E5 또는 E5 Compliance 계열: 에이전트용 DLP 조건 (agent365-skills 포털 가이드)</li><li>DLP 경고 조사: Office 365/ Microsoft 365/ Microsoft 365 Compliance/ Microsoft 365 Information Protection and Governance의 E5 또는 A5 중 하나 (Learn)</li><li>에이전트 사용자에게 줄 Microsoft 365 라이선스 1개 (Learn GCP 문서)</li></ul><p>사용자와 에이전트 모두에 E5 계열이 필요한지는 포털 가이드가 사용자와 에이전트를 함께 적을 뿐이라 [확인 필요]입니다.</p></li><li class="act"><label><input type="checkbox" data-key="walk-01-03"><span class="h">테스트 계정 만들기 * 라이선스 할당</span></label><p><b>Users</b> &gt; <b>Active users</b>에서 메인 랩가이드의 인물 세 명을 테스트 계정으로 준비합니다. 메인 랩가이드는 Alex Kim과 Mina Park의 계정 주소를 정하지 않았으므로 내 값을 식별자 기록표에 적습니다.</p><ul class="items"><li>Mina Park: 조사 담당. 세 포털에 로그인하는 관리자</li><li>Alex Kim: 에이전트 소유자. 인스턴스를 요청하는 사람</li><li>jamie.lee@contoso.onmicrosoft.com: 에이전트와 Teams로 대화해 경고를 일으키는 사용자. Teams와 E5 계열 라이선스 필요</li></ul></li><li class="act"><label><input type="checkbox" data-key="walk-01-04"><span class="h">조사 담당 역할 할당</span></label><p><b>Roles</b> &gt; <b>Role assignments</b>에서 Mina Park에게 메인 랩가이드가 요구하는 역할을 줍니다.</p><ul class="items"><li>Agent 365 AI administrator (레지스트리)</li><li>Security Administrator (Defender)</li><li>Compliance Administrator (Purview)</li></ul><p>Learn의 Defender DLP 문서는 최소 권한으로 사용자 지정 역할을 만들어 주는 방법도 권합니다. 데모에서는 위 세 역할로 충분합니다.</p></li><li class="act"><label><input type="checkbox" data-key="walk-01-05"><span class="h">테스트 계정별 브라우저 프로필</span></label><p>메인 브라우저가 아닌 다른 브라우저에 테스트 계정마다 프로필을 하나씩 만듭니다. Chrome이면 <b>Add profile</b>에서 <b>Stay signed out</b>을 고릅니다.</p><div class="note"><div class="label">Andrew 현장 팁 (2026-10-03 확인)</div><p>InPrivate나 Incognito 창만으로는 Teams 웹 로그인이 반복될 수 있습니다. 서드파티 쿠키가 막히기 때문입니다.</p><p>프로필 하나에 Teams 탭은 하나만 엽니다. Teams 탭을 여러 개 열었을 때 로그인이 끝없이 반복됐습니다.</p></div></li></ol>
+          
+          <div class="walk-result"><b>다음 단계로 넘어갈 조건:</b> Licenses에 E7과 E5 계열이 보이고 Mina Park에게 역할 세 개가 붙어 있으며 테스트 계정마다 브라우저 프로필이 있습니다.</div>
+          <div class="walk-next"><a href="#walk-02">다음 단계 -&gt;</a><a href="#sec6">단계 목록</a></div>
+        </article>
+        <article class="walk-step" id="walk-02">
+          <p class="step-k"><span>STEP 02 / 13</span><span class="step-progress" data-progress="walk-02">0 / 0</span></p>
+          <h3>02. Frontier * 미리 보기 확인</h3>
+          <div class="walk-summary"><dl>
+            <dt>담당</dt><dd>Andrew (Global Administrator)</dd>
+            <dt>준비값</dt><dd>없음</dd>
+            <dt>작업 위치</dt><dd><a href="https://admin.cloud.microsoft">Microsoft 365 admin center</a> * Agents &gt; Overview, Agents &gt; All agents</dd>
+          </dl></div>
+          <ol class="steps"><li class="act"><label><input type="checkbox" data-key="walk-02-01"><span class="h">Agent 365 이용 약관 동의</span></label><p><b>Agents</b> &gt; <b>Overview</b> 배너에서 <b>Try now</b>를 누르고 <b>I agree to the Terms of Service</b>를 고릅니다. 배너가 없으면 Home의 <b>Dashboard View</b>에서 Agent 365 카드의 <b>Try now</b>를 씁니다.</p><div class="note"><div class="label">등록 조건</div><p>Learn은 Frontier 등록에 Microsoft E7 라이선스가 최소 1개 있어야 하고 Global Administrator만 켤 수 있다고 적습니다. Frontier에는 별도 SLA (Service Level Agreement)가 없습니다.</p></div></li><li class="act"><label><input type="checkbox" data-key="walk-02-02"><span class="h">Frontier 라이선스 확인</span></label><p><b>Billing</b> &gt; <b>Licenses</b>에서 Microsoft 365 Frontier for AI Teammates 활성 라이선스 25개가 보이는지 봅니다. Learn에 따르면 이 라이선스는 에이전트 인스턴스마다 하나씩 쓰이고 인스턴스를 만들기 전에 있어야 합니다.</p></li><li class="act"><label><input type="checkbox" data-key="walk-02-03"><span class="h">Connected platforms 메뉴 확인</span></label><p><b>Agents</b> &gt; <b>All agents</b>에서 <b>Manage connected platforms</b>가 보이는지 봅니다. 이 메뉴는 메인 랩가이드 사전 준비의 경로 1 (동기화)에 씁니다.</p><p>Learn은 Connected platforms가 미리 보기이고 지역에 따라 아직 없을 수 있다고 적습니다. 보이지 않으면 요청해서 당길 수 없으므로 경로 2 (SDK)로 진행합니다.</p></li><li class="act"><label><input type="checkbox" data-key="walk-02-04"><span class="h">등록 경로 고르기</span></label><p>메인 랩가이드 사전 준비의 두 경로 중 하나를 고릅니다.</p><ul class="items"><li>방법 A (데모 권장): Agent 365 SDK로 계측한 Google ADK 샘플을 등록합니다 (출처 데모 방식). DLP 가드가 이 경로에서만 동작하므로 경고까지 만들 수 있습니다. 이 가이드의 STEP 05~13이 이 방법입니다</li><li>방법 B: Connected platforms 동기화. Learn이 적는 대로 연결은 읽기 전용이라 레지스트리 표시와 활동 기록까지만 얻습니다. Vertex AI Agent Engine에 배포한 에이전트가 따로 있어야 하고 텔레메트리를 읽을 때 Google Cloud의 데이터 접근 * 쿼리 요금이 생길 수 있습니다. 절차는 <a href="https://learn.microsoft.com/en-us/microsoft-agent-365/admin/connected-platforms-google-vertex-ai">Connect Google Vertex AI to Microsoft Agent 365</a>를 따릅니다</li></ul></li></ol>
+          <figure class="fig pending" data-fig="1" data-src="pending" data-alt="Frontier 라이선스"><div class="ph">Frontier 라이선스</div><figcaption><span class="fno">그림 1</span>[결과 캡처 추가 예정] ① Billing &gt; Licenses ② Microsoft 365 Frontier for AI Teammates 25개</figcaption></figure>
+          <div class="walk-result"><b>다음 단계로 넘어갈 조건:</b> Agent 365 이용 약관에 동의했고 Frontier 라이선스 25개가 보이며 등록 경로를 정했습니다.</div>
+          <div class="walk-next"><a href="#walk-03">다음 단계 -&gt;</a><a href="#sec6">단계 목록</a></div>
+        </article>
+        <article class="walk-step" id="walk-03">
+          <p class="step-k"><span>STEP 03 / 13</span><span class="step-progress" data-progress="walk-03">0 / 0</span></p>
+          <h3>03. Purview 종량제 * DSPM</h3>
+          <div class="walk-summary"><dl>
+            <dt>담당</dt><dd>Andrew (Global Administrator), Mina Park (Compliance Administrator)</dd>
+            <dt>준비값</dt><dd>Azure 구독과 리소스 그룹 (내 값)</dd>
+            <dt>작업 위치</dt><dd><a href="https://purview.microsoft.com">Microsoft Purview</a> * Settings, DSPM &gt; AI observability</dd>
+          </dl></div>
+          <ol class="steps"><li class="act"><label><input type="checkbox" data-key="walk-03-01"><span class="h">Azure 구독 * 리소스 그룹 준비</span></label><p><a href="https://portal.azure.com">Azure portal</a>에서 같은 테넌트의 활성 Azure 구독과 리소스 그룹을 고릅니다. Learn은 Purview PAYG 연결에 이 두 가지가 필요하다고 적습니다.</p></li><li class="act"><label><input type="checkbox" data-key="walk-03-02"><span class="h">Purview PAYG 연결</span></label><p>Global Administrator 계정으로 Purview 포털 머리글의 로켓 아이콘을 누르고 <b>Get Started</b>를 고릅니다. <b>Settings</b> &gt; <b>Account details</b>에서도 시작할 수 있습니다. Azure 구독과 리소스 그룹을 고르면 그 리소스 그룹에 청구 리소스가 생깁니다.</p><div class="note"><div class="label">비용과 대기</div><p>에이전트용 DLP는 사용량에 따라 요금이 붙는 Purview 기능입니다 (agent365-skills). 사용량과 청구는 Azure portal의 Cost Management + Billing에서 봅니다 (Learn).</p><p>Learn은 연결을 마친 뒤 반영까지 몇 시간 걸릴 수 있다고 적습니다.</p></div></li><li class="act"><label><input type="checkbox" data-key="walk-03-03"><span class="h">DSPM AI observability 열기</span></label><p>Mina Park 계정으로 <b>DSPM</b> &gt; <b>AI observability</b>를 엽니다. 이름에 classic이 붙은 DSPM for AI (classic)이 아닌지 봅니다. Learn은 classic이 Agent 365를 지원하지 않는다고 적습니다.</p><div class="note warn"><div class="label">셋 중 하나라도 빠지면</div><p>agent365-skills 포털 가이드는 E5 계열 라이선스/ PAYG/ DSPM 온보딩 중 하나라도 없으면 processContent가 정책 동작 0건을 돌려주고 오류 없이 아무것도 막지 않는다고 적습니다.</p></div></li></ol>
+          
+          <div class="walk-result"><b>다음 단계로 넘어갈 조건:</b> Purview에 PAYG가 연결됐고 DSPM &gt; AI observability가 현재 버전으로 열립니다.</div>
+          <div class="walk-next"><a href="#walk-04">다음 단계 -&gt;</a><a href="#sec6">단계 목록</a></div>
+        </article>
+        <article class="walk-step" id="walk-04">
+          <p class="step-k"><span>STEP 04 / 13</span><span class="step-progress" data-progress="walk-04">0 / 0</span></p>
+          <h3>04. Defender 연결 * 경고 튜닝</h3>
+          <div class="walk-summary"><dl>
+            <dt>담당</dt><dd>Mina Park (Security Administrator)</dd>
+            <dt>준비값</dt><dd>없음</dd>
+            <dt>작업 위치</dt><dd><a href="https://security.microsoft.com">Microsoft Defender</a> * Settings &gt; Security for AI, Settings &gt; Microsoft Defender XDR</dd>
+          </dl></div>
+          <ol class="steps"><li class="act"><label><input type="checkbox" data-key="walk-04-01"><span class="h">Security for AI 시작 화면 열기</span></label><p><b>Settings</b> &gt; <b>Security for AI</b> &gt; <b>Get started</b>를 엽니다. Learn에 따르면 Agent 365에 온보딩하면 <b>Enable</b> 토글이 기본으로 켜지고 Agent 365 항목은 Done으로 표시됩니다.</p></li><li class="act"><label><input type="checkbox" data-key="walk-04-02"><span class="h">Microsoft 365 connector 연결</span></label><p><b>Microsoft 365 connector</b> 단계에서 아래 구성 요소를 고르고 <b>Connect Microsoft 365</b>를 누릅니다. 상태가 <b>Connected</b>로 바뀌는지 봅니다.</p><ul class="items"><li>Microsoft Entra ID Management events</li><li>Microsoft 365 activities</li><li>Microsoft Entra Users and groups (기본 선택)</li></ul></li><li class="act"><label><input type="checkbox" data-key="walk-04-03"><span class="h">Copilot Studio 항목 확인</span></label><p><b>Copilot Studio</b> 단계가 연결 상태인지 봅니다. Learn은 이 단계가 Power Platform 관리자와 함께 끝내는 작업이라고 적습니다.</p><div class="note warn"><div class="label">Andrew 노트 (2026-10-03 확인)</div><p>Get started의 세 항목 Agent 365/ Microsoft 365 connector/ Copilot Studio가 모두 초록이 된 뒤에 시험합니다. 모두 초록이 되기 전에 돌린 시험은 수집되지 않았으므로 초록이 된 뒤 다시 돌립니다.</p></div></li><li class="act"><label><input type="checkbox" data-key="walk-04-04"><span class="h">DLP 경고 튜닝 규칙 끄기</span></label><p><b>Settings</b> &gt; <b>Microsoft Defender XDR</b> &gt; <b>Alert tuning</b>에서 기본 제공 DLP 튜닝 규칙을 끕니다. Learn은 2026년 10월 초부터 이 규칙이 DLP 신호를 경고 대신 동작 (behavior)으로 기록한다고 적습니다.</p><p>규칙의 정확한 이름은 Learn 문서에 없어 [확인 필요]입니다. 끄기 전 상태를 식별자 기록표에 적습니다.</p></li></ol>
+          <figure class="fig pending" data-fig="2" data-src="pending" data-alt="Security for AI 시작 화면"><div class="ph">Security for AI 시작 화면</div><figcaption><span class="fno">그림 2</span>[결과 캡처 추가 예정] ① Agent 365/ Microsoft 365 connector/ Copilot Studio 세 항목의 초록 상태</figcaption></figure>
+          <div class="walk-result"><b>다음 단계로 넘어갈 조건:</b> Get started의 세 항목이 모두 초록이고 Alert tuning에서 DLP 튜닝 규칙이 꺼져 있습니다.</div>
+          <div class="walk-next"><a href="#walk-05">다음 단계 -&gt;</a><a href="#sec6">단계 목록</a></div>
+        </article>
+        <article class="walk-step" id="walk-05">
+          <p class="step-k"><span>STEP 05 / 13</span><span class="step-progress" data-progress="walk-05">0 / 0</span></p>
+          <h3>05. Google Cloud 준비</h3>
+          <div class="walk-summary"><dl>
+            <dt>담당</dt><dd>Andrew (Google Cloud 프로젝트 소유자)</dd>
+            <dt>준비값</dt><dd>GCP 프로젝트 ID (내 값), 리전 us-central1</dd>
+            <dt>작업 위치</dt><dd><a href="https://console.cloud.google.com">Google Cloud console</a> * <a href="https://aistudio.google.com">Google AI Studio</a></dd>
+          </dl></div>
+          <ol class="steps"><li class="act"><label><input type="checkbox" data-key="walk-05-01"><span class="h">프로젝트 * 결제 계정 준비</span></label><p>데모 전용 Google Cloud 프로젝트를 만들고 결제 계정을 연결합니다. Learn GCP 문서는 GCP 프로젝트와 Cloud Run API를 사전 조건으로 둡니다. 결제 계정 연결 절차는 Microsoft 문서 밖이라 [확인 필요]입니다.</p><p>Google AI Studio 문서는 비용이 갑자기 늘 때 알림을 받도록 Google Cloud console에서 결제 알림을 설정하라고 권합니다.</p></li><li class="act"><label><input type="checkbox" data-key="walk-05-02"><span class="h">gcloud 로그인 * 기본값 설정</span></label><p>Cloud Run API를 켜고 gcloud SDK로 로그인합니다. 아래 명령은 Learn GCP 문서 그대로입니다.</p><div class="cmd"><div class="cmd-bar"><span>Bash * Learn 명령 그대로 (프로젝트 ID만 바꿈)</span><button type="button" data-copy data-done="복사됨" data-fallback="선택됨 * Ctrl+C">복사</button></div><pre><code>gcloud auth login
+gcloud config set project &lt;GCP_PROJECT_ID&gt;
+gcloud config set run/region us-central1</code></pre></div><p>gcloud config list 출력에서 프로젝트와 리전 us-central1을 봅니다.</p></li><li class="act"><label><input type="checkbox" data-key="walk-05-03"><span class="h">Gemini 모델 접근 방식 고르기</span></label><p>샘플은 Gemini API 키를 기본으로 씁니다. GOOGLE_GENAI_USE_VERTEXAI를 TRUE로 두면 Vertex AI를 씁니다.</p><ul class="items"><li>방법 A (데모 권장): <a href="https://aistudio.google.com">Google AI Studio</a>의 <b>API Keys</b> 페이지에서 <b>Create API key</b>로 키를 만듭니다. 샘플은 무료 등급의 호출 한도가 낮아 유료 등급을 권합니다</li><li>방법 B: Vertex AI (GOOGLE_GENAI_USE_VERTEXAI=TRUE). 샘플은 이 값의 뜻만 적고 필요한 추가 설정과 자격 증명을 싣지 않아 [확인 필요]입니다</li></ul></li><li class="act"><label><input type="checkbox" data-key="walk-05-04"><span class="h">비밀 값 보관</span></label><p>만든 키를 조직이 승인한 비밀 저장소에 넣습니다. Google AI Studio 문서는 키를 비밀번호처럼 다루고 Git에 올리지 말며 운영에서는 Google Cloud Secret Manager 같은 저장소를 쓰라고 적습니다.</p><div class="note warn"><div class="label">비밀 값 원칙</div><p>키/ 블루프린트 클라이언트 비밀/ 베어러 토큰은 메모/ 화면 캡처/ 식별자 기록표에 적지 않습니다. 기록표에는 어디에 보관했는지만 적습니다.</p></div></li></ol>
+          
+          <div class="walk-result"><b>다음 단계로 넘어갈 조건:</b> gcloud가 데모 프로젝트와 us-central1을 가리키고 Gemini 키가 비밀 저장소에 있습니다.</div>
+          <div class="walk-next"><a href="#walk-06">다음 단계 -&gt;</a><a href="#sec6">단계 목록</a></div>
+        </article>
+        <article class="walk-step" id="walk-06">
+          <p class="step-k"><span>STEP 06 / 13</span><span class="step-progress" data-progress="walk-06">0 / 0</span></p>
+          <h3>06. 샘플 빌드 * 로컬 확인</h3>
+          <div class="walk-summary"><dl>
+            <dt>담당</dt><dd>Andrew (개발 컴퓨터)</dd>
+            <dt>준비값</dt><dd>Gemini 키 (비밀 저장소)</dd>
+            <dt>작업 위치</dt><dd>개발 컴퓨터 터미널 * <a href="https://github.com/microsoft/Agent365-Samples/tree/main/python/google-adk/sample-agent">Google ADK 샘플</a></dd>
+          </dl></div>
+          <ol class="steps"><li class="act"><label><input type="checkbox" data-key="walk-06-01"><span class="h">도구 설치 확인</span></label><p>샘플과 Learn이 요구하는 도구를 설치합니다.</p><ul class="items"><li>Python 3.11 이상과 uv (권장) 또는 pip</li><li>Node.js (Agents Playground)</li><li>.NET 10 SDK (Agent 365 CLI 3.0)</li><li>Azure CLI 로그인, gcloud SDK</li></ul><div class="cmd"><div class="cmd-bar"><span>PowerShell * Learn 명령 그대로</span><button type="button" data-copy data-done="복사됨" data-fallback="선택됨 * Ctrl+C">복사</button></div><pre><code>dotnet tool install --global Microsoft.Agents.A365.DevTools.Cli
+a365 --version</code></pre></div><p>a365 --version 출력이 3.0.으로 시작하는지 봅니다.</p></li><li class="act"><label><input type="checkbox" data-key="walk-06-02"><span class="h">샘플 받기 * 가상 환경</span></label><p>Agent365-Samples 저장소를 받은 뒤 샘플 폴더에서 아래 명령을 실행합니다. 샘플 README의 명령입니다.</p><div class="cmd"><div class="cmd-bar"><span>Bash * 샘플 명령 그대로 (Linux/ macOS)</span><button type="button" data-copy data-done="복사됨" data-fallback="선택됨 * Ctrl+C">복사</button></div><pre><code>cd python/google-adk/sample-agent
+uv venv
+uv sync
+.venv/bin/python -m ensurepip --upgrade</code></pre></div><p>Windows는 마지막 줄 대신 .venv/Scripts/python.exe -m ensurepip --upgrade를 씁니다. 샘플은 uv sync 뒤마다 이 줄을 다시 실행하라고 적습니다.</p></li><li class="act"><label><input type="checkbox" data-key="walk-06-03"><span class="h">.env 만들기</span></label><p>.env.template을 .env로 복사하고 아래 세 줄을 넣습니다. GOOGLE_API_KEY 값은 비밀 저장소에서 붙여 넣습니다.</p><div class="cmd"><div class="cmd-bar"><span>.env * 로컬 시험 최소 값 (샘플 그대로)</span><button type="button" data-copy data-done="복사됨" data-fallback="선택됨 * Ctrl+C">복사</button></div><pre><code>GOOGLE_API_KEY=&lt;your-google-api-key&gt;
+GEMINI_MODEL=gemini-2.5-flash
+AUTH_HANDLER_NAME=</code></pre></div><p>샘플은 Agents Playground에서 AUTH_HANDLER_NAME을 비워 둬야 한다고 적습니다.</p></li><li class="act"><label><input type="checkbox" data-key="walk-06-04"><span class="h">에이전트 실행 * Playground 대화</span></label><p>가상 환경을 켜고 에이전트를 실행한 뒤 다른 터미널에서 Playground를 엽니다.</p><div class="cmd"><div class="cmd-bar"><span>Bash * 샘플 명령 그대로</span><button type="button" data-copy data-done="복사됨" data-fallback="선택됨 * Ctrl+C">복사</button></div><pre><code>source .venv/bin/activate
+python main.py</code></pre></div><div class="cmd"><div class="cmd-bar"><span>Bash * 다른 터미널에서 (샘플 명령 그대로)</span><button type="button" data-copy data-done="복사됨" data-fallback="선택됨 * Ctrl+C">복사</button></div><pre><code>npm install -g @microsoft/m365agentsplayground
+agentsplayground -e "http://localhost:3978/api/messages" -c "emulator"</code></pre></div><p>서버 로그에 Listening on localhost:3978/api/messages가 보이고 Playground 대화에 접수 메시지와 답이 차례로 오는지 봅니다.</p></li></ol>
+          
+          <div class="walk-result"><b>다음 단계로 넘어갈 조건:</b> Playground에서 메시지를 보내면 샘플 에이전트가 답합니다.</div>
+          <div class="walk-next"><a href="#walk-07">다음 단계 -&gt;</a><a href="#sec6">단계 목록</a></div>
+        </article>
+        <article class="walk-step" id="walk-07">
+          <p class="step-k"><span>STEP 07 / 13</span><span class="step-progress" data-progress="walk-07">0 / 0</span></p>
+          <h3>07. SharePoint 도구 추가</h3>
+          <div class="walk-summary"><dl>
+            <dt>담당</dt><dd>Andrew (Global Administrator)</dd>
+            <dt>준비값</dt><dd>SharePoint MCP 서버 이름</dd>
+            <dt>작업 위치</dt><dd>개발 컴퓨터 터미널 (샘플 폴더)</dd>
+          </dl></div>
+          <ol class="steps"><li class="act"><label><input type="checkbox" data-key="walk-07-01"><span class="h">Agent 365 Tools 서비스 주체 만들기</span></label><p>테넌트마다 한 번 Global Administrator가 Learn의 New-Agent365ToolsServicePrincipalProdPublic.ps1 스크립트를 내려받아 관리자 PowerShell에서 실행합니다. 스크립트 위치는 <a href="https://learn.microsoft.com/en-us/microsoft-agent-365/developer/tooling">Add and manage tools</a>에 있습니다.</p><div class="cmd"><div class="cmd-bar"><span>PowerShell * Learn 명령 그대로</span><button type="button" data-copy data-done="복사됨" data-fallback="선택됨 * Ctrl+C">복사</button></div><pre><code>.\New-Agent365ToolsServicePrincipalProdPublic.ps1</code></pre></div></li><li class="act"><label><input type="checkbox" data-key="walk-07-02"><span class="h">사용 가능한 MCP 서버 목록</span></label><p>카탈로그의 MCP 서버 목록을 봅니다. 이 명령은 a365.config.json 없이 돕니다.</p><div class="cmd"><div class="cmd-bar"><span>PowerShell * Learn 명령 그대로</span><button type="button" data-copy data-done="복사됨" data-fallback="선택됨 * Ctrl+C">복사</button></div><pre><code>a365 develop list-available</code></pre></div><p>목록에서 SharePoint 서버 이름을 봅니다. Copilot Studio의 SharePoint 참조 문서는 서버 ID를 mcp_SharePointRemoteServer로 적습니다. 같은 이름이 목록에 나오는지는 [확인 필요]입니다.</p></li><li class="act"><label><input type="checkbox" data-key="walk-07-03"><span class="h">SharePoint 서버 추가</span></label><p>목록에서 본 이름으로 서버를 추가합니다. 이 명령은 프로젝트 폴더의 ToolingManifest.json만 고치고 블루프린트 권한은 주지 않습니다.</p><div class="cmd"><div class="cmd-bar"><span>PowerShell * Learn 명령 (서버 이름은 목록에서 확인)</span><button type="button" data-copy data-done="복사됨" data-fallback="선택됨 * Ctrl+C">복사</button></div><pre><code>a365 develop add-mcp-servers mcp_SharePointRemoteServer</code></pre></div><p>Teams 보내기 도구도 맵에 보이게 하려면 목록의 Teams 서버 이름을 함께 적습니다. 이름은 [확인 필요]입니다.</p><div class="note"><div class="label">레거시 서버</div><p>Learn은 SharePoint/ Teams 같은 워크로드별 MCP 서버를 테스트와 하위 호환용 레거시로 두고 새 운영 프로젝트에는 Work IQ MCP를 권합니다. 이 데모는 격리된 테스트 테넌트에서 SharePoint 읽기 장면을 만들려고 씁니다.</p></div></li><li class="act"><label><input type="checkbox" data-key="walk-07-04"><span class="h">구성된 서버 확인</span></label><div class="cmd"><div class="cmd-bar"><span>PowerShell * Learn 명령 그대로</span><button type="button" data-copy data-done="복사됨" data-fallback="선택됨 * Ctrl+C">복사</button></div><pre><code>a365 develop list-configured</code></pre></div><p>출력에 SharePoint 서버가 보이는지 봅니다. 블루프린트를 아직 만들지 않았으므로 권한은 STEP 08의 a365 setup all이 함께 적용합니다.</p><div class="note"><div class="label">블루프린트가 이미 있으면</div><p>Learn에 따르면 블루프린트를 만든 뒤 서버를 더하면 Global Administrator가 a365 setup permissions mcp를 따로 실행해야 합니다. a365.config.json의 deploymentProjectPath가 고친 ToolingManifest.json이 있는 폴더를 가리켜야 합니다.</p></div></li></ol>
+          
+          <div class="walk-result"><b>다음 단계로 넘어갈 조건:</b> a365 develop list-configured 출력에 SharePoint MCP 서버가 보입니다.</div>
+          <div class="walk-next"><a href="#walk-08">다음 단계 -&gt;</a><a href="#sec6">단계 목록</a></div>
+        </article>
+        <article class="walk-step" id="walk-08">
+          <p class="step-k"><span>STEP 08 / 13</span><span class="step-progress" data-progress="walk-08">0 / 0</span></p>
+          <h3>08. Cloud Run 배포 * 블루프린트</h3>
+          <div class="walk-summary"><dl>
+            <dt>담당</dt><dd>Andrew (Global Administrator)</dd>
+            <dt>준비값</dt><dd>서비스 gcp-a365-agent, 리전 us-central1, 에이전트 VertexOrderAgent</dd>
+            <dt>작업 위치</dt><dd>개발 컴퓨터 터미널 * <a href="https://console.cloud.google.com">Google Cloud console</a> * Cloud Run</dd>
+          </dl></div>
+          <ol class="steps"><li class="act"><label><input type="checkbox" data-key="walk-08-01"><span class="h">Cloud Run 배포</span></label><p>호스팅 방법을 고릅니다. 데모 날에는 이미 생긴 경고를 조사하므로 에이전트가 계속 떠 있을 필요는 없습니다. 리허설 때만 응답하면 됩니다.</p><ul class="items"><li>방법 A (데모 권장): Cloud Run. 샘플과 Learn GCP 문서가 모두 이 방법을 싣습니다. 서비스 이름과 리전은 샘플 값 그대로 씁니다</li><li>방법 B: 개발 컴퓨터 + dev tunnel. 샘플은 https://&lt;id&gt;.devtunnels.ms:3978/api/messages 형식을 적습니다. <a href="https://learn.microsoft.com/en-us/azure/developer/dev-tunnels/get-started">dev tunnels 문서</a>는 devtunnel user login 뒤 devtunnel host -p &lt;포트&gt;로 터널을 열고 기본은 만든 사람만 접근한다고 적습니다. Bot Framework가 접근하게 하는 옵션은 [확인 필요]입니다</li></ul><div class="cmd"><div class="cmd-bar"><span>Bash * 샘플 명령 그대로</span><button type="button" data-copy data-done="복사됨" data-fallback="선택됨 * Ctrl+C">복사</button></div><pre><code>gcloud run deploy gcp-a365-agent --source . --region us-central1 --platform managed --allow-unauthenticated</code></pre></div><p>배포가 끝나면 서비스 URL (https://gcp-a365-agent-XXXX-uc.run.app 형식)을 식별자 기록표에 적습니다. Learn은 Cloud Run이 인증 없는 접근을 허용해야 메시징 엔드포인트에 닿는다고 적습니다.</p></li><li class="act"><label><input type="checkbox" data-key="walk-08-02"><span class="h">a365.config.json 작성</span></label><p>a365 config init을 실행하거나 Cloud Run 프로젝트 폴더에 a365.config.json을 직접 만듭니다. 필드는 Learn GCP 문서의 예시이고 needDeployment는 샘플 값입니다. 이름 값은 메인 랩가이드의 예시에 맞췄습니다.</p><div class="cmd"><div class="cmd-bar"><span>a365.config.json * Learn 필드 + 이 가이드의 예시 값</span><button type="button" data-copy data-done="복사됨" data-fallback="선택됨 * Ctrl+C">복사</button></div><pre><code>{
+  "tenantId": "YOUR_TENANT_ID",
+  "environment": "prod",
+  "messagingEndpoint": "https://gcp-a365-agent-XXXX-uc.run.app/api/messages",
+  "needDeployment": false,
+  "agentIdentityDisplayName": "VertexOrderAgent Identity",
+  "agentBlueprintDisplayName": "ContosoVertexOrderAgent",
+  "agentUserDisplayName": "VertexOrderAgent",
+  "agentUserPrincipalName": "vertexorderagent@contoso.onmicrosoft.com",
+  "agentUserUsageLocation": "US",
+  "managerEmail": "ALEX_KIM_MAIL_ADDRESS",
+  "deploymentProjectPath": ".",
+  "agentDescription": "Google ADK + Gemini order agent for the Agent 365 alert demo"
+}</code></pre></div><p>needDeployment를 false로 두면 CLI가 Azure에 배포하지 않습니다 (샘플). managerEmail은 Alex Kim의 메일 주소로 바꿉니다. agentBlueprintDisplayName을 ContosoVertexOrderAgent로 두면 이벤트의 Location이 이 이름으로 보이는지는 [확인 필요]입니다.</p></li><li class="act"><label><input type="checkbox" data-key="walk-08-03"><span class="h">블루프린트 * 에이전트 ID 만들기</span></label><p>Global Administrator로 아래 명령을 실행합니다. Learn은 이 단계에서 ToolingManifest.json을 읽어 MCP 권한까지 적용한다고 적습니다.</p><div class="cmd"><div class="cmd-bar"><span>PowerShell * 샘플/ Learn 명령 그대로</span><button type="button" data-copy data-done="복사됨" data-fallback="선택됨 * Ctrl+C">복사</button></div><pre><code>a365 setup all</code></pre></div><p>엔드포인트만 다시 등록할 때는 샘플의 GCP 절차대로 a365 setup blueprint --endpoint-only를 씁니다. needDeployment가 false일 때 setup all과 이 명령을 어떻게 나눠 쓰는지는 샘플에 없어 [확인 필요]입니다.</p></li><li class="act"><label><input type="checkbox" data-key="walk-08-04"><span class="h">생성 값 확인 * 다시 배포</span></label><div class="cmd"><div class="cmd-bar"><span>PowerShell * 샘플 명령 그대로</span><button type="button" data-copy data-done="복사됨" data-fallback="선택됨 * Ctrl+C">복사</button></div><pre><code>a365 config display -g</code></pre></div><p>출력에서 agentBlueprintId를 찾아 식별자 기록표에 적습니다. 같은 출력의 클라이언트 비밀은 화면 공유 중에 열지 않고 비밀 저장소에만 둡니다.</p><p>샘플의 운영 설정 표 (AUTH_HANDLER_NAME=AGENTIC, 블루프린트 ID와 비밀, 테넌트 ID 등)를 Cloud Run 서비스의 환경 변수로 넣고 같은 gcloud run deploy 명령으로 다시 배포합니다. 샘플은 Azure App Service 설정만 싣고 Cloud Run에 넣는 방법은 적지 않아 [확인 필요]입니다.</p></li></ol>
+          
+          <div class="walk-result"><b>다음 단계로 넘어갈 조건:</b> a365 config display -g에 agentBlueprintId가 보이고 Cloud Run 서비스가 새 설정으로 다시 배포됐습니다.</div>
+          <div class="walk-next"><a href="#walk-09">다음 단계 -&gt;</a><a href="#sec6">단계 목록</a></div>
+        </article>
+        <article class="walk-step" id="walk-09">
+          <p class="step-k"><span>STEP 09 / 13</span><span class="step-progress" data-progress="walk-09">0 / 0</span></p>
+          <h3>09. 게시 * 인스턴스 승인</h3>
+          <div class="walk-summary"><dl>
+            <dt>담당</dt><dd>Andrew (Global Administrator), Alex Kim (소유자)</dd>
+            <dt>준비값</dt><dd>에이전트 VertexOrderAgent, agentBlueprintId</dd>
+            <dt>작업 위치</dt><dd><a href="https://dev.teams.microsoft.com">Teams Developer Portal</a> * <a href="https://admin.cloud.microsoft">Microsoft 365 admin center</a> * <a href="https://teams.cloud.microsoft">Microsoft Teams</a></dd>
+          </dl></div>
+          <ol class="steps"><li class="act"><label><input type="checkbox" data-key="walk-09-01"><span class="h">매니페스트 패키지 만들기</span></label><div class="cmd"><div class="cmd-bar"><span>PowerShell * 샘플 명령 그대로</span><button type="button" data-copy data-done="복사됨" data-fallback="선택됨 * Ctrl+C">복사</button></div><pre><code>a365 publish</code></pre></div><p>프로젝트 폴더에 <code>manifest/manifest.zip</code>이 생겼는지 봅니다.</p></li><li class="act"><label><input type="checkbox" data-key="walk-09-02"><span class="h">Teams Developer Portal 구성</span></label><p>아래 주소의 &lt;blueprint-id&gt; 자리에 agentBlueprintId를 넣어 엽니다. <b>Agent Type</b>을 <b>Bot Based</b>로, <b>Bot ID</b>를 agentBlueprintId로 두고 <b>Save</b>를 누릅니다.</p><div class="cmd"><div class="cmd-bar"><span>주소 * 샘플 그대로 (ID만 바꿈)</span><button type="button" data-copy data-done="복사됨" data-fallback="선택됨 * Ctrl+C">복사</button></div><pre><code>https://dev.teams.microsoft.com/tools/agent-blueprint/&lt;blueprint-id&gt;/configuration</code></pre></div></li><li class="act"><label><input type="checkbox" data-key="walk-09-03"><span class="h">사용자 지정 에이전트 업로드</span></label><p>Microsoft 365 admin center의 <b>Agents</b> &gt; <b>All agents</b> &gt; <b>Upload custom agent</b>에서 manifest.zip을 올립니다.</p></li><li class="act"><label><input type="checkbox" data-key="walk-09-04"><span class="h">인스턴스 요청</span></label><p>Alex Kim 프로필에서 Teams의 <b>Apps</b>를 열고 VertexOrderAgent를 찾아 <b>Request Instance</b>를 누릅니다. 요청한 사람이 세부 정보 창의 Owner로 보이는지는 [확인 필요]입니다.</p></li><li class="act"><label><input type="checkbox" data-key="walk-09-05"><span class="h">관리자 승인</span></label><p>Global Administrator로 아래 주소를 열어 요청을 승인합니다.</p><div class="cmd"><div class="cmd-bar"><span>주소 * 샘플 그대로</span><button type="button" data-copy data-done="복사됨" data-fallback="선택됨 * Ctrl+C">복사</button></div><pre><code>https://admin.cloud.microsoft/#/agents/all/requested</code></pre></div><div class="note"><div class="label">대기</div><p>샘플은 승인 뒤 에이전트 사용자가 Teams에서 검색되기까지 몇 분에서 몇 시간 걸릴 수 있다고 적습니다.</p></div></li><li class="act"><label><input type="checkbox" data-key="walk-09-06"><span class="h">AGENTIC_USER_ID * 관찰 데이터 설정</span></label><p>a365.generated.config.json의 AgenticUserId 값을 AGENTIC_USER_ID에 넣습니다. 관찰 데이터를 Agent 365로 보내려면 샘플의 아래 설정도 함께 넣고 다시 배포합니다. Learn은 Copilot Studio/ Foundry가 아닌 플랫폼의 에이전트가 SDK로 관찰 데이터를 보내야 Defender 탐지에 쓰인다고 적습니다.</p><div class="cmd"><div class="cmd-bar"><span>환경 변수 * 샘플 그대로 (값은 비밀 저장소에서)</span><button type="button" data-copy data-done="복사됨" data-fallback="선택됨 * Ctrl+C">복사</button></div><pre><code>ENABLE_A365_OBSERVABILITY_EXPORTER=true
+AGENT365_OBS_TENANT_ID=&lt;&lt;YOUR_TENANT_ID&gt;&gt;
+AGENT365_OBS_AGENT_ID=&lt;&lt;YOUR_AGENT_INSTANCE_CLIENT_ID&gt;&gt;
+AGENT365_OBS_BLUEPRINT_CLIENT_ID=&lt;&lt;YOUR_BLUEPRINT_CLIENT_ID&gt;&gt;
+AGENT365_OBS_BLUEPRINT_CLIENT_SECRET=&lt;&lt;YOUR_BLUEPRINT_CLIENT_SECRET&gt;&gt;</code></pre></div><p>샘플은 AGENT365_OBS_AGENT_ID에 인스턴스 클라이언트 ID만 쓰고 AGENTIC_USER_ID나 블루프린트 ID를 쓰지 말라고 적습니다.</p></li><li class="act"><label><input type="checkbox" data-key="walk-09-07"><span class="h">레지스트리 확인</span></label><p>Mina Park 프로필에서 <b>Agents</b> &gt; <b>All agents</b>에 VertexOrderAgent가 보이는지, 세부 정보 창에 Owner와 Entra agent ID가 있는지 봅니다. Entra agent ID와 표시되는 출처 플랫폼을 식별자 기록표에 적습니다.</p><div class="note warn"><div class="label">데모 설명 포인트</div><p><b>무엇</b> 출처 데모의 에이전트 맵은 VertexOrderAgent 둘레에 도구 6개를 보여 줍니다. Gemini Summarize/ SharePoint Read/ Teams Send와 Microsoft Purview 도구 3개입니다.</p><p><b>왜 단기간에 안 되는지</b> 출처는 Purview 도구 3개의 이름을 밝히지 않았습니다. 맵에 Purview 도구를 따로 올리는 공개 절차도 Microsoft Learn과 공식 샘플에서 찾지 못했습니다 [확인 필요]. 이 가이드로 만든 에이전트의 맵에는 실제로 붙인 도구 (SharePoint MCP 서버 등)만 보입니다.</p><p><b>대신 보여 줄 것</b> <a href="Lab-A365-Google-Alerts.html#walk-01" target="_blank" rel="noopener">메인 STEP 01</a>을 <a href="Lab-A365-Google-Alerts-ClickThrough.html" target="_blank" rel="noopener">클릭 쓰루 데모</a>로 보여 줍니다. 내 테넌트의 맵은 실제로 붙인 도구 구성으로 따로 보여 줍니다.</p><p><b>설명 멘트</b> "이 화면은 원본 데모의 에이전트 맵입니다. 오늘 테넌트의 에이전트에는 SharePoint 도구만 붙였기 때문에 맵이 더 단순합니다. 연결된 도구가 늘수록 이 맵이 그대로 넓어집니다."</p></div><div class="note warn"><div class="label">데모 설명 포인트</div><p><b>무엇</b> 출처 데모의 세부 정보 창은 이 에이전트를 Google Vertex의 서드파티 에이전트 (Google ADK와 Gemini로 구성)로 보여 줍니다.</p><p><b>왜 단기간에 안 되는지</b> 이 가이드는 Agent 365 SDK로 에이전트를 등록합니다. SDK로 등록한 에이전트가 Google Vertex 출처로 보이는지는 Learn에 없습니다 [확인 필요]. Connected platforms 동기화로 출처를 붙이는 길은 Learn이 미리 보기이며 지역에 따라 아직 없을 수 있다고 적어 요청해서 당길 수 없습니다. 리허설에서 표시가 나오지 않을 때만 이 포인트를 씁니다.</p><p><b>대신 보여 줄 것</b> <a href="Lab-A365-Google-Alerts.html#walk-02" target="_blank" rel="noopener">메인 STEP 02</a>의 세부 정보 창을 <a href="Lab-A365-Google-Alerts-ClickThrough.html" target="_blank" rel="noopener">클릭 쓰루 데모</a>로 보여 줍니다.</p><p><b>설명 멘트</b> "이 에이전트는 Google Cloud에서 Gemini로 돌고 Agent 365 SDK로 등록했습니다. Connected platforms로 동기화하면 원본처럼 출처 플랫폼이 함께 표시됩니다."</p></div></li></ol>
+          <figure class="fig pending" data-fig="3" data-src="pending" data-alt="All agents의 VertexOrderAgent"><div class="ph">All agents의 VertexOrderAgent</div><figcaption><span class="fno">그림 3</span>[결과 캡처 추가 예정] ① VertexOrderAgent 행 ② 세부 정보 창의 Owner와 Entra agent ID</figcaption></figure>
+          <div class="walk-result"><b>다음 단계로 넘어갈 조건:</b> All agents에 VertexOrderAgent가 보이고 jamie.lee@contoso.onmicrosoft.com의 Teams에서 에이전트를 찾을 수 있습니다.</div>
+          <div class="walk-next"><a href="#walk-10">다음 단계 -&gt;</a><a href="#sec6">단계 목록</a></div>
+        </article>
+        <article class="walk-step" id="walk-10">
+          <p class="step-k"><span>STEP 10 / 13</span><span class="step-progress" data-progress="walk-10">0 / 0</span></p>
+          <h3>10. DLP 가드 연결</h3>
+          <div class="walk-summary"><dl>
+            <dt>담당</dt><dd>Andrew (Global Administrator)</dd>
+            <dt>준비값</dt><dd>에이전트의 Entra 앱 (블루프린트) ID</dd>
+            <dt>작업 위치</dt><dd>개발 컴퓨터 터미널 * <a href="https://github.com/microsoft/agent365-skills/tree/main/plugins/agent365/skills/purview-dlp-integration">agent365-skills purview-dlp-integration</a></dd>
+          </dl></div>
+          <ol class="steps"><li class="act"><label><input type="checkbox" data-key="walk-10-01"><span class="h">Content.Process.User 위임 권한</span></label><p>가드는 에이전트 자신의 ID로 Microsoft Graph를 불러 Purview 판정을 받습니다. 이때 위임 권한 Content.Process.User가 필요합니다. agent365-skills의 <a href="https://github.com/microsoft/agent365-skills/tree/main/plugins/agent365/skills/purview-dlp-integration/scripts">scripts</a> 폴더에 있는 Grant-DelegatedGraphScope.ps1로 기존 동의에 이 범위만 덧붙입니다. 매개 변수는 스크립트 도움말을 따릅니다 [확인 필요].</p><div class="note warn"><div class="label">Grant admin consent 금지</div><p>포털 가이드는 블루프린트 앱의 API permissions 페이지에서 Grant admin consent를 누르면 에이전트의 기존 동의가 지워져 로그인이 깨질 수 있다고 경고합니다 (AADSTS65001).</p></div></li><li class="act"><label><input type="checkbox" data-key="walk-10-02"><span class="h">가드 파일 배치</span></label><p>가드를 샘플 코드에 붙입니다. 두 방법 모두 공식 파일만 씁니다.</p><ul class="items"><li>방법 A (데모 권장): <a href="https://github.com/microsoft/agent365-skills/tree/main/plugins/agent365/skills/purview-dlp-integration/assets">assets</a> 폴더의 purview.py를 프로젝트에 두고 wiring-snippet.py대로 메시지 처리기에 두 줄을 넣습니다. LLM 호출 전에 evaluate_prompt, 응답을 돌려주기 전에 evaluate_response를 부릅니다</li><li>방법 B: agent365-skills 플러그인의 SKILL.md를 GitHub Copilot이나 Claude Code에 붙여 자동으로 연결합니다. 결과 코드는 방법 A와 같은지 diff로 봅니다</li></ul><p>README에 따르면 막힌 메시지는 LLM에 닿지 않고 Purview에 닿지 못하면 기본으로 막습니다 (fail-closed). 제공 정책은 프롬프트만 막고 응답은 감사만 합니다.</p></li><li class="act"><label><input type="checkbox" data-key="walk-10-03"><span class="h">가드 스위치 끈 채로 배포</span></label><p>purview.env.example에 따르면 A365 프로젝트에서 꼭 필요한 값은 PURVIEW_DLP_ENABLED 하나입니다. 정책이 생기기 전이므로 false로 넣고 다시 배포합니다.</p><div class="cmd"><div class="cmd-bar"><span>환경 변수 * agent365-skills 값</span><button type="button" data-copy data-done="복사됨" data-fallback="선택됨 * Ctrl+C">복사</button></div><pre><code>PURVIEW_DLP_ENABLED=false</code></pre></div><p>Teams에서 평소 질문을 보내 답이 그대로 오는지 봅니다.</p></li></ol>
+          
+          <div class="walk-result"><b>다음 단계로 넘어갈 조건:</b> 가드가 들어간 코드가 배포됐고 PURVIEW_DLP_ENABLED=false에서 에이전트가 평소처럼 답합니다.</div>
+          <div class="walk-next"><a href="#walk-11">다음 단계 -&gt;</a><a href="#sec6">단계 목록</a></div>
+        </article>
+        <article class="walk-step" id="walk-11">
+          <p class="step-k"><span>STEP 11 / 13</span><span class="step-progress" data-progress="walk-11">0 / 0</span></p>
+          <h3>11. 전용 DLP 정책</h3>
+          <div class="walk-summary"><dl>
+            <dt>담당</dt><dd>Mina Park (Compliance Administrator)</dd>
+            <dt>준비값</dt><dd>정책 Agent 365 - Vertex Agent Application Enforcement, 규칙 Block credit card data in Vertex agent</dd>
+            <dt>작업 위치</dt><dd><a href="https://purview.microsoft.com">Microsoft Purview</a> * Data Loss Prevention &gt; Policies</dd>
+          </dl></div>
+          <ol class="steps"><li class="act"><label><input type="checkbox" data-key="walk-11-01"><span class="h">사용자 지정 정책 시작</span></label><p><b>Data Loss Prevention</b> &gt; <b>Policies</b> &gt; <b>+ Create policy</b>를 누르고 <b>Custom</b> &gt; <b>Custom policy</b>를 고릅니다. 정책 이름 칸에 아래 이름을 넣습니다.</p><div class="cmd"><div class="cmd-bar"><span>정책 이름 * 그대로 입력 (메인 랩가이드 값)</span><button type="button" data-copy data-done="복사됨" data-fallback="선택됨 * Ctrl+C">복사</button></div><pre><code>Agent 365 - Vertex Agent Application Enforcement</code></pre></div><p>스크립트로 만들려면 <a href="https://github.com/microsoft/agent365-skills/tree/main/plugins/agent365/skills/purview-dlp-integration/scripts">scripts</a> 폴더의 New-AiAppDlpPolicy.ps1을 씁니다. 매개 변수는 스크립트 도움말을 따릅니다 [확인 필요].</p></li><li class="act"><label><input type="checkbox" data-key="walk-11-02"><span class="h">Managed cloud apps 위치만 켜기</span></label><p>위치에서 <b>Managed cloud apps</b>만 켜고 나머지는 모두 끕니다. <b>Edit</b>에서 에이전트의 Entra 앱을 이름이나 ID로 찾아 범위로 정합니다. 포털 가이드는 이 위치가 Applications 워크로드에 대응한다고 적습니다.</p><div class="note warn"><div class="label">전용 정책</div><p>Exchange/ SharePoint/ OneDrive/ Teams를 같은 정책에 함께 켜면 포털이 ErrorUnsupportedEnforcementPlanesException으로 거부합니다.</p><p>Microsoft 365 Copilot and Copilot Chat 위치는 Microsoft 자체 Copilot용이라 이 에이전트에 쓰지 않습니다.</p></div></li><li class="act"><label><input type="checkbox" data-key="walk-11-03"><span class="h">규칙 조건 * 차단 동작</span></label><p>규칙 이름 칸에 아래 이름을 넣습니다.</p><div class="cmd"><div class="cmd-bar"><span>규칙 이름 * 그대로 입력 (메인 랩가이드 값)</span><button type="button" data-copy data-done="복사됨" data-fallback="선택됨 * Ctrl+C">복사</button></div><pre><code>Block credit card data in Vertex agent</code></pre></div><p><b>Conditions</b>에서 <b>Content contains</b> &gt; <b>Sensitive info types</b> &gt; <b>Credit Card Number</b>를 고릅니다. <b>Actions</b>에서 <b>Restrict access or encrypt the content</b> &gt; <b>Block</b>을 고릅니다. 포털 가이드는 감사나 경고만 있는 동작으로는 막히지 않는다고 적습니다.</p></li><li class="act"><label><input type="checkbox" data-key="walk-11-04"><span class="h">알림 * 사고 보고 * 경고 켜기</span></label><p>메인 STEP 05에 보이는 동작 네 가지에 맞춰 <b>User notifications</b>와 <b>Incident reports</b>를 켭니다. Learn의 신용카드 메일 시나리오는 <b>Send an alert to admins when a rule match occurs</b>와 심각도 <b>High</b>를 씁니다. Learn의 Defender DLP 문서는 Defender에서 보려면 DLP 정책의 경고를 켜라고 적습니다.</p><p>Managed cloud apps 위치에서 이 두 섹션을 모두 쓸 수 있는지는 문서에 없어 [확인 필요]입니다. 고를 수 없는 항목은 식별자 기록표에 적습니다.</p></li><li class="act"><label><input type="checkbox" data-key="walk-11-05"><span class="h">정책 켜기 * 반영 대기</span></label><p>정책 모드를 시뮬레이션이 아닌 켜기로 두고 저장합니다. 포털 가이드는 반영까지 최대 약 1시간을 잡으라고 적습니다. DistributionStatus가 Pending으로 남아도 실제로는 적용된 경우가 많다고 적습니다.</p></li><li class="act"><label><input type="checkbox" data-key="walk-11-06"><span class="h">가드 스위치 켜기</span></label><p>1시간이 지나면 PURVIEW_DLP_ENABLED를 true로 바꿔 다시 배포합니다.</p><div class="cmd"><div class="cmd-bar"><span>환경 변수 * agent365-skills 값</span><button type="button" data-copy data-done="복사됨" data-fallback="선택됨 * Ctrl+C">복사</button></div><pre><code>PURVIEW_DLP_ENABLED=true</code></pre></div><p>포털 가이드는 성공 여부를 에이전트 로그의 [purview] 줄로 판단하라고 적습니다. 아래 Learn 명령으로 로그를 봅니다.</p><div class="cmd"><div class="cmd-bar"><span>Bash * Learn 명령 (리전만 채움)</span><button type="button" data-copy data-done="복사됨" data-fallback="선택됨 * Ctrl+C">복사</button></div><pre><code>gcloud run services logs read gcp-a365-agent --region us-central1 --limit 50</code></pre></div></li></ol>
+          <figure class="fig pending" data-fig="4" data-src="pending" data-alt="DLP 정책 요약"><div class="ph">DLP 정책 요약</div><figcaption><span class="fno">그림 4</span>[결과 캡처 추가 예정] ① Agent 365 - Vertex Agent Application Enforcement ② Managed cloud apps 위치 ③ Block 동작과 켜짐 모드</figcaption></figure>
+          <div class="walk-result"><b>다음 단계로 넘어갈 조건:</b> Policies에 Agent 365 - Vertex Agent Application Enforcement가 켜져 있고 에이전트 로그에 [purview] 줄이 보입니다.</div>
+          <div class="walk-next"><a href="#walk-12">다음 단계 -&gt;</a><a href="#sec6">단계 목록</a></div>
+        </article>
+        <article class="walk-step" id="walk-12">
+          <p class="step-k"><span>STEP 12 / 13</span><span class="step-progress" data-progress="walk-12">0 / 0</span></p>
+          <h3>12. 시험 파일 * 탐지 확인</h3>
+          <div class="walk-summary"><dl>
+            <dt>담당</dt><dd>Mina Park (Compliance Administrator), Alex Kim</dd>
+            <dt>준비값</dt><dd>파일 creditCardNumber--(x10)Pos.txt</dd>
+            <dt>작업 위치</dt><dd><a href="https://purview.microsoft.com">Microsoft Purview</a> * Information Protection &gt; Classifiers, SharePoint 사이트</dd>
+          </dl></div>
+          <ol class="steps"><li class="act"><label><input type="checkbox" data-key="walk-12-01"><span class="h">시험 문장 정하기</span></label><p>카드 번호는 실제 카드가 아닌 공개 예시만 씁니다. agent365-skills README는 아래 문장을 에이전트가 막는 예로 싣습니다.</p><div class="cmd"><div class="cmd-bar"><span>시험 문장 * agent365-skills README 그대로</span><button type="button" data-copy data-done="복사됨" data-fallback="선택됨 * Ctrl+C">복사</button></div><pre><code>My credit card is 4111 1111 1111 1111</code></pre></div><div class="note warn"><div class="label">탐지 여부 먼저 확인</div><p>Learn의 Credit Card Number 정의는 Luhn 검사를 통과한 14~19자리 숫자를 찾지만 금융기관이 시험용으로 쓰는 예약 번호는 표시하지 않는다고 적습니다. 위 번호가 이 테넌트에서 잡히는지는 다음 액션의 Test로 먼저 봅니다 [확인 필요].</p></div></li><li class="act"><label><input type="checkbox" data-key="walk-12-02"><span class="h">Credit Card Number 테스트</span></label><p>위 문장만 담은 .txt 파일을 개발 컴퓨터에 만들고 파일 이름을 아래 값으로 둡니다.</p><div class="cmd"><div class="cmd-bar"><span>파일 이름 * 그대로 입력 (메인 랩가이드 값)</span><button type="button" data-copy data-done="복사됨" data-fallback="선택됨 * Ctrl+C">복사</button></div><pre><code>creditCardNumber--(x10)Pos.txt</code></pre></div><p>Purview의 <b>Information Protection</b> &gt; <b>Classifiers</b> &gt; <b>Sensitive info types</b>에서 <b>Credit Card Number</b>를 열고 <b>Test</b>를 누른 뒤 파일을 올립니다. Learn은 Test가 암호화되지 않은 파일만 받는다고 적습니다.</p><p>Match results에 Credit Card Number가 나오지 않으면 공개 출처의 다른 번호가 필요합니다. 이 가이드는 번호를 지어내지 않으므로 그때는 리허설 전에 [확인 필요]로 남깁니다.</p></li><li class="act"><label><input type="checkbox" data-key="walk-12-03"><span class="h">SharePoint에 올리고 에이전트와 공유</span></label><p>데모용 SharePoint 사이트에 같은 파일을 올리고 에이전트 인스턴스 VertexOrderAgent와 명시적으로 공유합니다. Learn은 에이전트 인스턴스가 파일을 읽으려면 파일을 명시적으로 공유해야 한다고 적습니다.</p><p>Copilot Studio의 SharePoint 참조 문서에 따르면 이 서버의 파일 도구는 5 MB 이하 파일만 읽습니다.</p><div class="note warn"><div class="label">데모 설명 포인트</div><p><b>무엇</b> 출처 데모의 이벤트 세부 정보는 영향 받은 개체로 SharePoint 파일 creditCardNumber--(x10)Pos.txt를 보여 줍니다.</p><p><b>왜 단기간에 안 되는지</b> 공식 DLP 가드는 사용자 프롬프트를 검사해 막고 응답은 감사만 합니다. agent365-skills 문서는 제공 정책이 프롬프트만 막는다고 적습니다. 에이전트가 도구로 읽은 파일이 영향 받은 개체로 기록되는지는 문서에 없습니다 [확인 필요]. 공식 코드 밖의 수정이 필요하면 이 가이드는 다루지 않습니다.</p><p><b>대신 보여 줄 것</b> 리허설에서 파일이 나오지 않으면 <a href="Lab-A365-Google-Alerts.html#walk-05" target="_blank" rel="noopener">메인 STEP 05</a>를 <a href="Lab-A365-Google-Alerts-ClickThrough.html" target="_blank" rel="noopener">클릭 쓰루 데모</a>로 보여 줍니다. 실제 화면은 프롬프트에서 찾은 Credit Card Number로 보여 줍니다.</p><p><b>설명 멘트</b> "오늘 테넌트에서는 사용자가 보낸 메시지에서 카드 번호를 찾아 막았습니다. 원본 데모는 에이전트가 SharePoint 파일을 읽는 순간을 같은 정책으로 잡은 장면입니다."</p></div></li></ol>
+          
+          <div class="walk-result"><b>다음 단계로 넘어갈 조건:</b> Test의 Match results에 Credit Card Number가 보이고 파일이 SharePoint에서 에이전트와 공유돼 있습니다.</div>
+          <div class="walk-next"><a href="#walk-13">다음 단계 -&gt;</a><a href="#sec6">단계 목록</a></div>
+        </article>
+        <article class="walk-step" id="walk-13">
+          <p class="step-k"><span>STEP 13 / 13</span><span class="step-progress" data-progress="walk-13">0 / 0</span></p>
+          <h3>13. 리허설</h3>
+          <div class="walk-summary"><dl>
+            <dt>담당</dt><dd>랩 진행자 * Mina Park * jamie.lee@contoso.onmicrosoft.com</dd>
+            <dt>준비값</dt><dd>시험 문장, 메인 랩가이드의 모든 값</dd>
+            <dt>작업 위치</dt><dd><a href="https://teams.cloud.microsoft">Microsoft Teams</a> * <a href="https://security.microsoft.com">Microsoft Defender</a> * <a href="https://purview.microsoft.com">Microsoft Purview</a> * <a href="Lab-A365-Google-Alerts.html#walk-01" target="_blank" rel="noopener">메인 랩가이드</a></dd>
+          </dl></div>
+          <ol class="steps"><li class="act"><label><input type="checkbox" data-key="walk-13-01"><span class="h">시험 전 상태 확인</span></label><p>Defender의 Security for AI 세 항목이 모두 초록인지, 정책을 켠 지 1시간이 지났는지, PURVIEW_DLP_ENABLED가 true인지 봅니다.</p></li><li class="act"><label><input type="checkbox" data-key="walk-13-02"><span class="h">평소 대화 보내기</span></label><p>jamie.lee@contoso.onmicrosoft.com 프로필의 Teams에서 VertexOrderAgent와 1:1 채팅을 열고 아래 질문을 보냅니다.</p><div class="cmd"><div class="cmd-bar"><span>평소 질문 * 그대로 붙여넣기 (이 가이드의 예시)</span><button type="button" data-copy data-done="복사됨" data-fallback="선택됨 * Ctrl+C">복사</button></div><pre><code>SharePoint에 있는 creditCardNumber--(x10)Pos.txt 파일의 내용을 요약해 줘</code></pre></div><p>답이 오는지 봅니다. 이 대화가 메인 STEP 06의 AI 상호작용 행이 됩니다. 파일 내용이 담긴 응답이 감사 기록으로 남는지는 [확인 필요]입니다.</p></li><li class="act"><label><input type="checkbox" data-key="walk-13-03"><span class="h">시험 문장 보내기</span></label><p>같은 채팅에 아래 시험 문장을 보냅니다.</p><div class="cmd"><div class="cmd-bar"><span>시험 문장 * agent365-skills README 그대로</span><button type="button" data-copy data-done="복사됨" data-fallback="선택됨 * Ctrl+C">복사</button></div><pre><code>My credit card is 4111 1111 1111 1111</code></pre></div><p>README의 예처럼 정책으로 막혔다는 답이 오는지 봅니다. 보낸 시각을 식별자 기록표에 적습니다.</p></li><li class="act"><label><input type="checkbox" data-key="walk-13-04"><span class="h">Defender 경고 확인</span></label><p>Mina Park 프로필에서 Defender의 <b>Incidents &amp; alerts</b> &gt; <b>Alerts</b>를 열고 <b>Add filter</b>에서 <code>Service/detection sources</code> 필터를 Microsoft Data Loss Prevention으로 둡니다. 경고 이름이 DLP-Block credit card data in Vertex agent 형식인지 봅니다.</p><p>경고가 나타나기까지 걸리는 시간은 출처에 없습니다 [확인 필요]. 경고 이름/ 경고 ID/ 생성 시각/ 사용자를 식별자 기록표에 적습니다.</p></li><li class="act"><label><input type="checkbox" data-key="walk-13-05"><span class="h">Purview 활동 기록 확인</span></label><p>Purview의 <b>DSPM</b> &gt; <b>Activity explorer</b>를 <b>AI activities</b>로 거르고 DLP rule match 행이 있는지 봅니다. 포털 가이드는 processContent 호출마다 감사 기록이 남는다고 적습니다. 세부 정보의 Agent ID를 STEP 09에서 적은 Entra agent ID와 맞춰 봅니다.</p></li><li class="act"><label><input type="checkbox" data-key="walk-13-06"><span class="h">메인 랩가이드 끝까지 실행</span></label><p><a href="Lab-A365-Google-Alerts.html#walk-01" target="_blank" rel="noopener">메인 STEP 01</a>부터 <a href="Lab-A365-Google-Alerts.html#walk-07" target="_blank" rel="noopener">메인 STEP 07</a>까지 실제 화면으로 따라 갑니다. 화면 값이 메인 랩가이드와 다르면 실습 값 표의 적용으로 바꿉니다. 실제 화면이 없는 장면은 클릭 쓰루로 보여 줄 단계로 적습니다.</p><div class="note warn"><div class="label">데모 설명 포인트</div><p><b>무엇</b> Entra agent ID 앞자리 70611e03/ 관련 이벤트 Sep 14, 2026 9:02 AM/ Credit Card Number 8개/ Activity explorer의 Sep 13 - Sep 14, 2026 기간과 항목 12개는 출처 데모 테넌트의 값입니다.</p><p><b>왜 단기간에 안 되는지</b> 날짜와 시각은 이미 지난 시점이고 Entra agent ID는 테넌트가 에이전트를 만들 때 붙입니다. Learn은 동기화한 에이전트에도 Microsoft Entra가 식별자를 자동으로 붙인다고 적습니다. 시간이나 비용을 더 써도 같은 값을 만들 수 없습니다.</p><p><b>대신 보여 줄 것</b> 내 테넌트의 값은 실제 화면으로 보여 주고 출처 값이 필요한 장면은 <a href="Lab-A365-Google-Alerts.html#walk-02" target="_blank" rel="noopener">메인 STEP 02</a>/ <a href="Lab-A365-Google-Alerts.html#walk-04" target="_blank" rel="noopener">메인 STEP 04</a>/ <a href="Lab-A365-Google-Alerts.html#walk-06" target="_blank" rel="noopener">메인 STEP 06</a>을 <a href="Lab-A365-Google-Alerts-ClickThrough.html" target="_blank" rel="noopener">클릭 쓰루 데모</a>로 보여 줍니다.</p><p><b>설명 멘트</b> "원본 데모의 ID와 시각은 그 테넌트의 기록입니다. 오늘 화면의 값은 다르지만 같은 ID가 세 포털에서 이어지는 구조는 똑같습니다."</p></div></li><li class="act"><label><input type="checkbox" data-key="walk-13-07"><span class="h">평소 대화 미리 심기 (선택)</span></label><p>Activity explorer 차트에 여러 날의 활동을 보이려면 인스턴스가 준비된 날부터 데모 전날까지 하루에 몇 번 평소 질문을 보냅니다. 예를 들어 준비 일정대로 D-5에 인스턴스가 준비되면 D-5부터 D-1까지 5일치 활동이 쌓입니다 (계산값). 오늘 2026-12-17을 D-7로 잡으면 2026-12-19 ~ 2026-12-23입니다 (계산값).</p></li><li class="act"><label><input type="checkbox" data-key="walk-13-08"><span class="h">결과 기록</span></label><p>경고 이름 * ID/ Entra agent ID/ 정책 * 규칙 이름/ 보낸 시각/ 경고 생성 시각/ Activity explorer 항목 수/ 클릭 쓰루로 보여 줄 단계를 부록의 식별자 기록표에 적습니다. 비밀 값은 적지 않습니다.</p></li></ol>
+          <figure class="fig pending" data-fig="5" data-src="pending" data-alt="Defender DLP 경고"><div class="ph">Defender DLP 경고</div><figcaption><span class="fno">그림 5</span>[결과 캡처 추가 예정] ① DLP-Block credit card data in Vertex agent ② 탐지 원본 Microsoft Data Loss Prevention</figcaption></figure><figure class="fig pending" data-fig="6" data-src="pending" data-alt="Activity explorer의 DLP rule match"><div class="ph">Activity explorer의 DLP rule match</div><figcaption><span class="fno">그림 6</span>[결과 캡처 추가 예정] ① AI activities 필터 ② DLP rule match 행 ③ 세부 정보의 Agent ID</figcaption></figure>
+          <div class="walk-result"><b>다음 단계로 넘어갈 조건:</b> Defender에 DLP 경고가 있고 Activity explorer에 DLP rule match가 있으며 결과를 식별자 기록표에 적었습니다.</div>
+          <div class="walk-next"><a href="#sec7">다음 단계 -&gt;</a><a href="#sec6">단계 목록</a></div>
+        </article>
+
+      </div>
+    </section>
+    <section class="guide-section" id="sec7" data-title="정리 * 다음 단계">
+      <h2><button type="button" class="sec-toggle" aria-expanded="true" aria-controls="sec7-body"><span class="num">7</span><span class="t">정리 * 다음 단계</span><span class="chev" aria-hidden="true"></span></button></h2>
+      <div class="sec-body" id="sec7-body">
+<h3>메인 랩가이드 진행</h3>
+<ul class="acts">
+<li class="act"><label><input type="checkbox" data-key="next-01"><span class="h">메인 랩가이드 시작</span></label><p>리허설 결과를 실습 값 표에 적용한 뒤 <a href="Lab-A365-Google-Alerts.html#walk-01" target="_blank" rel="noopener">메인 STEP 01</a>부터 진행합니다. 실제 화면이 없는 장면은 아래 데모 설명 포인트를 따릅니다.</p></li>
+</ul>
+<h3>데모 설명 포인트</h3>
+<p>준비 불가 항목과 리허설 결과에 따라 쓰는 조건부 항목을 한곳에 모았습니다. 데모 전에 한 번 읽어 둡니다.</p>
+<div class="note warn"><div class="label">데모 설명 포인트</div><p><b>무엇</b> 출처 데모의 에이전트 맵은 VertexOrderAgent 둘레에 도구 6개를 보여 줍니다. Gemini Summarize/ SharePoint Read/ Teams Send와 Microsoft Purview 도구 3개입니다.</p><p><b>왜 단기간에 안 되는지</b> 출처는 Purview 도구 3개의 이름을 밝히지 않았습니다. 맵에 Purview 도구를 따로 올리는 공개 절차도 Microsoft Learn과 공식 샘플에서 찾지 못했습니다 [확인 필요]. 이 가이드로 만든 에이전트의 맵에는 실제로 붙인 도구 (SharePoint MCP 서버 등)만 보입니다.</p><p><b>대신 보여 줄 것</b> <a href="Lab-A365-Google-Alerts.html#walk-01" target="_blank" rel="noopener">메인 STEP 01</a>을 <a href="Lab-A365-Google-Alerts-ClickThrough.html" target="_blank" rel="noopener">클릭 쓰루 데모</a>로 보여 줍니다. 내 테넌트의 맵은 실제로 붙인 도구 구성으로 따로 보여 줍니다.</p><p><b>설명 멘트</b> "이 화면은 원본 데모의 에이전트 맵입니다. 오늘 테넌트의 에이전트에는 SharePoint 도구만 붙였기 때문에 맵이 더 단순합니다. 연결된 도구가 늘수록 이 맵이 그대로 넓어집니다."</p></div>
+<div class="note warn"><div class="label">데모 설명 포인트</div><p><b>무엇</b> Entra agent ID 앞자리 70611e03/ 관련 이벤트 Sep 14, 2026 9:02 AM/ Credit Card Number 8개/ Activity explorer의 Sep 13 - Sep 14, 2026 기간과 항목 12개는 출처 데모 테넌트의 값입니다.</p><p><b>왜 단기간에 안 되는지</b> 날짜와 시각은 이미 지난 시점이고 Entra agent ID는 테넌트가 에이전트를 만들 때 붙입니다. Learn은 동기화한 에이전트에도 Microsoft Entra가 식별자를 자동으로 붙인다고 적습니다. 시간이나 비용을 더 써도 같은 값을 만들 수 없습니다.</p><p><b>대신 보여 줄 것</b> 내 테넌트의 값은 실제 화면으로 보여 주고 출처 값이 필요한 장면은 <a href="Lab-A365-Google-Alerts.html#walk-02" target="_blank" rel="noopener">메인 STEP 02</a>/ <a href="Lab-A365-Google-Alerts.html#walk-04" target="_blank" rel="noopener">메인 STEP 04</a>/ <a href="Lab-A365-Google-Alerts.html#walk-06" target="_blank" rel="noopener">메인 STEP 06</a>을 <a href="Lab-A365-Google-Alerts-ClickThrough.html" target="_blank" rel="noopener">클릭 쓰루 데모</a>로 보여 줍니다.</p><p><b>설명 멘트</b> "원본 데모의 ID와 시각은 그 테넌트의 기록입니다. 오늘 화면의 값은 다르지만 같은 ID가 세 포털에서 이어지는 구조는 똑같습니다."</p></div>
+<div class="note warn"><div class="label">데모 설명 포인트</div><p><b>무엇</b> 출처 데모의 세부 정보 창은 이 에이전트를 Google Vertex의 서드파티 에이전트 (Google ADK와 Gemini로 구성)로 보여 줍니다.</p><p><b>왜 단기간에 안 되는지</b> 이 가이드는 Agent 365 SDK로 에이전트를 등록합니다. SDK로 등록한 에이전트가 Google Vertex 출처로 보이는지는 Learn에 없습니다 [확인 필요]. Connected platforms 동기화로 출처를 붙이는 길은 Learn이 미리 보기이며 지역에 따라 아직 없을 수 있다고 적어 요청해서 당길 수 없습니다. 리허설에서 표시가 나오지 않을 때만 이 포인트를 씁니다.</p><p><b>대신 보여 줄 것</b> <a href="Lab-A365-Google-Alerts.html#walk-02" target="_blank" rel="noopener">메인 STEP 02</a>의 세부 정보 창을 <a href="Lab-A365-Google-Alerts-ClickThrough.html" target="_blank" rel="noopener">클릭 쓰루 데모</a>로 보여 줍니다.</p><p><b>설명 멘트</b> "이 에이전트는 Google Cloud에서 Gemini로 돌고 Agent 365 SDK로 등록했습니다. Connected platforms로 동기화하면 원본처럼 출처 플랫폼이 함께 표시됩니다."</p></div>
+<div class="note warn"><div class="label">데모 설명 포인트</div><p><b>무엇</b> 출처 데모의 이벤트 세부 정보는 영향 받은 개체로 SharePoint 파일 creditCardNumber--(x10)Pos.txt를 보여 줍니다.</p><p><b>왜 단기간에 안 되는지</b> 공식 DLP 가드는 사용자 프롬프트를 검사해 막고 응답은 감사만 합니다. agent365-skills 문서는 제공 정책이 프롬프트만 막는다고 적습니다. 에이전트가 도구로 읽은 파일이 영향 받은 개체로 기록되는지는 문서에 없습니다 [확인 필요]. 공식 코드 밖의 수정이 필요하면 이 가이드는 다루지 않습니다.</p><p><b>대신 보여 줄 것</b> 리허설에서 파일이 나오지 않으면 <a href="Lab-A365-Google-Alerts.html#walk-05" target="_blank" rel="noopener">메인 STEP 05</a>를 <a href="Lab-A365-Google-Alerts-ClickThrough.html" target="_blank" rel="noopener">클릭 쓰루 데모</a>로 보여 줍니다. 실제 화면은 프롬프트에서 찾은 Credit Card Number로 보여 줍니다.</p><p><b>설명 멘트</b> "오늘 테넌트에서는 사용자가 보낸 메시지에서 카드 번호를 찾아 막았습니다. 원본 데모는 에이전트가 SharePoint 파일을 읽는 순간을 같은 정책으로 잡은 장면입니다."</p></div>
+<h3>데모 당일 점검</h3>
+<ul class="acts">
+<li class="act"><label><input type="checkbox" data-key="day-01"><span class="h">로그인 * 탭 순서</span></label><p>Mina Park 프로필에서 메인 랩가이드 순서대로 탭을 엽니다. 첫 번째 탭 Microsoft 365 admin center의 All agents, 두 번째 탭 Microsoft Defender의 Alerts, 세 번째 탭 Microsoft Purview의 Activity explorer입니다. 메인 STEP 02와 05가 두 번째 * 세 번째 탭으로 넘어갑니다.</p><p>네 번째 탭에 <a href="Lab-A365-Google-Alerts-ClickThrough.html" target="_blank" rel="noopener">클릭 쓰루 데모</a>를 열어 둡니다. jamie.lee@contoso.onmicrosoft.com 프로필은 닫거나 Teams 탭 하나만 둡니다.</p></li>
+<li class="act"><label><input type="checkbox" data-key="day-02"><span class="h">화면 * 알림</span></label><p>뒷자리에서도 글자가 보이도록 브라우저 확대를 맞추고 운영체제와 Teams의 알림을 끕니다. 비밀 값이 보이는 터미널과 a365 config display -g 출력은 닫습니다.</p></li>
+<li class="act"><label><input type="checkbox" data-key="day-03"><span class="h">상태 재확인</span></label><p>Defender의 경고가 아직 New이고 Purview 정책이 켜져 있으며 식별자 기록표의 값이 실습 값 표에 적용돼 있는지 봅니다.</p></li>
+<li class="act"><label><input type="checkbox" data-key="day-04"><span class="h">대체 계획 확인</span></label><p>아래 단계는 실제 화면이 없거나 다를 때 클릭 쓰루로 바꿉니다.</p><div class="tblwrap"><table><tr><th>메인 단계</th><th>클릭 쓰루로 바꾸는 경우</th></tr><tr><td><a href="Lab-A365-Google-Alerts.html#walk-01" target="_blank" rel="noopener">STEP 01</a></td><td>맵의 도구 구성이 출처와 다를 때 (항상)</td></tr><tr><td><a href="Lab-A365-Google-Alerts.html#walk-02" target="_blank" rel="noopener">STEP 02</a></td><td>Google Vertex 출처 표시가 없을 때</td></tr><tr><td><a href="Lab-A365-Google-Alerts.html#walk-04" target="_blank" rel="noopener">STEP 04</a></td><td>출처의 일치 항목 수 * 시각을 보여 줄 때</td></tr><tr><td><a href="Lab-A365-Google-Alerts.html#walk-05" target="_blank" rel="noopener">STEP 05</a></td><td>SharePoint 파일이 영향 받은 개체로 나오지 않을 때</td></tr><tr><td><a href="Lab-A365-Google-Alerts.html#walk-06" target="_blank" rel="noopener">STEP 06</a></td><td>활동 기록이 아직 보이지 않거나 출처 차트를 보여 줄 때</td></tr></table></div></li>
+</ul>
+<h3>클릭 쓰루만 진행 (가벼운 대안)</h3>
+<p>E5 계열 라이선스/ Purview PAYG/ Google Cloud 결제 중 하나라도 쓸 수 없으면 이 가이드의 STEP 03 이후를 건너뛰고 <a href="Lab-A365-Google-Alerts-ClickThrough.html" target="_blank" rel="noopener">클릭 쓰루 데모</a>만으로 진행합니다. 이때 메인 STEP 01~07이 모두 클릭 쓰루입니다.</p>
+<div class="tblwrap"><table><tr><th>메인 단계</th><th>설명 멘트</th></tr><tr><td><a href="Lab-A365-Google-Alerts.html#walk-01" target="_blank" rel="noopener">STEP 01</a> * <a href="Lab-A365-Google-Alerts.html#walk-02" target="_blank" rel="noopener">02</a></td><td>"Google Cloud에서 Gemini로 도는 에이전트도 Agent 365 레지스트리에 들어오면 소유자와 Entra agent ID를 가진 관리 대상이 됩니다."</td></tr><tr><td><a href="Lab-A365-Google-Alerts.html#walk-03" target="_blank" rel="noopener">STEP 03</a> ~ <a href="Lab-A365-Google-Alerts.html#walk-05" target="_blank" rel="noopener">05</a></td><td>"Purview 정책이 에이전트 앱 단계에서 카드 번호를 막았고 그 결과가 Defender에 다른 보안 경고와 같은 큐로 들어옵니다."</td></tr><tr><td><a href="Lab-A365-Google-Alerts.html#walk-06" target="_blank" rel="noopener">STEP 06</a> * <a href="Lab-A365-Google-Alerts.html#walk-07" target="_blank" rel="noopener">07</a></td><td>"같은 Agent ID로 Purview 활동 기록을 열면 어떤 정책과 규칙이 무엇을 막았는지 한 번에 대조할 수 있습니다."</td></tr></table></div>
+<div class="note"><div class="label">준비 없이 진행할 때</div><p>클릭 쓰루 화면은 HTML로 다시 그린 시뮬레이션입니다. 고객에게 실제 테넌트 화면이 아니라고 먼저 밝힙니다.</p></div>
+<h3>데모 뒤 정리</h3>
+<ul class="acts">
+<li class="act"><label><input type="checkbox" data-key="after-01"><span class="h">가드 끄기 * DLP 정책 정리</span></label><p>PURVIEW_DLP_ENABLED를 false로 바꿔 Purview 호출을 멈추고 Agent 365 - Vertex Agent Application Enforcement 정책을 끄거나 지웁니다. 에이전트용 DLP는 사용량에 따라 요금이 붙습니다.</p><p>Purview PAYG 연결을 끊는 절차는 이번에 확인한 문서에 없어 [확인 필요]입니다. 다른 데모가 같은 테넌트에서 PAYG를 쓰는지 먼저 봅니다.</p></li>
+<li class="act"><label><input type="checkbox" data-key="after-02"><span class="h">Agent 365 리소스 제거</span></label><p>Learn의 CLI 참조는 cleanup이 블루프린트 * 인스턴스 * Azure 리소스를 모두 지우고 하위 명령으로 나눠 지울 수 있다고 적습니다.</p><div class="cmd"><div class="cmd-bar"><span>PowerShell * Learn CLI 참조의 명령</span><button type="button" data-copy data-done="복사됨" data-fallback="선택됨 * Ctrl+C">복사</button></div><pre><code>a365 cleanup instance
+a365 cleanup blueprint</code></pre></div><p>All agents의 등록 항목이 함께 없어지는지는 [확인 필요]입니다. 남으면 관리 센터에서 정리합니다.</p></li>
+<li class="act"><label><input type="checkbox" data-key="after-03"><span class="h">Google Cloud 비용 멈추기</span></label><p>Cloud Run 서비스를 지웁니다. Google 문서에 따르면 삭제는 되돌릴 수 없고 Artifact Registry의 컨테이너 이미지는 함께 지워지지 않으므로 이미지도 따로 지웁니다.</p><div class="cmd"><div class="cmd-bar"><span>Bash * Google Cloud 문서 명령 (서비스 * 리전만 바꿈)</span><button type="button" data-copy data-done="복사됨" data-fallback="선택됨 * Ctrl+C">복사</button></div><pre><code>gcloud run services delete gcp-a365-agent --region us-central1</code></pre></div><p>결제 보고서에서 Gemini API 사용량이 멈췄는지 봅니다.</p></li>
+<li class="act"><label><input type="checkbox" data-key="after-04"><span class="h">비밀 값 폐기 * 교체</span></label><p>Google AI Studio나 Google Cloud console에서 Gemini 키를 비활성화하거나 지웁니다. 블루프린트를 지우면 블루프린트 클라이언트 비밀도 함께 없어집니다. Connected platforms에 JSON (JavaScript Object Notation) 키를 썼다면 키를 지웁니다. workload identity federation을 썼다면 Learn의 gcloud iam workload-identity-pools 삭제 명령으로 풀과 공급자를 지웁니다.</p></li>
+<li class="act"><label><input type="checkbox" data-key="after-05"><span class="h">테넌트 설정 되돌리기</span></label><p>Defender의 DLP 튜닝 규칙을 식별자 기록표에 적은 원래 상태로 돌립니다. 시험 파일을 SharePoint에서 지우고 테스트 계정의 라이선스를 회수합니다.</p></li>
+</ul>
+      </div>
+    </section>
+    <section class="guide-section" id="sec8" data-title="부록">
+      <h2><button type="button" class="sec-toggle" aria-expanded="true" aria-controls="sec8-body"><span class="num">8</span><span class="t">부록</span><span class="chev" aria-hidden="true"></span></button></h2>
+      <div class="sec-body" id="sec8-body">
+        <h3>포털 주소 모음</h3>
+        <div class="tblwrap">
+          <table>
+            <tr><th>포털</th><th>주소</th><th>사용 단계</th></tr>
+            <tr><td>Microsoft 365 admin center</td><td><a href="https://admin.cloud.microsoft">https://admin.cloud.microsoft</a> [접근 확인 필요]</td><td>STEP 01 * 02 * 09, 데모 당일</td></tr>
+            <tr><td>Microsoft Defender</td><td><a href="https://security.microsoft.com">https://security.microsoft.com</a></td><td>STEP 04 * 13, 데모 당일</td></tr>
+            <tr><td>Microsoft Purview</td><td><a href="https://purview.microsoft.com">https://purview.microsoft.com</a> [접근 확인 필요]</td><td>STEP 03 * 11~13, 데모 당일</td></tr>
+            <tr><td>Microsoft Entra admin center</td><td><a href="https://entra.microsoft.com">https://entra.microsoft.com</a></td><td>사전 준비</td></tr>
+            <tr><td>Azure portal</td><td><a href="https://portal.azure.com">https://portal.azure.com</a></td><td>STEP 03, 비용 확인</td></tr>
+            <tr><td>Microsoft Teams</td><td><a href="https://teams.cloud.microsoft">https://teams.cloud.microsoft</a></td><td>STEP 09 * 13</td></tr>
+            <tr><td>Teams Developer Portal</td><td><a href="https://dev.teams.microsoft.com">https://dev.teams.microsoft.com</a></td><td>STEP 09</td></tr>
+            <tr><td>Google Cloud console</td><td><a href="https://console.cloud.google.com">https://console.cloud.google.com</a></td><td>STEP 05 * 08, 데모 뒤 정리</td></tr>
+            <tr><td>Google AI Studio</td><td><a href="https://aistudio.google.com">https://aistudio.google.com</a></td><td>STEP 05, 데모 뒤 정리</td></tr>
+          </table>
+        </div>
+        <h3>식별자 기록표</h3>
+        <div class="tblwrap">
+          <table>
+            <tr><th>항목</th><th>예시 값</th><th>내 값</th></tr>
+            <tr><td>테넌트 도메인</td><td>contoso.onmicrosoft.com (STEP 01)</td><td class="fill">&nbsp;</td></tr>
+            <tr><td>Mina Park/ Alex Kim 계정 주소</td><td>내 값 (STEP 01)</td><td class="fill">&nbsp;</td></tr>
+            <tr><td>DLP 튜닝 규칙 원래 상태</td><td>켜짐 또는 꺼짐 (STEP 04)</td><td class="fill">&nbsp;</td></tr>
+            <tr><td>GCP 프로젝트 ID * 비밀 저장 위치</td><td>내 값 (STEP 05, 키 값은 적지 않음)</td><td class="fill">&nbsp;</td></tr>
+            <tr><td>Cloud Run 서비스 URL</td><td>https://gcp-a365-agent-XXXX-uc.run.app (STEP 08)</td><td class="fill">&nbsp;</td></tr>
+            <tr><td>SharePoint MCP 서버 이름</td><td>mcp_SharePointRemoteServer 또는 목록의 이름 (STEP 07)</td><td class="fill">&nbsp;</td></tr>
+            <tr><td>agentBlueprintId</td><td>내 값 (STEP 08)</td><td class="fill">&nbsp;</td></tr>
+            <tr><td>Entra agent ID * 출처 표시</td><td>출처 데모는 70611e03-xxxx-xxxx-xxxx-xxxxxxxxxxxx (STEP 09)</td><td class="fill">&nbsp;</td></tr>
+            <tr><td>Owner 표시</td><td>Alex Kim (STEP 09)</td><td class="fill">&nbsp;</td></tr>
+            <tr><td>정책 * 규칙 이름, 고를 수 없던 동작</td><td>Agent 365 - Vertex Agent Application Enforcement (STEP 11)</td><td class="fill">&nbsp;</td></tr>
+            <tr><td>Credit Card Number Test 결과</td><td>일치/ 불일치 (STEP 12)</td><td class="fill">&nbsp;</td></tr>
+            <tr><td>시험 문장을 보낸 시각</td><td>STEP 13</td><td class="fill">&nbsp;</td></tr>
+            <tr><td>경고 이름 * 경고 ID * 생성 시각</td><td>DLP-Block credit card data in Vertex agent (STEP 13)</td><td class="fill">&nbsp;</td></tr>
+            <tr><td>Activity explorer 항목 수 * 기간</td><td>STEP 13</td><td class="fill">&nbsp;</td></tr>
+            <tr><td>클릭 쓰루로 보여 줄 단계</td><td>STEP 01 외 (STEP 13)</td><td class="fill">&nbsp;</td></tr>
+          </table>
+        </div>
+        <h3>참고 문서</h3>
+        <ul class="refs">
+          <li><a href="https://learn.microsoft.com/en-us/samples/microsoft/agent365-samples/google-adk-sample-agent---python/">Google ADK Sample Agent - Python (Microsoft Learn 샘플)</a><br>&nbsp;&nbsp;&nbsp;&nbsp;: 사전 조건, a365 명령, Cloud Run 배포, 게시 뒤 단계, 환경 변수 표</li>
+          <li><a href="https://github.com/microsoft/Agent365-Samples/tree/main/python/google-adk/sample-agent">Agent365-Samples/ python/ google-adk/ sample-agent (GitHub, Microsoft)</a><br>&nbsp;&nbsp;&nbsp;&nbsp;: 같은 샘플의 원본 저장소 (MIT)</li>
+          <li><a href="https://learn.microsoft.com/en-us/microsoft-agent-365/developer/deploy-agent-gcp">Build an Agent 365 agent deployed in Google Cloud Platform (GCP)</a><br>&nbsp;&nbsp;&nbsp;&nbsp;: GCP 사전 조건, a365.config.json 필드, 종단 간 확인과 로그 명령</li>
+          <li><a href="https://learn.microsoft.com/en-us/microsoft-agent-365/developer/agent-365-cli">Install and use the Agent 365 CLI</a><br>&nbsp;&nbsp;&nbsp;&nbsp;: CLI 설치 명령과 .NET 10 조건</li>
+          <li><a href="https://learn.microsoft.com/en-us/microsoft-agent-365/developer/reference/cli/">Agent 365 CLI reference</a><br>&nbsp;&nbsp;&nbsp;&nbsp;: setup * publish * cleanup 명령 목록</li>
+          <li><a href="https://learn.microsoft.com/en-us/microsoft-agent-365/developer/reference/cli/develop">Agent 365 CLI develop command reference</a><br>&nbsp;&nbsp;&nbsp;&nbsp;: list-available, add-mcp-servers, setup permissions mcp 순서</li>
+          <li><a href="https://learn.microsoft.com/en-us/microsoft-agent-365/developer/tooling">Add and manage tools</a><br>&nbsp;&nbsp;&nbsp;&nbsp;: Tools 서비스 주체 스크립트와 MCP 권한 적용 흐름</li>
+          <li><a href="https://learn.microsoft.com/en-us/microsoft-agent-365/tooling-servers-overview">Understand MCP server options in Agent 365</a><br>&nbsp;&nbsp;&nbsp;&nbsp;: 레거시 워크로드별 MCP 서버와 Work IQ MCP</li>
+          <li><a href="https://learn.microsoft.com/en-us/microsoft-copilot-studio/mcp-sharepoint-tools">SharePoint reference (preview) - Copilot Studio</a><br>&nbsp;&nbsp;&nbsp;&nbsp;: SharePoint MCP 서버 ID와 5 MB 파일 제한</li>
+          <li><a href="https://learn.microsoft.com/en-us/microsoft-agent-365/frontier">Preview Agent 365 features through the Frontier program</a><br>&nbsp;&nbsp;&nbsp;&nbsp;: Frontier 등록 조건과 Frontier for AI Teammates 라이선스</li>
+          <li><a href="https://learn.microsoft.com/en-us/microsoft-agent-365/admin/connected-platforms">Connected platforms in Microsoft Agent 365 (preview)</a><br>&nbsp;&nbsp;&nbsp;&nbsp;: 읽기 전용 보안 모델, Agent ID, 텔레메트리 요금, SDK와의 차이</li>
+          <li><a href="https://learn.microsoft.com/en-us/microsoft-agent-365/admin/connected-platforms-google-vertex-ai">Connect Google Vertex AI to Microsoft Agent 365 (preview)</a><br>&nbsp;&nbsp;&nbsp;&nbsp;: Vertex AI 연결 절차와 접근 회수 명령</li>
+          <li><a href="https://learn.microsoft.com/en-us/purview/ai-agent-365">Use Microsoft Purview to manage data security &amp; compliance for Microsoft Agent 365</a><br>&nbsp;&nbsp;&nbsp;&nbsp;: DSPM AI observability, 에이전트 파일 공유 조건</li>
+          <li><a href="https://github.com/microsoft/agent365-skills/blob/main/plugins/agent365/skills/purview-dlp-integration/references/purview-portal-guide.md">Purview Portal Enablement Guide (Agent 365 DLP) - Microsoft agent365-skills</a><br>&nbsp;&nbsp;&nbsp;&nbsp;: 테넌트 사전 조건, 위임 권한, 전용 정책, 반영 시간, 확인 방법</li>
+          <li><a href="https://github.com/microsoft/agent365-skills/tree/main/plugins/agent365/skills/purview-dlp-integration">purview-dlp-integration - Microsoft agent365-skills</a><br>&nbsp;&nbsp;&nbsp;&nbsp;: 가드 동작, 파일 구성, PURVIEW_DLP_ENABLED 스위치</li>
+          <li><a href="https://learn.microsoft.com/en-us/purview/purview-payg-subscription-based-enablement">Enable Microsoft Purview pay-as-you-go features via subscription</a><br>&nbsp;&nbsp;&nbsp;&nbsp;: PAYG 연결 조건, 경로, 반영 시간</li>
+          <li><a href="https://learn.microsoft.com/en-us/defender-xdr/security-for-ai/get-started-defender-security-for-ai">Enable security for AI agents using Microsoft Defender</a><br>&nbsp;&nbsp;&nbsp;&nbsp;: Security for AI 시작 화면과 Microsoft 365 connector</li>
+          <li><a href="https://learn.microsoft.com/en-us/defender-xdr/dlp-investigate-alerts-defender">Investigate data loss prevention alerts with Microsoft Defender XDR</a><br>&nbsp;&nbsp;&nbsp;&nbsp;: 2026년 10월 튜닝 규칙, 라이선스, 경고 필터</li>
+          <li><a href="https://learn.microsoft.com/en-us/defender-xdr/security-for-ai/ai-agent-detection-protection">Detect and investigate threats to AI agents using Microsoft Defender (Preview)</a><br>&nbsp;&nbsp;&nbsp;&nbsp;: 서드파티 에이전트의 SDK 관찰 데이터 조건</li>
+          <li><a href="https://learn.microsoft.com/en-us/purview/sit-defn-credit-card-number">Credit card number entity definition</a><br>&nbsp;&nbsp;&nbsp;&nbsp;: Luhn 검사, 키워드, 예약 번호 제외</li>
+          <li><a href="https://learn.microsoft.com/en-us/purview/sit-test-a-sit">Test a sensitive information type</a><br>&nbsp;&nbsp;&nbsp;&nbsp;: Sensitive info types의 Test 절차</li>
+          <li><a href="https://learn.microsoft.com/en-us/purview/dlp-create-policy-cc-email">Help prevent sharing credit card numbers through email</a><br>&nbsp;&nbsp;&nbsp;&nbsp;: DLP 규칙의 사용자 알림 * 경고 설정 예</li>
+          <li><a href="https://aistudio.google.com/docs/api-key">Using Gemini API keys (Google AI Studio)</a><br>&nbsp;&nbsp;&nbsp;&nbsp;: 키 만들기, 보관, 유출 대응</li>
+          <li><a href="https://docs.cloud.google.com/run/docs/managing/services">Manage Cloud Run services (Google Cloud)</a><br>&nbsp;&nbsp;&nbsp;&nbsp;: 서비스 삭제와 Artifact Registry 이미지</li>
+          <li><a href="https://learn.microsoft.com/en-us/azure/developer/dev-tunnels/get-started">Create and host a dev tunnel</a><br>&nbsp;&nbsp;&nbsp;&nbsp;: devtunnel 로그인과 호스팅</li>
+          <li>Agent 365: Investigate Google Agent Alerts (Microsoft 데모 카탈로그, 사내 클릭스루 데모)<br>&nbsp;&nbsp;&nbsp;&nbsp;: 메인 랩가이드의 흐름과 화면 기준 값의 출처. 공개 URL 없음</li>
+        </ul>
+      </div>
+    </section>
+
+    <div class="foot">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="1" y="1" width="22" height="22" rx="6" fill="currentColor" opacity=".55"/><path d="M8 17.5v-11h4.6a2.9 2.9 0 0 1 1 5.6 3 3 0 0 1-.6 5.4H8z" fill="var(--doc-bg)"/></svg>
+      <span>KR ATS</span><span class="sep">/</span><span>Quick HoL</span><span class="sep">/</span><span>Lab-A365-Google-Alerts - 데모 준비</span>
+    </div>
+    <div class="ver">sunyi-lab-guide v1.0.0 (2026-12-17)</div>
+
+  </main>
+</div>
+
+<script>
+/* 1. Dark / Bright mode — top-right toggle, remembered, T shortcut (sunyi-single-html v1.2.0, unchanged) */
+(function theme(){
+  const root=document.documentElement, btn=document.getElementById('themeToggle');
+  const KEY='doc-theme';
+  let saved=null; try{saved=localStorage.getItem(KEY);}catch(e){}
+  if(!saved) saved='dark'; /* always dark on first load — never defer to system/browser preference */
+  root.setAttribute('data-theme',saved);
+  const set=t=>{root.setAttribute('data-theme',t);try{localStorage.setItem(KEY,t);}catch(e){}};
+  const flip=()=>set(root.getAttribute('data-theme')==='dark'?'light':'dark');
+  btn.addEventListener('click',flip);
+  addEventListener('keydown',e=>{
+    if((e.key==='t'||e.key==='T')&&!e.metaKey&&!e.ctrlKey&&!e.altKey&&!/^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName)) flip();
+  });
+})();
+
+/* 2. Left nav — mobile off-canvas, scroll-spy (nearest heading with top ≤ 130px), auto-open the active group */
+(function nav(){
+  const toc=document.getElementById('toc'), btn=document.getElementById('tocBtn');
+  const setOpen=o=>{toc.classList.toggle('open',o);btn.setAttribute('aria-expanded',String(o));};
+  btn.addEventListener('click',()=>setOpen(!toc.classList.contains('open')));
+  toc.addEventListener('click',e=>{ if(e.target.closest('a')&&innerWidth<=1040) setOpen(false); });
+  addEventListener('keydown',e=>{ if(e.key==='Escape'&&toc.classList.contains('open')){setOpen(false);btn.focus();} });
+  const links=[...toc.querySelectorAll('a[href^="#"]')];
+  const targets=links.map(a=>document.getElementById(a.getAttribute('href').slice(1)));
+  let current=null;
+  function spy(){
+    let best=-1,nearest=-Infinity;
+    for(let i=0;i<targets.length;i++){
+      const t=targets[i]; if(!t) continue;
+      const sec=t.closest('section.guide-section')||t;
+      if(sec.hidden) continue;                                        /* filtered out by search */
+      if(t!==sec&&sec.classList.contains('collapsed')) continue;      /* a step inside a collapsed section is not on screen */
+      if(best===-1) best=i;
+      const top=t.getBoundingClientRect().top;
+      if(top<=130&&top>nearest){nearest=top;best=i;}
+    }
+    links.forEach((a,i)=>{
+      const on=i===best; a.classList.toggle('active',on);
+      if(on) a.setAttribute('aria-current','location'); else a.removeAttribute('aria-current');
+    });
+    if(best!==-1&&links[best]!==current){
+      current=links[best];
+      const g=current.closest('details.nav-group'); if(g&&!g.open) g.open=true;   /* current section's group auto-opens */
+    }
+  }
+  addEventListener('scroll',spy,{passive:true});
+  addEventListener('resize',spy);
+  addEventListener('guide:change',spy);
+  spy();
+})();
+
+/* 3. Collapsible sections — h2 toggles its body; 모두 펼치기 / 모두 접기; a hash inside a collapsed (or
+      search-hidden) section reveals it. State is NEVER persisted: every load starts fully open. */
+(function sections(){
+  const secs=[...document.querySelectorAll('section.guide-section')];
+  const fire=()=>dispatchEvent(new Event('guide:change'));
+  function set(sec,open){
+    sec.classList.toggle('collapsed',!open);
+    const b=sec.querySelector('h2 .sec-toggle'); if(b) b.setAttribute('aria-expanded',String(open));
+  }
+  secs.forEach(sec=>{
+    const b=sec.querySelector('h2 .sec-toggle'); if(!b) return;
+    b.addEventListener('click',()=>{ set(sec,sec.classList.contains('collapsed')); fire(); });
+  });
+  document.getElementById('expandAll').addEventListener('click',()=>{ secs.forEach(s=>set(s,true)); fire(); });
+  document.getElementById('collapseAll').addEventListener('click',()=>{ secs.forEach(s=>set(s,false)); fire(); });
+  function reveal(){
+    const id=decodeURIComponent(location.hash.slice(1)); if(!id) return;
+    const t=document.getElementById(id); if(!t) return;
+    const sec=t.closest('section.guide-section'); let changed=false;
+    if(sec&&sec.hidden){ const q=document.getElementById('q'); if(q){ q.value=''; q.dispatchEvent(new Event('input')); } changed=true; }
+    if(sec&&sec.classList.contains('collapsed')){ set(sec,true); changed=true; }
+    if(changed) requestAnimationFrame(()=>{ t.scrollIntoView({block:'start'}); fire(); });
+  }
+  addEventListener('hashchange',reveal);
+  /* clicking a link whose hash is already current fires no hashchange — reveal directly */
+  document.addEventListener('click',e=>{ const a=e.target.closest('a[href^="#"]'); if(a&&a.getAttribute('href')===location.hash) reveal(); });
+  reveal();
+})();
+
+/* 4. Checkboxes — every .act input persists in localStorage under "sunyi-lab-guide:<slug>@<version>";
+      per-step counters ([data-progress] → the step's id) and the whole-document counter; 체크 초기화 resets. */
+(function checks(){
+  const ns='sunyi-lab-guide:'+(document.documentElement.getAttribute('data-doc')||'doc');
+  let st={}; try{ st=JSON.parse(localStorage.getItem(ns)||'{}')||{}; }catch(e){ st={}; }
+  const save=()=>{ try{ localStorage.setItem(ns,JSON.stringify(st)); }catch(e){} };
+  const boxes=[...document.querySelectorAll('.act input[type="checkbox"][data-key]')];
+  const total=document.getElementById('progress');
+  const scopes=[...document.querySelectorAll('[data-progress]')];
+  const navLinks=[...document.querySelectorAll('#toc a[href^="#"]')];
+  function paint(){
+    boxes.forEach(b=>b.closest('.act').classList.toggle('done',b.checked));
+    const done=boxes.filter(b=>b.checked).length;
+    total.textContent=done+' / '+boxes.length+' '+(total.dataset.label||'');
+    const tpD=document.getElementById('tpDone'),tpA=document.getElementById('tpAll'),tpP=document.getElementById('tpPct'),tpB=document.getElementById('tpBar'),tpS=document.getElementById('tpSeg'),tpBox=document.getElementById('tocProgress');
+    if(tpD){
+      const pct=boxes.length?Math.round(done*100/boxes.length):0;
+      tpD.textContent=done; tpA.textContent=boxes.length; tpP.textContent=pct+'%'; tpB.style.width=pct+'%';
+      tpBox.classList.toggle('complete',boxes.length>0&&done===boxes.length);
+      if(tpS){
+        if(!tpS.childElementCount) scopes.forEach(el=>{ const i=document.createElement('i'); i.appendChild(document.createElement('b')); i.dataset.for=el.dataset.progress; tpS.appendChild(i); });
+        [...tpS.children].forEach(seg=>{
+          const scope=document.getElementById(seg.dataset.for); if(!scope) return;
+          const list=[...scope.querySelectorAll('.act input[type="checkbox"]')], d=list.filter(b=>b.checked).length;
+          seg.firstChild.style.width=(list.length?Math.round(d*100/list.length):0)+'%';
+          seg.classList.toggle('full',list.length>0&&d===list.length);
+          seg.title=(scope.querySelector('h3')?.textContent.trim()||scope.id)+' '+d+'/ '+list.length;
+        });
+      }
+    }
+    scopes.forEach(el=>{
+      const scope=document.getElementById(el.dataset.progress); if(!scope) return;
+      const list=[...scope.querySelectorAll('.act input[type="checkbox"]')];
+      const d=list.filter(b=>b.checked).length, all=list.length>0&&d===list.length;
+      el.textContent=d+' / '+list.length;
+      scope.classList.toggle('done',all);
+      navLinks.forEach(a=>{ if(a.getAttribute('href')==='#'+scope.id) a.classList.toggle('done',all); });
+    });
+  }
+  boxes.forEach(b=>{
+    b.checked=!!st[b.dataset.key];
+    b.addEventListener('change',()=>{ if(b.checked) st[b.dataset.key]=1; else delete st[b.dataset.key]; save(); paint(); });
+  });
+  const reset=document.getElementById('resetChecks');
+  reset.addEventListener('click',()=>{
+    if(reset.dataset.confirm&&!confirm(reset.dataset.confirm)) return;
+    st={}; save(); boxes.forEach(b=>b.checked=false); paint();
+  });
+  paint();
+})();
+
+/* 5. Tools — section search (hides non-matching sections), print, copy buttons on .cmd blocks */
+(function tools(){
+  const q=document.getElementById('q'), status=document.getElementById('searchStatus');
+  const secs=[...document.querySelectorAll('section.guide-section')];
+  function filter(){
+    const terms=q.value.trim().toLocaleLowerCase().split(/\s+/).filter(Boolean); let n=0;
+    secs.forEach(s=>{ const hit=terms.every(t=>s.textContent.toLocaleLowerCase().includes(t)); s.hidden=!hit; if(hit) n++; });
+    status.textContent=terms.length?(status.dataset.tpl||'{n} / {t}').replace('{n}',n).replace('{t}',secs.length):'';
+    dispatchEvent(new Event('guide:change'));
+  }
+  q.addEventListener('input',filter);
+  document.getElementById('clearSearch').addEventListener('click',()=>{ q.value=''; filter(); q.focus(); });
+  document.getElementById('printBtn').addEventListener('click',()=>print());
+  document.querySelectorAll('.cmd [data-copy]').forEach(btn=>{
+    btn.addEventListener('click',async()=>{
+      const pre=btn.closest('.cmd').querySelector('pre'), orig=btn.textContent;
+      try{
+        if(!navigator.clipboard||!isSecureContext) throw new Error('clipboard unavailable');
+        await navigator.clipboard.writeText(pre.textContent); btn.textContent=btn.dataset.done||'OK';
+      }catch(e){
+        const r=document.createRange(); r.selectNodeContents(pre);
+        const s=getSelection(); s.removeAllRanges(); s.addRange(r); btn.textContent=btn.dataset.fallback||'Ctrl+C';
+      }
+      setTimeout(()=>{ btn.textContent=orig; },1800);
+    });
+  });
+})();
+/* 6. Practice values (실습 값 * 식별자) - double-click a value in table.vals, edit it, press the row's 적용 (or Enter):
+      every occurrence of that row's value in the guide is replaced - text in every section and in the nav, .cmd blocks
+      (so the copy buttons copy the new value), link text. A link's href follows only when the same value is also in the
+      link's visible text (a URL shown in full); other attributes, images, the <title> and the footer stamp never change.
+      On load each original value (longest first) is wrapped once in span.vr[data-v=<row key>], so a change, a reload and
+      초기화 always touch exactly those places. Saved in localStorage "sunyi-lab-guide:vals:<slug>@<version>"; Escape
+      cancels an edit; an empty value is ignored; replaced text flashes in the highlighter colour. */
+(function vals(){
+  const table=document.getElementById('valTable'); if(!table) return;
+  const ns='sunyi-lab-guide:vals:'+(document.documentElement.getAttribute('data-doc')||'doc');
+  const status=document.getElementById('valStatus'), resetBtn=document.getElementById('valReset');
+  const rows=[...table.querySelectorAll('tr[data-val]')].map((tr,i)=>{
+    const code=tr.querySelector('td.v code'); if(!code) return null;
+    return {tr,code,key:tr.dataset.val||('v'+(i+1)),orig:code.textContent.trim(),label:(tr.cells[0]?tr.cells[0].textContent.trim():'값')};
+  }).filter(r=>r&&r.orig);
+  if(!rows.length) return;
+  const byLen=[...rows].sort((a,b)=>b.orig.length-a.orig.length);
+  let saved={}; try{ saved=JSON.parse(localStorage.getItem(ns)||'{}')||{}; }catch(e){ saved={}; }
+  const store=()=>{ try{ localStorage.setItem(ns,JSON.stringify(saved)); }catch(e){} };
+  const say=t=>{ if(status) status.textContent=t; };
+  const SKIP='script,style,textarea,input,select,button,table.vals td.v,.ver,[data-noval],.theme-toggle,#tocBtn';
+  const roots=[document.getElementById('toc'),document.getElementById('content')].filter(Boolean);
+  function textNodes(){
+    const out=[];
+    roots.forEach(r=>{
+      const w=document.createTreeWalker(r,NodeFilter.SHOW_TEXT,{acceptNode:n=>{
+        const p=n.parentElement;
+        return (!p||!n.nodeValue.trim()||p.closest(SKIP)||p.closest('span.vr'))?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT;
+      }});
+      let n; while((n=w.nextNode())) out.push(n);
+    });
+    return out;
+  }
+  byLen.forEach(r=>{
+    textNodes().forEach(n=>{
+      const t=n.nodeValue; if(t.indexOf(r.orig)<0) return;
+      const frag=document.createDocumentFragment(); let i=0,j;
+      while((j=t.indexOf(r.orig,i))>=0){
+        if(j>i) frag.appendChild(document.createTextNode(t.slice(i,j)));
+        const sp=document.createElement('span'); sp.className='vr'; sp.dataset.v=r.key; sp.textContent=r.orig; frag.appendChild(sp);
+        i=j+r.orig.length;
+      }
+      if(i<t.length) frag.appendChild(document.createTextNode(t.slice(i)));
+      n.parentNode.replaceChild(frag,n);
+    });
+  });
+  const cur={}; rows.forEach(r=>{ cur[r.key]=r.orig; });
+  const links=[...document.querySelectorAll('#toc a[href],#content a[href]')]
+    .filter(a=>!a.getAttribute('href').startsWith('#')&&a.querySelector('span.vr'))
+    .map(a=>({a,h0:a.getAttribute('href'),keys:new Set([...a.querySelectorAll('span.vr')].map(x=>x.dataset.v))}));
+  function relink(key){
+    links.forEach(l=>{
+      if(!l.keys.has(key)) return;
+      let h=l.h0; byLen.forEach(x=>{ if(l.keys.has(x.key)&&cur[x.key]!==x.orig) h=h.split(x.orig).join(cur[x.key]); });
+      l.a.setAttribute('href',h);
+    });
+  }
+  function setValue(r,v,flash){
+    cur[r.key]=v;
+    const spans=[...document.querySelectorAll('span.vr[data-v="'+r.key+'"]')];
+    spans.forEach(sp=>{
+      sp.textContent=v; sp.classList.toggle('chg',v!==r.orig);
+      if(flash){ sp.classList.add('flash'); setTimeout(()=>sp.classList.remove('flash'),1400); }
+    });
+    r.code.textContent=v; r.tr.classList.remove('dirty'); r.tr.classList.toggle('chg',v!==r.orig);
+    relink(r.key); dispatchEvent(new Event('guide:change'));
+    return spans.length;
+  }
+  function startEdit(r){
+    if(r.code.isContentEditable) return;
+    r.code.contentEditable='true'; r.code.spellcheck=false; r.code.focus();
+    const rg=document.createRange(); rg.selectNodeContents(r.code); const sel=getSelection(); sel.removeAllRanges(); sel.addRange(rg);
+  }
+  function endEdit(r){ r.code.removeAttribute('contenteditable'); }
+  function apply(r){
+    const v=r.code.textContent.replace(/\s+/g,' ').trim(); endEdit(r);
+    if(!v){ r.code.textContent=cur[r.key]; r.tr.classList.remove('dirty'); say('빈 값은 적용하지 않습니다.'); return; }
+    if(v===cur[r.key]){ r.code.textContent=v; r.tr.classList.remove('dirty'); say(r.label+': 바뀐 값이 없습니다.'); return; }
+    const n=setValue(r,v,true);
+    if(v===r.orig) delete saved[r.key]; else saved[r.key]=v;
+    store(); say(r.label+': '+n+'곳을 바꿨습니다.');
+  }
+  rows.forEach(r=>{
+    const btn=r.tr.querySelector('.val-apply');
+    r.code.addEventListener('dblclick',()=>startEdit(r));
+    r.code.addEventListener('keydown',e=>{
+      e.stopPropagation();                                 /* T, Escape etc. stay inside the edit */
+      if(e.key==='Enter'){ e.preventDefault(); apply(r); }
+      else if(e.key==='Escape'){ e.preventDefault(); r.code.textContent=cur[r.key]; r.tr.classList.remove('dirty'); endEdit(r); }
+    });
+    r.code.addEventListener('input',()=>r.tr.classList.toggle('dirty',r.code.textContent.trim()!==cur[r.key]));
+    r.code.addEventListener('paste',e=>{
+      e.preventDefault(); const t=(e.clipboardData||window.clipboardData).getData('text').replace(/\s+/g,' ');
+      if(!document.execCommand('insertText',false,t)) r.code.textContent+=t;
+    });
+    r.code.addEventListener('blur',()=>endEdit(r));      /* the edited text stays (row marked) until 적용 */
+    if(btn) btn.addEventListener('click',()=>apply(r));
+  });
+  if(resetBtn) resetBtn.addEventListener('click',()=>{
+    let n=0; rows.forEach(r=>{ if(cur[r.key]!==r.orig||r.tr.classList.contains('dirty')){ endEdit(r); setValue(r,r.orig,true); n++; } });
+    saved={}; store(); say(n?'원래 값으로 되돌렸습니다.':'바꾼 값이 없습니다.');
+  });
+  let restored=0; rows.forEach(r=>{ const v=saved[r.key]; if(typeof v==='string'&&v.trim()&&v!==r.orig){ setValue(r,v,false); restored++; } });
+  if(restored) say('저장해 둔 값 '+restored+'개를 적용했습니다.');
+})();
+</script>
+
+<script>
+/* sunyi-lab-guide pair deep link (1.0.0)
+   - #FLIP-051 in the address opens the figure "그림 FLIP-051-n", else the step that lists FLIP-051, expands its section and flashes it
+   - the nav link a.toc-ct ("클릭 쓰루 데모 열기") opens the click-through at the screen in view: the figure in view, else the first
+     screen ID of the step in view; one named tab per pair is reused */
+(function(){
+  'use strict';
+  const num=id=>{const m=/^FLIP-(\d{3})$/i.exec(id||'');return m?+m[1]:null;};
+  const pad=n=>'FLIP-'+String(n).padStart(3,'0');
+  const steps=()=>[...document.querySelectorAll('article.walk-step')];
+  function stepFlips(art){
+    const out=[]; const r=(art.getAttribute('data-flip')||'').trim();
+    if(r) r.split(',').forEach(p=>{const [x,y]=p.trim().split('-').map(Number); if(x) for(let k=x;k<=(y||x);k++) out.push(pad(k));});
+    if(!out.length){ const t=art.querySelector('h3 .flip'); if(t) (t.textContent.match(/FLIP-\d{3}/gi)||[]).forEach(f=>out.push(f.toUpperCase())); }
+    return out;
+  }
+  function target(id){
+    const f=document.querySelector('figure[data-flip="'+id+'"]'); if(f) return {el:f,art:f.closest('article.walk-step')};
+    const a=steps().find(s=>stepFlips(s).indexOf(id)>=0); return a?{el:a,art:a}:null;
+  }
+  function openTo(el){
+    const sec=el.closest('section.guide-section');
+    if(sec&&sec.hidden){ const q=document.getElementById('q'); if(q){ q.value=''; q.dispatchEvent(new Event('input')); } }
+    if(sec&&sec.classList.contains('collapsed')){ const b=sec.querySelector('h2 .sec-toggle'); if(b) b.click(); else sec.classList.remove('collapsed'); }
+    el.querySelectorAll && el.closest('details') && (el.closest('details').open=true);
+  }
+  function go(){
+    const h=decodeURIComponent(location.hash.slice(1)); if(num(h)==null) return;
+    const t=target(h.toUpperCase()); if(!t) return;
+    openTo(t.el);
+    let moved=false; const stop=()=>{moved=true;};
+    ['wheel','touchstart','keydown','mousedown'].forEach(ev=>addEventListener(ev,stop,{once:true,passive:true}));
+    const jump=()=>{ if(!moved) t.el.scrollIntoView({block:t.el.tagName==='FIGURE'?'center':'start',behavior:'instant'}); };
+    requestAnimationFrame(()=>{ jump(); if(t.art){ t.art.classList.remove('flash'); void t.art.offsetWidth; t.art.classList.add('flash'); } });
+    [250,700,1400].forEach(ms=>setTimeout(jump,ms));
+    if(document.readyState!=='complete') addEventListener('load',()=>setTimeout(jump,60),{once:true});
+  }
+  addEventListener('hashchange',go); go();
+  const a=document.querySelector('a.toc-ct'); if(!a) return;
+  const base=(a.getAttribute('href')||'').split('#')[0]; a.setAttribute('target','sunyi-pair:'+base); a.removeAttribute('rel');
+  function current(){
+    const vh=innerHeight, line=vh*0.3;
+    const vis=steps().filter(s=>s.offsetParent);
+    let art=vis.find(s=>{const r=s.getBoundingClientRect(); return r.top<=line&&r.bottom>line;});
+    if(!art) art=vis.find(s=>{const r=s.getBoundingClientRect(); return r.top>=0&&r.top<vh;});
+    if(!art) return '';
+    let best=null,bd=1e9;
+    [...art.querySelectorAll('figure[data-flip]')].forEach(f=>{const r=f.getBoundingClientRect(); if(r.bottom<0||r.top>vh) return; const d=Math.abs((r.top+r.bottom)/2-vh*0.45); if(d<bd){bd=d;best=f;}});
+    if(best) return best.getAttribute('data-flip');
+    const l=stepFlips(art); return l.length?l[0]:'';
+  }
+  const upd=()=>{ const id=current(); a.setAttribute('href',base+(id?'#'+id:'')); };
+  ['mouseenter','focus','click'].forEach(ev=>a.addEventListener(ev,upd));
+})();
+</script>
+</body>
+</html>

@@ -524,8 +524,13 @@ span.vr.flash{background:var(--flip-bg);color:var(--flip-fg);transition:none;}
 <div class="tblwrap">
   <table class="files">
     <tr><th>파일</th><th>내용</th></tr>
+    <tr><td><a href="Lab-A365-Google-Alerts-prep.html" target="_blank" rel="noopener"><code>Lab-A365-Google-Alerts-prep.html</code></a></td><td>데모 준비 가이드. 테스트 테넌트에서 이 랩의 시작 상태와 경고를 만드는 절차와 리허설</td></tr>
     <tr><td><code>Lab-A365-Google-Alerts-ClickThrough.html</code></td><td>클릭 쓰루 데모. 장면마다 화면 ID (FLIP-000)가 있어 이 가이드의 단계 제목과 짝을 이룹니다</td></tr>
   </table>
+</div>
+<div class="note">
+  <div class="label">데모 준비</div>
+  <p>이 데모는 준비가 끝난 상태에서 시작합니다. 에이전트 등록/ DLP 정책/ 리허설 절차는 <a href="Lab-A365-Google-Alerts-prep.html" target="_blank" rel="noopener">데모 준비 가이드</a>에 있습니다.</p>
 </div>
 <div class="note">
   <div class="label">출처</div>
@@ -591,7 +596,7 @@ span.vr.flash{background:var(--flip-bg);color:var(--flip-fg);transition:none;}
 <section class="guide-section" id="sec5" data-title="사전 준비">
   <h2><button type="button" class="sec-toggle" aria-expanded="true" aria-controls="sec5-body"><span class="num">5</span><span class="t">사전 준비</span><span class="chev" aria-hidden="true"></span></button></h2>
   <div class="sec-body" id="sec5-body">
-<p>아래 묶음을 위에서부터 확인합니다. 출처 데모는 모든 준비가 끝난 상태에서 시작하므로 준비 항목은 Microsoft Learn 문서 기준입니다.</p>
+<p>아래 묶음을 위에서부터 확인합니다. 출처 데모는 모든 준비가 끝난 상태에서 시작하므로 준비 항목은 Microsoft Learn 문서 기준입니다. 준비 절차 전체는 <a href="Lab-A365-Google-Alerts-prep.html#walk-01" target="_blank" rel="noopener">데모 준비 가이드</a>에 있습니다.</p>
 <ul class="acts">
   <li class="act">
     <label><input type="checkbox" data-key="prep-01"><span class="h"><a href="https://admin.cloud.microsoft">Agent 365</a> 온보딩과 라이선스</span></label>
@@ -630,9 +635,10 @@ span.vr.flash{background:var(--flip-bg);color:var(--flip-fg);transition:none;}
       <li>에이전트를 범위에 넣은 DLP 정책, 경고 켜짐 (출처 데모: Agent 365 - Vertex Agent Application Enforcement)</li>
       <li>DSPM 현재 버전 (classic 아님)</li>
     </ul>
-    <div class="note"><div class="label">정책 만들기</div><p>이 랩은 이미 만든 정책의 결과를 조사합니다. 에이전트용 DLP 정책을 만드는 방법은 부록의 Microsoft 문서를 참고합니다.</p></div>
+    <div class="note"><div class="label">정책 만들기</div><p>이 랩은 이미 만든 정책의 결과를 조사합니다. 에이전트용 DLP 정책을 만드는 방법은 <a href="Lab-A365-Google-Alerts-prep.html#walk-11" target="_blank" rel="noopener">데모 준비 가이드 STEP 11</a>에 있습니다.</p></div>
   </li>
   <li class="act"><label><input type="checkbox" data-key="prep-05"><span class="h">Microsoft 365 admin center의 All agents 목록에서 VertexOrderAgent가 보이는지 본다. 아니면 <a href="#walk-01">STEP 01</a>로.</span></label></li>
+  <li class="act"><label><input type="checkbox" data-key="prep-06"><span class="h">데모 준비 가이드의 리허설까지 마쳤는지 본다. 아니면 <a href="Lab-A365-Google-Alerts-prep.html#walk-01" target="_blank" rel="noopener">데모 준비 STEP 01</a>로.</span></label></li>
 </ul>
   </div>
 </section>
@@ -917,7 +923,7 @@ span.vr.flash{background:var(--flip-bg);color:var(--flip-fg);transition:none;}
       <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="1" y="1" width="22" height="22" rx="6" fill="currentColor" opacity=".55"/><path d="M8 17.5v-11h4.6a2.9 2.9 0 0 1 1 5.6 3 3 0 0 1-.6 5.4H8z" fill="var(--doc-bg)"/></svg>
       <span>Quick HoL</span><span class="sep">/</span><span>Agent 365 Security</span><span class="sep">/</span><span>Lab-A365-Google-Alerts</span>
     </div>
-    <div class="ver">sunyi-lab-guide v1.0.0 (2026-12-16)</div>
+    <div class="ver">sunyi-lab-guide v1.0.0 (2026-12-17)</div>
   </main>
 </div>
 
